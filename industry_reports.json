@@ -1,6 +1,6 @@
 {
   "latestDate": "2026-11-27",
-  "updatedAt": "2026-11-29 23:35",
+  "updatedAt": "2026-11-30 06:37",
   "retentionDays": 30,
   "scheduleInfo": "매일 2회 자동 업데이트 (09:15 · 16:03 KST)",
   "sources": {
@@ -40,72 +40,13 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47254",
         "naverCategory": "조선",
-        "readCount": 1681,
+        "readCount": 1756,
         "importanceScore": 98,
         "importanceGrade": "CORE",
         "importanceReasons": [
           "심층 50p",
           "한경+네이버",
-          "조회 1,681"
-        ],
-        "isRoutine": false
-      },
-      {
-        "date": "2026-11-27",
-        "title": "배당지원금 신청하세요",
-        "sector": "금융·은행·보험",
-        "naverCategory": "보험",
-        "analyst": "",
-        "broker": "키움증권",
-        "report_idx": "nv_ind_47248",
-        "pdf_url": "https://stock.pstatic.net/stock-research/industry/39/20261127_industry_894306000.pdf",
-        "naver_url": "https://stock.naver.com/research/industry/47248",
-        "readCount": 1290,
-        "pageCount": 70,
-        "summary": [
-          "배당 관심도 확대에 따른 수혜 전망",
-          "하반기 증시 조정이 진행되면서 배당에 대한 시장의 관심도가 높아지고 있다. 상반기 국내 증시 랠리는 AI시대가 열리면서 급격히 커지는 이익에 기반했으나, 최근 시장의 관심사는 성장(이익)에서 분배(주주환원)로 점진적으로 옮겨가는 듯하다. 2024년 시작된 밸류업 정책은 법제화가 이루어졌고, 반도체 기업들의 역대급 규모의 주주환원도 예정되어 있는 상황이다.",
-          "이러한 환경에서 증권/보험/지주 업종의 수혜를 기대해볼 수 있다. 증권 업종은 최근 절대적인 배당수익률이 높아졌으며, 보험 업종은 높은 배당 안정성을 자랑한다. 지주 업종은 자회사 배당수익 증가, 주주환원율 향상을 모두 기대해볼 수 있다."
-        ],
-        "mentionedStocks": [],
-        "source": "네이버",
-        "bothSources": false,
-        "importanceScore": 95,
-        "importanceGrade": "CORE",
-        "importanceReasons": [
-          "업황모멘텀",
-          "심층 70p",
-          "오늘 5건 집중"
-        ],
-        "isRoutine": false
-      },
-      {
-        "date": "2026-11-27",
-        "title": "선별적 접근, 진짜를 골라낼 시간",
-        "sector": "반도체·AI",
-        "naverCategory": "전기전자",
-        "analyst": "",
-        "broker": "키움증권",
-        "report_idx": "nv_ind_47249",
-        "pdf_url": "https://stock.pstatic.net/stock-research/industry/-/20261127_industry_243324000.pdf",
-        "naver_url": "https://stock.naver.com/research/industry/47249",
-        "readCount": 1554,
-        "pageCount": 75,
-        "summary": [
-          "’27년 세트 전반적인 출하량 추가 감소 예상. 폴더블 스마트폰만 성장 전망",
-          "스마트폰: ASP 추가 인상, 중저가 스마트폰 수요 감소, Reuse 시장 확대에 따른 출하량 추가 감소 예상",
-          "폴더블 스마트폰: 삼성 신규 모델 추가, 아이폰 듀오 출하 본격화로 출하량 증가 예상",
-          "PC/노트북: ASP 추가 인상, 메모리 뿐 아니라 CPU 및 GPU 가격 상승세, 선제구매 수요로 추가 감소 예상"
-        ],
-        "mentionedStocks": [],
-        "source": "네이버",
-        "bothSources": false,
-        "importanceScore": 94,
-        "importanceGrade": "CORE",
-        "importanceReasons": [
-          "업황모멘텀",
-          "심층 75p",
-          "조회 1,554"
+          "조회 1,756"
         ],
         "isRoutine": false
       },
@@ -134,12 +75,72 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47255",
         "naverCategory": "자동차",
-        "readCount": 1476,
-        "importanceScore": 93,
+        "readCount": 1559,
+        "importanceScore": 96,
         "importanceGrade": "CORE",
         "importanceReasons": [
           "심층 70p",
-          "한경+네이버"
+          "한경+네이버",
+          "조회 1,559"
+        ],
+        "isRoutine": false
+      },
+      {
+        "date": "2026-11-27",
+        "title": "배당지원금 신청하세요",
+        "sector": "금융·은행·보험",
+        "naverCategory": "보험",
+        "analyst": "",
+        "broker": "키움증권",
+        "report_idx": "nv_ind_47248",
+        "pdf_url": "https://stock.pstatic.net/stock-research/industry/39/20261127_industry_894306000.pdf",
+        "naver_url": "https://stock.naver.com/research/industry/47248",
+        "readCount": 1365,
+        "pageCount": 70,
+        "summary": [
+          "배당 관심도 확대에 따른 수혜 전망",
+          "하반기 증시 조정이 진행되면서 배당에 대한 시장의 관심도가 높아지고 있다. 상반기 국내 증시 랠리는 AI시대가 열리면서 급격히 커지는 이익에 기반했으나, 최근 시장의 관심사는 성장(이익)에서 분배(주주환원)로 점진적으로 옮겨가는 듯하다. 2024년 시작된 밸류업 정책은 법제화가 이루어졌고, 반도체 기업들의 역대급 규모의 주주환원도 예정되어 있는 상황이다.",
+          "이러한 환경에서 증권/보험/지주 업종의 수혜를 기대해볼 수 있다. 증권 업종은 최근 절대적인 배당수익률이 높아졌으며, 보험 업종은 높은 배당 안정성을 자랑한다. 지주 업종은 자회사 배당수익 증가, 주주환원율 향상을 모두 기대해볼 수 있다."
+        ],
+        "mentionedStocks": [],
+        "source": "네이버",
+        "bothSources": false,
+        "importanceScore": 95,
+        "importanceGrade": "CORE",
+        "importanceReasons": [
+          "업황모멘텀",
+          "심층 70p",
+          "오늘 5건 집중"
+        ],
+        "isRoutine": false
+      },
+      {
+        "date": "2026-11-27",
+        "title": "선별적 접근, 진짜를 골라낼 시간",
+        "sector": "반도체·AI",
+        "naverCategory": "전기전자",
+        "analyst": "",
+        "broker": "키움증권",
+        "report_idx": "nv_ind_47249",
+        "pdf_url": "https://stock.pstatic.net/stock-research/industry/-/20261127_industry_243324000.pdf",
+        "naver_url": "https://stock.naver.com/research/industry/47249",
+        "readCount": 1630,
+        "pageCount": 75,
+        "summary": [
+          "’27년 세트 전반적인 출하량 추가 감소 예상. 폴더블 스마트폰만 성장 전망",
+          "스마트폰: ASP 추가 인상, 중저가 스마트폰 수요 감소, Reuse 시장 확대에 따른 출하량 추가 감소 예상",
+          "폴더블 스마트폰: 삼성 신규 모델 추가, 아이폰 듀오 출하 본격화로 출하량 증가 예상",
+          "PC/노트북: ASP 추가 인상, 메모리 뿐 아니라 CPU 및 GPU 가격 상승세, 선제구매 수요로 추가 감소 예상"
+        ],
+        "mentionedStocks": [],
+        "source": "네이버",
+        "bothSources": false,
+        "importanceScore": 94,
+        "importanceGrade": "CORE",
+        "importanceReasons": [
+          "업황모멘텀",
+          "심층 75p",
+          "조회 1,630"
         ],
         "isRoutine": false
       },
@@ -153,7 +154,7 @@
         "report_idx": "nv_ind_47253",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/21/20261127_industry_956701000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47253",
-        "readCount": 1326,
+        "readCount": 1406,
         "pageCount": 80,
         "summary": [
           "I. Investment Summary",
@@ -182,7 +183,7 @@
         "report_idx": "nv_ind_47262",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261127_industry_240045000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47262",
-        "readCount": 2044,
+        "readCount": 2143,
         "pageCount": 10,
         "summary": [
           "다음주 투자 전략 및 이슈 점검",
@@ -221,7 +222,7 @@
         "report_idx": "nv_ind_47260",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/63/20261127_industry_47462000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47260",
-        "readCount": 1707,
+        "readCount": 1787,
         "pageCount": 16,
         "summary": [
           "11 월 26 일 국회 정무위원장인 유동수 의원이 「디지털자산업의 혁신과 이용자 보호에 관한 법률안」(이하 디지털자산기본법)을 대표 발의. 지난 24 일 금융위원회의 제정안 발표에 이어 본격적인 입법 논의에 진입. 이번 법안의 가장 큰 의미는 기존 금융회사가 디지털자산으로 사업 영역을 넓힐 수 있는 제도적 기반이 마련된다는 점. 향후 전통 금융업과 디지털자산 산업 간 경계가 점차 흐려지...",
@@ -237,7 +238,7 @@
         "importanceReasons": [
           "정책·실적",
           "16p",
-          "조회 1,707"
+          "조회 1,787"
         ],
         "isRoutine": false
       },
@@ -251,7 +252,7 @@
         "report_idx": "nv_ind_47252",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/21/20261127_industry_93400000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47252",
-        "readCount": 1456,
+        "readCount": 1537,
         "pageCount": 31,
         "summary": [
           "블랙프라이데이 역대급 수요에 K뷰티 웃다!",
@@ -260,10 +261,11 @@
         "mentionedStocks": [],
         "source": "네이버",
         "bothSources": false,
-        "importanceScore": 77,
+        "importanceScore": 80,
         "importanceGrade": "CORE",
         "importanceReasons": [
           "심층 31p",
+          "조회 1,537",
           "오늘 3건 집중"
         ],
         "isRoutine": false
@@ -278,7 +280,7 @@
         "report_idx": "nv_ind_47247",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/40/20261127_industry_375766000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47247",
-        "readCount": 5074,
+        "readCount": 5562,
         "pageCount": 11,
         "summary": [
           "10월 추석을 제외하고 보니 더욱 부진",
@@ -292,7 +294,7 @@
         "importanceGrade": "CORE",
         "importanceReasons": [
           "11p",
-          "조회 5,074",
+          "조회 5,562",
           "오늘 3건 집중"
         ],
         "isRoutine": false
@@ -307,7 +309,7 @@
         "report_idx": "nv_ind_47265",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261127_industry_574808000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47265",
-        "readCount": 1756,
+        "readCount": 1855,
         "pageCount": 6,
         "summary": [
           "기본자본비율 규제 도입, 자본의 질 관리 중요성 확대",
@@ -320,7 +322,7 @@
         "importanceGrade": "CORE",
         "importanceReasons": [
           "정책·실적",
-          "조회 1,756",
+          "조회 1,855",
           "오늘 5건 집중"
         ],
         "isRoutine": false
@@ -335,7 +337,7 @@
         "report_idx": "nv_ind_47259",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/63/20261127_industry_669374000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47259",
-        "readCount": 1895,
+        "readCount": 1977,
         "pageCount": 3,
         "summary": [
           "FCC, 스페이스 X 궤도 데이터센터 100 만 기 승인",
@@ -349,7 +351,7 @@
         "importanceScore": 70,
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
-          "조회 1,895"
+          "조회 1,977"
         ],
         "isRoutine": false
       },
@@ -363,7 +365,7 @@
         "report_idx": "nv_ind_47256",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/63/20261127_industry_930686000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47256",
-        "readCount": 1885,
+        "readCount": 1966,
         "pageCount": 7,
         "summary": [
           "\" 주요 업체의 양산 계획이 구체화되면서 앞으로 휴머노이드 시장이 언제 열리고 얼마나 커질지 시장 관심이 높아지고 있음. 당사는 휴머노이드가 사람의 물리적 노동을 대체한다는 전제 아래, 맡길 수 있는 일이 얼마나 되는지(성능), 그 일을 맡길 만한 가격인지(경제성)를 기준으로 장기 수요를 추정.",
@@ -377,7 +379,7 @@
         "importanceScore": 69,
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
-          "조회 1,885"
+          "조회 1,966"
         ],
         "isRoutine": false
       },
@@ -442,7 +444,7 @@
         "report_idx": "nv_ind_47251",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/39/20261127_industry_464660000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47251",
-        "readCount": 1279,
+        "readCount": 1354,
         "pageCount": 4,
         "summary": [
           "10월 매출은 9월 대비 둔화 흐름",
@@ -493,7 +495,7 @@
         "report_idx": "nv_ind_47264",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261127_industry_729889000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47264",
-        "readCount": 1605,
+        "readCount": 1700,
         "pageCount": 3,
         "summary": [
           "VLCC: $55만/day까지 하락, 하향 안정화 전망",
@@ -505,7 +507,7 @@
         "importanceScore": 64,
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
-          "조회 1,605"
+          "조회 1,700"
         ],
         "isRoutine": false
       },
@@ -519,7 +521,7 @@
         "report_idx": "nv_ind_47257",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/21/20261127_industry_234373000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47257",
-        "readCount": 1381,
+        "readCount": 1452,
         "pageCount": 6,
         "summary": [
           "주간 핵심 이슈: ① 디지털자산기본법: 국내 디지털자산 산업의 제도화",
@@ -543,7 +545,7 @@
         "report_idx": "nv_ind_47263",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261127_industry_811317000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47263",
-        "readCount": 1477,
+        "readCount": 1560,
         "pageCount": 0,
         "summary": [
           "주간 커버리지 합산 수익률은 시장을 6.45% 상회했다. 25일 종가 기준 WTI 84.0달러/배럴(WoW -0.5%), 미국 천연가스 3.3달러/mmbtu(-3.3%), 아시아 LNG 현물 28.1달러/mmbtu(+6.0%), 호주산 유연탄 147.4달러/톤(+3.0%), 원/달러 환율 1,344.0원(+0.9%)을 기록했다. 유럽 가스 재고는 지속적으로 감소 중이며 중동 지정학적 리...",
@@ -554,9 +556,11 @@
         "mentionedStocks": [],
         "source": "네이버",
         "bothSources": false,
-        "importanceScore": 46,
+        "importanceScore": 49,
         "importanceGrade": "NORMAL",
-        "importanceReasons": [],
+        "importanceReasons": [
+          "조회 1,560"
+        ],
         "isRoutine": true
       },
       {
@@ -569,7 +573,7 @@
         "report_idx": "nv_ind_47250",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/40/20261127_industry_114739000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47250",
-        "readCount": 4956,
+        "readCount": 5450,
         "pageCount": 1,
         "summary": [
           "카카오게임즈는 '오딘: 발할라 라이징'의 12월 대형 업데이트와 중국 진출을 준비 중이며, 후속작 ' 오딘Q: 발키리스 콜'을 2027년 1월 한국·대만·일본에 동시 출시할 예정임",
@@ -584,7 +588,7 @@
         "importanceGrade": "NORMAL",
         "importanceReasons": [
           "한경+네이버",
-          "조회 4,956"
+          "조회 5,450"
         ],
         "isRoutine": true
       },
@@ -598,7 +602,7 @@
         "report_idx": "nv_ind_47258",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/63/20261127_industry_616288000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47258",
-        "readCount": 1824,
+        "readCount": 1906,
         "pageCount": 0,
         "summary": [
           "로봇 주요 뉴스(11/26)",
@@ -612,7 +616,7 @@
         "importanceScore": 39,
         "importanceGrade": "NORMAL",
         "importanceReasons": [
-          "조회 1,824"
+          "조회 1,906"
         ],
         "isRoutine": true
       },
@@ -626,7 +630,7 @@
         "report_idx": "nv_ind_47261",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/18/20261127_industry_866077000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47261",
-        "readCount": 5167,
+        "readCount": 5669,
         "pageCount": 0,
         "summary": [
           "엔비디아 서버 출하 중단, AI 랠리 발목 우려",
@@ -639,7 +643,7 @@
         "importanceScore": 38,
         "importanceGrade": "NORMAL",
         "importanceReasons": [
-          "조회 5,167"
+          "조회 5,669"
         ],
         "isRoutine": true
       },
