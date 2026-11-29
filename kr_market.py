@@ -722,15 +722,18 @@ def collect_kr_market(here=HERE):
 
     # 현재 세션 판별:
     # - 08:00~08:55 프리마켓(PRE_MARKET) 시간대에만 NXT를 기본으로, 그 외 전체 시간대는 전체 시장(KRX 정규장) 기본!
+    now_kst_check = datetime.now(KST)
     sam = rt_map.get("005930") or (nxt_stocks[0] if nxt_stocks else {})
-    nxt_session = sam.get("nxtSession") or ""
+    any_pre = any(x.get("nxtSession") == "PRE_MARKET" for x in nxt_stocks)
+    nxt_session = "PRE_MARKET" if any_pre else (sam.get("nxtSession") or "")
     nxt_status = sam.get("nxtStatus") or ""
     nxt_time = sam.get("nxtTime") or ""
     krx_status = sam.get("krxStatus") or ""
     krx_time = sam.get("krxTime") or ""
+    is_morning_nxt_window = (now_kst_check.weekday() < 5 and now_kst_check.hour == 8 and now_kst_check.minute <= 55)
 
-    if nxt_session == "PRE_MARKET":
-        session_label = "🌅 NXT 프리마켓 실시간 (08:00~08:50)" if nxt_status == "OPEN" else "🌅 NXT 프리마켓 마감"
+    if nxt_session == "PRE_MARKET" or is_morning_nxt_window:
+        session_label = "🌅 NXT 프리마켓 실시간 (08:00~08:50 · 10분 갱신)" if (nxt_status == "OPEN" or now_kst_check.minute < 50) else "🌅 NXT 프리마켓 마감"
         default_mode = "NXT"
     elif krx_status == "OPEN":
         session_label = "🏛️ KRX 전체 시장 장중 실시간"
@@ -943,7 +946,7 @@ def collect_kr_market(here=HERE):
         "sectorsKrx": {s["id"]: s["avgKrxChg"] for s in sector_strength},
     }
 
-    # 직전 스냅샷과 8분 이내 동일 시각대 재실행이면 덮어쓰고, 아니면 새 타임슬롯으로 누적 (최대 10개)
+    # 직전 스냅샷과 5분 이내 동일 시각대 재실행이면 덮어쓰고, 아니면 새 타임슬롯으로 누적 (최대 16개 — 08:02~08:51 10분 단위 포함)
     def _hm_to_min(hm):
         try:
             h, m = hm.split(":")
@@ -952,11 +955,11 @@ def collect_kr_market(here=HERE):
             return -999
 
     snapshots = list(prev_snapshots)
-    if snapshots and abs(_hm_to_min(snapshots[-1].get("time", "")) - _hm_to_min(now_hhmm)) <= 8:
+    if snapshots and abs(_hm_to_min(snapshots[-1].get("time", "")) - _hm_to_min(now_hhmm)) <= 5:
         snapshots[-1] = cur_snap
     else:
         snapshots.append(cur_snap)
-    snapshots = snapshots[-10:]
+    snapshots = snapshots[-16:]
 
     # 직전 스냅샷 대비 섹터 등락 변화(deltaChg) 계산
     prev_snap = snapshots[-2] if len(snapshots) >= 2 else None
