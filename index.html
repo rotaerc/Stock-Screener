@@ -2827,7 +2827,13 @@
       color: #475569;
       line-height: 1.55;
     }
-    /* ===== 국내 테마맵 (버블맵 + 일중 종목 추이) ===== */
+    /* ===== 국내 테마맵 (좌: 버블맵 / 우: 선택 테마 일중추이·관련주) ===== */
+    .krm-tm-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
+      gap: 12px;
+      align-items: start;
+    }
     .krm-tm-head {
       display: flex;
       flex-wrap: wrap;
@@ -2838,7 +2844,7 @@
     }
     .krm-bubble-wrap {
       width: 100%;
-      max-width: 720px;
+      max-width: 660px;
       margin: 0 auto;
       position: relative;
       user-select: none;
@@ -2856,10 +2862,9 @@
       filter: brightness(1.07);
     }
     .krm-intra-grid {
-      display: grid;
-      grid-template-columns: minmax(0, 2fr) minmax(220px, 1fr);
-      gap: 14px;
-      align-items: start;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
     .krm-intra-svg-wrap {
       width: 100%;
@@ -2873,17 +2878,16 @@
     .krm-leg-list {
       display: flex;
       flex-direction: column;
-      gap: 5px;
+      gap: 6px;
     }
     .krm-leg-item {
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 6px 9px;
+      flex-direction: column;
+      gap: 3px;
+      padding: 7px 10px;
       border-radius: 8px;
       background: #f8fafc;
-      border: 1px solid #f1f5f9;
+      border: 1px solid #e2e8f0;
       text-decoration: none;
       color: #0f172a;
       font-size: 12.5px;
@@ -2893,26 +2897,31 @@
       background: #eff6ff;
       border-color: #93c5fd;
     }
+    .krm-leg-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .krm-leg-desc {
+      font-size: 11px;
+      color: #475569;
+      line-height: 1.38;
+      padding-left: 19px;
+      word-break: keep-all;
+    }
     .krm-leg-swatch {
       width: 12px;
       height: 3.5px;
       border-radius: 99px;
       flex-shrink: 0;
     }
-    .krm-stock-grid {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 8px;
-      margin-top: 12px;
-    }
-    @media (max-width: 900px) {
-      .krm-intra-grid { grid-template-columns: 1fr; }
-      .krm-stock-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    @media (max-width: 1040px) {
+      .krm-tm-split { grid-template-columns: 1fr; }
     }
     @media (max-width: 640px) {
       #krSubTabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; gap: 4px; }
       #krSubTabs .flow-mode-btn { text-align: center; justify-content: center; padding: 7px 6px; font-size: 12px; }
-      .krm-stock-grid { grid-template-columns: 1fr; }
     }
     @media (max-width: 1280px) {
       .usm-ss-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
@@ -5463,8 +5472,8 @@
       yMin -= yPad;
       yMax += yPad;
 
-      const W = 680, H = 290;
-      const padL = 52, padR = 16, padT = 18, padB = 30;
+      const W = 620, H = 240;
+      const padL = 50, padR = 14, padT = 16, padB = 28;
       const plotW = W - padL - padR, plotH = H - padT - padB;
       const xOf = (i) => padL + (i / (n - 1)) * plotW;
       const yOf = (v) => padT + (1 - (v - yMin) / (yMax - yMin)) * plotH;
@@ -5609,58 +5618,50 @@
       const legHtml = chartStocks.map((s, si) => {
         const col = KRM_LINE_COLORS[si % KRM_LINE_COLORS.length];
         const chg = isNxt ? (s.effNxtChg ?? s.krxChg) : s.krxChg;
+        const price = (isNxt && s.nxtPrice) ? s.nxtPrice : s.krxPrice;
         const val = isNxt ? s.nxtValEok : s.krxValEok;
         return `<a class="krm-leg-item" href="https://stock.naver.com/domestic/stock/${s.code}/price" target="_blank" rel="noopener noreferrer" data-live-code="${s.code}" data-live-name="${escapeHtml(s.name)}" onmouseenter="highlightKrIntraLine(${si})" onmouseleave="highlightKrIntraLine(-1)">
-          <span style="display:flex; align-items:center; gap:7px; min-width:0;">
-            <span class="krm-leg-swatch" style="background:${col};"></span>
-            <b style="color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(s.name)}</b>
-          </span>
-          <span style="display:flex; align-items:center; gap:7px; flex-shrink:0; font-variant-numeric:tabular-nums;">
-            <b class="${_usPctCls(chg)}">${_usFmtPct(chg)}</b>
-            <span style="font-size:11px; color:#64748b; font-weight:700;">(${_krFmtEok(val)})</span>
-          </span>
-        </a>`;
-      }).join('');
-
-      const cardsHtml = sortedStocks.map(s => {
-        const chg = isNxt ? (s.effNxtChg ?? s.krxChg) : s.krxChg;
-        const price = (isNxt && s.nxtPrice) ? s.nxtPrice : s.krxPrice;
-        const naverUrl = `https://stock.naver.com/domestic/stock/${s.code}/price`;
-        return `<div class="usm-pop-stock" style="padding:9px 10px;">
-          <div class="usm-pop-top">
-            <a class="usm-pop-sym" style="font-size:13px;" href="${naverUrl}" target="_blank" rel="noopener noreferrer" data-live-code="${s.code}" data-live-name="${escapeHtml(s.name)}">${escapeHtml(s.name)}</a>
-            <span style="display:flex; align-items:center; gap:6px; font-variant-numeric:tabular-nums;">
-              <span style="font-size:12px; font-weight:800; color:#0f172a;">${price ? Number(price).toLocaleString('ko-KR') + '원' : '-'}</span>
-              <span class="usm-pop-chg ${chg > 0 ? 'up' : (chg < 0 ? 'dn' : 'flat')}" style="font-size:11.5px;">${_usFmtPct(chg)}</span>
+          <div class="krm-leg-top">
+            <span style="display:flex; align-items:center; gap:7px; min-width:0;">
+              <span class="krm-leg-swatch" style="background:${col};"></span>
+              <b style="color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${escapeHtml(s.name)}</b>
+              <span style="font-size:10.5px; color:#94a3b8; font-weight:600;">${s.code}</span>
+            </span>
+            <span style="display:flex; align-items:center; gap:7px; flex-shrink:0; font-variant-numeric:tabular-nums;">
+              <span style="font-size:12px; font-weight:700; color:#334155;">${price ? Number(price).toLocaleString('ko-KR') + '원' : '-'}</span>
+              <b class="${_usPctCls(chg)}" style="min-width:54px; text-align:right;">${_usFmtPct(chg)}</b>
+              <span style="font-size:10.5px; color:#64748b; font-weight:700;">(${_krFmtEok(val)})</span>
             </span>
           </div>
-          ${s.desc ? `<div class="usm-pop-desc" style="font-size:11.5px; padding:5px 7px;">📌 ${escapeHtml(s.desc)}</div>` : ''}
-        </div>`;
+          ${s.desc ? `<div class="krm-leg-desc">${escapeHtml(s.desc)}</div>` : ''}
+        </a>`;
       }).join('');
 
       host.innerHTML = `
         <div class="krm-tm-head">
-          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+          <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
             <span style="font-size:15px; font-weight:900; color:#0f172a;">${item.icon || ''} ${escapeHtml(item.name)}</span>
             <span class="usm-pop-chg ${avgChg > 0 ? 'up' : (avgChg < 0 ? 'dn' : 'flat')}">${isNxt ? 'NXT' : '정규장'} ${_usFmtPct(avgChg)}</span>
-            <span style="font-size:11.5px; color:#64748b; font-weight:700;">하루 일중 등락률 추이 (${escapeHtml(kd.intradayDate || kd.tradeDate || '')} · 10분봉)</span>
+            <span style="font-size:11px; color:#64748b; font-weight:700;">${escapeHtml(kd.intradayDate || kd.tradeDate || '')} 10분봉</span>
           </div>
-          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+          <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
             <div class="flow-mode-group">
-              <button class="flow-mode-btn ${currentKrTmStockSort === 'CHG' ? 'active' : ''}" style="padding:3px 9px; font-size:11.5px;" onclick="setKrTmStockSort('CHG')">오늘 강한 순</button>
-              <button class="flow-mode-btn ${currentKrTmStockSort === 'VAL' ? 'active' : ''}" style="padding:3px 9px; font-size:11.5px;" onclick="setKrTmStockSort('VAL')">거래대금 큰 순</button>
+              <button class="flow-mode-btn ${currentKrTmStockSort === 'CHG' ? 'active' : ''}" style="padding:3px 8px; font-size:11px;" onclick="setKrTmStockSort('CHG')">강한 순</button>
+              <button class="flow-mode-btn ${currentKrTmStockSort === 'VAL' ? 'active' : ''}" style="padding:3px 8px; font-size:11px;" onclick="setKrTmStockSort('VAL')">대금 순</button>
             </div>
-            <button class="usm-link-btn" onclick="openKrThemeModal('${item.id}')">뉴스 · 상세 팝업 ↗</button>
+            <button class="usm-link-btn" onclick="openKrThemeModal('${item.id}')">뉴스·상세 ↗</button>
           </div>
         </div>
         <div class="krm-intra-grid">
           <div class="krm-intra-svg-wrap" id="krmThemeIntradaySvg"></div>
           <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px; font-size:11.5px; font-weight:800; color:#334155;">
+              <span>🇰🇷 선택 테마 관련주 (${sortedStocks.length}종목 · 선 색상 연동)</span>
+              <span style="font-size:10.5px; color:#64748b; font-weight:600;">호버→선 강조·실시간주가</span>
+            </div>
             <div class="krm-leg-list">${legHtml}</div>
-            <div style="margin-top:6px; font-size:11px; color:#64748b; text-align:right;">( ) 안은 ${isNxt ? 'NXT' : '정규장'} 거래대금 · 호버 시 실시간 주가</div>
           </div>
         </div>
-        <div class="krm-stock-grid">${cardsHtml}</div>
       `;
 
       drawKrThemeIntradayChart(document.getElementById('krmThemeIntradaySvg'), chartStocks, isNxt);
@@ -5708,7 +5709,7 @@
       `;
 
       const bottomCardHtml = `<div class="usm-card" id="krmThemeIntradayCard"></div>`;
-      wrap.innerHTML = bubbleCardHtml + bottomCardHtml;
+      wrap.innerHTML = `<div class="krm-tm-split">${bubbleCardHtml}${bottomCardHtml}</div>`;
       renderKrThemeMapBubbles();
       renderKrThemeMapBottom();
     }
