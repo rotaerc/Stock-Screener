@@ -563,14 +563,18 @@ def fetch_realtime_batch(codes):
     return results
 
 
-def fetch_kr_intraday_curves(codes, rt_map):
-    """네이버 증권 10분봉 API(minute10)로 국내 테마 구성 종목들의 하루 일중 등락률(%) 추이 병렬 수집"""
+def fetch_kr_daily60_curves(codes, rt_map, num_days=60):
+    """네이버 증권 일봉 API(/day)로 국내 테마 구성 종목들의 최근 60영업일 누적등락률(%) 추이 병렬 수집"""
+    now_dt = datetime.now(KST)
+    start_str = (now_dt - timedelta(days=110)).strftime("%Y%m%d0000")
+    end_str = now_dt.strftime("%Y%m%d2359")
     raw_by_code = {}
 
     def _fetch_one(cd):
         try:
             r = requests.get(
-                f"https://api.stock.naver.com/chart/domestic/item/{cd}/minute10",
+                f"https://api.stock.naver.com/chart/domestic/item/{cd}/day",
+                params={"startDateTime": start_str, "endDateTime": end_str},
                 headers=NAVER_HDR,
                 timeout=8,
             )
@@ -590,74 +594,52 @@ def fetch_kr_intraday_curves(codes, rt_map):
             if arr:
                 raw_by_code[cd] = arr
 
-    # 가장 최신 거래일 판별 (대부분 종목이 공유하는 최신 날짜)
-    date_counts = {}
-    for arr in raw_by_code.values():
-        last_dt = str(arr[-1].get("localDateTime") or "")[:8]
-        if len(last_dt) == 8:
-            date_counts[last_dt] = date_counts.get(last_dt, 0) + 1
-    if not date_counts:
-        return "", [], {}
-    target_d = max(date_counts.items(), key=lambda x: x[1])[0]
-    intraday_date = f"{target_d[:4]}-{target_d[4:6]}-{target_d[6:8]}"
-
-    # 종목별 (HH:MM -> price) 및 공통 시간축 수집
-    time_set = set()
+    date_set = set()
     price_maps = {}
     for cd, arr in raw_by_code.items():
-        day_bars = [x for x in arr if str(x.get("localDateTime") or "").startswith(target_d)]
-        if not day_bars:
-            continue
         pm = {}
-        first_open = None
-        for b in day_bars:
-            dt = str(b.get("localDateTime") or "")
-            if len(dt) < 12:
-                continue
-            hhmm = f"{dt[8:10]}:{dt[10:12]}"
-            cp = _num(b.get("currentPrice"))
-            if first_open is None:
-                first_open = _num(b.get("openPrice")) or cp
-            if cp is not None and cp > 0:
-                pm[hhmm] = cp
-                time_set.add(hhmm)
+        for b in arr:
+            ld = str(b.get("localDate") or "").strip()
+            cp = _num(b.get("closePrice"))
+            if len(ld) == 8 and cp is not None and cp > 0:
+                d_fmt = f"{ld[:4]}-{ld[4:6]}-{ld[6:8]}"
+                pm[d_fmt] = cp
+                date_set.add(d_fmt)
+        # 장중 실시간 가격 최신화 반영
+        rt = rt_map.get(cd) or {}
+        rt_dt = str(rt.get("krxTime") or "")[:10]
+        rt_p = rt.get("krxPrice")
+        if len(rt_dt) == 10 and rt_p and rt_p > 0:
+            pm[rt_dt] = float(rt_p)
+            date_set.add(rt_dt)
         if pm:
-            price_maps[cd] = (pm, first_open)
+            price_maps[cd] = pm
 
-    times = sorted(time_set)
-    if not times:
-        return intraday_date, [], {}
+    all_dates = sorted(date_set)
+    if not all_dates:
+        return [], {}
+    dates = all_dates[-num_days:]
 
     curves = {}
-    for cd, (pm, first_open) in price_maps.items():
-        rt = rt_map.get(cd) or {}
-        krx_p = rt.get("krxPrice")
-        krx_c = rt.get("krxChg")
-        # 전일 종가 역산 (정규장 공식 등락률과 완벽히 일치하도록)
-        prev_close = None
-        if krx_p and krx_c is not None and (100.0 + krx_c) > 0:
-            prev_close = krx_p / (1.0 + krx_c / 100.0)
-        elif first_open and first_open > 0:
-            prev_close = first_open
-        if not prev_close or prev_close <= 0:
+    for cd, pm in price_maps.items():
+        base_p = None
+        for d in dates:
+            if d in pm:
+                base_p = pm[d]
+                break
+        if not base_p or base_p <= 0:
             continue
-
         arr_pct = []
         last_seen = None
-        last_bar_time = max(pm.keys())
-        for tm in times:
-            if tm in pm:
-                last_seen = round((pm[tm] - prev_close) / prev_close * 100.0, 2)
-                arr_pct.append(last_seen)
-            elif tm <= last_bar_time and last_seen is not None:
-                # 장중 거래 공백 구간은 직전 체결가 유지
+        for d in dates:
+            if d in pm:
+                last_seen = round((pm[d] - base_p) / base_p * 100.0, 1)
                 arr_pct.append(last_seen)
             else:
-                # 비-NXT 종목의 15:30 이후 구간은 null
-                arr_pct.append(None)
+                arr_pct.append(last_seen)
         curves[cd] = arr_pct
 
-    return intraday_date, times, curves
+    return dates, curves
 
 
 def fetch_google_kr_news(query, limit=3, days=3):
@@ -820,13 +802,13 @@ def collect_kr_market(here=HERE):
     krx_surge_pool.sort(key=lambda x: x.get("krxChg") or -999, reverse=True)
     krx_top_up = [_stock_row(x) for x in krx_surge_pool[:25]]
 
-    print("[3/4] 국내 42개 테마 뉴스 + 테마 구성종목 1일 일중 추이(10분봉) 병렬 수집 중...")
+    print("[3/4] 국내 42개 테마 뉴스 + 테마 구성종목 60일 일간 누적등락률 병렬 수집 중...")
     theme_news_map = {}
     market_news = []
-    intraday_date, intraday_times, intraday_curves = "", [], {}
+    daily60_dates, daily60_curves = [], {}
     with ThreadPoolExecutor(max_workers=16) as ex:
         fut_mkt = ex.submit(fetch_google_kr_news, "코스피 코스닥 특징주 OR 넥스트레이드 프리마켓", 10, 2)
-        fut_intra = ex.submit(fetch_kr_intraday_curves, sorted(theme_codes), rt_map)
+        fut_d60 = ex.submit(fetch_kr_daily60_curves, sorted(theme_codes), rt_map, 60)
         futs_tn = {
             ex.submit(fetch_google_kr_news, nq, 3, 5): tid
             for tid, _tnm, _ico, nq, _mems in KR_THEME_BASKETS
@@ -842,13 +824,13 @@ def collect_kr_market(here=HERE):
         except Exception:
             market_news = []
         try:
-            intraday_date, intraday_times, intraday_curves = fut_intra.result()
+            daily60_dates, daily60_curves = fut_d60.result()
         except Exception:
-            intraday_date, intraday_times, intraday_curves = "", [], {}
+            daily60_dates, daily60_curves = [], {}
     print(
         f"  - 테마 뉴스: {sum(1 for v in theme_news_map.values() if v)}/{len(KR_THEME_BASKETS)}개 · "
-        f"시장 뉴스: {len(market_news)}건 · 일중 10분봉 추이: {len(intraday_curves)}/{len(theme_codes)}종목 "
-        f"({intraday_date}, {len(intraday_times)}구간)"
+        f"시장 뉴스: {len(market_news)}건 · 60일 일간 추이: {len(daily60_curves)}/{len(theme_codes)}종목 "
+        f"({daily60_dates[0] if daily60_dates else '-'} ~ {daily60_dates[-1] if daily60_dates else '-'}, {len(daily60_dates)}거래일)"
     )
 
     # 45개 국내 섹터 강도 보드 집계 (NXT 기준 + KRX 정규장 기준 + 테마별 NXT 합산 거래대금)
@@ -1079,9 +1061,8 @@ def collect_kr_market(here=HERE):
         "totalKrxValEok": total_krx_val_eok,
         "prevSnapLabel": prev_snap_label,
         "intradaySnapshots": snapshots,
-        "intradayDate": intraday_date,
-        "intradayTimes": intraday_times,
-        "intradayCurves": intraday_curves,
+        "daily60Dates": daily60_dates,
+        "daily60Curves": daily60_curves,
         "indices": indices,
         "bullets": bullets,
         "krxTopVal": krx_top_val,
