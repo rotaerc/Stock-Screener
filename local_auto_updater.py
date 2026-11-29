@@ -1,0 +1,352 @@
+# -*- coding: utf-8 -*-
+"""
+PC 우선(PC-First) · GitHub Actions 백업 협동 자동 업데이트 러너
+===========================================================================
+- 내 PC가 켜져 있을 때는 Windows 작업 스케줄러가 GitHub Actions보다 2~8분 먼저
+  이 스크립트를 백그라운드(숨김 창)로 실행하여 직접 크롤링·index.html 생성·GitHub 푸시까지 완료합니다.
+- 완료 시 pc_sync_state.json 에 각 모드별 최근 PC 갱신 시각(UTC epoch)을 함께 커밋·푸시합니다.
+- 잠시 뒤 GitHub Actions 스케줄이 돌면 pc_sync_state.json 을 확인해,
+  PC가 방금 이미 업데이트했으면 중복 실행을 자동으로 건너뛰고(skip),
+  PC가 꺼져 있었을 때만 GitHub Actions 가 자동으로 백업 업데이트합니다.
+
+사용법:
+  python local_auto_updater.py us            # 미국 모닝 브리핑 (서머타임 자동 판별)
+  python local_auto_updater.py kr            # 국내 시장 · NXT · 41개 테마맵
+  python local_auto_updater.py reports       # 기업 리포트 (09시/16시대에는 산업 리포트 포함)
+  python local_auto_updater.py screener      # 코스피/코스닥 200 스크리너 + KOSIS 반도체
+  python local_auto_updater.py all           # 전체 일괄 갱신
+  python local_auto_updater.py <mode> --force  # 시간대 조건 무시하고 강제 실행
+"""
+
+import json
+import os
+import subprocess
+import sys
+import time
+from datetime import datetime, timezone, timedelta
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+KST = timezone(timedelta(hours=9))
+LOCK_PATH = os.path.join(HERE, "_updater.lock")
+LOG_PATH = os.path.join(HERE, "local_auto_updater.log")
+SYNC_STATE_PATH = os.path.join(HERE, "pc_sync_state.json")
+
+# Git 커밋 대상 데이터/웹 결과물 (개인 .env 나 미완성 코드 파일은 절대 건드리지 않음)
+PUBLISH_FILES = [
+    "index.html",
+    "pc_sync_state.json",
+    "hankyung_reports.json",
+    "industry_reports.json",
+    "op_estimate_history.json",
+    "op_baseline.json",
+    "investor_flow.json",
+    "semicon_cycle.json",
+    "us_market.json",
+    "kr_market.json",
+    "kospi_top200_latest.xlsx",
+    "kosdaq_top200_latest.xlsx",
+]
+
+
+def _now_kst():
+    return datetime.now(KST)
+
+
+def _log(msg):
+    ts = _now_kst().strftime("%Y-%m-%d %H:%M:%S")
+    line = f"[{ts}] {msg}"
+    print(line, flush=True)
+    try:
+        with open(LOG_PATH, "a", encoding="utf-8") as f:
+            f.write(line + "\n")
+    except Exception:
+        pass
+
+
+def _trim_log_if_large():
+    try:
+        if os.path.isfile(LOG_PATH) and os.path.getsize(LOG_PATH) > 512 * 1024:
+            with open(LOG_PATH, "r", encoding="utf-8", errors="replace") as f:
+                lines = f.readlines()
+            with open(LOG_PATH, "w", encoding="utf-8") as f:
+                f.writelines(lines[-1500:])
+    except Exception:
+        pass
+
+
+def _acquire_lock(timeout_sec=600, stale_sec=1500):
+    deadline = time.time() + timeout_sec
+    while True:
+        if os.path.exists(LOCK_PATH):
+            try:
+                age = time.time() - os.path.getmtime(LOCK_PATH)
+                if age > stale_sec:
+                    _log(f"오래된 락 파일({int(age)}초 경과) 정리 후 진행합니다.")
+                    os.remove(LOCK_PATH)
+            except Exception:
+                pass
+        try:
+            fd = os.open(LOCK_PATH, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            with os.fdopen(fd, "w", encoding="utf-8") as f:
+                f.write(f"pid={os.getpid()} started={_now_kst().isoformat()}\n")
+            return True
+        except FileExistsError:
+            if time.time() >= deadline:
+                _log("다른 로컬 업데이트 작업이 10분 이상 점유 중이라 이번 실행을 건너뜁니다.")
+                return False
+            time.sleep(5)
+        except Exception as e:
+            _log(f"락 생성 경고({e}) — 계속 진행")
+            return True
+
+
+def _release_lock():
+    try:
+        if os.path.exists(LOCK_PATH):
+            os.remove(LOCK_PATH)
+    except Exception:
+        pass
+
+
+def _run_cmd(cmd, timeout=1200):
+    env = os.environ.copy()
+    env["PYTHONIOENCODING"] = "utf-8"
+    env["TZ"] = "Asia/Seoul"
+    creationflags = 0x08000000 if os.name == "nt" else 0  # CREATE_NO_WINDOW
+    res = subprocess.run(
+        cmd,
+        cwd=HERE,
+        env=env,
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        errors="replace",
+        timeout=timeout,
+        creationflags=creationflags,
+    )
+    return res
+
+
+def _is_ny_dst_now():
+    """뉴욕 현재 서머타임(EDT) 여부를 판별합니다 (zoneinfo 우선, 실패 시 미국 규칙 계산)."""
+    try:
+        from zoneinfo import ZoneInfo
+        dt_ny = datetime.now(ZoneInfo("America/New_York"))
+        return bool(dt_ny.dst() and dt_ny.dst().total_seconds() > 0)
+    except Exception:
+        # 미국 서머타임 규칙: 3월 둘째 일요일 ~ 11월 첫째 일요일
+        now_utc = datetime.now(timezone.utc)
+        y = now_utc.year
+        # 3월 둘째 일요일
+        mar1 = datetime(y, 3, 1, tzinfo=timezone.utc)
+        dst_start = mar1 + timedelta(days=(6 - mar1.weekday()) % 7 + 7, hours=7)
+        # 11월 첫째 일요일
+        nov1 = datetime(y, 11, 1, tzinfo=timezone.utc)
+        dst_end = nov1 + timedelta(days=(6 - nov1.weekday()) % 7, hours=6)
+        return dst_start <= now_utc < dst_end
+
+
+def _has_kosis_key():
+    if os.environ.get("KOSIS_API_KEY"):
+        return True
+    env_p = os.path.join(HERE, ".env")
+    if os.path.isfile(env_p):
+        try:
+            with open(env_p, "r", encoding="utf-8-sig") as f:
+                for ln in f:
+                    if ln.strip().startswith("KOSIS_API_KEY=") and len(ln.strip().split("=", 1)[1].strip().strip("\"'")) > 5:
+                        return True
+        except Exception:
+            pass
+    return False
+
+
+def _sync_from_github():
+    r1 = _run_cmd(["git", "fetch", "origin", "main"], timeout=45)
+    if r1.returncode != 0:
+        _log(f"[경고] git fetch 실패: {r1.stderr.strip()[:160]}")
+        return
+    r2 = _run_cmd(["git", "pull", "--rebase", "--autostash", "origin", "main"], timeout=60)
+    if r2.returncode != 0:
+        _log(f"[경고] git pull --rebase 실패(중단 후 복구 시도): {r2.stderr.strip()[:160]}")
+        _run_cmd(["git", "rebase", "--abort"], timeout=20)
+
+
+def _record_pc_sync_state(modes_updated):
+    state = {"host": "PC", "updatedAt": "", "modes": {}}
+    if os.path.isfile(SYNC_STATE_PATH):
+        try:
+            with open(SYNC_STATE_PATH, "r", encoding="utf-8") as f:
+                old = json.load(f)
+            if isinstance(old, dict):
+                state["modes"] = dict(old.get("modes") or {})
+        except Exception:
+            pass
+    now_ts = int(time.time())
+    now_str = _now_kst().strftime("%Y-%m-%d %H:%M")
+    state["host"] = "PC"
+    state["updatedAt"] = now_str
+    for m in modes_updated:
+        state["modes"][m] = {"ts": now_ts, "at": now_str}
+    with open(SYNC_STATE_PATH, "w", encoding="utf-8") as f:
+        json.dump(state, f, ensure_ascii=False, indent=2)
+
+
+def _publish_to_github(mode_label):
+    existing = [f for f in PUBLISH_FILES if os.path.isfile(os.path.join(HERE, f))]
+    if not existing:
+        return False
+    r_add = _run_cmd(["git", "add"] + existing, timeout=30)
+    if r_add.returncode != 0:
+        _log(f"[오류] git add 실패: {r_add.stderr.strip()[:160]}")
+        return False
+    r_diff = _run_cmd(["git", "diff", "--staged", "--quiet"], timeout=20)
+    if r_diff.returncode == 0:
+        _log("변경된 파일이 없어 커밋을 건너뜁니다.")
+        return True
+    msg = f"PC auto-update: {mode_label} ({_now_kst().strftime('%Y-%m-%d %H:%M')})"
+    r_cm = _run_cmd(["git", "commit", "-m", msg], timeout=30)
+    if r_cm.returncode != 0:
+        _log(f"[오류] git commit 실패: {r_cm.stderr.strip()[:160]}")
+        return False
+
+    r_push = _run_cmd(["git", "push", "origin", "main"], timeout=60)
+    if r_push.returncode == 0:
+        _log(f"★ GitHub 푸시 완료: {msg}")
+        return True
+
+    # 원격에 동시 커밋이 생겼으면 리베이스 후 재푸시
+    _log("원격 변경 감지 → rebase 후 재푸시 시도...")
+    _run_cmd(["git", "pull", "--rebase", "--autostash", "origin", "main"], timeout=60)
+    r_push2 = _run_cmd(["git", "push", "origin", "main"], timeout=60)
+    if r_push2.returncode == 0:
+        _log(f"★ GitHub 재푸시 완료: {msg}")
+        return True
+    _log(f"[오류] git push 최종 실패: {r_push2.stderr.strip()[:200]}")
+    return False
+
+
+def _should_send_telegram(mode, force):
+    if force:
+        return True
+    if mode != "kr":
+        return True
+    now = _now_kst()
+    # 08:00~08:55 NXT 프리마켓 10분 단위 갱신 중에는 08:00(개장)/08:30(중반)/08:49(마감) 핵심 시점에만 알림
+    if now.hour == 8 and now.minute < 55:
+        if 8 <= now.minute <= 25 or 38 <= now.minute <= 45:
+            return False
+    return True
+
+
+def run_update(mode, force=False, dry_run=False):
+    mode = str(mode or "").strip().lower()
+    now = _now_kst()
+
+    # 미국 모닝 브리핑은 서머타임(EDT: 05시대) / 표준시(EST: 06시대) 자동 판별
+    if mode == "us" and not force:
+        is_edt = _is_ny_dst_now()
+        if is_edt and now.hour == 6:
+            _log("서머타임(EDT) 기간이므로 06시 예약 실행은 건너뜁니다 (05:15 완료).")
+            return 0
+        if (not is_edt) and now.hour == 5:
+            _log("겨울 표준시(EST) 기간이므로 05시 예약 실행은 건너뜁니다 (06:15 실행 예정).")
+            return 0
+
+    if dry_run:
+        _log(f"[DRY-RUN] mode={mode}, force={force}, kst={now.strftime('%H:%M')}, ny_edt={_is_ny_dst_now()}")
+        return 0
+
+    _trim_log_if_large()
+    if not _acquire_lock():
+        return 0
+
+    py = sys.executable
+    try:
+        _log(f"=== PC 직접 업데이트 시작: mode={mode} (KST {now.strftime('%H:%M')}) ===")
+        _sync_from_github()
+
+        updated_modes = []
+        notify_mode = mode
+
+        if mode == "us":
+            r = _run_cmd([py, "us_market.py", "--no-push"], timeout=300)
+            if r.returncode != 0:
+                _log(f"[오류] us_market.py 실패(code={r.returncode}): {r.stderr.strip()[-240:]}")
+                return r.returncode
+            updated_modes.append("us")
+
+        elif mode == "kr":
+            r = _run_cmd([py, "kr_market.py", "--no-push"], timeout=300)
+            if r.returncode != 0:
+                _log(f"[오류] kr_market.py 실패(code={r.returncode}): {r.stderr.strip()[-240:]}")
+                return r.returncode
+            updated_modes.append("kr")
+
+        elif mode in ("reports", "reports_ind"):
+            include_ind = (mode == "reports_ind") or force or (now.hour in (9, 16))
+            if include_ind:
+                _log("  -> [산업 리포트 · 매일 2회] industry_reports.py 실행")
+                ri = _run_cmd([py, "industry_reports.py", "--no-push"], timeout=300)
+                if ri.returncode != 0:
+                    _log(f"  [경고] industry_reports.py 오류(계속 진행): {ri.stderr.strip()[-180:]}")
+                else:
+                    updated_modes.append("industry")
+            _log("  -> [기업 리포트] kospi200_yoy.py --reports 실행")
+            rr = _run_cmd([py, "kospi200_yoy.py", "--reports", "--no-push"], timeout=360)
+            if rr.returncode != 0:
+                _log(f"[오류] kospi200_yoy.py --reports 실패(code={rr.returncode}): {rr.stderr.strip()[-240:]}")
+                return rr.returncode
+            updated_modes.append("reports")
+            notify_mode = "reports"
+
+        elif mode == "screener":
+            if _has_kosis_key():
+                _log("  -> [반도체 재고순환] kosis_semicon.py 실행")
+                _run_cmd([py, "kosis_semicon.py", "--no-push"], timeout=180)
+            _log("  -> [코스피/코스닥 200] kospi200_yoy.py --screener 실행")
+            rs = _run_cmd([py, "kospi200_yoy.py", "--screener", "--no-push"], timeout=1500)
+            if rs.returncode != 0:
+                _log(f"[오류] kospi200_yoy.py --screener 실패(code={rs.returncode}): {rs.stderr.strip()[-240:]}")
+                return rs.returncode
+            updated_modes.append("screener")
+
+        elif mode == "all":
+            if _has_kosis_key():
+                _run_cmd([py, "kosis_semicon.py", "--no-push"], timeout=180)
+            _run_cmd([py, "us_market.py", "--no-push"], timeout=300)
+            _run_cmd([py, "kr_market.py", "--no-push"], timeout=300)
+            _run_cmd([py, "industry_reports.py", "--no-push"], timeout=300)
+            ra = _run_cmd([py, "kospi200_yoy.py", "--no-push"], timeout=1500)
+            if ra.returncode != 0:
+                _log(f"[오류] kospi200_yoy.py 전체 실행 실패: {ra.stderr.strip()[-240:]}")
+                return ra.returncode
+            updated_modes.extend(["us", "kr", "industry", "reports", "screener"])
+            notify_mode = "all"
+
+        else:
+            _log(f"[오류] 알 수 없는 모드: {mode}")
+            return 2
+
+        _record_pc_sync_state(updated_modes)
+        _publish_to_github(mode)
+
+        if _should_send_telegram(mode, force):
+            _run_cmd([py, "telegram_notify.py", notify_mode], timeout=30)
+        else:
+            _log("NXT 프리마켓 중간 갱신 — 텔레그램 중복 알림 생략")
+
+        _log(f"=== PC 직접 업데이트 완료: mode={mode} ===")
+        return 0
+    finally:
+        _release_lock()
+
+
+if __name__ == "__main__":
+    if len(sys.argv) < 2:
+        print("Usage: python local_auto_updater.py <us|kr|reports|reports_ind|screener|all> [--force] [--dry-run]")
+        sys.exit(1)
+    arg_mode = sys.argv[1]
+    arg_force = "--force" in sys.argv[2:]
+    arg_dry = "--dry-run" in sys.argv[2:]
+    sys.exit(run_update(arg_mode, force=arg_force, dry_run=arg_dry))

@@ -1,0 +1,77 @@
+﻿$ErrorActionPreference = "Stop"
+$dir = Split-Path -Parent $MyInvocation.MyCommand.Path
+$vbs = Join-Path $dir "run_hidden.vbs"
+$cfg = New-ScheduledTaskSettingsSet `
+    -AllowStartIfOnBatteries `
+    -DontStopIfGoingOnBatteries `
+    -ExecutionTimeLimit (New-TimeSpan -Minutes 40) `
+    -MultipleInstances Queue
+
+# 기존 중복 기업리포트 단독 스케줄 정리 (StockScreener_Reports로 통합)
+foreach ($old in @("StockReports_0804", "StockReports_0915", "StockReports_1305", "StockReports_1603", "StockReports_1758")) {
+    Unregister-ScheduledTask -TaskName $old -Confirm:$false -ErrorAction SilentlyContinue
+}
+
+# 1. 미국 모닝 브리핑 (화~토 05:15 EDT / 06:15 EST — 스크립트가 서머타임 자동 판별)
+$actUs = New-ScheduledTaskAction -Execute "wscript.exe" -Argument "`"$vbs`" us" -WorkingDirectory $dir
+$trUs = @(
+    (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Tuesday,Wednesday,Thursday,Friday,Saturday -At "05:15"),
+    (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Tuesday,Wednesday,Thursday,Friday,Saturday -At "06:15")
+)
+Register-ScheduledTask -TaskName "StockScreener_US" -Action $actUs -Trigger $trUs -Settings $cfg `
+    -Description "PC-First US Morning Briefing (NY DST auto-detect)" -Force | Out-Null
+
+# 2. 국내 NXT 프리마켓 10분 단위 (평일 월~금 08:00~08:49)
+$actKr = New-ScheduledTaskAction -Execute "wscript.exe" -Argument "`"$vbs`" kr" -WorkingDirectory $dir
+$trKrPre = @(
+    (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday,Tuesday,Wednesday,Thursday,Friday -At "08:00"),
+    (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday,Tuesday,Wednesday,Thursday,Friday -At "08:10"),
+    (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday,Tuesday,Wednesday,Thursday,Friday -At "08:20"),
+    (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday,Tuesday,Wednesday,Thursday,Friday -At "08:30"),
+    (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday,Tuesday,Wednesday,Thursday,Friday -At "08:40"),
+    (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday,Tuesday,Wednesday,Thursday,Friday -At "08:49")
+)
+Register-ScheduledTask -TaskName "StockScreener_KR_Pre" -Action $actKr -Trigger $trKrPre -Settings $cfg `
+    -Description "PC-First KR NXT Pre-Market every 10 min (08:00-08:49 KST)" -Force | Out-Null
+
+# 3. 국내 장중 · 마감 · 애프터마켓 (평일 월~금 10:00 / 12:00 / 14:00 / 15:37 / 20:02)
+$trKrDay = @(
+    (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday,Tuesday,Wednesday,Thursday,Friday -At "10:00"),
+    (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday,Tuesday,Wednesday,Thursday,Friday -At "12:00"),
+    (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday,Tuesday,Wednesday,Thursday,Friday -At "14:00"),
+    (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday,Tuesday,Wednesday,Thursday,Friday -At "15:37"),
+    (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday,Tuesday,Wednesday,Thursday,Friday -At "20:02")
+)
+Register-ScheduledTask -TaskName "StockScreener_KR_Day" -Action $actKr -Trigger $trKrDay -Settings $cfg `
+    -Description "PC-First KR Intraday / Close / After-Market Briefing" -Force | Out-Null
+
+# 4. 기업 리포트 + 산업 리포트 (매일 08:01 / 09:12[+산업] / 13:02 / 16:00[+산업])
+$actRep = New-ScheduledTaskAction -Execute "wscript.exe" -Argument "`"$vbs`" reports" -WorkingDirectory $dir
+$trRep = @(
+    (New-ScheduledTaskTrigger -Daily -At "08:01"),
+    (New-ScheduledTaskTrigger -Daily -At "09:12"),
+    (New-ScheduledTaskTrigger -Daily -At "13:02"),
+    (New-ScheduledTaskTrigger -Daily -At "16:00")
+)
+Register-ScheduledTask -TaskName "StockScreener_Reports" -Action $actRep -Trigger $trRep -Settings $cfg `
+    -Description "PC-First Corporate + Twice-Daily Industry Reports (09:12 & 16:00)" -Force | Out-Null
+
+# 5. 코스피/코스닥 200 스크리너 + 반도체 재고순환 (평일 07:32 + 매일 16:12)
+$actScr = New-ScheduledTaskAction -Execute "wscript.exe" -Argument "`"$vbs`" screener" -WorkingDirectory $dir
+$trScr = @(
+    (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday,Tuesday,Wednesday,Thursday,Friday -At "07:32"),
+    (New-ScheduledTaskTrigger -Daily -At "16:12")
+)
+Register-ScheduledTask -TaskName "StockScreener_Screener" -Action $actScr -Trigger $trScr -Settings $cfg `
+    -Description "PC-First KOSPI/KOSDAQ 200 Screener + KOSIS Semicon" -Force | Out-Null
+
+Write-Host "[OK] 5 PC-First Scheduled Tasks registered successfully!"
+Get-ScheduledTask -TaskName "StockScreener_*", "KiwoomInvestorFlow_*" | ForEach-Object {
+    $info = Get-ScheduledTaskInfo -TaskName $_.TaskName
+    [PSCustomObject]@{
+        TaskName = $_.TaskName
+        State = $_.State
+        Triggers = $_.Triggers.Count
+        NextRunTime = $info.NextRunTime
+    }
+} | Format-Table -AutoSize
