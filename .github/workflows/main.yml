@@ -2,11 +2,11 @@ name: Update Stock Screener Web Page
 
 on:
   # GitHub 시간(UTC)은 한국 시간(KST)보다 9시간 느립니다.
-  # [1] 기업 리포트 전용 자동 업데이트 (약 1~2분 소요)
-  #   - 08:04 KST = UTC 전날 23:04
-  #   - 09:15 KST = UTC 00:15
-  #   - 13:05 KST = UTC 04:05
-  #   - 16:03 KST = UTC 07:03
+  # [1] 기업·산업 리포트 전용 자동 업데이트 (약 1~2분 소요)
+  #   - 08:04 KST = UTC 전날 23:04 (기업 리포트)
+  #   - 09:15 KST = UTC 00:15      (기업 + 산업 리포트 1차)
+  #   - 13:05 KST = UTC 04:05      (기업 리포트)
+  #   - 16:03 KST = UTC 07:03      (기업 + 산업 리포트 2차)
   # [2] 코스피/코스닥 200 스크리너 전용 자동 업데이트 (약 12~15분 소요)
   #   - 07:40 KST = UTC 전날 22:40 (08:00 NXT 프리마켓 시작 전에 미리 완료되도록 배치)
   #   - 16:18 KST = UTC 07:18 (16:03 리포트 실행 지연 시 겹침 방지를 위해 15분 간격 확보)
@@ -143,9 +143,15 @@ jobs:
         env:
           TZ: Asia/Seoul
           RUN_MODE: ${{ steps.resolve_mode.outputs.mode }}
+          EVENT_NAME: ${{ github.event_name }}
+          SCHEDULE_CRON: ${{ github.event.schedule }}
           KOSIS_API_KEY: ${{ secrets.KOSIS_API_KEY }}
         run: |
           if [ "$RUN_MODE" = "reports" ]; then
+            if [ "$EVENT_NAME" = "workflow_dispatch" ] || [ "$SCHEDULE_CRON" = "15 0 * * *" ] || [ "$SCHEDULE_CRON" = "3 7 * * *" ]; then
+              echo "▶ [산업 리포트 · 매일 2회(09:15/16:03)] 한경·네이버 산업 리포트 수집 및 중요도 정리"
+              python industry_reports.py --no-push || true
+            fi
             echo "▶ [리포트 전용] 한경·네이버 기업 리포트 수집 및 index.html 갱신"
             python kospi200_yoy.py --reports --no-push
           elif [ "$RUN_MODE" = "us" ]; then
@@ -170,7 +176,9 @@ jobs:
             python us_market.py --no-push || true
             echo "▶ [국내 시장·NXT] NXT 집중 매수 및 국내 섹터 강도 갱신"
             python kr_market.py --no-push || true
-            echo "▶ [전체] 스크리너 + 기업 리포트 모두 수집 및 index.html 갱신"
+            echo "▶ [산업 리포트] 한경·네이버 산업 리포트 수집 및 중요도 정리"
+            python industry_reports.py --no-push || true
+            echo "▶ [전체] 스크리너 + 기업/산업 리포트 모두 수집 및 index.html 갱신"
             python kospi200_yoy.py --no-push
           fi
 
@@ -181,7 +189,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add index.html hankyung_reports.json op_estimate_history.json op_baseline.json investor_flow.json semicon_cycle.json us_market.json kr_market.json kospi_top200_latest.xlsx kosdaq_top200_latest.xlsx
+          git add index.html hankyung_reports.json industry_reports.json op_estimate_history.json op_baseline.json investor_flow.json semicon_cycle.json us_market.json kr_market.json kospi_top200_latest.xlsx kosdaq_top200_latest.xlsx
           if ! git diff --staged --quiet; then
             if [ "$RUN_MODE" = "reports" ]; then
               MSG="Auto-update corporate reports"

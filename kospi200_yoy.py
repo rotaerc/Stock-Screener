@@ -3116,6 +3116,30 @@ def _load_kr_market(here):
     return {"updatedAt": "", "tradeDate": "", "sessionLabel": "", "defaultMode": "NXT", "indices": [], "bullets": [], "nxtTopVal": [], "nxtTopUp": [], "nxtThemeFlow": [], "sectorStrength": [], "news": []}
 
 
+def _load_industry_reports(here):
+    json_path = os.path.join(here, "industry_reports.json")
+    if os.path.isfile(json_path):
+        try:
+            with open(json_path, "r", encoding="utf-8") as f:
+                d = json.load(f)
+            if isinstance(d, dict) and isinstance(d.get("byDate"), dict):
+                return d
+        except Exception:
+            pass
+    return {
+        "latestDate": "",
+        "updatedAt": "",
+        "retentionDays": 30,
+        "scheduleInfo": "매일 2회 자동 업데이트 (09:15 · 16:03 KST)",
+        "sources": {
+            "hankyung": "https://consensus.hankyung.com/analysis/list?skinType=industry",
+            "naver": "https://stock.naver.com/research/industry",
+        },
+        "dates": [],
+        "byDate": {},
+    }
+
+
 def build_web_dashboard(here):
     """
     최신 KOSPI / KOSDAQ 통합 엑셀(.xlsx) 파일 및 한경 기업 리포트(hankyung_reports.json)를 읽어
@@ -3136,6 +3160,11 @@ def build_web_dashboard(here):
 
     reports_data = _load_hankyung_reports(here)
     print(f"  - [리포트] 한경 기업 리포트 로드 완료: {len(reports_data.get('reports', []))}건 (기준일: {reports_data.get('date', '-')})")
+
+    industry_reports_data = _load_industry_reports(here)
+    _ind_latest_dt = industry_reports_data.get("latestDate") or ""
+    _ind_latest_cnt = len((industry_reports_data.get("byDate") or {}).get(_ind_latest_dt, []))
+    print(f"  - [산업리포트] 한경+네이버 산업 리포트 로드 완료: {_ind_latest_cnt}건 (최신일: {_ind_latest_dt or '-'} · 보관 {len(industry_reports_data.get('dates', []))}일)")
 
     flow_data = _load_investor_flow(here)
     print(f"  - [수급동향] 키움 수급 로드 완료: 일간 {len(flow_data.get('dates', []))}일 / 주간 {len(flow_data.get('weeks', []))}주 (최신: {flow_data.get('latestDate') or '-'})")
@@ -3194,6 +3223,7 @@ def build_web_dashboard(here):
     semicon_payload = json.dumps(semicon_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     us_payload = json.dumps(us_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     kr_payload = json.dumps(kr_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    industry_reports_payload = json.dumps(industry_reports_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
     html_content = f"""<!DOCTYPE html>
 <html lang="ko">
@@ -6120,6 +6150,211 @@ def build_web_dashboard(here):
       border-radius: 99px;
       flex-shrink: 0;
     }}
+    /* ===== 산업 리포트 (한경 + 네이버 통합 · 중요도순) ===== */
+    .ind-top-card {{
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 60%, #1d4ed8 100%);
+      color: #fff;
+      border-radius: 14px;
+      padding: 15px 18px;
+      margin-bottom: 12px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.14);
+    }}
+    .ind-top-head {{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }}
+    .ind-top-title {{
+      font-size: 15.5px;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 7px;
+    }}
+    .ind-focus-strip {{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }}
+    .ind-focus-chip {{
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      color: #f8fafc;
+      font-size: 11.5px;
+      font-weight: 800;
+      padding: 4px 10px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background 0.15s;
+    }}
+    .ind-focus-chip:hover {{ background: rgba(255, 255, 255, 0.26); }}
+    .ind-top3-list {{
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }}
+    .ind-top3-item {{
+      background: rgba(255, 255, 255, 0.10);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 10px;
+      padding: 9px 11px;
+      cursor: pointer;
+      transition: background 0.15s, transform 0.12s;
+      min-width: 0;
+    }}
+    .ind-top3-item:hover {{ background: rgba(255, 255, 255, 0.18); transform: translateY(-1px); }}
+    .ind-rep-list {{
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      padding-bottom: 16px;
+    }}
+    .ind-rep-card {{
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 13px 16px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      min-width: 0;
+      max-width: 100%;
+    }}
+    .ind-rep-card.grade-core {{ border-left-color: #dc2626; background: linear-gradient(180deg, #fffafa 0%, #ffffff 36%); }}
+    .ind-rep-card.grade-notable {{ border-left-color: #2563eb; }}
+    .ind-rep-card.grade-routine {{ opacity: 0.88; }}
+    .ind-rep-meta {{
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 7px;
+      font-size: 11.5px;
+    }}
+    .ind-rank-num {{
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 24px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 6px;
+      background: #0f172a;
+      color: #fff;
+      font-weight: 900;
+      font-size: 11px;
+    }}
+    .ind-grade-badge {{
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 11px;
+    }}
+    .ind-grade-badge.core {{ background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }}
+    .ind-grade-badge.notable {{ background: #dbeafe; color: #1d4ed8; border: 1px solid #93c5fd; }}
+    .ind-grade-badge.normal {{ background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }}
+    .ind-sector-pill {{
+      background: #eff6ff;
+      color: #1e40af;
+      border: 1px solid #bfdbfe;
+      font-weight: 800;
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 6px;
+      cursor: pointer;
+    }}
+    .ind-src-pill {{
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 6px;
+    }}
+    .ind-src-pill.both {{ background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }}
+    .ind-src-pill.hk {{ background: #ffedd5; color: #9a3412; }}
+    .ind-src-pill.nv {{ background: #dcfce7; color: #166534; }}
+    .ind-reason-pill {{
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #6d28d9;
+      background: #f5f3ff;
+      border: 1px solid #ddd6fe;
+      padding: 1px 7px;
+      border-radius: 999px;
+    }}
+    .ind-rep-title {{
+      font-size: 15px;
+      font-weight: 900;
+      color: #0f172a;
+      line-height: 1.4;
+      margin-bottom: 6px;
+      word-break: keep-all;
+    }}
+    .ind-rep-sub {{
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12px;
+      color: #475569;
+      font-weight: 600;
+      margin-bottom: 9px;
+    }}
+    .ind-rep-bullets {{
+      margin: 0 0 10px 0;
+      padding-left: 17px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12.8px;
+      line-height: 1.55;
+      color: #1e293b;
+      word-break: keep-all;
+    }}
+    .ind-rep-foot {{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed #e2e8f0;
+    }}
+    .ind-stocks-row {{
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+    }}
+    .ind-stock-chip {{
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: #f0fdf4;
+      border: 1px solid #bbf7d0;
+      color: #166534;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-decoration: none;
+    }}
+    .ind-stock-chip:hover {{ background: #dcfce7; border-color: #4ade80; }}
+    .ind-actions-row {{
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-left: auto;
+    }}
+    @media (max-width: 900px) {{
+      .ind-top3-list {{ grid-template-columns: minmax(0, 1fr); }}
+    }}
     @media (max-width: 1040px) {{
       .krm-tm-split {{ grid-template-columns: minmax(0, 1fr); }}
     }}
@@ -6150,10 +6385,10 @@ def build_web_dashboard(here):
       .us-etf-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }}
       .us-flow-row {{ grid-template-columns: minmax(0, 1fr); gap: 3px; }}
       #usMarketView .controls-panel, #krMarketView .controls-panel,
-      #homeView .controls-panel, #flowView .controls-panel, #reportsView .controls-panel {{ padding: 8px 10px; }}
+      #homeView .controls-panel, #flowView .controls-panel, #reportsView .controls-panel, #industryReportsView .controls-panel {{ padding: 8px 10px; }}
       #usMarketView .filter-left, #krMarketView .filter-left,
-      #homeView .filter-left, #flowView .filter-left, #reportsView .filter-left,
-      #homeView .group-right, #flowView .group-right, #reportsView .group-right {{ width: 100%; min-width: 0; }}
+      #homeView .filter-left, #flowView .filter-left, #reportsView .filter-left, #industryReportsView .filter-left,
+      #homeView .group-right, #flowView .group-right, #reportsView .group-right, #industryReportsView .group-right {{ width: 100%; min-width: 0; }}
       #usSubTabs {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; gap: 4px; }}
       #usSubTabs .flow-mode-btn {{ text-align: center; justify-content: center; padding: 7px 6px; font-size: 12px; }}
       #usSubTabs > :last-child {{ grid-column: 1 / -1; }}
@@ -6176,18 +6411,35 @@ def build_web_dashboard(here):
         white-space: normal;
         line-height: 1.25;
       }}
-      #flowSearchInput, #repSearchInput, #usSearchInput,
-      #flowSideSelect, #flowSortSelect, #repSortSelect, #usSectorSelect, #usSortSelect {{
+      #flowSearchInput, #repSearchInput, #usSearchInput, #indSearchInput,
+      #flowSideSelect, #flowSortSelect, #repSortSelect, #usSectorSelect, #usSortSelect, #indSortSelect {{
         width: 100% !important;
         max-width: 100%;
         min-width: 0;
         box-sizing: border-box;
       }}
-      #repBrokerSelect, #repChangeSelect {{
+      #repBrokerSelect, #repChangeSelect, #indSectorSelect, #indSourceSelect {{
         flex: 1 1 130px;
         min-width: 0;
         max-width: 100%;
       }}
+      #industryReportsView .flow-mode-group {{
+        display: flex;
+        flex-wrap: wrap;
+        width: 100%;
+        max-width: 100%;
+      }}
+      #industryReportsView .flow-mode-group .flow-mode-btn {{
+        flex: 1 1 auto;
+        justify-content: center;
+        text-align: center;
+        font-size: 11.5px;
+        padding: 6px 5px;
+      }}
+      .ind-rep-card {{ padding: 11px 12px; }}
+      .ind-rep-title {{ font-size: 14px; }}
+      .ind-rep-bullets {{ font-size: 12.2px; padding-left: 15px; }}
+      .ind-actions-row {{ margin-left: 0; width: 100%; }}
       .flow-mini-tbl {{ font-size: 11px; }}
       .flow-mini-tbl th, .flow-mini-tbl td {{ padding: 4px 5px; }}
       .flow-card-head {{ flex-wrap: wrap; padding: 8px 10px; }}
@@ -6439,6 +6691,49 @@ def build_web_dashboard(here):
       </div>
     </div>
 
+    <div class="reports-view" id="industryReportsView">
+      <div class="controls-panel" style="margin-bottom:10px;">
+        <div class="filter-left">
+          <div class="date-nav-pill" style="display:inline-flex; align-items:center; gap:4px; background:#eff6ff; padding:3px 6px; border-radius:8px; border:1px solid #bfdbfe;">
+            <button class="pg-btn" id="btnPrevIndDate" onclick="stepIndDate(1)" title="이전 날짜 산업 리포트">◀</button>
+            <select id="indDateSelect" class="select-box" style="font-weight:800; color:#1e3a8a; border-color:#93c5fd;" onchange="onIndDateChange()"></select>
+            <button class="pg-btn" id="btnNextIndDate" onclick="stepIndDate(-1)" title="다음 날짜 산업 리포트">▶</button>
+          </div>
+          <input type="text" id="indSearchInput" class="search-input" style="width:215px;" placeholder="🔍 제목 / 산업 / 증권사 / 내용 검색..." oninput="renderIndustryReportsView()" />
+          <select id="indSectorSelect" class="select-box" onchange="renderIndustryReportsView()">
+            <option value="">전체 산업</option>
+          </select>
+          <select id="indSourceSelect" class="select-box" onchange="renderIndustryReportsView()">
+            <option value="">전체 출처 (한경+네이버)</option>
+            <option value="BOTH">⭐ 한경+네이버 동시등재</option>
+            <option value="HK">한경 컨센서스</option>
+            <option value="NV">네이버 금융</option>
+          </select>
+          <select id="indSortSelect" class="select-box" style="font-weight:700; color:#1e293b;" onchange="renderIndustryReportsView()">
+            <option value="importance" selected>정렬: 🔥 중요도순 (핵심 우선)</option>
+            <option value="pages">정렬: 📄 리포트 분량(페이지)순</option>
+            <option value="reads">정렬: 👀 네이버 조회수순</option>
+            <option value="sector">정렬: 🏭 산업별 묶어보기</option>
+          </select>
+          <span id="indCountLabel" style="font-weight:700; color:#475569;"></span>
+        </div>
+        <div class="group-right">
+          <div class="flow-mode-group" id="indGradeTabs">
+            <button class="flow-mode-btn active" id="btnIndGrAll" onclick="setIndGradeFilter('ALL')">전체</button>
+            <button class="flow-mode-btn" id="btnIndGrCore" onclick="setIndGradeFilter('CORE')">🔥 핵심만</button>
+            <button class="flow-mode-btn" id="btnIndGrNotable" onclick="setIndGradeFilter('TOP')">⭐ 핵심+주목</button>
+            <button class="flow-mode-btn" id="btnIndHideRoutine" onclick="toggleIndHideRoutine()" title="단순 Daily/Weekly/스냅샷 숨김">🧹 정기체크 숨김</button>
+          </div>
+          <a class="rep-btn" href="https://consensus.hankyung.com/analysis/list?skinType=industry" target="_blank">🌐 한경 산업분석</a>
+          <a class="rep-btn" href="https://stock.naver.com/research/industry" target="_blank">💚 네이버 산업분석</a>
+        </div>
+      </div>
+      <div class="reports-grid-wrap" id="indReportsWrap">
+        <div id="indTopBriefing"></div>
+        <div class="ind-rep-list" id="indReportsList"></div>
+      </div>
+    </div>
+
     <div class="home-view" id="homeView">
       <div class="controls-panel" style="margin-bottom:10px;">
         <div class="filter-left">
@@ -6643,6 +6938,12 @@ def build_web_dashboard(here):
     const SEMICON_DATA = {semicon_payload};
     const US_DATA = {us_payload};
     const KR_DATA = {kr_payload};
+    const INDUSTRY_REPORTS_DATA = {industry_reports_payload};
+    const IND_BY_DATE = (INDUSTRY_REPORTS_DATA && INDUSTRY_REPORTS_DATA.byDate) ? INDUSTRY_REPORTS_DATA.byDate : {{}};
+    const IND_DATES = Object.keys(IND_BY_DATE).sort().reverse();
+    let currentIndDate = IND_DATES[0] || (INDUSTRY_REPORTS_DATA && INDUSTRY_REPORTS_DATA.latestDate) || '';
+    let currentIndGrade = 'ALL'; // 'ALL' | 'CORE' | 'TOP'
+    let currentIndHideRoutine = false;
     const OP_HIST_STOCKS = (OP_HIST && OP_HIST.stocks) ? OP_HIST.stocks : {{}};
     const marketKeys = Object.keys(DB);
     let currentViewMode = 'SCREENER'; // 'SCREENER' | 'REPORTS'
@@ -6896,6 +7197,7 @@ def build_web_dashboard(here):
         repViewMode: currentReportViewMode,
         repDate: currentReportDate,
         repChange: document.getElementById('repChangeSelect') ? document.getElementById('repChangeSelect').value : '',
+        indDate: currentIndDate,
         semiRange: currentSemiconRange,
         semiOverlay: currentSemiconOverlay,
         usTab: currentUsTab,
@@ -6977,6 +7279,8 @@ def build_web_dashboard(here):
           selectKrMarketView(st.krTab || 'BRIEFING');
         }} else if (st.view === 'REPORTS') {{
           selectReportsView('', st.repChange || '', st.repViewMode || 'SHEET');
+        }} else if (st.view === 'IND_REPORTS') {{
+          selectIndustryReportsView(st.indDate || currentIndDate);
         }} else {{
           currentSheetIdx = typeof st.sheetIdx === 'number' ? st.sheetIdx : 0;
           selectMarket(st.market || currentMarket);
@@ -7187,6 +7491,8 @@ def build_web_dashboard(here):
 
       const kstHourNav = new Date(Date.now() + 9 * 3600 * 1000).getUTCHours();
       const isKrHomeTime = (kstHourNav >= 9);
+      const indNavList = IND_BY_DATE[currentIndDate] || (IND_DATES.length ? IND_BY_DATE[IND_DATES[0]] : []) || [];
+      const indCoreNavCnt = indNavList.filter(r => r.importanceGrade === 'CORE').length;
       nav.innerHTML = `
         <div class="nav-section">
           <div class="nav-section-title">미국 시장</div>
@@ -7242,6 +7548,10 @@ def build_web_dashboard(here):
             <span class="nav-item-left"><span>📉</span><span>목표가 하향</span></span>
             <span class="nav-badge down">${{repDown}}</span>
           </button>
+          <button class="nav-item ${{currentViewMode === 'IND_REPORTS' ? 'active' : ''}}" onclick="selectIndustryReportsView()">
+            <span class="nav-item-left"><span>🏭</span><span>산업 리포트</span></span>
+            <span class="nav-badge ${{indCoreNavCnt > 0 ? 'up' : ''}}">${{indNavList.length}}</span>
+          </button>
         </div>
         <div class="nav-divider"></div>
         <div class="nav-section">
@@ -7290,6 +7600,7 @@ def build_web_dashboard(here):
     function setScreenerVisibility(showScreener) {{
       if (typeof hideFloatingTips === 'function') hideFloatingTips();
       const showRep = (!showScreener && currentViewMode === 'REPORTS');
+      const showIndRep = (!showScreener && currentViewMode === 'IND_REPORTS');
       const showFlow = (!showScreener && currentViewMode === 'FLOW');
       const showHome = (!showScreener && currentViewMode === 'HOME');
       const showSemi = (!showScreener && currentViewMode === 'SEMICON');
@@ -7300,6 +7611,8 @@ def build_web_dashboard(here):
       document.getElementById('tableWrap').style.display = showScreener ? 'block' : 'none';
       document.getElementById('paginationBar').style.display = showScreener ? 'flex' : 'none';
       document.getElementById('reportsView').classList.toggle('active', showRep);
+      const irv = document.getElementById('industryReportsView');
+      if (irv) irv.classList.toggle('active', showIndRep);
       const fv = document.getElementById('flowView');
       if (fv) fv.classList.toggle('active', showFlow);
       const hv = document.getElementById('homeView');
@@ -10882,8 +11195,6 @@ def build_web_dashboard(here):
         <div class="home-sec-card">
           <div class="home-sec-head">
             <div class="home-sec-title">🧭 양 시장 주요 15종목 동등 비교 (KOSPI 15 + KOSDAQ 15 = 총 ${{kp.top15.length + kq.top15.length}}종목) · 섹터 자금 쏠림 해석</div>
-            <span style="font-size:11px; color:#64748b; font-weight:700;">
-              <span style="display:inline-block; width:9px; height:9px; border-radius:2px; background:#2563eb; margin-right:3px;"></span>KOSPI
               <span style="display:inline-block; width:9px; height:9px; border-radius:2px; background:#10b981; margin:0 3px 0 8px;"></span>KOSDAQ
             </span>
           </div>
@@ -11810,6 +12121,288 @@ def build_web_dashboard(here):
         <span class="meta-pill clickable" style="background:#ede9fe; color:#6d28d9; border-color:#c4b5fd;" onclick="selectReportsView('', '신규')">★ 신규 ${{newCnt}}건</span>
         <span class="meta-pill down clickable" onclick="selectReportsView('', '하향')">▼ 목표가 하향 ${{downCnt}}건</span>
       `;
+    }}
+
+    // ================= 산업 리포트 (한경 + 네이버 통합 · 중요도순) =================
+    function populateIndDateSelect() {{
+      const sel = document.getElementById('indDateSelect');
+      if (!sel) return;
+      if (!IND_DATES.length) {{
+        sel.innerHTML = '<option value="">수집된 산업 리포트 없음</option>';
+        return;
+      }}
+      sel.innerHTML = IND_DATES.map((dt, idx) => {{
+        const cnt = (IND_BY_DATE[dt] || []).length;
+        const suffix = idx === 0 ? ' · 최신' : '';
+        return `<option value="${{dt}}" ${{dt === currentIndDate ? 'selected' : ''}}>📅 ${{dt}} (${{cnt}}건)${{suffix}}</option>`;
+      }}).join('');
+      updateIndDateNavButtons();
+    }}
+
+    function updateIndDateNavButtons() {{
+      const idx = IND_DATES.indexOf(currentIndDate);
+      const bPrev = document.getElementById('btnPrevIndDate');
+      const bNext = document.getElementById('btnNextIndDate');
+      if (bPrev) bPrev.disabled = (idx < 0 || idx >= IND_DATES.length - 1);
+      if (bNext) bNext.disabled = (idx <= 0);
+    }}
+
+    function stepIndDate(delta) {{
+      const idx = IND_DATES.indexOf(currentIndDate);
+      if (idx < 0) return;
+      const nxt = idx + delta;
+      if (nxt < 0 || nxt >= IND_DATES.length) return;
+      currentIndDate = IND_DATES[nxt];
+      const sel = document.getElementById('indDateSelect');
+      if (sel) sel.value = currentIndDate;
+      updateIndDateNavButtons();
+      refreshIndSectorSelect();
+      renderSidebar();
+      renderIndustryReportsView();
+      pushNavHistory();
+    }}
+
+    function onIndDateChange() {{
+      const sel = document.getElementById('indDateSelect');
+      if (sel && sel.value) currentIndDate = sel.value;
+      updateIndDateNavButtons();
+      refreshIndSectorSelect();
+      renderSidebar();
+      renderIndustryReportsView();
+      pushNavHistory();
+    }}
+
+    function refreshIndSectorSelect() {{
+      const sel = document.getElementById('indSectorSelect');
+      if (!sel) return;
+      const prev = sel.value;
+      const list = IND_BY_DATE[currentIndDate] || [];
+      const counts = {{}};
+      list.forEach(r => {{
+        const s = r.sector || '기타 산업';
+        counts[s] = (counts[s] || 0) + 1;
+      }});
+      const secs = Object.keys(counts).sort((a, b) => counts[b] - counts[a]);
+      sel.innerHTML = `<option value="">전체 산업 (${{secs.length}})</option>` +
+        secs.map(s => `<option value="${{escapeHtml(s)}}">${{escapeHtml(s)}} (${{counts[s]}})</option>`).join('');
+      if (prev && counts[prev]) sel.value = prev;
+    }}
+
+    function setIndGradeFilter(g) {{
+      currentIndGrade = g || 'ALL';
+      ['btnIndGrAll', 'btnIndGrCore', 'btnIndGrNotable'].forEach(id => {{
+        const b = document.getElementById(id);
+        if (!b) return;
+        const on = (id === 'btnIndGrAll' && currentIndGrade === 'ALL')
+          || (id === 'btnIndGrCore' && currentIndGrade === 'CORE')
+          || (id === 'btnIndGrNotable' && currentIndGrade === 'TOP');
+        b.classList.toggle('active', on);
+      }});
+      renderIndustryReportsView();
+    }}
+
+    function toggleIndHideRoutine() {{
+      currentIndHideRoutine = !currentIndHideRoutine;
+      const b = document.getElementById('btnIndHideRoutine');
+      if (b) b.classList.toggle('active', currentIndHideRoutine);
+      renderIndustryReportsView();
+    }}
+
+    function filterIndBySector(sec) {{
+      const sel = document.getElementById('indSectorSelect');
+      if (!sel) return;
+      sel.value = (sel.value === sec) ? '' : (sec || '');
+      renderIndustryReportsView();
+    }}
+
+    function scrollToIndCard(domId) {{
+      const el = document.getElementById(domId);
+      if (!el) return;
+      el.scrollIntoView({{ behavior: 'smooth', block: 'center' }});
+      el.style.boxShadow = '0 0 0 3px rgba(37, 99, 235, 0.35)';
+      setTimeout(() => {{ el.style.boxShadow = ''; }}, 1400);
+    }}
+
+    function selectIndustryReportsView(dateStr = null) {{
+      closeMobileNav();
+      currentViewMode = 'IND_REPORTS';
+      if (dateStr && IND_BY_DATE[dateStr]) currentIndDate = dateStr;
+      else if (!currentIndDate && IND_DATES.length) currentIndDate = IND_DATES[0];
+      setScreenerVisibility(false);
+      populateIndDateSelect();
+      refreshIndSectorSelect();
+      renderSidebar();
+      renderIndustryReportsView();
+      pushNavHistory();
+    }}
+
+    function renderIndustryReportsView() {{
+      const allDay = IND_BY_DATE[currentIndDate] || [];
+      const coreCnt = allDay.filter(r => r.importanceGrade === 'CORE').length;
+      const notableCnt = allDay.filter(r => r.importanceGrade === 'NOTABLE').length;
+      const bothCnt = allDay.filter(r => r.bothSources || r.source === '한경+네이버').length;
+      const hkCnt = allDay.filter(r => String(r.source || '').includes('한경')).length;
+      const nvCnt = allDay.filter(r => String(r.source || '').includes('네이버')).length;
+      const updAt = (INDUSTRY_REPORTS_DATA && INDUSTRY_REPORTS_DATA.updatedAt) ? INDUSTRY_REPORTS_DATA.updatedAt : '-';
+
+      document.getElementById('pageTitle').textContent = '🏭 산업 리포트 (중요도순 정리)';
+      document.getElementById('pageSubtitle').textContent = `한경 컨센서스 · 네이버 금융 통합 수집 · 심층/전망·업황모멘텀·분량·집중도 기반 중요도 자동 정렬 · 매일 2회(09:15 · 16:03) 자동 업데이트`;
+      document.getElementById('metaBadges').innerHTML = `
+        <span class="meta-pill">📅 ${{currentIndDate || '-'}} 기준</span>
+        <span class="meta-pill">🕒 업데이트: ${{updAt}}</span>
+        <span class="meta-pill up clickable" onclick="setIndGradeFilter('CORE')">🔥 핵심 ${{coreCnt}}건</span>
+        <span class="meta-pill clickable" style="background:#dbeafe; color:#1d4ed8; border-color:#93c5fd;" onclick="setIndGradeFilter('TOP')">⭐ 주목 ${{notableCnt}}건</span>
+        <span class="meta-pill">🌐 한경 ${{hkCnt}} · 💚 네이버 ${{nvCnt}}${{bothCnt ? ` (동시 ${{bothCnt}})` : ''}}</span>
+      `;
+
+      const q = (document.getElementById('indSearchInput')?.value || '').trim().toLowerCase();
+      const secF = document.getElementById('indSectorSelect')?.value || '';
+      const srcF = document.getElementById('indSourceSelect')?.value || '';
+      const sortBy = document.getElementById('indSortSelect')?.value || 'importance';
+
+      let items = allDay.slice();
+      if (q) {{
+        // 검색어가 있으면 현재 날짜 우선, 없으면 전체 보관 기간 검색
+        const inDay = items.filter(r => `${{r.title || ''}} ${{r.sector || ''}} ${{r.broker || ''}} ${{r.analyst || ''}} ${{(r.summary || []).join(' ')}}`.toLowerCase().includes(q));
+        if (inDay.length > 0) {{
+          items = inDay;
+        }} else {{
+          const across = [];
+          IND_DATES.forEach(dt => {{
+            (IND_BY_DATE[dt] || []).forEach(r => {{
+              if (`${{r.title || ''}} ${{r.sector || ''}} ${{r.broker || ''}} ${{r.analyst || ''}} ${{(r.summary || []).join(' ')}}`.toLowerCase().includes(q)) {{
+                across.push(r);
+              }}
+            }});
+          }});
+          items = across;
+        }}
+      }}
+      if (secF) items = items.filter(r => (r.sector || '기타 산업') === secF);
+      if (srcF === 'BOTH') items = items.filter(r => r.bothSources || r.source === '한경+네이버');
+      else if (srcF === 'HK') items = items.filter(r => String(r.source || '').includes('한경'));
+      else if (srcF === 'NV') items = items.filter(r => String(r.source || '').includes('네이버'));
+      if (currentIndGrade === 'CORE') items = items.filter(r => r.importanceGrade === 'CORE');
+      else if (currentIndGrade === 'TOP') items = items.filter(r => r.importanceGrade === 'CORE' || r.importanceGrade === 'NOTABLE');
+      if (currentIndHideRoutine) items = items.filter(r => !r.isRoutine);
+
+      if (sortBy === 'pages') {{
+        items.sort((a, b) => (b.pageCount || 0) - (a.pageCount || 0) || (b.importanceScore || 0) - (a.importanceScore || 0));
+      }} else if (sortBy === 'reads') {{
+        items.sort((a, b) => (b.readCount || 0) - (a.readCount || 0) || (b.importanceScore || 0) - (a.importanceScore || 0));
+      }} else if (sortBy === 'sector') {{
+        items.sort((a, b) => String(a.sector || '').localeCompare(String(b.sector || ''), 'ko') || (b.importanceScore || 0) - (a.importanceScore || 0));
+      }} else {{
+        items.sort((a, b) => (b.importanceScore || 0) - (a.importanceScore || 0) || (b.pageCount || 0) - (a.pageCount || 0));
+      }}
+
+      const cntLbl = document.getElementById('indCountLabel');
+      if (cntLbl) cntLbl.textContent = `표시: ${{items.length}} / ${{allDay.length}}건`;
+
+      // 상단 핵심 산업 브리핑 TOP 요약 박스
+      const topBox = document.getElementById('indTopBriefing');
+      if (topBox) {{
+        if (!allDay.length) {{
+          topBox.innerHTML = '';
+        }} else {{
+          const secMap = {{}};
+          allDay.forEach(r => {{
+            if (r.isRoutine) return;
+            const s = r.sector || '기타 산업';
+            secMap[s] = (secMap[s] || 0) + 1;
+          }});
+          const topSecs = Object.entries(secMap).sort((a, b) => b[1] - a[1]).slice(0, 6);
+          const secChips = topSecs.map(([s, c]) => `<button type="button" class="ind-focus-chip" onclick="filterIndBySector('${{escapeHtml(s)}}')">${{escapeHtml(s)}} · ${{c}}건${{secF === s ? ' ✓' : ''}}</button>`).join('');
+          const top3 = allDay.slice(0, 3);
+          const top3Html = top3.map((r, i) => {{
+            const firstLine = ((r.summary && r.summary[0]) || r.title || '').slice(0, 72);
+            return `<div class="ind-top3-item" onclick="scrollToIndCard('ind-card-idx-${{i}}')">
+              <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:4px; font-size:11px; color:#bfdbfe; font-weight:800;">
+                <span>🏆 핵심 TOP ${{i + 1}} · ${{escapeHtml(r.sector || '산업')}}</span>
+                <span style="color:#fde68a;">${{r.importanceScore || 0}}점${{r.pageCount ? ` · ${{r.pageCount}}p` : ''}}</span>
+              </div>
+              <div style="font-size:12.8px; font-weight:900; color:#fff; line-height:1.35; margin-bottom:3px; word-break:keep-all;">${{escapeHtml(r.title || '-')}}</div>
+              <div style="font-size:11px; color:#cbd5e1; line-height:1.35;">${{escapeHtml(r.broker || '')}} · ${{escapeHtml(firstLine)}}${{firstLine.length >= 72 ? '...' : ''}}</div>
+            </div>`;
+          }}).join('');
+          topBox.innerHTML = `<div class="ind-top-card">
+            <div class="ind-top-head">
+              <div class="ind-top-title">🏆 ${{currentIndDate}} 핵심 산업 리포트 브리핑 (중요도 우선 배치)</div>
+              <span style="font-size:11.5px; color:#bfdbfe; font-weight:700;">매일 2회(09:15 · 16:03) 한경+네이버 자동 수집·요약</span>
+            </div>
+            ${{secChips ? `<div class="ind-focus-strip"><span style="font-size:11.5px; color:#cbd5e1; font-weight:800; align-self:center; margin-right:2px;">오늘 집중 산업:</span>${{secChips}}</div>` : ''}}
+            <div class="ind-top3-list">${{top3Html}}</div>
+          </div>`;
+        }}
+      }}
+
+      const listBox = document.getElementById('indReportsList');
+      if (!listBox) return;
+      if (!items.length) {{
+        listBox.innerHTML = `<div class="usm-card" style="text-align:center; padding:36px 16px; color:#64748b; font-size:13.5px;">조건에 맞는 산업 리포트가 없습니다. 필터를 초기화하거나 다른 날짜를 선택해 주세요.</div>`;
+        return;
+      }}
+
+      listBox.innerHTML = items.map((r, idx) => {{
+        const gr = r.importanceGrade || 'NORMAL';
+        const cardCls = gr === 'CORE' ? 'grade-core' : (gr === 'NOTABLE' ? 'grade-notable' : (r.isRoutine ? 'grade-routine' : ''));
+        const grBadge = gr === 'CORE'
+          ? `<span class="ind-grade-badge core">🔥 핵심 ${{r.importanceScore || 0}}점</span>`
+          : (gr === 'NOTABLE'
+            ? `<span class="ind-grade-badge notable">⭐ 주목 ${{r.importanceScore || 0}}점</span>`
+            : `<span class="ind-grade-badge normal">${{r.isRoutine ? '정기체크' : '일반'}} ${{r.importanceScore || 0}}점</span>`);
+        const src = String(r.source || '한경');
+        const srcCls = (r.bothSources || src === '한경+네이버') ? 'both' : (src.includes('네이버') ? 'nv' : 'hk');
+        const srcTxt = (r.bothSources || src === '한경+네이버') ? '★ 한경+네이버' : (src.includes('네이버') ? '💚 네이버' : '🌐 한경');
+        const pageBadge = (r.pageCount && r.pageCount > 0)
+          ? `<span style="background:#f1f5f9; color:#334155; font-weight:800; font-size:11px; padding:2px 7px; border-radius:6px;">📄 ${{r.pageCount}}p</span>`
+          : '';
+        const reasonsHtml = (r.importanceReasons || []).map(rs => `<span class="ind-reason-pill">${{escapeHtml(rs)}}</span>`).join('');
+        const bullets = (r.summary && r.summary.length) ? r.summary : [r.title || '요약 없음'];
+        const bulletsHtml = bullets.map(b => `<li>${{escapeHtml(b)}}</li>`).join('');
+        const stocksHtml = (r.mentionedStocks || []).map(s =>
+          `<a class="ind-stock-chip" href="https://stock.naver.com/domestic/stock/${{s.code}}/price" target="_blank" data-live-code="${{s.code}}" data-live-name="${{escapeHtml(s.name)}}">${{escapeHtml(s.name)}} ↗</a>`
+        ).join('');
+        const pdfBtn = r.pdf_url
+          ? `<a class="rep-btn" href="${{r.pdf_url}}" target="_blank" style="background:#fef2f2; color:#b91c1c; border-color:#fecaca;">📄 PDF 원문</a>`
+          : '';
+        const nvBtn = r.naver_url
+          ? `<a class="rep-btn" href="${{r.naver_url}}" target="_blank" style="background:#f0fdf4; color:#166534; border-color:#bbf7d0;">💚 네이버 원문</a>`
+          : '';
+        const readTxt = (r.readCount && r.readCount > 0) ? `<span>👀 조회 ${{Number(r.readCount).toLocaleString('ko-KR')}}</span>` : '';
+        const analystTxt = r.analyst ? `<span>✍️ ${{escapeHtml(r.analyst)}}</span>` : '';
+        const origIdx = allDay.indexOf(r);
+        const domId = origIdx >= 0 ? `ind-card-idx-${{origIdx}}` : `ind-card-f-${{idx}}`;
+
+        return `<article class="ind-rep-card ${{cardCls}}" id="${{domId}}">
+          <div class="ind-rep-meta">
+            <span class="ind-rank-num">#${{idx + 1}}</span>
+            ${{grBadge}}
+            <span class="ind-sector-pill" onclick="filterIndBySector('${{escapeHtml(r.sector || '기타 산업')}}')">🏭 ${{escapeHtml(r.sector || '기타 산업')}}</span>
+            ${{pageBadge}}
+            <span class="ind-src-pill ${{srcCls}}">${{srcTxt}}</span>
+            ${{reasonsHtml}}
+          </div>
+          <div class="ind-rep-title">${{escapeHtml(r.title || '-')}}</div>
+          <div class="ind-rep-sub">
+            <span>🏢 ${{escapeHtml(r.broker || '-')}}</span>
+            ${{analystTxt}}
+            <span>📅 ${{escapeHtml(r.date || currentIndDate)}}</span>
+            ${{readTxt}}
+          </div>
+          <ul class="ind-rep-bullets">${{bulletsHtml}}</ul>
+          <div class="ind-rep-foot">
+            <div class="ind-stocks-row">
+              ${{stocksHtml ? `<span style="font-size:11px; color:#64748b; font-weight:700;">언급 종목:</span>${{stocksHtml}}` : '<span style="font-size:11px; color:#94a3b8;">산업 전반 분석 리포트</span>'}}
+            </div>
+            <div class="ind-actions-row">
+              ${{pdfBtn}}
+              ${{nvBtn}}
+            </div>
+          </div>
+        </article>`;
+      }}).join('');
+      bindTooltips();
     }}
 
     function selectReportsView(focusCode = '', filterChange = null, viewMode = null) {{
@@ -13448,9 +14041,11 @@ def auto_push_to_github(here, commit_msg=None):
             "kosis_semicon.py",
             "us_market.py",
             "kr_market.py",
+            "industry_reports.py",
             "telegram_notify.py",
             "index.html",
             "hankyung_reports.json",
+            "industry_reports.json",
             "op_estimate_history.json",
             "op_baseline.json",
             "investor_flow.json",
