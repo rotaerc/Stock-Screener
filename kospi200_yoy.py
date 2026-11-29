@@ -6168,6 +6168,7 @@ def build_web_dashboard(here):
     }}
     @media (max-width: 600px) {{
       .semi-kpi-grid {{ grid-template-columns: 1fr; }}
+      .topbar-center {{ display: none; }}
     }}
     @media (max-width: 1180px) {{
       .flow-cols-grid {{ grid-template-columns: 1fr; }}
@@ -6175,8 +6176,11 @@ def build_web_dashboard(here):
     @media (max-width: 768px) {{
       body {{ height: auto; overflow: auto; }}
       .app-shell {{ overflow: visible; }}
-      .top-disclaimer, .top-date-chip {{ display: none; }}
-      .global-search {{ width: 150px; }}
+      .top-disclaimer, .top-date-chip, .top-visitor-chip {{ display: none; }}
+      .topbar {{ padding: 0 8px; gap: 6px; }}
+      .brand-logo span {{ display: none; }}
+      .global-search {{ width: 120px; font-size: 12px; padding: 4px 8px; }}
+      .gh-upd-btn, .wl-top-btn {{ padding: 0 8px; font-size: 11.5px; height: 28px; }}
       .sidebar {{
         position: fixed;
         top: 48px;
@@ -7059,10 +7063,7 @@ def build_web_dashboard(here):
       const wlCnt = WATCHLIST.length;
       const updBtn = `<button class="gh-upd-btn" id="ghUpdateTopBtn" onclick="openGhUpdateModal()" title="폰/PC에서 GitHub Actions 즉시 업데이트 실행">🔄 업데이트</button>`;
       const wlBtn = `<button class="wl-top-btn ${{wlCnt > 0 ? 'has-items' : ''}}" id="wlTopBtn" onclick="openWatchlistModal()" title="종목 옆 ☆을 눌러 모아둔 뒤 영웅문4 [0130] 관심종목 가져오기 파일로 다운로드">⭐ 영웅문 (<span id="wlTopCnt">${{wlCnt}}</span>)</button>`;
-      box.innerHTML = updBtn + wlBtn + marketKeys.map(m => {{
-        const d = DB[m];
-        return `<a class="dl-btn" href="${{d.downloadFile}}" download="${{d.filename}}">📥 ${{m}} 엑셀</a>`;
-      }}).join('');
+      box.innerHTML = updBtn + wlBtn;
     }}
 
     function renderSidebar() {{
@@ -11660,4 +11661,1463 @@ def build_web_dashboard(here):
           const upN = items.filter(x => x.r.target_change === '상향').length;
           const newN = items.filter(x => x.r.target_change === '신규').length;
           const dnN = items.filter(x => x.r.target_change === '하향').length;
-       
+          const flowBuyCodes = new Set(items.filter(x => x.wkFlow && x.wkFlow.total > 0).map(x => x.r.stock_code));
+          const flowSellCodes = new Set(items.filter(x => x.wkFlow && x.wkFlow.total < 0).map(x => x.r.stock_code));
+          const dateTag = isGlobalSearch
+            ? `전체 검색 결과`
+            : (currentReportDate === 'ALL' ? `최근 ${{REPORT_DATES.length}}일 전체` : `${{currentReportDate || REPORTS_DATA.date || '-'}} 발간`);
+          const fmtEokInt = (v) => `${{v > 0 ? '+' : ''}}${{Math.round(v).toLocaleString('ko-KR')}}억`;
+          const sheetRows = items.map(({{ r, meta, cnt3m, wkFlow }}, idx) => {{
+            const {{ info, tpNum, hasTp, gap }} = meta;
+            const chg = r.target_change || '유지';
+            const tpPct = meta.tpChgPct;
+            const prevTp = (r.prev_target_price && !isNaN(Number(r.prev_target_price))) ? Math.round(Number(r.prev_target_price)) : null;
+            const curTp = hasTp ? Math.round(tpNum) : null;
+            let tpHtml = '<span style="color:#94a3b8;">미제시</span>';
+            if (chg === '상향') {{
+              const pctStr = tpPct !== null ? ` (+${{Math.abs(tpPct).toFixed(1)}}%)` : '';
+              if (prevTp && curTp) {{
+                tpHtml = `<span class="rep-tp-old">${{prevTp.toLocaleString('ko-KR')}}</span><span class="rep-tp-up">→ ${{curTp.toLocaleString('ko-KR')}}원${{pctStr}}</span>`;
+              }} else if (curTp) {{
+                tpHtml = `<span class="rep-tp-up">▲ ${{curTp.toLocaleString('ko-KR')}}원${{pctStr || ' (상향)'}}</span>`;
+              }} else {{
+                tpHtml = `<span class="rep-tp-up">▲ 목표가 상향</span>`;
+              }}
+            }} else if (chg === '하향') {{
+              const pctStr = tpPct !== null ? ` (-${{Math.abs(tpPct).toFixed(1)}}%)` : '';
+              if (prevTp && curTp) {{
+                tpHtml = `<span class="rep-tp-old">${{prevTp.toLocaleString('ko-KR')}}</span><span class="rep-tp-down">→ ${{curTp.toLocaleString('ko-KR')}}원${{pctStr}}</span>`;
+              }} else if (curTp) {{
+                tpHtml = `<span class="rep-tp-down">▼ ${{curTp.toLocaleString('ko-KR')}}원${{pctStr || ' (하향)'}}</span>`;
+              }} else {{
+                tpHtml = `<span class="rep-tp-down">▼ 목표가 하향</span>`;
+              }}
+            }} else if (chg === '신규') {{
+              tpHtml = curTp ? `<span class="rep-tp-new">★ ${{curTp.toLocaleString('ko-KR')}}원 (신규)</span>` : `<span class="rep-tp-new">★ 신규편입</span>`;
+            }} else if (curTp) {{
+              tpHtml = `<span style="font-weight:700; color:#334155;">${{curTp.toLocaleString('ko-KR')}}원</span> <span style="font-size:10.5px; color:#94a3b8;">(${{escapeHtml(chg)}})</span>`;
+            }}
+            const gapHtml = (gap !== null && !isNaN(gap))
+              ? `<span class="${{gap >= 0 ? 'pct-up' : 'pct-down'}}" style="font-weight:800;">${{gap >= 0 ? '+' : ''}}${{gap.toFixed(1)}}%</span>`
+              : '<span style="color:#cbd5e1;">-</span>';
+            let flowHtml = '<span style="color:#cbd5e1;" title="주간 외국인·연기금·사모펀드 순매수/순매도 상위 25권 외">-</span>';
+            if (wkFlow) {{
+              const isBuy = wkFlow.total >= 0;
+              const sumCls = isBuy ? 'buy' : 'sell';
+              const mcapTxt = (wkFlow.mcapPct !== null && !isNaN(wkFlow.mcapPct))
+                ? `<span class="rep-flow-mcap">(${{wkFlow.mcapPct >= 0 ? '+' : ''}}${{wkFlow.mcapPct.toFixed(2)}}%)</span>`
+                : '';
+              const pTags = [];
+              const tipParts = [];
+              [
+                {{ key: 'foreign', tag: '외', full: '외국인' }},
+                {{ key: 'pension', tag: '연', full: '연기금' }},
+                {{ key: 'private', tag: '사', full: '사모펀드' }},
+              ].forEach(def => {{
+                if (wkFlow.has[def.key]) {{
+                  const v = wkFlow.parts[def.key];
+                  const cls = v >= 0 ? 'buy' : 'sell';
+                  const vInt = Math.round(v);
+                  pTags.push(`<span class="rep-flow-p ${{cls}}">${{def.tag}}${{vInt > 0 ? '+' : ''}}${{vInt.toLocaleString('ko-KR')}}</span>`);
+                  tipParts.push(`${{def.full}} ${{fmtEokInt(v)}}`);
+                }}
+              }});
+              const tipMcap = (wkFlow.mcapPct !== null && !isNaN(wkFlow.mcapPct))
+                ? ` · 시총대비 ${{wkFlow.mcapPct >= 0 ? '+' : ''}}${{wkFlow.mcapPct.toFixed(2)}}%`
+                : '';
+              const tipTxt = `[주간 3주체 합산 · ${{wkFlowCtx.weekLabel}}] 합계 ${{fmtEokInt(wkFlow.total)}} (${{tipParts.join(' / ')}})${{tipMcap}}`;
+              flowHtml = `<div class="rep-flow-cell" title="${{escapeHtml(tipTxt)}}">
+                <div class="rep-flow-sum ${{sumCls}}">${{fmtEokInt(wkFlow.total)}}${{mcapTxt}}</div>
+                <div class="rep-flow-parts">${{pTags.join('')}}</div>
+              </div>`;
+            }}
+            const c3Cls = cnt3m >= 10 ? 'hi' : (cnt3m >= 5 ? 'mid' : 'low');
+            const c3Txt = cnt3m > 0 ? `${{cnt3m >= 10 ? '🔥 ' : ''}}${{cnt3m}}회` : '-';
+            const cardDomId = `rep-card-item-${{idx}}`;
+            const miniTags = [];
+            if (info && info.passed) miniTags.push('<span style="color:#15803d; font-weight:800; font-size:10.5px;">★</span>');
+            if (info && info.hasEstUp) miniTags.push('<span style="color:#dc2626; font-weight:800; font-size:10px;">▲</span>');
+            if (r.after18) miniTags.push('<span style="background:#ede9fe; color:#6d28d9; font-size:9.5px; font-weight:700; padding:0 4px; border-radius:3px; margin-left:3px;">18시↑</span>');
+            const srcTag = r.source === '네이버'
+              ? '<span style="background:#dcfce7; color:#15803d; font-size:9.5px; font-weight:800; padding:0 4px; border-radius:3px; margin-left:4px;">N</span>'
+              : '<span style="background:#fef3c7; color:#92400e; font-size:9.5px; font-weight:800; padding:0 4px; border-radius:3px; margin-left:4px;">한</span>';
+            const pdfMini = r.pdf_url ? ` <a href="${{r.pdf_url}}" target="_blank" style="font-size:10.5px; color:#b91c1c; font-weight:700; text-decoration:none; margin-left:4px;" title="원문 PDF 열기">[PDF]</a>` : '';
+            return `<tr class="${{chg === '상향' ? 'row-up' : ''}}">
+              <td class="ctr" style="color:#94a3b8; font-weight:700; width:34px;">${{idx + 1}}</td>
+              <td style="white-space:nowrap;">
+                <a class="rep-sheet-link" data-live-code="${{r.stock_code}}" href="https://finance.naver.com/item/main.naver?code=${{r.stock_code}}" target="_blank" style="text-decoration:none;">${{escapeHtml(r.stock_name || '-')}}</a>
+                ${{miniTags.join('')}}
+                <span style="font-size:10.5px; color:#94a3b8; margin-left:2px;">${{escapeHtml(r.stock_code || '')}}</span>
+              </td>
+              <td>
+                <span class="rep-sheet-link" style="font-weight:600;" onclick="scrollToReportCard('${{cardDomId}}')" title="클릭하면 리포트 상세 요약으로 이동">${{escapeHtml(r.title || '-')}}</span>${{pdfMini}}
+              </td>
+              <td style="white-space:nowrap; color:#334155; font-weight:600;">${{escapeHtml(r.broker || '-')}}${{srcTag}}</td>
+              <td class="num">${{tpHtml}}</td>
+              <td class="num">${{gapHtml}}</td>
+              <td class="num">${{flowHtml}}</td>
+              <td class="ctr"><span class="rep-3m-badge ${{c3Cls}}" style="cursor:help;" data-tip="${{escapeHtml(buildReport3mTooltip(r.stock_code, r.stock_name, cnt3m))}}">${{c3Txt}}</span></td>
+            </tr>`;
+          }}).join('');
+          const repUpdTxt = (REPORTS_DATA && REPORTS_DATA.updatedAt) ? ` · 🕒 ${{REPORTS_DATA.updatedAt}} 업데이트` : '';
+          const wkRangeBadge = wkFlowCtx.weekRange
+            ? `<span style="color:#0f766e;" title="주간 외국인·연기금·사모펀드 합산 수급 기준 기간: ${{escapeHtml(wkFlowCtx.weekLabel)}}">🏦 주간3주체(${{wkFlowCtx.weekRange}}) 순매수 ${{flowBuyCodes.size}} · 순매도 ${{flowSellCodes.size}}종목</span>`
+            : '';
+          const wkColHead = wkFlowCtx.weekRange
+            ? `주간 3주체 수급 <span style="font-size:10px; color:#64748b; font-weight:600;">(${{wkFlowCtx.weekRange}})</span>`
+            : '주간 3주체 수급';
+          sheetBox.innerHTML = `
+            <div class="rep-sheet-card">
+              <div class="rep-sheet-head">
+                <div class="rep-sheet-title">📋 오늘의 리포트 한눈에 보기 (장표 · ${{dateTag}} · 총 ${{items.length}}건${{repUpdTxt}})</div>
+                <div style="display:flex; gap:8px; flex-wrap:wrap; font-size:11.5px; font-weight:700; color:#475569;">
+                  <span style="color:#dc2626;">▲ 목표가 상향 ${{upN}}건</span>
+                  <span style="color:#6d28d9;">★ 신규 ${{newN}}건</span>
+                  <span style="color:#2563eb;">▼ 하향 ${{dnN}}건</span>
+                  ${{wkRangeBadge}}
+                  <span style="color:#64748b;">· 제목 클릭 시 상세 카드로 이동</span>
+                </div>
+              </div>
+              <div class="rep-sheet-wrap">
+                <table class="rep-sheet-tbl">
+                  <thead>
+                    <tr>
+                      <th class="ctr">#</th>
+                      <th>종목명</th>
+                      <th>리포트 제목</th>
+                      <th>증권사</th>
+                      <th class="num">목표가 변동 (이전 → 변경)</th>
+                      <th class="num">괴리율</th>
+                      <th class="num" title="키움 REST API 주간 외국인·연기금·사모펀드 합산 순매수/순매도(억) 및 주체별 내역">${{wkColHead}}</th>
+                      <th class="ctr">최근 3개월 발간</th>
+                    </tr>
+                  </thead>
+                  <tbody>${{sheetRows}}</tbody>
+                </table>
+              </div>
+            </div>
+          `;
+        }}
+      }}
+
+      if (currentReportViewMode === 'SHEET') {{
+        grid.style.display = 'none';
+        grid.innerHTML = '';
+        bindTooltips();
+        return;
+      }}
+      grid.style.display = 'grid';
+
+      grid.innerHTML = items.map(({{ r, meta, cnt3m }}, idx) => {{
+        const {{ info, tpNum, hasTp, curPrice, gap }} = meta;
+        let upsideHtml = '';
+        if (gap !== null && !isNaN(gap)) {{
+          const gapCls = gap >= 0 ? 'pos' : 'neg';
+          const priceTxt = curPrice ? `현재가 ${{Math.round(curPrice).toLocaleString('ko-KR')}}원 · ` : '';
+          upsideHtml = `<div style="font-size:11.5px; color:#475569;">${{priceTxt}}괴리율 <span class="${{gapCls}}" style="font-size:12.5px;">${{gap >= 0 ? '+' : ''}}${{gap.toFixed(1)}}%</span></div>`;
+        }} else if (curPrice) {{
+          upsideHtml = `<div style="font-size:11px; color:#64748b;">현재가 ${{Math.round(curPrice).toLocaleString('ko-KR')}}원</div>`;
+        }}
+
+        const scrBadges = [];
+        if (isGlobalSearch || currentReportDate === 'ALL') {{
+          scrBadges.push(`<span class="rep-pill" style="background:#eff6ff; color:#1d4ed8; border:1px solid #bfdbfe;">📅 ${{escapeHtml(r.date || '')}}</span>`);
+        }}
+        if (info) {{
+          scrBadges.push(`<span class="rep-pill" style="background:#f1f5f9; color:#334155;">${{info.market}}</span>`);
+          if (info.hasEstUp) scrBadges.push(`<span class="rep-pill scr-up">▲예상이익상향</span>`);
+          if (info.passed) scrBadges.push(`<span class="rep-pill scr-pass">★통과</span>`);
+          if (info.seqGrowth) scrBadges.push(`<span class="rep-pill scr-seq">◆연속성장</span>`);
+        }}
+
+        const chg = r.target_change || '유지';
+        const tpPct = meta.tpChgPct;
+        let chgText = chg === '상향' ? '▲ 목표가상향' : (chg === '하향' ? '▼ 목표가하향' : (chg === '신규' ? '★ 신규' : chg));
+        if (chg === '상향' && tpPct !== null) {{
+          chgText = `▲ 목표가 +${{Math.abs(tpPct).toFixed(1)}}%`;
+        }} else if (chg === '하향' && tpPct !== null) {{
+          chgText = `▼ 목표가 -${{Math.abs(tpPct).toFixed(1)}}%`;
+        }}
+        const prevTpTip = (r.prev_target_price && hasTp)
+          ? `data-tip="직전 목표가 ${{Math.round(r.prev_target_price).toLocaleString('ko-KR')}}원 → ${{Math.round(tpNum).toLocaleString('ko-KR')}}원${{tpPct !== null ? ' (' + (tpPct >= 0 ? '+' : '') + tpPct.toFixed(1) + '%)' : ''}}"`
+          : '';
+        const hlCls = (highlightReportCode && highlightReportCode === r.stock_code) ? 'highlight' : '';
+        const summaryLis = (r.summary || []).map(s => `<li>${{escapeHtml(s)}}</li>`).join('');
+        const naverUrl = `https://finance.naver.com/item/main.naver?code=${{r.stock_code}}`;
+        const fnUrl = `https://wcomp.fnguide.com/CompanyInfo/Snapshot?c_id=AA&menu_type=01&cmp_cd=${{r.stock_code}}`;
+
+        return `<div class="rep-card ${{hlCls}}" id="rep-card-item-${{idx}}" data-stock-code="${{r.stock_code}}">
+          <div class="rep-card-head">
+            <div class="rep-stock-title">
+              <a class="rep-stock-name" data-live-code="${{r.stock_code}}" href="${{naverUrl}}" target="_blank" style="text-decoration:none; color:inherit;" onmouseover="this.style.color='#2563eb';this.style.textDecoration='underline'" onmouseout="this.style.color='inherit';this.style.textDecoration='none'">${{escapeHtml(r.stock_name || '기업명')}}</a>
+              <span class="rep-code">(${{escapeHtml(r.stock_code || '-')}})</span>
+              <span class="rep-pill chg-${{chg}}" ${{prevTpTip}}>${{chgText}}</span>
+              ${{cnt3m > 0 ? `<span class="rep-3m-badge ${{cnt3m >= 10 ? 'hi' : (cnt3m >= 5 ? 'mid' : 'low')}}" style="cursor:help;" data-tip="${{escapeHtml(buildReport3mTooltip(r.stock_code, r.stock_name, cnt3m))}}">📚 3개월 ${{cnt3m}}회</span>` : ''}}
+              ${{scrBadges.join('')}}
+            </div>
+            <div class="rep-target-box">
+              <div class="rep-target-price">${{(r.prev_target_price && hasTp && (chg === '상향' || chg === '하향')) ? `<span class="rep-tp-old">${{Math.round(Number(r.prev_target_price)).toLocaleString('ko-KR')}}</span>→ ` : ''}}${{hasTp ? '목표가 ' + Math.round(tpNum).toLocaleString('ko-KR') + '원' : '목표가 미제시'}} <span style="font-size:11.5px; color:#475569;">(${{escapeHtml(r.opinion || '-')}})</span></div>
+              ${{upsideHtml}}
+            </div>
+          </div>
+          <div class="rep-headline">${{escapeHtml(r.title || '')}}</div>
+          <div class="rep-meta-row">
+            <span>🏢 <strong>${{escapeHtml(r.broker || '-')}}</strong></span>
+            ${{r.analyst ? `<span>✍️ ${{escapeHtml(r.analyst)}}</span>` : ''}}
+            <span>📅 ${{escapeHtml(r.date || '-')}}</span>
+            ${{r.after18 ? `<span style="padding:1px 6px; border-radius:4px; font-weight:700; font-size:10.5px; background:#ede9fe; color:#6d28d9;" title="원문 작성일: ${{escapeHtml(r.orig_date || '')}} (18시 이후 등록 → 다음 영업일 편입)">🌙 전일 18시↑</span>` : ''}}
+            <span style="margin-left:auto; padding:1px 6px; border-radius:4px; font-weight:800; font-size:10.5px; ${{r.source === '네이버' ? 'background:#dcfce7; color:#15803d;' : 'background:#fef3c7; color:#92400e;'}}">${{r.source === '네이버' ? '네이버' : '한경'}}</span>
+          </div>
+          <ul class="rep-summary-list">${{summaryLis}}</ul>
+          <div class="rep-card-foot">
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              ${{r.pdf_url ? `<a class="rep-btn pdf" href="${{r.pdf_url}}" target="_blank">📄 원문 PDF 보기</a>` : ''}}
+              ${{r.naver_url ? `<a class="rep-btn" href="${{r.naver_url}}" target="_blank">💚 네이버 원문</a>` : ''}}
+              <a class="rep-btn" href="${{naverUrl}}" target="_blank">네이버 금융</a>
+              <a class="rep-btn" href="${{fnUrl}}" target="_blank">에프앤가이드</a>
+            </div>
+            ${{info ? `<button class="rep-btn scr" onclick="jumpToStockInScreener('${{r.stock_code}}', '${{info.market}}')">📊 ${{info.market}} 표에서 보기</button>` : ''}}
+          </div>
+        </div>`;
+      }}).join('');
+      bindTooltips();
+    }}
+
+    function selectMarket(mkt) {{
+      currentViewMode = 'SCREENER';
+      currentMarket = mkt;
+      sortColIdx = -1;
+      currentPage = 1;
+      setScreenerVisibility(true);
+      const d = DB[currentMarket];
+      const activeCmpDate = d.activeCompareDate || d.baselineDate || '';
+      const cmpTag = currentCompareMode === 'PREV'
+        ? `어제(${{activeCmpDate}})`
+        : `${{activeCmpDate || '11/18'}} 기준`;
+
+      document.getElementById('pageTitle').textContent = `${{currentMarket}} 상위 200`;
+      document.getElementById('pageSubtitle').textContent = '영업이익 성장 · 수익성 · 예상이익 변동 스크리너';
+      renderTopDateChip();
+      updateCompareModeUI();
+
+      const basePill = activeCmpDate ? `<span class="meta-pill" style="background:#f1f5f9; color:#334155;">📌 비교기준: ${{cmpTag}}</span>` : '';
+      document.getElementById('metaBadges').innerHTML = `
+        <span class="meta-pill">🕒 업데이트: ${{d.updatedAt}}</span>
+        ${{basePill}}
+        <span class="meta-pill up clickable" onclick="selectSheetByName('7_예상이익상향')" title="${{cmpTag}} 대비 예상이익 상향 기업 탭으로 바로 이동">▲ 예상이익 상향 ${{d.upCount}}셀</span>
+        <span class="meta-pill down clickable" onclick="selectSheetByName('8_예상이익하향')" title="${{cmpTag}} 대비 예상이익 하향 기업 탭으로 바로 이동">▼ 예상이익 하향 ${{d.downCount}}셀</span>
+      `;
+
+      if (currentSheetIdx >= d.sheets.length) currentSheetIdx = 0;
+      renderSidebar();
+      renderSheetTabs();
+      populateSectorFilter();
+      renderTable();
+      pushNavHistory();
+    }}
+
+    function updateCompareModeUI() {{
+      const d = DB[currentMarket] || DB[marketKeys[0]];
+      const bBase = document.getElementById('btnCmpBase');
+      const bPrev = document.getElementById('btnCmpPrev');
+      const baseDt = (d && d.baseCompare && d.baseCompare.date) ? d.baseCompare.date : '2026-11-18';
+      const prevDt = (d && d.prevCompare && d.prevCompare.date) ? d.prevCompare.date : '';
+      if (bBase) {{
+        bBase.classList.toggle('active', currentCompareMode === 'BASE');
+        bBase.textContent = `📌 ${{baseDt.slice(5).replace('-', '/')}} 기준`;
+      }}
+      if (bPrev) {{
+        bPrev.classList.toggle('active', currentCompareMode === 'PREV');
+        bPrev.textContent = prevDt ? `🕒 어제(${{prevDt.slice(5).replace('-', '/')}}) 기준` : `🕒 어제 기준`;
+        bPrev.disabled = !prevDt;
+      }}
+      const leg = document.getElementById('cellLegendLabel');
+      if (leg) {{
+        const curLbl = currentCompareMode === 'PREV'
+          ? (prevDt ? `어제 ${{(prevDt.slice(5).replace('-', '/'))}} 기준` : '어제 기준')
+          : `${{baseDt.slice(5).replace('-', '/')}} 기준`;
+        leg.textContent = `셀 변동(${{curLbl}}):`;
+      }}
+      const ts = document.getElementById('toneSelect');
+      if (ts) {{
+        const shortLbl = currentCompareMode === 'PREV'
+          ? (prevDt ? `어제 ${{prevDt.slice(5).replace('-', '/')}} 기준` : '어제 기준')
+          : `${{baseDt.slice(5).replace('-', '/')}} 기준`;
+        const optMap = {{
+          up: `▲ 예상이익 상향 전체 (${{shortLbl}})`,
+          up5: `▲ 예상이익 +5% 이상 상향 (${{shortLbl}})`,
+          up10: `▲▲ 예상이익 +10% 이상 대폭 상향 (${{shortLbl}})`,
+          down: `▼ 예상이익 하향 전체 (${{shortLbl}})`,
+          down5: `▼ 예상이익 -5% 이하 하향 (${{shortLbl}})`,
+          down10: `▼▼ 예상이익 -10% 이하 대폭 하향 (${{shortLbl}})`,
+        }};
+        Array.from(ts.options).forEach(op => {{
+          if (optMap[op.value]) op.textContent = optMap[op.value];
+        }});
+      }}
+    }}
+
+    function applyScreenerCompareAll(mode) {{
+      marketKeys.forEach(mkt => {{
+        const d = DB[mkt];
+        if (!d) return;
+        const cmpObj = (mode === 'PREV' && d.prevCompare && d.prevCompare.estimates && Object.keys(d.prevCompare.estimates).length > 0)
+          ? d.prevCompare
+          : d.baseCompare;
+        if (!cmpObj || !cmpObj.estimates) return;
+        const estMap = cmpObj.estimates;
+        const cmpDate = cmpObj.date || '';
+        const modeTag = (mode === 'PREV') ? `${{cmpDate}} 어제 기준` : `${{cmpDate}} 기준`;
+        d.activeCompareDate = cmpDate;
+
+        const cols = d.columns.map(c => c.name);
+        const codeIdx = cols.indexOf('종목코드');
+        const estIdxs = cols.map((c, i) => ((c.startsWith('OP_') || c.startsWith('연간OP_')) && c.endsWith('(E)')) ? i : -1).filter(i => i >= 0);
+
+        let allUpCells = 0, allDownCells = 0;
+        const allSheet = d.sheets.find(s => s.name === '1_전체') || d.sheets[0];
+
+        d.sheets.forEach(s => {{
+          if (s.name === '7_예상이익상향' || s.name === '8_예상이익하향') return;
+          let sUp = 0, sDown = 0;
+          s.rows.forEach(r => {{
+            const cd = codeIdx >= 0 ? String(r.v[codeIdx] || '').trim() : '';
+            const oldCols = cd ? estMap[cd] : null;
+            const newTones = {{}};
+            const newNotes = {{}};
+            // 비-예상이익 셀에 기존 메모가 있다면 보존
+            if (r.n) {{
+              Object.keys(r.n).forEach(k => {{
+                if (!estIdxs.includes(Number(k))) newNotes[k] = r.n[k];
+              }});
+            }}
+            estIdxs.forEach(ci => {{
+              const colName = cols[ci];
+              const oldV = oldCols ? oldCols[colName] : undefined;
+              const rawNew = r.v[ci];
+              const newV = (rawNew !== null && rawNew !== undefined && rawNew !== '' && !isNaN(Number(rawNew))) ? Number(rawNew) : null;
+              if (oldV === undefined || oldV === null || newV === null) return;
+              const oldR = Math.round(Number(oldV) * 100) / 100;
+              const newR = Math.round(newV * 100) / 100;
+              if (newR !== oldR) {{
+                const diff = newR - oldR;
+                const pct = oldR !== 0 ? (diff / Math.abs(oldR) * 100.0) : null;
+                const absP = pct !== null ? Math.abs(pct) : 0;
+                const tier = absP >= 10.0 ? 3 : (absP >= 5.0 ? 2 : 1);
+                const dir = newR > oldR ? 'up' : 'down';
+                newTones[String(ci)] = `${{dir}}${{tier}}`;
+                const pctStr = pct !== null ? ` (${{pct >= 0 ? '+' : ''}}${{pct.toFixed(2)}}%)` : '';
+                const head = dir === 'up' ? '[예상이익 상향 ▲]' : '[예상이익 하향 ▼]';
+                newNotes[String(ci)] = `${{head}}\\n  (비교: ${{modeTag}})\\n• 기준(${{cmpDate}}): ${{oldR.toLocaleString('ko-KR', {{ minimumFractionDigits: 2, maximumFractionDigits: 2 }})}}\\n• 현재: ${{newR.toLocaleString('ko-KR', {{ minimumFractionDigits: 2, maximumFractionDigits: 2 }})}}\\n• 증감: ${{diff >= 0 ? '+' : ''}}${{diff.toLocaleString('ko-KR', {{ minimumFractionDigits: 2, maximumFractionDigits: 2 }})}}${{pctStr}}`;
+                if (dir === 'up') sUp += 1;
+                else sDown += 1;
+              }}
+            }});
+            r.t = Object.keys(newTones).length ? newTones : null;
+            r.n = Object.keys(newNotes).length ? newNotes : null;
+            if (s === allSheet && cd && STOCK_LOOKUP[cd]) {{
+              STOCK_LOOKUP[cd].hasEstUp = r.t ? Object.values(r.t).some(v => String(v).startsWith('up')) : false;
+            }}
+          }});
+          if (s === allSheet) {{
+            allUpCells = sUp;
+            allDownCells = sDown;
+          }}
+        }});
+
+        d.upCount = allUpCells;
+        d.downCount = allDownCells;
+
+        if (allSheet) {{
+          const upRows = allSheet.rows.filter(r => r.t && Object.values(r.t).some(v => String(v).startsWith('up')));
+          upRows.sort((a, b) => Object.values(b.t || {{}}).filter(v => String(v).startsWith('up')).length - Object.values(a.t || {{}}).filter(v => String(v).startsWith('up')).length);
+          const downRows = allSheet.rows.filter(r => r.t && Object.values(r.t).some(v => String(v).startsWith('down')));
+          downRows.sort((a, b) => Object.values(b.t || {{}}).filter(v => String(v).startsWith('down')).length - Object.values(a.t || {{}}).filter(v => String(v).startsWith('down')).length);
+
+          const s7 = d.sheets.find(s => s.name === '7_예상이익상향');
+          if (s7) {{ s7.rows = upRows; s7.count = upRows.length; }}
+          const s8 = d.sheets.find(s => s.name === '8_예상이익하향');
+          if (s8) {{ s8.rows = downRows; s8.count = downRows.length; }}
+        }}
+      }});
+      updateCompareModeUI();
+    }}
+
+    function setScreenerCompareMode(mode) {{
+      const next = (mode === 'PREV') ? 'PREV' : 'BASE';
+      currentCompareMode = next;
+      applyScreenerCompareAll(currentCompareMode);
+      if (currentViewMode === 'SCREENER') {{
+        const d = DB[currentMarket];
+        const activeCmpDate = d.activeCompareDate || d.baselineDate || '';
+        const cmpTag = currentCompareMode === 'PREV' ? `어제(${{activeCmpDate}})` : `${{activeCmpDate || '11/18'}} 기준`;
+        const basePill = activeCmpDate ? `<span class="meta-pill" style="background:#f1f5f9; color:#334155;">📌 비교기준: ${{cmpTag}}</span>` : '';
+        document.getElementById('metaBadges').innerHTML = `
+          <span class="meta-pill">🕒 업데이트: ${{d.updatedAt}}</span>
+          ${{basePill}}
+          <span class="meta-pill up clickable" onclick="selectSheetByName('7_예상이익상향')" title="${{cmpTag}} 대비 예상이익 상향 기업 탭으로 바로 이동">▲ 예상이익 상향 ${{d.upCount}}셀</span>
+          <span class="meta-pill down clickable" onclick="selectSheetByName('8_예상이익하향')" title="${{cmpTag}} 대비 예상이익 하향 기업 탭으로 바로 이동">▼ 예상이익 하향 ${{d.downCount}}셀</span>
+        `;
+        renderSidebar();
+        renderSheetTabs();
+        currentPage = 1;
+        renderTable();
+      }}
+      pushNavHistory();
+    }}
+
+    function selectSheetByName(targetName) {{
+      const d = DB[currentMarket];
+      const idx = d.sheets.findIndex(s => s.name === targetName);
+      if (idx >= 0) selectSheet(idx);
+    }}
+
+    function renderSheetTabs() {{
+      const d = DB[currentMarket];
+      const box = document.getElementById('sheetTabs');
+      box.innerHTML = d.sheets.map((s, idx) => {{
+        const active = idx === currentSheetIdx ? 'active' : '';
+        const extraCls = s.name === '7_예상이익상향' ? 'tab-up' : (s.name === '8_예상이익하향' ? 'tab-down' : '');
+        const label = SHEET_LABELS[s.name] || s.name;
+        return `<button class="sheet-btn ${{extraCls}} ${{active}}" onclick="selectSheet(${{idx}})">
+          <span>${{label}}</span>
+          <span class="sheet-count">${{s.count}}</span>
+        </button>`;
+      }}).join('');
+    }}
+
+    function selectSheet(idx) {{
+      currentSheetIdx = idx;
+      sortColIdx = -1;
+      currentPage = 1;
+      renderSidebar();
+      renderSheetTabs();
+      populateSectorFilter();
+      renderTable();
+      pushNavHistory();
+    }}
+
+    function populateSectorFilter() {{
+      const d = DB[currentMarket];
+      const sheet = d.sheets[currentSheetIdx];
+      const cols = d.columns.map(c => c.name);
+      const s1Idx = cols.indexOf('섹터1');
+      const s2Idx = cols.indexOf('섹터2');
+      const sectors = new Set();
+
+      sheet.rows.forEach(r => {{
+        if (s1Idx >= 0 && r.v[s1Idx]) sectors.add('섹터1:' + r.v[s1Idx]);
+        if (s2Idx >= 0 && r.v[s2Idx]) sectors.add('섹터2:' + r.v[s2Idx]);
+      }});
+
+      const sel = document.getElementById('sectorSelect');
+      const prev = sel.value;
+      const sorted = Array.from(sectors).sort();
+      sel.innerHTML = `<option value="">전체 섹터 (${{sorted.length}})</option>` +
+        sorted.map(s => `<option value="${{s}}">${{s.replace(':', ' · ')}}</option>`).join('');
+      if (sorted.includes(prev)) sel.value = prev;
+    }}
+
+    function toggleGroup(g) {{
+      openGroups[g] = !openGroups[g];
+      updateGroupButtons();
+      renderTable();
+    }}
+
+    function toggleAllGroups() {{
+      const anyClosed = !openGroups.A || !openGroups.B || !openGroups.E || !openGroups.C || !openGroups.D;
+      openGroups.A = anyClosed;
+      openGroups.B = anyClosed;
+      openGroups.E = anyClosed;
+      openGroups.C = anyClosed;
+      openGroups.D = anyClosed;
+      updateGroupButtons();
+      renderTable();
+    }}
+
+    function updateGroupButtons() {{
+      const labels = {{ A: '분기OP 상세', B: '분기YoY 상세', E: '가속폭 상세', C: '분기이익률 상세', D: '연간 상세' }};
+      ['A', 'B', 'E', 'C', 'D'].forEach(g => {{
+        const btn = document.getElementById('btnGrp' + g);
+        const isOpen = openGroups[g];
+        btn.classList.toggle('open', isOpen);
+        btn.textContent = (isOpen ? '➖ ' : '➕ ') + labels[g];
+      }});
+      const allOpen = openGroups.A && openGroups.B && openGroups.E && openGroups.C && openGroups.D;
+      const btnAll = document.getElementById('btnGrpAll');
+      btnAll.classList.toggle('open', allOpen);
+      btnAll.textContent = allOpen ? '📁 상세 전체 접기' : '📂 상세 전체 펼치기';
+    }}
+
+    function toggleFreeze() {{
+      freezeOn = !freezeOn;
+      const wrap = document.getElementById('tableWrap');
+      const btn = document.getElementById('btnFreeze');
+      wrap.classList.toggle('freeze-on', freezeOn);
+      btn.classList.toggle('open', freezeOn);
+      btn.textContent = freezeOn ? '📌 좌측 틀고정 ON' : '📌 좌측 틀고정 OFF';
+    }}
+
+    function onHeaderClick(colIdx) {{
+      if (sortColIdx === colIdx) {{
+        sortAsc = !sortAsc;
+      }} else {{
+        sortColIdx = colIdx;
+        sortAsc = false;
+      }}
+      currentPage = 1;
+      renderTable();
+    }}
+
+    const SHORT_HEADERS = {{
+      "종목코드": "코드",
+      "종목명": "종목명",
+      "섹터1": "섹터1",
+      "섹터2": "섹터2",
+      "현재가": "현재가",
+      "오늘등락율(%)": "등락\\n(%)",
+      "52주최고가": "52주\\n최고가",
+      "52주최고가대비하락률(%)": "고점대비\\n하락(%)",
+      "52주최고가대비30%이상하락": "30%↓",
+      "통과": "통과",
+      "E3반등": "E3\\n반등",
+      "통과+E3반등": "통과+\\nE3",
+      "연속이익성장(연간+분기)": "연속\\n성장",
+      "연속성장구간": "성장\\n구간",
+      "성장조건": "성장\\n조건",
+      "E3반등사유": "E3\\n사유",
+      "분기OP_연속성장": "분기OP\\n연속",
+      "OP성장률_최종대비E0(%)": "OP성장\\n(%)",
+      "가속폭_E1-기준(%p)": "가속폭\\nE1-E0",
+      "가속폭_E2-기준(%p)": "가속폭\\nE2-E0",
+      "가속폭_E3-E2(%p)": "가속폭\\nE3-E2",
+      "분기마진_기준<E1<E2": "분기\\n마진↑",
+      "연간OP_성장률(%)": "연간OP\\n성장(%)",
+      "연간OP_차년>당해": "연간OP\\n증가",
+      "연간마진_개선폭(%p)": "연간마진\\n(%p)",
+      "연간마진_차년>당해": "연간\\n마진↑"
+    }};
+
+    function getShortHeader(name) {{
+      if (SHORT_HEADERS[name]) return SHORT_HEADERS[name];
+      let s = name
+        .replace(/^OP_20/, 'OP\\n')
+        .replace(/^YoY_20/, 'YoY\\n')
+        .replace(/^분기영업이익률_20/, '분기마진\\n')
+        .replace(/^연간OP_20/, '연간OP\\n')
+        .replace(/^연간영업이익률_20/, '연간마진\\n')
+        .replace(/\\(기준,%\\)/g, '(기준)')
+        .replace(/\\(E,%\\)/g, '(E)');
+      return s;
+    }}
+
+    function formatCell(colName, val, rowVals, colIdx) {{
+      if (val === null || val === undefined || val === '') return '<span class="badge-false">-</span>';
+      if (typeof val === 'boolean') {{
+        return val ? '<span class="badge-true">✔</span>' : '<span class="badge-false">-</span>';
+      }}
+      if (colName === '종목명') {{
+        const code = rowVals[0] || '';
+        const naverUrl = `https://finance.naver.com/item/main.naver?code=${{code}}`;
+        const fnUrl = `https://wcomp.fnguide.com/CompanyInfo/Snapshot?c_id=AA&menu_type=01&cmp_cd=${{code}}`;
+        const reps = REPORTS_BY_CODE[code] || [];
+        let repBtn = '';
+        if (reps.length > 0) {{
+          const r0 = reps[0];
+          const repTip = `[오늘의 기업 리포트 · ${{r0.broker}}]\\n${{r0.title}}\\n• 목표가: ${{r0.target_price}}원 (${{r0.target_change || r0.opinion}})\\n(클릭 시 리포트 요약 보기)`;
+          repBtn = `<span class="rep-badge-link" onclick="selectReportsView('${{code}}')" data-tip="${{escapeHtml(repTip)}}">📄</span>`;
+        }}
+        const oh = OP_HIST_STOCKS[code];
+        const titleAttr = (oh && oh.m) ? '' : `title="${{escapeHtml(String(val))}}"`;
+        return `<strong ${{titleAttr}}>${{escapeHtml(String(val))}}</strong>
+          <a class="ext-link" href="${{naverUrl}}" target="_blank" title="네이버 금융 열기">N</a>
+          <a class="ext-link" href="${{fnUrl}}" target="_blank" title="에프앤가이드 열기">Fn</a>${{repBtn}}`;
+      }}
+      if (colName === '섹터1' || colName === '섹터2') {{
+        const s = escapeHtml(String(val));
+        return `<span title="${{s}}">${{s}}</span>`;
+      }}
+      if (colName === '연속성장구간') {{
+        const s = String(val);
+        if (s.includes('E3미집계')) return `<span title="${{escapeHtml(s)}}">E0~E2</span>`;
+        return escapeHtml(s);
+      }}
+      if (typeof val === 'number') {{
+        if (colName === '현재가' || colName === '52주최고가') {{
+          return Math.round(val).toLocaleString('ko-KR');
+        }}
+        if (colName === '오늘등락율(%)') {{
+          const cls = val > 0 ? 'pos' : (val < 0 ? 'neg' : '');
+          const sign = val > 0 ? '+' : '';
+          return `<span class="${{cls}}">${{sign}}${{val.toFixed(2)}}%</span>`;
+        }}
+        return val.toLocaleString('ko-KR', {{ minimumFractionDigits: 0, maximumFractionDigits: 2 }});
+      }}
+      return escapeHtml(String(val));
+    }}
+
+    function escapeHtml(s) {{
+      return s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }}
+
+    function getAutoRevealColSet(sheet) {{
+      const s = new Set();
+      if (sheet && (sheet.name === '7_예상이익상향' || sheet.name === '8_예상이익하향')) {{
+        const wantPrefix = sheet.name === '7_예상이익상향' ? 'up' : 'down';
+        sheet.rows.forEach(r => {{
+          if (!r.t) return;
+          Object.entries(r.t).forEach(([colIdxStr, toneVal]) => {{
+            if (String(toneVal).startsWith(wantPrefix)) s.add(parseInt(colIdxStr, 10));
+          }});
+        }});
+      }}
+      return s;
+    }}
+
+    function renderTable() {{
+      const d = DB[currentMarket];
+      const cols = d.columns;
+      const sheet = d.sheets[currentSheetIdx];
+      const autoRevealCols = getAutoRevealColSet(sheet);
+      const thead = document.getElementById('tableHead');
+
+      let trHtml = '<tr>';
+      cols.forEach((c, idx) => {{
+        if (c.group && !openGroups[c.group] && !autoRevealCols.has(idx)) return;
+        const classes = [];
+        if (idx <= 3) classes.push(`sticky-col-${{idx}}`);
+        if (c.borderL) classes.push('b-left');
+        if (c.borderR) classes.push('b-right');
+        const sortIcon = (sortColIdx === idx) ? (sortAsc ? ' ▲' : ' ▼') : '';
+        const shortLabel = getShortHeader(c.name);
+        const fullTip = c.comment
+          ? `[${{c.name}}]\\n${{c.comment}}`
+          : (shortLabel.replace(/\\n/g, '') !== c.name ? `[${{c.name}}]` : '');
+        if (fullTip) classes.push('has-tip');
+        const commentAttr = fullTip ? `data-tip="${{escapeHtml(fullTip)}}"` : '';
+        trHtml += `<th class="${{classes.join(' ')}}" onclick="onHeaderClick(${{idx}})" ${{commentAttr}}>${{escapeHtml(shortLabel)}}${{sortIcon}}</th>`;
+      }});
+      trHtml += '</tr>';
+      thead.innerHTML = trHtml;
+
+      renderTableBody();
+      bindTooltips();
+    }}
+
+    function renderTableBody() {{
+      const d = DB[currentMarket];
+      const cols = d.columns;
+      const sheet = d.sheets[currentSheetIdx];
+      const tbody = document.getElementById('tableBody');
+
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const secFilter = document.getElementById('sectorSelect').value;
+      const toneFilter = document.getElementById('toneSelect').value;
+
+      const s1Idx = cols.findIndex(c => c.name === '섹터1');
+      const s2Idx = cols.findIndex(c => c.name === '섹터2');
+
+      let filtered = sheet.rows.filter(r => {{
+        if (q) {{
+          const code = String(r.v[0] || '').toLowerCase();
+          const name = String(r.v[1] || '').toLowerCase();
+          const s1 = s1Idx >= 0 ? String(r.v[s1Idx] || '').toLowerCase() : '';
+          const s2 = s2Idx >= 0 ? String(r.v[s2Idx] || '').toLowerCase() : '';
+          if (!code.includes(q) && !name.includes(q) && !s1.includes(q) && !s2.includes(q)) return false;
+        }}
+        if (secFilter) {{
+          const [secType, secVal] = secFilter.split(':');
+          if (secType === '섹터1' && String(r.v[s1Idx] || '') !== secVal) return false;
+          if (secType === '섹터2' && String(r.v[s2Idx] || '') !== secVal) return false;
+        }}
+        if (toneFilter) {{
+          if (toneFilter.startsWith('qopd')) {{
+            const cd = String(r.v[0] || '');
+            const oh = OP_HIST_STOCKS[cd];
+            const minLv = parseInt(toneFilter.replace('qopd', ''), 10) || 1;
+            if (!oh || oh.lv > -minLv) return false;
+          }} else if (toneFilter.startsWith('qop')) {{
+            const cd = String(r.v[0] || '');
+            const oh = OP_HIST_STOCKS[cd];
+            const minLv = parseInt(toneFilter.replace('qop', ''), 10) || 1;
+            if (!oh || oh.lv < minLv) return false;
+          }} else {{
+            if (!r.t) return false;
+            const tones = Object.values(r.t);
+            if (toneFilter === 'up' && !tones.some(t => t.startsWith('up'))) return false;
+            if (toneFilter === 'up5' && !tones.some(t => t === 'up2' || t === 'up3')) return false;
+            if (toneFilter === 'up10' && !tones.some(t => t === 'up3')) return false;
+            if (toneFilter === 'down' && !tones.some(t => t.startsWith('down'))) return false;
+            if (toneFilter === 'down5' && !tones.some(t => t === 'down2' || t === 'down3')) return false;
+            if (toneFilter === 'down10' && !tones.some(t => t === 'down3')) return false;
+          }}
+        }}
+        return true;
+      }});
+
+      if (sortColIdx >= 0) {{
+        filtered = filtered.slice().sort((a, b) => {{
+          const va = a.v[sortColIdx];
+          const vb = b.v[sortColIdx];
+          if (va === null || va === undefined) return 1;
+          if (vb === null || vb === undefined) return -1;
+          if (typeof va === 'number' && typeof vb === 'number') {{
+            return sortAsc ? (va - vb) : (vb - va);
+          }}
+          return sortAsc
+            ? String(va).localeCompare(String(vb), 'ko')
+            : String(vb).localeCompare(String(va), 'ko');
+        }});
+      }}
+
+      document.getElementById('rowCountLabel').textContent = `표시 종목: ${{filtered.length}} / ${{sheet.count}}개`;
+      lastScreenerFilteredStocks = filtered.map(r => ({{ code: String(r.v[0] || '').trim().padStart(6, '0'), name: String(r.v[1] || '').trim() }})).filter(x => /^\\d{{6}}$/.test(x.code));
+
+      let pageRows = filtered;
+      const pageNavGroup = document.getElementById('pageNavGroup');
+      const scrollTopGroup = document.getElementById('scrollTopGroup');
+      if (pageSize > 0) {{
+        totalPages = Math.max(1, Math.ceil(filtered.length / pageSize));
+        if (currentPage > totalPages) currentPage = totalPages;
+        const startIdx = (currentPage - 1) * pageSize;
+        const endIdx = Math.min(filtered.length, startIdx + pageSize);
+        pageRows = filtered.slice(startIdx, endIdx);
+        document.getElementById('pageRangeInfo').textContent =
+          filtered.length > 0 ? `총 ${{filtered.length}}개 중 ${{startIdx + 1}} ~ ${{endIdx}}번 표시` : '표시할 종목 없음';
+        pageNavGroup.style.display = 'flex';
+        scrollTopGroup.style.display = 'none';
+      }} else {{
+        totalPages = 1;
+        currentPage = 1;
+        document.getElementById('pageRangeInfo').textContent =
+          `총 ${{filtered.length}}개 종목 · 세로 스크롤바/마우스 휠로 전체 확인`;
+        pageNavGroup.style.display = 'none';
+        scrollTopGroup.style.display = 'flex';
+      }}
+
+      document.getElementById('pageNumInfo').textContent = `${{currentPage}} / ${{totalPages}} 페이지`;
+      document.getElementById('btnFirstPage').disabled = (currentPage <= 1);
+      document.getElementById('btnPrevPage').disabled = (currentPage <= 1);
+      document.getElementById('btnNextPage').disabled = (currentPage >= totalPages);
+      document.getElementById('btnLastPage').disabled = (currentPage >= totalPages);
+
+      const autoRevealCols = getAutoRevealColSet(sheet);
+      const rowsHtml = pageRows.map(r => {{
+        let cells = '<tr>';
+        cols.forEach((c, idx) => {{
+          if (c.group && !openGroups[c.group] && !autoRevealCols.has(idx)) return;
+          const val = r.v[idx];
+          const classes = [];
+          if (idx <= 3) classes.push(`sticky-col-${{idx}}`);
+          if (c.borderL) classes.push('b-left');
+          if (c.borderR) classes.push('b-right');
+
+          if (typeof val === 'number') classes.push('num');
+          else if (typeof val === 'boolean' || idx === 0) classes.push('center');
+
+          const tone = r.t ? r.t[String(idx)] : null;
+          if (tone) classes.push(`tone-${{tone}}`);
+
+          let note = r.n ? r.n[String(idx)] : null;
+          if (c.name === '종목명') {{
+            const cd = String(r.v[0] || '').trim().padStart(6, '0');
+            const oh = OP_HIST_STOCKS[cd];
+            if (oh) {{
+              if (oh.lv >= 1) classes.push(`name-up${{oh.lv}}`);
+              else if (oh.lv <= -1) classes.push(`name-down${{Math.abs(oh.lv)}}`);
+              if (oh.m) note = oh.m;
+            }}
+          }}
+          const tipAttr = note ? `data-tip="${{escapeHtml(note)}}"` : '';
+          const arrow = tone ? (tone.startsWith('up') ? ' ▲' : ' ▼') : '';
+          let wlStarHtml = '';
+          if (c.name === '종목명') {{
+            const cd6 = String(r.v[0] || '').trim().padStart(6, '0');
+            const nmTxt = String(val || '').trim();
+            if (/^\\d{{6}}$/.test(cd6)) {{
+              const isOn = isInWatchlist(cd6);
+              wlStarHtml = `<button type="button" class="wl-star-btn ${{isOn ? 'on' : ''}}" data-wl-code="${{cd6}}" data-wl-name="${{escapeHtml(nmTxt)}}" onclick="event.stopPropagation(); toggleWatchlistStock('${{cd6}}', '${{escapeHtml(nmTxt).replace(/'/g, '')}}')" title="영웅문 관심종목 담기/해제">${{isOn ? '★' : '☆'}}</button>`;
+            }}
+          }}
+
+          cells += `<td class="${{classes.join(' ')}}" ${{tipAttr}}>${{wlStarHtml}}${{formatCell(c.name, val, r.v, idx)}}${{arrow}}</td>`;
+        }});
+        cells += '</tr>';
+        return cells;
+      }}).join('');
+
+      tbody.innerHTML = rowsHtml || `<tr><td colspan="30" style="text-align:center; padding:30px; color:#64748b;">조건에 맞는 종목이 없습니다.</td></tr>`;
+      bindTooltips();
+    }}
+
+    const LIVE_QUOTE_CACHE = {{}};
+    let liveQuoteTimer = null;
+    let activeLiveCode = '';
+    let liveJsonpSeq = 0;
+
+    function fetchNaverLiveQuote(code) {{
+      const cd = String(code || '').trim().padStart(6, '0');
+      const cached = LIVE_QUOTE_CACHE[cd];
+      if (cached && (Date.now() - cached.ts) < 20000) {{
+        return Promise.resolve(cached.data);
+      }}
+      return new Promise((resolve) => {{
+        const cbName = '__nvLiveCb_' + (++liveJsonpSeq);
+        let done = false;
+        const scr = document.createElement('script');
+        const finish = (val) => {{
+          if (done) return;
+          done = true;
+          try {{ delete window[cbName]; }} catch (e) {{ window[cbName] = undefined; }}
+          if (scr.parentNode) scr.parentNode.removeChild(scr);
+          if (val) LIVE_QUOTE_CACHE[cd] = {{ ts: Date.now(), data: val }};
+          resolve(val);
+        }};
+        window[cbName] = (res) => {{
+          try {{
+            const d = res && res.result && res.result.areas && res.result.areas[0] && res.result.areas[0].datas && res.result.areas[0].datas[0];
+            if (d && d.nv !== undefined) {{
+              const rf = String(d.rf || '3');
+              const isDown = (rf === '4' || rf === '5');
+              const isUp = (rf === '1' || rf === '2');
+              const sign = isDown ? -1 : (isUp ? 1 : 0);
+              finish({{
+                cd,
+                nm: d.nm || '',
+                nv: Number(d.nv) || 0,
+                cv: sign * Math.abs(Number(d.cv) || 0),
+                cr: sign * Math.abs(Number(d.cr) || 0),
+                ov: Number(d.ov) || 0,
+                hv: Number(d.hv) || 0,
+                lv: Number(d.lv) || 0,
+                ms: d.ms || '',
+                rf,
+              }});
+              return;
+            }}
+          }} catch (e) {{}}
+          finish(null);
+        }};
+        scr.onerror = () => finish(null);
+        scr.src = `https://polling.finance.naver.com/api/realtime?query=SERVICE_ITEM:${{cd}}&_callback=${{cbName}}`;
+        document.head.appendChild(scr);
+        setTimeout(() => finish(null), 4500);
+      }});
+    }}
+
+    function positionLiveQuote(e) {{
+      const box = document.getElementById('liveQuoteBox');
+      if (!box) return;
+      let x = e.clientX + 16;
+      let y = e.clientY + 14;
+      if (x + 260 > window.innerWidth) x = Math.max(10, e.clientX - 264);
+      if (y + 220 > window.innerHeight) y = Math.max(10, e.clientY - 224);
+      box.style.left = x + 'px';
+      box.style.top = y + 'px';
+    }}
+
+    function renderLiveQuoteBox(cd, fallbackName, q) {{
+      const box = document.getElementById('liveQuoteBox');
+      if (!box || activeLiveCode !== cd) return;
+      if (!q) {{
+        const info = STOCK_LOOKUP[cd];
+        if (info && info.price) {{
+          const rt = Number(info.rate);
+          const cls = !isNaN(rt) ? (rt > 0 ? 'lq-up' : (rt < 0 ? 'lq-down' : 'lq-flat')) : 'lq-flat';
+          const rtStr = !isNaN(rt) ? `${{rt > 0 ? '+' : ''}}${{rt.toFixed(2)}}%` : '';
+          box.innerHTML = `
+            <div class="lq-head"><span class="lq-name">${{escapeHtml(fallbackName || cd)}} (${{cd}})</span><span class="lq-stat closed">저장시세</span></div>
+            <div class="lq-price-row"><span class="lq-price ${{cls}}">${{Math.round(info.price).toLocaleString('ko-KR')}}원</span><span class="lq-chg ${{cls}}">${{rtStr}}</span></div>
+            <img class="lq-chart" src="https://ssl.pstatic.net/imgfinance/chart/item/area/day/${{cd}}.png" alt="일봉차트" />
+            <div class="lq-foot">클릭 시 네이버 금융 열기</div>
+          `;
+        }} else {{
+          box.innerHTML = `<div class="lq-head"><span class="lq-name">${{escapeHtml(fallbackName || cd)}} (${{cd}})</span></div><div style="font-size:11.5px; color:#64748b;">실시간 시세를 불러오지 못했습니다.</div><div class="lq-foot">클릭 시 네이버 금융 열기</div>`;
+        }}
+        return;
+      }}
+      const cls = q.cr > 0 ? 'lq-up' : (q.cr < 0 ? 'lq-down' : 'lq-flat');
+      const arrow = q.rf === '1' ? '▲▲' : (q.rf === '2' ? '▲' : (q.rf === '4' ? '▼▼' : (q.rf === '5' ? '▼' : '-')));
+      const cvStr = `${{arrow}} ${{Math.abs(q.cv).toLocaleString('ko-KR')}}`;
+      const crStr = `(${{q.cr > 0 ? '+' : ''}}${{q.cr.toFixed(2)}}%)`;
+      const isOpen = (q.ms === 'OPEN');
+      const stBadge = `<span class="lq-stat ${{isOpen ? '' : 'closed'}}">${{isOpen ? '● 장중 실시간' : '장마감'}}</span>`;
+      const chartTs = Math.floor(Date.now() / 60000);
+      box.innerHTML = `
+        <div class="lq-head"><span class="lq-name">${{escapeHtml(q.nm || fallbackName || cd)}} <span style="font-size:10.5px; color:#94a3b8; font-weight:600;">${{cd}}</span></span>${{stBadge}}</div>
+        <div class="lq-price-row">
+          <span class="lq-price ${{cls}}">${{q.nv.toLocaleString('ko-KR')}}원</span>
+          <span class="lq-chg ${{cls}}">${{cvStr}} ${{crStr}}</span>
+        </div>
+        <div class="lq-ohl">
+          <span>시 ${{q.ov ? q.ov.toLocaleString('ko-KR') : '-'}}</span>
+          <span style="color:#dc2626;">고 ${{q.hv ? q.hv.toLocaleString('ko-KR') : '-'}}</span>
+          <span style="color:#2563eb;">저 ${{q.lv ? q.lv.toLocaleString('ko-KR') : '-'}}</span>
+        </div>
+        <img class="lq-chart" src="https://ssl.pstatic.net/imgfinance/chart/item/area/day/${{cd}}.png?t=${{chartTs}}" alt="실시간 차트" />
+        <div class="lq-foot">네이버 금융 실시간 · 클릭 시 새 탭 열기</div>
+      `;
+    }}
+
+    function bindLiveQuotes() {{
+      const box = document.getElementById('liveQuoteBox');
+      if (!box) return;
+      document.querySelectorAll('[data-live-code]').forEach(el => {{
+        if (el._lqBound) return;
+        el._lqBound = true;
+        el.addEventListener('mouseenter', (e) => {{
+          const cd = String(el.getAttribute('data-live-code') || '').trim();
+          if (!cd) return;
+          activeLiveCode = cd;
+          const nm = (el.getAttribute('data-live-name') || '').trim() || (el.textContent || '').trim().split(' ')[0];
+          clearTimeout(liveQuoteTimer);
+          const cached = LIVE_QUOTE_CACHE[cd.padStart(6, '0')];
+          if (cached && (Date.now() - cached.ts) < 20000) {{
+            box.style.display = 'block';
+            positionLiveQuote(e);
+            renderLiveQuoteBox(cd.padStart(6, '0'), nm, cached.data);
+          }} else {{
+            liveQuoteTimer = setTimeout(() => {{
+              if (activeLiveCode !== cd) return;
+              box.innerHTML = `<div class="lq-head"><span class="lq-name">${{escapeHtml(nm || cd)}} (${{cd}})</span><span class="lq-stat closed">조회중...</span></div><div style="font-size:11.5px; color:#64748b; padding:6px 0;">네이버 금융 실시간 시세 불러오는 중...</div>`;
+              box.style.display = 'block';
+              positionLiveQuote(e);
+              fetchNaverLiveQuote(cd).then(q => renderLiveQuoteBox(cd.padStart(6, '0'), nm, q));
+            }}, 110);
+          }}
+        }});
+        el.addEventListener('mousemove', (e) => {{
+          if (box.style.display === 'block') positionLiveQuote(e);
+        }});
+        el.addEventListener('mouseleave', () => {{
+          clearTimeout(liveQuoteTimer);
+          activeLiveCode = '';
+          box.style.display = 'none';
+        }});
+      }});
+    }}
+
+    function bindTooltips() {{
+      const tipBox = document.getElementById('tooltipBox');
+      document.querySelectorAll('[data-tip]').forEach(el => {{
+        el.onmouseenter = (e) => {{
+          const txt = el.getAttribute('data-tip');
+          if (!txt) return;
+          tipBox.textContent = txt;
+          tipBox.style.display = 'block';
+          positionTip(e);
+        }};
+        el.onmousemove = (e) => positionTip(e);
+        el.onmouseleave = () => {{ tipBox.style.display = 'none'; }};
+      }});
+      bindLiveQuotes();
+      bindWatchlistStars();
+      bindFlowReportBadges();
+    }}
+
+    function bindFlowReportBadges() {{
+      const roots = [document.getElementById('flowView'), document.getElementById('homeView')].filter(Boolean);
+      const tipBox = document.getElementById('tooltipBox');
+      roots.forEach(root => {{
+        root.querySelectorAll('[data-live-code]').forEach(el => {{
+          if (el._repRBound || el.classList.contains('rep-btn')) return;
+          el._repRBound = true;
+          const cd = String(el.getAttribute('data-live-code') || '').trim().padStart(6, '0');
+          const reps = REPORTS_BY_CODE[cd];
+          if (!reps || !reps.length) return;
+          const latest = reps[0];
+          const hasUp = reps.some(x => x.target_change === '상향');
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'flow-rep-r-btn' + (hasUp ? ' up' : '');
+          btn.textContent = 'R';
+          const preview = reps.slice(0, 3).map(r => {{
+            const dt = r._bucketDate || r.date || '';
+            const chg = r.target_change ? ` [${{r.target_change}}]` : '';
+            return `• ${{dt}} ${{r.broker || ''}}${{chg}}: ${{r.title || ''}}`;
+          }}).join('\\n');
+          const tip = `[리포트 ${{reps.length}}건 · 클릭 시 리포트 페이지로 이동]\\n${{preview}}`;
+          btn.setAttribute('data-tip', tip);
+          btn.onclick = (e) => {{
+            e.preventDefault();
+            e.stopPropagation();
+            if (tipBox) tipBox.style.display = 'none';
+            selectReportsView(cd);
+          }};
+          btn.onmouseenter = (e) => {{
+            if (!tipBox) return;
+            tipBox.textContent = tip;
+            tipBox.style.display = 'block';
+            positionTip(e);
+          }};
+          btn.onmousemove = (e) => positionTip(e);
+          btn.onmouseleave = () => {{ if (tipBox) tipBox.style.display = 'none'; }};
+          el.parentNode.insertBefore(btn, el.nextSibling);
+        }});
+      }});
+    }}
+
+    // ================= 영웅문4 관심종목 장바구니 & 내보내기 =================
+    const WL_STORAGE_KEY = 'stock_screener_hero_watchlist_v1';
+    let lastScreenerFilteredStocks = [];
+    let wlToastTimer = null;
+
+    function loadWatchlist() {{
+      try {{
+        const raw = localStorage.getItem(WL_STORAGE_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        if (Array.isArray(arr)) {{
+          return arr.filter(x => x && /^\\d{{6}}$/.test(String(x.code || ''))).map(x => ({{
+            code: String(x.code).padStart(6, '0'),
+            name: String(x.name || x.code),
+          }}));
+        }}
+      }} catch (e) {{}}
+      return [];
+    }}
+
+    let WATCHLIST = loadWatchlist();
+
+    function saveWatchlist() {{
+      try {{ localStorage.setItem(WL_STORAGE_KEY, JSON.stringify(WATCHLIST)); }} catch (e) {{}}
+      updateWatchlistUI();
+    }}
+
+    function isInWatchlist(code) {{
+      const cd = String(code || '').trim().padStart(6, '0');
+      return WATCHLIST.some(x => x.code === cd);
+    }}
+
+    function showWlToast(msg) {{
+      const t = document.getElementById('wlToast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.add('show');
+      clearTimeout(wlToastTimer);
+      wlToastTimer = setTimeout(() => t.classList.remove('show'), 2100);
+    }}
+
+    function toggleWatchlistStock(code, name) {{
+      const cd = String(code || '').trim().padStart(6, '0');
+      if (!/^\\d{{6}}$/.test(cd)) return;
+      const idx = WATCHLIST.findIndex(x => x.code === cd);
+      if (idx >= 0) {{
+        const rem = WATCHLIST[idx];
+        WATCHLIST.splice(idx, 1);
+        saveWatchlist();
+        showWlToast(`☆ ${{rem.name}} 관심종목에서 제거 (총 ${{WATCHLIST.length}}종목)`);
+      }} else {{
+        const resolvedName = (name && name !== cd)
+          ? name
+          : ((STOCK_LOOKUP[cd] && STOCK_LOOKUP[cd].name) ? STOCK_LOOKUP[cd].name : cd);
+        WATCHLIST.push({{ code: cd, name: resolvedName }});
+        saveWatchlist();
+        showWlToast(`★ ${{resolvedName}} 영웅문 바구니에 추가 (총 ${{WATCHLIST.length}}종목)`);
+      }}
+    }}
+
+    function removeWatchlistStock(code) {{
+      const cd = String(code || '').trim().padStart(6, '0');
+      WATCHLIST = WATCHLIST.filter(x => x.code !== cd);
+      saveWatchlist();
+    }}
+
+    function clearWatchlist() {{
+      if (!WATCHLIST.length) return;
+      WATCHLIST = [];
+      saveWatchlist();
+      showWlToast('관심종목 바구니를 비웠습니다.');
+    }}
+
+    function updateWatchlistUI() {{
+      const cnt = WATCHLIST.length;
+      const topCnt = document.getElementById('wlTopCnt');
+      const topBtn = document.getElementById('wlTopBtn');
+      const modalCnt = document.getElementById('wlModalCnt');
+      if (topCnt) topCnt.textContent = cnt;
+      if (topBtn) topBtn.classList.toggle('has-items', cnt > 0);
+      if (modalCnt) modalCnt.textContent = cnt;
+
+      document.querySelectorAll('.wl-star-btn[data-wl-code]').forEach(btn => {{
+        const cd = btn.getAttribute('data-wl-code');
+        const on = isInWatchlist(cd);
+        btn.classList.toggle('on', on);
+        btn.textContent = on ? '★' : '☆';
+      }});
+
+      const chipBox = document.getElementById('wlChipList');
+      if (chipBox) {{
+        if (!cnt) {{
+          chipBox.innerHTML = `<div style="width:100%; text-align:center; color:#94a3b8; font-size:12px; padding:12px 0;">아직 담은 종목이 없습니다. 종목명 앞의 <b>☆</b>을 누르거나 위 <b>[현재 화면 종목 모두 담기]</b>를 눌러주세요.</div>`;
+        }} else {{
+          chipBox.innerHTML = WATCHLIST.map(x => `
+            <span class="wl-chip">
+              <span>${{escapeHtml(x.name)}}</span>
+              <span class="wl-chip-cd">${{x.code}}</span>
+              <button type="button" class="wl-chip-x" onclick="removeWatchlistStock('${{x.code}}')" title="제거">✕</button>
+            </span>
+          `).join('');
+        }}
+      }}
+      ['btnWlXls', 'btnWlTxt', 'btnWlCopy'].forEach(id => {{
+        const b = document.getElementById(id);
+        if (b) b.disabled = (cnt === 0);
+      }});
+    }}
+
+    function bindWatchlistStars() {{
+      document.querySelectorAll('[data-live-code]').forEach(el => {{
+        if (el.closest('.wl-modal') || el.classList.contains('rep-btn')) return;
+        if (el._wlStarBound) return;
+        el._wlStarBound = true;
+        const cd = String(el.getAttribute('data-live-code') || '').trim().padStart(6, '0');
+        if (!/^\\d{{6}}$/.test(cd)) return;
+        const nm = (el.textContent || '').trim().replace(/[★▲▼]+/g, '').trim() || cd;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        const on = isInWatchlist(cd);
+        btn.className = 'wl-star-btn' + (on ? ' on' : '');
+        btn.setAttribute('data-wl-code', cd);
+        btn.setAttribute('data-wl-name', nm);
+        btn.title = '영웅문 관심종목 담기/해제';
+        btn.textContent = on ? '★' : '☆';
+        btn.onclick = (e) => {{
+          e.preventDefault();
+          e.stopPropagation();
+          toggleWatchlistStock(cd, nm);
+        }};
+        el.parentNode.insertBefore(btn, el);
+      }});
+    }}
+
+    function openWatchlistModal() {{
+      updateWatchlistUI();
+      const m = document.getElementById('watchlistModal');
+      if (m) m.classList.add('open');
+    }}
+
+    function closeWatchlistModal() {{
+      const m = document.getElementById('watchlistModal');
+      if (m) m.classList.remove('open');
+    }}
+
+    function addCurrentViewToWatchlist(openAfter = false) {{
+      let cands = [];
+      if (currentViewMode === 'SCREENER') {{
+        cands = lastScreenerFilteredStocks || [];
+      }} else {{
+        const rootId = currentViewMode === 'HOME' ? 'homeView'
+          : (currentViewMode === 'FLOW' ? 'flowView'
+          : (currentViewMode === 'REPORTS' ? 'reportsView' : 'semiconView'));
+        const root = document.getElementById(rootId);
+        if (root) {{
+          root.querySelectorAll('[data-live-code]').forEach(el => {{
+            if (el.classList.contains('rep-btn')) return;
+            const cd = String(el.getAttribute('data-live-code') || '').trim().padStart(6, '0');
+            if (!/^\\d{{6}}$/.test(cd)) return;
+            const nm = (el.textContent || '').trim().replace(/[★▲▼]+/g, '').trim() || cd;
+            cands.push({{ code: cd, name: nm }});
+          }});
+        }}
+      }}
+      let added = 0;
+      const seen = new Set(WATCHLIST.map(x => x.code));
+      cands.forEach(c => {{
+        if (!seen.has(c.code)) {{
+          seen.add(c.code);
+          WATCHLIST.push({{ code: c.code, name: c.name || c.code }});
+          added += 1;
+        }}
+      }});
+      saveWatchlist();
+      showWlToast(added > 0 ? `★ 현재 화면 ${{added}}종목 추가 완료 (총 ${{WATCHLIST.length}}종목)` : `현재 화면 종목이 이미 모두 담겨 있습니다 (총 ${{WATCHLIST.length}}종목)`);
+      if (openAfter) openWatchlistModal();
+    }}
+
+    function _todayStampYmd() {{
+      const d = new Date();
+      return `${{d.getFullYear()}}${{String(d.getMonth() + 1).padStart(2, '0')}}${{String(d.getDate()).padStart(2, '0')}}`;
+    }}
+
+    function _triggerBlobDownload(blob, filename) {{
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {{
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }}, 250);
+    }}
+
+    function downloadHeroXls() {{
+      if (!WATCHLIST.length) return;
+      // Excel 97-2003 호환 순수 바이너리 BIFF2 (.xls): A열에 6자리 종목코드를 TEXT(LABEL) 셀로 저장하여 앞자리 '0' 보존
+      const chunks = [];
+      const pushU16 = (arr, v) => {{ arr.push(v & 0xFF, (v >> 8) & 0xFF); }};
+      // BOF record (opcode 0x0009, len 4, ver 0x0002, worksheet 0x0010)
+      const bof = [];
+      pushU16(bof, 0x0009); pushU16(bof, 4); pushU16(bof, 0x0002); pushU16(bof, 0x0010);
+      chunks.push(new Uint8Array(bof));
+      WATCHLIST.forEach((item, rIdx) => {{
+        const cd = String(item.code).padStart(6, '0');
+        const rec = [];
+        // LABEL record (opcode 0x0004): row(2) + col(2) + rgbAttr(3) + cch(1) + ASCII bytes
+        pushU16(rec, 0x0004);
+        pushU16(rec, 8 + cd.length);
+        pushU16(rec, rIdx);
+        pushU16(rec, 0);
+        rec.push(0, 0, 0, cd.length);
+        for (let i = 0; i < cd.length; i++) rec.push(cd.charCodeAt(i) & 0x7F);
+        chunks.push(new Uint8Array(rec));
+      }});
+      // EOF record (opcode 0x000A, len 0)
+      const eof = [];
+      pushU16(eof, 0x000A); pushU16(eof, 0);
+      chunks.push(new Uint8Array(eof));
+
+      const blob = new Blob(chunks, {{ type: 'application/vnd.ms-excel' }});
+      _triggerBlobDownload(blob, `영웅문_관심종목_${{_todayStampYmd()}}_${{WATCHLIST.length}}종목.xls`);
+      showWlToast(`📥 영웅문 엑셀(.xls) ${{WATCHLIST.length}}종목 다운로드 완료`);
+    }}
+
+    function downloadHeroTxt() {{
+      if (!WATCHLIST.length) return;
+      // 순수 ASCII 6자리 종목코드 줄바꿈 (ANSI / EUC-KR / UTF-8 100% 동일 호환)
+      const content = WATCHLIST.map(x => String(x.code).padStart(6, '0')).join('\\r\\n') + '\\r\\n';
+      const blob = new Blob([content], {{ type: 'text/plain;charset=ascii' }});
+      _triggerBlobDownload(blob, `영웅문_관심종목_${{_todayStampYmd()}}_${{WATCHLIST.length}}종목.txt`);
+      showWlToast(`📄 영웅문 텍스트(.txt) ${{WATCHLIST.length}}종목 다운로드 완료`);
+    }}
+
+    function copyHeroCodes() {{
+      if (!WATCHLIST.length) return;
+      const txt = WATCHLIST.map(x => String(x.code).padStart(6, '0')).join('\\n');
+      if (navigator.clipboard && navigator.clipboard.writeText) {{
+        navigator.clipboard.writeText(txt).then(() => {{
+          showWlToast(`📋 종목코드 ${{WATCHLIST.length}}개 클립보드에 복사 완료`);
+        }}).catch(() => {{
+          prompt('아래 종목코드를 복사하세요 (Ctrl+C):', txt);
+        }});
+      }} else {{
+        prompt('아래 종목코드를 복사하세요 (Ctrl+C):', txt);
+      }}
+    }}
+
+    function positionTip(e) {{
+      const tipBox = document.getElementById('tooltipBox');
+      const tipW = Math.max(260, tipBox.offsetWidth || 360);
+      const tipH = Math.max(80, tipBox.offsetHeight || 180);
+      let x = e.clientX + 14;
+      let y = e.clientY + 14;
+      if (x + tipW > window.innerWidth - 8) x = Math.max(8, e.clientX - tipW - 12);
+      if (y + tipH > window.innerHeight - 8) y = Math.max(8, window.innerHeight - tipH - 10);
+      tipBox.style.left = x + 'px';
+      tipBox.style.top = y + 'px';
+    }}
+
+    window.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>
+"""
+
+    out_html = os.path.join(here, "index.html")
+    with open(out_html, "w", encoding="utf-8") as f:
+        f.write(html_content)
+
+    print(f" ★ 웹페이지 생성 완료: {out_html}")
+    print(f"{'='*80}")
+    return out_html
+
+
+def auto_push_to_github(here, commit_msg=None):
+    """
+    로컬 PC에서 실행 완료 후 변경된 웹페이지(index.html), 소스, 최신 엑셀 파일을
+    GitHub 저장소(origin/main)에 자동으로 커밋 & 푸시합니다.
+    (GitHub Actions 환경에서는 워크플로우가 직접 푸시하므로 자동 건너뜁니다.)
+    """
+    if os.environ.get("GITHUB_ACTIONS") == "true":
+        return True
+
+    git_dir = os.path.join(here, ".git")
+    if not os.path.isdir(git_dir):
+        print("[GitHub 자동 업로드] .git 폴더가 없어 업로드를 건너뜁니다.")
+        return False
+
+    print(f"\n{'='*80}")
+    print(" ▶ GitHub 자동 업로드(git push) 시작...")
+
+    def run_git(args):
+        return subprocess.run(
+            ["git", "-C", here] + args,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+        )
+
+    try:
+        upload_targets = [
+            "kospi200_yoy.py",
+            "kiwoom_flow.py",
+            "kosis_semicon.py",
+            "us_market.py",
+            "kr_market.py",
+            "telegram_notify.py",
+            "index.html",
+            "hankyung_reports.json",
+            "op_estimate_history.json",
+            "op_baseline.json",
+            "investor_flow.json",
+            "semicon_cycle.json",
+            "us_market.json",
+            "kr_market.json",
+            "favicon.svg",
+            "favicon.png",
+            "favicon.ico",
+            "requirements.txt",
+            "kospi_top200_latest.xlsx",
+            "kosdaq_top200_latest.xlsx",
+            ".gitignore",
+            ".env.example",
+            os.path.join(".github", "workflows", "main.yml"),
+        ]
+        existing_targets = [f for f in upload_targets if os.path.exists(os.path.join(here, f))]
+        if existing_targets:
+            r_add = run_git(["add"] + existing_targets)
+            if r_add.returncode != 0:
+                print(f"  [경고] git add 실패: {r_add.stderr.strip()}")
+                return False
+
+        r_diff = run_git(["diff", "--staged", "--quiet"])
+        if r_diff.returncode != 0:
+            msg = commit_msg or f"Update stock screener ({datetime.now().strftime('%Y-%m-%d %H:%M')})"
+            r_commit = run_git(["commit", "-m", msg])
+            if r_commit.returncode != 0:
+                print(f"  [경고] git commit 실패: {r_commit.stderr.strip()}")
+                return False
+            print(f"  - 변경사항 커밋 완료: {msg}")
+        else:
+            print("  - 새로 커밋할 변경사항이 없습니다. 원격 동기화만 확인합니다.")
+
+        # GitHub Actions가 먼저 업데이트한 커밋이 있어도 충돌 없이 최신 로컬 결과 우선 반영
+        r_fetch = run_git(["fetch", "origin", "main"])
+        if r_fetch.returncode == 0:
+            r_rev = run_git(["rev-list", "--count", "HEAD..origin/main"])
+            behind = int((r_rev.stdout or "0").strip() or "0")
+            if behind > 0:
+                print(f"  - 원격(GitHub)의 최신 변경사항 {behind}건과 자동 병합 중...")
+                r_rb = run_git(["rebase", "-X", "theirs", "origin/main"])
+                if r_rb.returncode != 0:
+                    run_git(["rebase", "--abort"])
+                    print(f"  [경고] 자동 병합 실패: {r_rb.stderr.strip()}")
+                    return False
+
+        r_push = subprocess.run(["git", "-C", here, "push", "origin", "main"])
+        if r_push.returncode == 0:
+            print(" ★ GitHub 자동 업로드 완료! (약 1분 뒤 웹페이지에 자동 반영됩니다)")
+            print("   👉 https://rotaerc.github.io/Stock-Screener/")
+            print(f"{'='*80}")
+            return True
+        else:
+            print("  [경고] GitHub 업로드(push) 실패: GitHub 로그인이 필요하거나 네트워크 오류가 발생했습니다.")
+            print(f"{'='*80}")
+            return False
+    except Exception as e:
+        print(f"  [경고] GitHub 자동 업로드 중 오류: {e}")
+        print(f"{'='*80}")
+        return False
+
+
+def main():
+    here = os.path.dirname(os.path.abspath(__file__))
+    raw_args = sys.argv[1:]
+    skip_push = any(a.lower() == "--no-push" for a in raw_args)
+    screener_only = any(a.lower() in ("--screener", "screener", "--screener-only", "--no-reports") for a in raw_args)
+    args = [
+        a for a in raw_args
+        if a.lower() not in ("--no-push", "--screener", "screener", "--screener-only", "--no-reports")
+    ]
+
+    # GitHub 업로드만 즉시 실행 (예: python kospi200_yoy.py --push)
+    if args and args[0].lower() in ("--push", "push"):
+        auto_push_to_github(here)
+        return
+
+    # 오늘자(또는 최근 N일) 한경 기업 리포트 수집·정리 후 웹페이지 최신화 + GitHub 업로드
+    # 예: python kospi200_yoy.py --reports  또는  python kospi200_yoy.py --reports 7
+    if args and args[0].lower() in ("--reports", "reports", "--report", "--reports-backfill"):
+        lb_days = int(args[1]) if (len(args) > 1 and args[1].isdigit()) else 0
+        fetch_hankyung_reports(here, lookback_days=lb_days)
+        build_web_dashboard(here)
+        if not skip_push:
+            auto_push_to_github(here)
+            try:
+                import telegram_notify
+                telegram_notify.notify_update("reports", here)
+            except Exception:
+                pass
+        return
+
+    # 기존 최신 엑셀(.xlsx) 파일만으로 웹페이지(index.html) 즉시 생성 + GitHub 자동 업로드
+    if args and args[0].lower() in ("--html", "html", "--web", "web"):
+        build_web_dashboard(here)
+        if not skip_push:
+            auto_push_to_github(here)
+        return
+
+    sess = make_session()
+
+    # 단일 종목 빠른 테스트 지원 (예: python kospi200_yoy.py 000660)
+    if args and args[0].isdigit():
+        code = args[0].zfill(6)
+        q = _fetch_snp_q(code, sess)
+        a = _fetch(code, sess, "Y")
+        price_info = get_price_info_from_snapshot(code, sess)
+        rec, R, (Y1, Y2) = build_record(code, code, q, a, price_info)
+        print(f"[{code}] 섹터1: {rec.get('섹터1')} | 섹터2: {rec.get('섹터2')}")
+        print(f"[{code}] 인식된 분기: {[p[0] + ('E' if p[1] else '') for p in q['periods']]}")
+        print(f"  적용 역할: E0(기준)={R['base']} | E1={R['E1']} | E2={R['E2']} | E3={R['E3']}")
+        if R.get("announced_e1"):
+            ym_a = R["announced_e1"]
+            print(f"  ★실적시즌 동기화: OP_{ym_a}={rec.get(f'OP_{ym_a}')} -> OP_{ym_a}(E)={rec.get(f'OP_{ym_a}(E)')}")
+        print(f"  연간OP({Y1}->{Y2}): {rec.get(f'연간OP_{Y1}(E)')} -> {rec.get(f'연간OP_{Y2}(E)')} (성장: {rec.get('연간OP_차년>당해')})")
+        print(f"  연간마진개선: {rec.get('연간마진_차년>당해')} | 분기OP연속성장: {rec.get('분기OP_연속성장')} ({rec.get('연속성장구간')})")
+        print(f"  최종 판정: 메인통과={'★통과' if rec.get('통과') else '미통과'} | 연속이익성장(연간+분기)={'◆통과' if rec.get('연속이익성장(연간+분기)') else '미통과'}")
+        return
+
+    # 명령줄 인자로 특정 시장만 지정 가능 (예: python kospi200_yoy.py KOSPI), 미지정 시 KOSPI + KOSDAQ 모두 실행
+    if args and args[0].upper() in ("KOSPI", "KOSDAQ"):
+        target_markets = [args[0].upper()]
+    else:
+        target_markets = MARKETS
+
+    saved_files = []
+    for market in target_markets:
+        saved_path = run_market(market, sess, here)
+        saved_files.append((market, saved_path))
+
+    print(f"\n{'='*80}")
+    print(" ★ 모든 시장 통합 엑셀(.xlsx) 생성 완료 요약")
+    for mkt, path in saved_files:
+        print(f"  - [{mkt}] {os.path.basename(path)}")
+    print(f"{'='*80}")
+
+    # 크롤링 및 엑셀 생성 완료 후 (--screener 단독 실행이 아니면) 오늘자 기업 리포트 수집 + 웹페이지(index.html) 최신화 + GitHub 자동 업로드
+    if not screener_only:
+        fetch_hankyung_reports(here)
+    build_web_dashboard(here)
+    if not skip_push:
+        auto_push_to_github(here)
+        try:
+            import telegram_notify
+            telegram_notify.notify_update("screener" if screener_only else "all", here)
+        except Exception:
+            pass
+
+
+if __name__ == "__main__":
+    main()

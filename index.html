@@ -2971,6 +2971,7 @@
     }
     @media (max-width: 600px) {
       .semi-kpi-grid { grid-template-columns: 1fr; }
+      .topbar-center { display: none; }
     }
     @media (max-width: 1180px) {
       .flow-cols-grid { grid-template-columns: 1fr; }
@@ -2978,8 +2979,11 @@
     @media (max-width: 768px) {
       body { height: auto; overflow: auto; }
       .app-shell { overflow: visible; }
-      .top-disclaimer, .top-date-chip { display: none; }
-      .global-search { width: 150px; }
+      .top-disclaimer, .top-date-chip, .top-visitor-chip { display: none; }
+      .topbar { padding: 0 8px; gap: 6px; }
+      .brand-logo span { display: none; }
+      .global-search { width: 120px; font-size: 12px; padding: 4px 8px; }
+      .gh-upd-btn, .wl-top-btn { padding: 0 8px; font-size: 11.5px; height: 28px; }
       .sidebar {
         position: fixed;
         top: 48px;
@@ -3862,10 +3866,7 @@
       const wlCnt = WATCHLIST.length;
       const updBtn = `<button class="gh-upd-btn" id="ghUpdateTopBtn" onclick="openGhUpdateModal()" title="폰/PC에서 GitHub Actions 즉시 업데이트 실행">🔄 업데이트</button>`;
       const wlBtn = `<button class="wl-top-btn ${wlCnt > 0 ? 'has-items' : ''}" id="wlTopBtn" onclick="openWatchlistModal()" title="종목 옆 ☆을 눌러 모아둔 뒤 영웅문4 [0130] 관심종목 가져오기 파일로 다운로드">⭐ 영웅문 (<span id="wlTopCnt">${wlCnt}</span>)</button>`;
-      box.innerHTML = updBtn + wlBtn + marketKeys.map(m => {
-        const d = DB[m];
-        return `<a class="dl-btn" href="${d.downloadFile}" download="${d.filename}">📥 ${m} 엑셀</a>`;
-      }).join('');
+      box.innerHTML = updBtn + wlBtn;
     }
 
     function renderSidebar() {
