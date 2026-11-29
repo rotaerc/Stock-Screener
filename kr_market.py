@@ -347,6 +347,127 @@ KR_THEME_BASKETS = [
     ]),
 ]
 
+# 네이버 증권 공식 테마 ID 매핑 (m.stock.naver.com/api/stocks/theme/{no})
+# 기존 큐레이션 핵심 종목을 최우선 유지하면서, 네이버 공식 테마 구성 종목·설명을 자동 확장 (테마당 최대 18종목)
+NAVER_THEME_IDS = {
+    "kr_semi_big": [536, 155],          # HBM + 반도체 대표주
+    "kr_semi_equip": [12],              # 반도체 장비
+    "kr_semi_osat": [14, 608],          # 반도체 재료/부품 + 반도체 기판
+    "kr_glass_sub": [557],              # 유리 기판
+    "kr_optical": [586, 92],            # 광통신 + 통신장비
+    "kr_power_grid": [123, 178],        # 전력설비 + 전선
+    "kr_nuclear": [205],                # 원자력발전
+    "kr_defense": [144],                # 방위산업
+    "kr_ship": [30, 94],                # 조선 + 조선기자재
+    "kr_battery": [64, 446],            # 2차전지 + 2차전지 소재/부품
+    "kr_solid_bat": [472],              # 2차전지(전고체)
+    "kr_ess": [329],                    # 전력저장장치(ESS)
+    "kr_robot": [587, 505],             # 피지컬 AI/휴머노이드 + 로봇
+    "kr_auto": [159, 362],              # 자동차 대표주 + 자율주행차
+    "kr_space_drone": [200, 349],       # 우주항공산업 + 드론
+    "kr_bio_big": [241, 172],           # 바이오시밀러 + 제약업체
+    "kr_bio_new": [389, 376],           # 면역항암제 + 유전자 치료제
+    "kr_obesity": [540, 513],           # 비만치료제 + 미용기기
+    "kr_ai_sw": [529, 276],             # AI 챗봇 + 클라우드 컴퓨팅
+    "kr_quantum": [426, 55],            # 양자암호/양자컴퓨팅 + 보안주(정보)
+    "kr_solar_wind": [191, 188],        # 태양광에너지 + 풍력에너지
+    "kr_hydrogen": [559, 386],          # 고체산화물 연료전지(SOFC) + 수소에너지
+    "kr_cooling": [560, 619],           # 냉각시스템(액침냉각) + 데이터센터
+    "kr_bank": [165],                   # 은행
+    "kr_sec_ins": [151, 164, 283],      # 증권 + 손해보험 + 생명보험
+    "kr_steel_metal": [62, 171],        # 철강 주요종목 + 비철금속
+    "kr_oil_chem": [185, 180],          # 정유 + 석유화학
+    "kr_const_mach": [154, 378],        # 건설 대표주 + 건설기계
+    "kr_elec_comp": [405, 41, 9],       # MLCC + 카메라모듈 + OLED
+    "kr_cosmetic": [110],               # 화장품
+    "kr_food": [113],                   # 음식료업종
+    "kr_ent": [128, 127],               # 엔터테인먼트 + 영상콘텐츠
+    "kr_game": [42],                    # 게임
+    "kr_air_travel": [166, 47, 147],    # 항공/LCC + 카지노 + 여행
+    "kr_shipping": [36, 141],           # 해운 + 종합 물류
+    "kr_telecom": [126, 373],           # 통신 + 5G
+    "kr_retail": [136, 318, 384],       # 소매유통 + 백화점 + 편의점
+    "kr_crypto": [331, 482],            # 가상화폐 + 두나무
+    "kr_fintech": [342, 272],           # 핀테크 + 전자결제
+    "kr_holdco": [111],                 # 지주사
+    "kr_util": [176, 381],              # 도시가스 + LNG
+}
+
+
+def _clean_naver_theme_desc(raw_desc):
+    s = re.sub(r"\s+", " ", str(raw_desc or "")).strip()
+    if not s:
+        return ""
+    if len(s) > 84:
+        s = s[:81].rstrip() + "..."
+    return s
+
+
+def _fetch_one_naver_theme(theme_no, page_size=30):
+    try:
+        r = requests.get(
+            f"https://m.stock.naver.com/api/stocks/theme/{theme_no}?page=1&pageSize={page_size}",
+            headers=NAVER_HDR,
+            timeout=9,
+        )
+        if r.status_code != 200 or not r.text.strip():
+            return theme_no, [], {}
+        j = r.json()
+        stocks = j.get("stocks") or []
+        info_map = j.get("themeItemInfoMap") or {}
+        return theme_no, stocks, info_map
+    except Exception:
+        return theme_no, [], {}
+
+
+def expand_kr_theme_baskets(max_per_theme=18):
+    """
+    기존 KR_THEME_BASKETS(핵심 종목)에 네이버 증권 공식 테마 구성 종목·1줄 설명을
+    자동 병합하여 테마당 최대 max_per_theme 종목으로 확장합니다.
+    """
+    unique_nos = sorted({no for nos in NAVER_THEME_IDS.values() for no in nos})
+    nv_cache = {}
+    with ThreadPoolExecutor(max_workers=12) as ex:
+        futs = [ex.submit(_fetch_one_naver_theme, no, 30) for no in unique_nos]
+        for fut in as_completed(futs):
+            try:
+                no, sts, imap = fut.result()
+                nv_cache[no] = (sts, imap)
+            except Exception:
+                pass
+
+    expanded = []
+    for tid, tname, ticon, nq, base_members in KR_THEME_BASKETS:
+        members = list(base_members)
+        seen = {cd for cd, _nm, _desc in members}
+        nos = NAVER_THEME_IDS.get(tid) or []
+        if nos and len(members) < max_per_theme:
+            candidates = []
+            cand_seen = set(seen)
+            for no in nos:
+                sts, imap = nv_cache.get(no, ([], {}))
+                for s in sts:
+                    cd = str(s.get("itemCode") or "").strip().zfill(6)
+                    nm = str(s.get("stockName") or "").strip()
+                    if not cd or cd in cand_seen or not _is_clean_kr_stock(nm, cd):
+                        continue
+                    # 거래정지 종목 제외
+                    if str(s.get("tradableStatus") or "").lower() not in ("", "tradable"):
+                        continue
+                    mcap = _num(s.get("marketValueRaw")) or (_num(s.get("marketValue")) or 0) * 1e8
+                    tval = _num(s.get("accumulatedTradingValueRaw")) or (_num(s.get("accumulatedTradingValue")) or 0) * 1e6
+                    desc = _clean_naver_theme_desc(imap.get(cd) or "")
+                    cand_seen.add(cd)
+                    # 거래대금 + 시총 가중 점수로 유동성·대표성 높은 종목 우선 편입
+                    rank_score = (tval or 0.0) * 12.0 + (mcap or 0.0)
+                    candidates.append((rank_score, cd, nm, desc))
+            candidates.sort(key=lambda x: x[0], reverse=True)
+            for _sc, cd, nm, desc in candidates[: max(0, max_per_theme - len(members))]:
+                members.append((cd, nm, desc))
+                seen.add(cd)
+        expanded.append((tid, tname, ticon, nq, members))
+    return expanded
+
 
 def _num(x):
     if x is None:
@@ -704,16 +825,17 @@ def collect_kr_market(here=HERE):
     print(" ▶ 국내 시장 브리핑 · NXT(넥스트레이드) 집중 매수 · 국내 섹터 강도 수집 시작")
     print("=" * 80)
 
-    print("[1/4] 코스피/코스닥 지수 · 환율 및 시총 상위 ~800종목 목록 스캔 중...")
+    print("[1/4] 코스피/코스닥 지수 · 환율 · 시총 상위 ~800종목 및 네이버 공식 테마 종목 확장 스캔 중...")
     indices = fetch_kr_indices()
     uni = fetch_kr_top_universe(pages_per_market=4)
+    active_baskets = expand_kr_theme_baskets(max_per_theme=18)
 
     theme_codes = {
-        cd for _tid, _tnm, _ico, _nq, members in KR_THEME_BASKETS
+        cd for _tid, _tnm, _ico, _nq, members in active_baskets
         for cd, _nm, _desc in members
     }
     all_codes = sorted(set(uni.keys()) | theme_codes)
-    print(f"  - 지수 {len(indices)}개 · 실시간 폴링 대상 {len(all_codes)}종목 (유니버스 {len(uni)} + 테마 보강)")
+    print(f"  - 지수 {len(indices)}개 · 실시간 폴링 대상 {len(all_codes)}종목 (유니버스 {len(uni)} + 테마 {len(theme_codes)}종목)")
 
     print("[2/4] 네이버 실시간 배치 폴링 (KRX 정규장 + NXT 프리/애프터마켓) 실행 중...")
     rt_map = fetch_realtime_batch(all_codes)
@@ -747,7 +869,7 @@ def collect_kr_market(here=HERE):
 
     # 코드 -> 소속 테마명 매핑 (거래대금/급등 TOP 리스트에 테마 태그 표시용)
     code_to_theme = {}
-    for _tid, tname, _ico, _nq, members in KR_THEME_BASKETS:
+    for _tid, tname, _ico, _nq, members in active_baskets:
         if _tid == "kr_top10":
             continue
         for cd, _nm, _desc in members:
@@ -805,16 +927,33 @@ def collect_kr_market(here=HERE):
     krx_surge_pool.sort(key=lambda x: x.get("krxChg") or -999, reverse=True)
     krx_top_up = [_stock_row(x) for x in krx_surge_pool[:25]]
 
-    print("[3/4] 국내 42개 테마 뉴스 + 테마 구성종목 60일 일간 누적등락률 병렬 수집 중...")
+    # 60일 일간 차트 대상 선정: 테마별 등락률 상위 8종목 + 거래대금 상위 6종목 (차트 TOP6 + 주요종목 60일 수익률 보장 & 수집 속도 최적화)
+    d60_target_codes = set()
+    for _tid, _tnm, _ico, _nq, members in active_baskets:
+        m_cds = [cd for cd, _nm, _desc in members]
+        by_chg = sorted(
+            m_cds,
+            key=lambda c: ((rt_map.get(c) or {}).get("nxtChg") if default_mode == "NXT" else (rt_map.get(c) or {}).get("krxChg")) or -999,
+            reverse=True,
+        )
+        by_val = sorted(
+            m_cds,
+            key=lambda c: ((rt_map.get(c) or {}).get("nxtValEok") if default_mode == "NXT" else (rt_map.get(c) or {}).get("krxValEok")) or 0,
+            reverse=True,
+        )
+        d60_target_codes.update(by_chg[:8])
+        d60_target_codes.update(by_val[:6])
+
+    print(f"[3/4] 국내 {len(active_baskets)}개 테마 뉴스 + 핵심 구성종목 {len(d60_target_codes)}개 60일 일간 누적등락률 병렬 수집 중...")
     theme_news_map = {}
     market_news = []
     daily60_dates, daily60_curves = [], {}
     with ThreadPoolExecutor(max_workers=16) as ex:
         fut_mkt = ex.submit(fetch_google_kr_news, "코스피 코스닥 특징주 OR 넥스트레이드 프리마켓", 10, 2)
-        fut_d60 = ex.submit(fetch_kr_daily60_curves, sorted(theme_codes), rt_map, 60)
+        fut_d60 = ex.submit(fetch_kr_daily60_curves, sorted(d60_target_codes), rt_map, 60)
         futs_tn = {
             ex.submit(fetch_google_kr_news, nq, 3, 5): tid
-            for tid, _tnm, _ico, nq, _mems in KR_THEME_BASKETS
+            for tid, _tnm, _ico, nq, _mems in active_baskets
         }
         for fut in as_completed(futs_tn):
             tid = futs_tn[fut]
@@ -831,14 +970,14 @@ def collect_kr_market(here=HERE):
         except Exception:
             daily60_dates, daily60_curves = [], {}
     print(
-        f"  - 테마 뉴스: {sum(1 for v in theme_news_map.values() if v)}/{len(KR_THEME_BASKETS)}개 · "
-        f"시장 뉴스: {len(market_news)}건 · 60일 일간 추이: {len(daily60_curves)}/{len(theme_codes)}종목 "
+        f"  - 테마 뉴스: {sum(1 for v in theme_news_map.values() if v)}/{len(active_baskets)}개 · "
+        f"시장 뉴스: {len(market_news)}건 · 60일 일간 추이: {len(daily60_curves)}/{len(d60_target_codes)}종목 "
         f"({daily60_dates[0] if daily60_dates else '-'} ~ {daily60_dates[-1] if daily60_dates else '-'}, {len(daily60_dates)}거래일)"
     )
 
-    # 45개 국내 섹터 강도 보드 집계 (NXT 기준 + KRX 정규장 기준 + 테마별 NXT 합산 거래대금)
+    # 국내 섹터 강도 보드 집계 (NXT 기준 + KRX 정규장 기준 + 테마별 NXT 합산 거래대금)
     sector_strength = []
-    for tid, tname, ticon, _nq, members in KR_THEME_BASKETS:
+    for tid, tname, ticon, _nq, members in active_baskets:
         rows = []
         for cd, nm, desc in members:
             v = rt_map.get(cd) or {}

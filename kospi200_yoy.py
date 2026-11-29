@@ -6113,6 +6113,23 @@ def build_web_dashboard(here):
       display: flex;
       flex-direction: column;
       gap: 6px;
+      max-height: 450px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }}
+    .krm-leg-rank {{
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 18px;
+      height: 16px;
+      padding: 0 4px;
+      border-radius: 4px;
+      background: #e2e8f0;
+      color: #475569;
+      font-size: 10px;
+      font-weight: 800;
+      flex-shrink: 0;
     }}
     .krm-leg-item {{
       display: flex;
@@ -6357,6 +6374,7 @@ def build_web_dashboard(here):
     }}
     @media (max-width: 1040px) {{
       .krm-tm-split {{ grid-template-columns: minmax(0, 1fr); }}
+      .krm-leg-list {{ max-height: none; overflow-y: visible; padding-right: 0; }}
     }}
     @media (max-width: 640px) {{
       #krSubTabs {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; gap: 4px; }}
@@ -9541,7 +9559,8 @@ def build_web_dashboard(here):
         ? `${{d60Dates[0].slice(5).replace('-', '/')}} ~ ${{d60Dates[d60Dates.length - 1].slice(5).replace('-', '/')}}`
         : '';
 
-      const legHtml = chartStocks.map((s, si) => {{
+      const legHtml = sortedStocks.map((s, si) => {{
+        const inChart = si < 6;
         const col = KRM_LINE_COLORS[si % KRM_LINE_COLORS.length];
         const chg = isNxt ? (s.effNxtChg ?? s.krxChg) : s.krxChg;
         const price = (isNxt && s.nxtPrice) ? s.nxtPrice : s.krxPrice;
@@ -9550,10 +9569,16 @@ def build_web_dashboard(here):
         const ret60Html = (ret60 !== null && ret60 !== undefined)
           ? `<span class="${{_usPctCls(ret60)}}" style="font-size:11px; font-weight:800; opacity:0.9;">(${{ret60 > 0 ? '+' : ''}}${{Math.round(ret60)}}%)</span>`
           : '';
-        return `<a class="krm-leg-item" href="https://stock.naver.com/domestic/stock/${{s.code}}/price" target="_blank" rel="noopener noreferrer" data-live-code="${{s.code}}" data-live-name="${{escapeHtml(s.name)}}" onmouseenter="highlightKrIntraLine(${{si}})" onmouseleave="highlightKrIntraLine(-1)">
+        const markerHtml = inChart
+          ? `<span class="krm-leg-swatch" style="background:${{col}};"></span>`
+          : `<span class="krm-leg-rank">${{si + 1}}</span>`;
+        const hoverAttr = inChart
+          ? `onmouseenter="highlightKrIntraLine(${{si}})" onmouseleave="highlightKrIntraLine(-1)"`
+          : '';
+        return `<a class="krm-leg-item" href="https://stock.naver.com/domestic/stock/${{s.code}}/price" target="_blank" rel="noopener noreferrer" data-live-code="${{s.code}}" data-live-name="${{escapeHtml(s.name)}}" ${{hoverAttr}}>
           <div class="krm-leg-top">
             <span style="display:flex; align-items:center; gap:7px; min-width:0;">
-              <span class="krm-leg-swatch" style="background:${{col}};"></span>
+              ${{markerHtml}}
               <b style="color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${{escapeHtml(s.name)}}</b>
               <span style="font-size:10.5px; color:#94a3b8; font-weight:600;">${{s.code}}</span>
             </span>
@@ -9586,7 +9611,7 @@ def build_web_dashboard(here):
           <div class="krm-intra-svg-wrap" id="krmThemeIntradaySvg"></div>
           <div>
             <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px; font-size:11.5px; font-weight:800; color:#334155;">
-              <span>🇰🇷 선택 테마 관련주 (${{sortedStocks.length}}종목 · ( ) 안은 60일 상승률)</span>
+              <span>🇰🇷 선택 테마 관련주 (${{sortedStocks.length}}종목 · 상위 6종목 차트 · ( ) 60일 수익률)</span>
               <span style="font-size:10.5px; color:#64748b; font-weight:600;">호버→선 강조·실시간주가</span>
             </div>
             <div class="krm-leg-list">${{legHtml}}</div>
