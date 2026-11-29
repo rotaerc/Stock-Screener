@@ -3216,6 +3216,8 @@ def build_web_dashboard(here):
         "totalWeeks": len(_all_w),
         "hasFullArchive": (len(_all_d) > len(_inline_d)) or (len(_all_w) > len(_inline_w)),
         "marketCaps": flow_data.get("marketCaps") or {},
+        "closeDates": flow_data.get("closeDates") or [],
+        "dailyCloses": flow_data.get("dailyCloses") or {},
         "byDate": {k: flow_data["byDate"][k] for k in _inline_d if k in (flow_data.get("byDate") or {})},
         "byWeek": {k: flow_data["byWeek"][k] for k in _inline_w if k in (flow_data.get("byWeek") or {})},
     }
@@ -7180,6 +7182,8 @@ def build_web_dashboard(here):
           if (full.byDate) FLOW_DATA.byDate = Object.assign({{}}, full.byDate, FLOW_DATA.byDate || {{}});
           if (full.byWeek) FLOW_DATA.byWeek = Object.assign({{}}, full.byWeek, FLOW_DATA.byWeek || {{}});
           if (full.marketCaps) FLOW_DATA.marketCaps = Object.assign({{}}, full.marketCaps, FLOW_DATA.marketCaps || {{}});
+          if (full.closeDates && full.closeDates.length) FLOW_DATA.closeDates = full.closeDates;
+          if (full.dailyCloses) FLOW_DATA.dailyCloses = Object.assign({{}}, full.dailyCloses, FLOW_DATA.dailyCloses || {{}});
           FLOW_DATA.dates = Object.keys(FLOW_DATA.byDate || {{}}).sort().reverse();
           FLOW_DATA.weeks = Object.keys(FLOW_DATA.byWeek || {{}}).sort().reverse();
           FLOW_DATA.totalDays = FLOW_DATA.dates.length;
@@ -11504,13 +11508,54 @@ def build_web_dashboard(here):
         }});
         const fObj = s.investors.foreign || {{}};
         [...(fObj.buy || []), ...(fObj.sell || [])].forEach(r => {{
-          if (r.code) fNetMap[r.code] = (fNetMap[r.code] || 0) + (Number(r.netAmt) || 0);
+          if (r.code) {{
+            fNetMap[r.code] = (fNetMap[r.code] || 0) + (Number(r.netAmt) || 0);
+            if (aggMap[r.code] && r.chgPct !== null && r.chgPct !== undefined && !isNaN(Number(r.chgPct))) {{
+              if (wi === 0 && aggMap[r.code].latestChg === null) aggMap[r.code].latestChg = Number(r.chgPct);
+              aggMap[r.code].chgList.push({{ wi, v: Number(r.chgPct) }});
+            }}
+          }}
         }});
         const penObj = s.investors.pension || {{}};
         [...(penObj.buy || []), ...(penObj.sell || [])].forEach(r => {{
-          if (r.code) pNetMap[r.code] = (pNetMap[r.code] || 0) + (Number(r.netAmt) || 0);
+          if (r.code) {{
+            pNetMap[r.code] = (pNetMap[r.code] || 0) + (Number(r.netAmt) || 0);
+            if (aggMap[r.code] && r.chgPct !== null && r.chgPct !== undefined && !isNaN(Number(r.chgPct))) {{
+              if (wi === 0 && aggMap[r.code].latestChg === null) aggMap[r.code].latestChg = Number(r.chgPct);
+              aggMap[r.code].chgList.push({{ wi, v: Number(r.chgPct) }});
+            }}
+          }}
         }});
       }});
+
+      // 실제 일별 종가(FLOW_DATA.closeDates / dailyCloses) 기반 정확한 구간 누적등락률 계산
+      const closeDates = (FLOW_DATA && Array.isArray(FLOW_DATA.closeDates)) ? FLOW_DATA.closeDates : [];
+      const dailyCloses = (FLOW_DATA && FLOW_DATA.dailyCloses) ? FLOW_DATA.dailyCloses : {{}};
+      const calcExactWindowReturn = (cd, wDates) => {{
+        if (!cd || !wDates || !wDates.length || !closeDates.length) return null;
+        const arr = dailyCloses[cd];
+        if (!Array.isArray(arr) || !arr.length) return null;
+        const endD = wDates[0];
+        const startD = wDates[wDates.length - 1];
+        let endClose = null;
+        let baseClose = null;
+        for (let i = 0; i < closeDates.length; i++) {{
+          const d = closeDates[i];
+          const v = arr[i];
+          if (v === null || v === undefined || !(v > 0)) continue;
+          if (endClose === null && d <= endD && d >= startD) {{
+            endClose = Number(v);
+          }}
+          if (d < startD) {{
+            baseClose = Number(v);
+            break;
+          }}
+        }}
+        if (endClose !== null && baseClose !== null && baseClose > 0) {{
+          return Math.round(((endClose - baseClose) / baseClose) * 10000) / 100;
+        }}
+        return null;
+      }};
 
       const calcStreak = (cd) => {{
         let st = 0;
@@ -11537,15 +11582,17 @@ def build_web_dashboard(here):
         if ((fNetMap[r.code] || 0) > 0) co.push('외인');
         if ((pNetMap[r.code] || 0) > 0) co.push('연기금');
 
-        // 등락률: 1일간은 당일 등락률, 3/5일간은 등장일 기준 누적(복리) 등락률
-        let dispChg = null;
-        if (effWinN === 1) {{
-          dispChg = r.latestChg;
-        }} else if (r.chgList.length > 0) {{
-          const byWi = {{}};
-          r.chgList.forEach(x => {{ if (byWi[x.wi] === undefined) byWi[x.wi] = x.v; }});
-          const mult = Object.values(byWi).reduce((acc, v) => acc * (1 + v / 100.0), 1.0);
-          dispChg = Math.round((mult - 1.0) * 10000) / 100;
+        // 등락률: 실제 일별 종가(기준 직전영업일 종가 -> 구간 종료일 종가) 우선 계산, 과거 미보관일만 등장일 복리 보조
+        let dispChg = calcExactWindowReturn(r.code, winDates);
+        if (dispChg === null) {{
+          if (effWinN === 1) {{
+            dispChg = r.latestChg;
+          }} else if (r.chgList.length > 0) {{
+            const byWi = {{}};
+            r.chgList.forEach(x => {{ if (byWi[x.wi] === undefined) byWi[x.wi] = x.v; }});
+            const mult = Object.values(byWi).reduce((acc, v) => acc * (1 + v / 100.0), 1.0);
+            dispChg = Math.round((mult - 1.0) * 10000) / 100;
+          }}
         }}
 
         return {{

@@ -728,6 +728,65 @@ def enrich_flow_returns_in_store(store, force_all=False):
     return store
 
 
+def refresh_private_daily_closes_in_store(store, lookback_flow_days=40):
+    """
+    사모 시총대비 수급(1일/3일/5일 누적)에서 '수급 순위표에 등장하지 않은 날의 주가 변동'까지
+    빠짐없이 반영한 정확한 구간 누적등락률 계산을 위해, 최근 lookback_flow_days 영업일 동안
+    사모펀드 수급에 등장한 종목들의 일별 종가(closeDates / dailyCloses)를 네이버 일봉으로 저장합니다.
+    """
+    all_dates = sorted((store.get("byDate") or {}).keys(), reverse=True)
+    if not all_dates:
+        return store
+    win_dates = all_dates[:lookback_flow_days]
+    codes = set()
+    for dt in win_dates:
+        p_obj = ((store["byDate"][dt].get("investors") or {}).get("private") or {})
+        for r in (p_obj.get("buy") or []) + (p_obj.get("sell") or []):
+            cd = str(r.get("code") or "").strip()
+            if cd:
+                codes.add(cd)
+    if not codes:
+        return store
+
+    start_dt = datetime.strptime(win_dates[-1], "%Y-%m-%d") - timedelta(days=14)
+    start_ymd = start_dt.strftime("%Y%m%d")
+    end_ymd = win_dates[0].replace("-", "")
+
+    bars_by_code = {}
+    with ThreadPoolExecutor(max_workers=16) as ex:
+        futs = [ex.submit(_fetch_naver_daily_closes, cd, start_ymd, end_ymd) for cd in sorted(codes)]
+        for fut in as_completed(futs):
+            try:
+                cd, bars = fut.result()
+                if bars:
+                    bars_by_code[cd] = bars
+            except Exception:
+                pass
+
+    all_bar_dates = sorted({d for bars in bars_by_code.values() for d, _, _ in bars}, reverse=True)
+    if not all_bar_dates:
+        return store
+    date_idx = {d: i for i, d in enumerate(all_bar_dates)}
+    n_dates = len(all_bar_dates)
+
+    daily_closes = {}
+    for cd, bars in sorted(bars_by_code.items()):
+        arr = [None] * n_dates
+        for d, _, c_val in bars:
+            idx = date_idx.get(d)
+            if idx is not None and c_val is not None and c_val > 0:
+                arr[idx] = int(round(c_val)) if float(c_val).is_integer() else round(float(c_val), 2)
+        daily_closes[cd] = arr
+
+    store["closeDates"] = all_bar_dates
+    store["dailyCloses"] = daily_closes
+    print(
+        f"  - [사모구간종가] 최근 {len(win_dates)}영업일 사모 등장 {len(codes)}종목 중 "
+        f"{len(daily_closes)}종목 일별 종가 저장 완료 ({all_bar_dates[-1]} ~ {all_bar_dates[0]}, {n_dates}거래일)"
+    )
+    return store
+
+
 def _save_investor_flow(here, store, update_mcaps=False, update_returns=False, force_all_returns=False):
     cutoff_d = (datetime.now() - timedelta(days=RETENTION_DAYS)).strftime("%Y-%m-%d")
     store["byDate"] = {
@@ -759,6 +818,7 @@ def _save_investor_flow(here, store, update_mcaps=False, update_returns=False, f
         refresh_market_caps_in_store(store)
     if update_returns or force_all_returns:
         enrich_flow_returns_in_store(store, force_all=force_all_returns)
+        refresh_private_daily_closes_in_store(store, lookback_flow_days=40)
 
     store["dates"] = sorted(store["byDate"].keys(), reverse=True)
     store["weeks"] = sorted(store["byWeek"].keys(), reverse=True)
@@ -901,6 +961,10 @@ def main():
     if any(a.lower() in ("--returns", "returns", "--refresh-returns") for a in args):
         store = load_investor_flow(HERE)
         _save_investor_flow(HERE, store, update_mcaps=True, force_all_returns=True)
+    elif any(a.lower() in ("--closes", "--refresh-closes") for a in args):
+        store = load_investor_flow(HERE)
+        refresh_private_daily_closes_in_store(store, lookback_flow_days=40)
+        _save_investor_flow(HERE, store)
     elif any(a.lower() in ("--mcaps", "mcaps", "--refresh-mcaps") for a in args):
         store = load_investor_flow(HERE)
         _save_investor_flow(HERE, store, update_mcaps=True)
