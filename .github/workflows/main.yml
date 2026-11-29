@@ -128,28 +128,7 @@ jobs:
 
           # PC 우선(PC-First) 중복 방지 가드: 예약 실행(schedule) 시 내 PC가 이미 방금 직접 업데이트·푸시했다면 건너뜀
           if [ "$EVENT_NAME" = "schedule" ] && [ "$MODE" != "skip" ] && [ -f "pc_sync_state.json" ]; then
-            SKIP_REASON=$(python3 - "$MODE" "$SCHEDULE_CRON" <<'PY'
-import json, sys, time
-mode, cron = sys.argv[1], sys.argv[2]
-try:
-    d = json.load(open("pc_sync_state.json", encoding="utf-8"))
-    modes = d.get("modes") or {}
-    now = time.time()
-    limits = {"kr": 420, "reports": 1500, "us": 1800, "screener": 2400}
-    lim = limits.get(mode, 1500)
-    ent = modes.get(mode) or {}
-    age = now - float(ent.get("ts") or 0)
-    if age < lim:
-        # 09:15 / 16:03 산업 리포트 포함 슬롯은 industry 갱신도 함께 확인
-        if mode == "reports" and cron in ("15 0 * * *", "3 7 * * *"):
-            ind_age = now - float((modes.get("industry") or {}).get("ts") or 0)
-            if ind_age >= lim:
-                sys.exit(0)
-        print(f"PC already updated '{mode}' {int(age)}s ago ({ent.get('at', '-')})")
-except Exception:
-    pass
-PY
-            )
+            SKIP_REASON=$(python3 local_auto_updater.py --check-skip "$MODE" "$SCHEDULE_CRON" || true)
             if [ -n "$SKIP_REASON" ]; then
               echo "⏭️ $SKIP_REASON — GitHub Actions 중복 실행을 건너뜁니다."
               MODE="skip"

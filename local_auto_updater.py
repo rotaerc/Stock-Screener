@@ -342,7 +342,37 @@ def run_update(mode, force=False, dry_run=False):
         _release_lock()
 
 
+def check_pc_fresh_skip(mode, cron=""):
+    """GitHub Actions 예약 실행(schedule) 시 PC가 이미 방금 업데이트했는지 확인합니다."""
+    if not os.path.isfile(SYNC_STATE_PATH):
+        return ""
+    try:
+        with open(SYNC_STATE_PATH, "r", encoding="utf-8") as f:
+            d = json.load(f)
+        modes = d.get("modes") or {}
+        now = time.time()
+        limits = {"kr": 420, "reports": 1500, "us": 1800, "screener": 2400}
+        lim = limits.get(mode, 1500)
+        ent = modes.get(mode) or {}
+        age = now - float(ent.get("ts") or 0)
+        if age < lim:
+            # 09:15 / 16:03 산업 리포트 포함 슬롯은 industry 갱신도 함께 확인
+            if mode == "reports" and cron in ("15 0 * * *", "3 7 * * *"):
+                ind_age = now - float((modes.get("industry") or {}).get("ts") or 0)
+                if ind_age >= lim:
+                    return ""
+            return f"PC already updated '{mode}' {int(age)}s ago ({ent.get('at', '-')})"
+    except Exception:
+        pass
+    return ""
+
+
 if __name__ == "__main__":
+    if len(sys.argv) >= 3 and sys.argv[1] == "--check-skip":
+        reason = check_pc_fresh_skip(sys.argv[2], sys.argv[3] if len(sys.argv) >= 4 else "")
+        if reason:
+            print(reason)
+        sys.exit(0)
     if len(sys.argv) < 2:
         print("Usage: python local_auto_updater.py <us|kr|reports|reports_ind|screener|all> [--force] [--dry-run]")
         sys.exit(1)
