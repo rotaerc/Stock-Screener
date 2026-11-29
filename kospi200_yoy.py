@@ -6213,7 +6213,7 @@ def build_web_dashboard(here):
     <div class="topbar-left">
       <button class="menu-toggle-btn" id="menuToggleBtn" onclick="toggleSidebar()" title="좌측 메뉴 접기/펼치기">☰</button>
       <button class="menu-toggle-btn" id="navBackBtn" onclick="window.history.back()" title="이전 페이지로 돌아가기 (브라우저 뒤로가기 동일)" style="width:auto; padding:0 9px; font-size:12px; font-weight:800; color:#334155; gap:3px;">← 뒤로</button>
-      <div class="brand-logo" onclick="selectUsMarketView('MORNING')" title="미국 모닝 브리핑 메인 화면으로 이동">
+      <div class="brand-logo" onclick="selectDefaultHomeByTime()" title="시간대별 메인 화면(09시 전 미국 · 09시 이후 국내)으로 이동">
         <img src="favicon.svg" alt="R" class="brand-icon" />
         <span>STOCK SCREENER</span>
       </div>
@@ -6506,8 +6506,8 @@ def build_web_dashboard(here):
       <div class="controls-panel" style="margin-bottom:10px;">
         <div class="filter-left">
           <div class="flow-mode-group" id="krSubTabs">
-            <button class="flow-mode-btn active" id="btnKrTabBriefing" onclick="setKrTab('BRIEFING')">🇰🇷 국내 브리핑 · 섹터</button>
-            <button class="flow-mode-btn" id="btnKrTabThemeMap" onclick="setKrTab('THEMEMAP')">🫧 테마맵</button>
+            <button class="flow-mode-btn active" id="btnKrTabThemeMap" onclick="setKrTab('THEMEMAP')">🫧 테마맵</button>
+            <button class="flow-mode-btn" id="btnKrTabBriefing" onclick="setKrTab('BRIEFING')">🇰🇷 국내 브리핑 · 섹터</button>
           </div>
         </div>
         <div class="group-right">
@@ -6694,11 +6694,17 @@ def build_web_dashboard(here):
       }});
 
       const hasUsMorning = US_DATA && US_DATA.morning && (US_DATA.morning.majorIndices || []).length > 0;
+      const hasKrMarket = KR_DATA && ((KR_DATA.sectorStrength || []).length > 0 || (KR_DATA.indices || []).length > 0);
       const hasFlowData = FLOW_DATA && ((FLOW_DATA.dates && FLOW_DATA.dates.length > 0) || (FLOW_DATA.weeks && FLOW_DATA.weeks.length > 0));
+      const kstHour = new Date(Date.now() + 9 * 3600 * 1000).getUTCHours();
       isRestoringHistory = true;
       try {{
-        if (hasUsMorning) {{
+        if (kstHour >= 9 && hasKrMarket) {{
+          selectKrMarketView('THEMEMAP');
+        }} else if (hasUsMorning) {{
           selectUsMarketView('MORNING');
+        }} else if (hasKrMarket) {{
+          selectKrMarketView('THEMEMAP');
         }} else if (hasFlowData) {{
           selectHomeView('DAILY');
         }} else {{
@@ -7114,20 +7120,22 @@ def build_web_dashboard(here):
         </a>`;
       }}).join('');
 
+      const kstHourNav = new Date(Date.now() + 9 * 3600 * 1000).getUTCHours();
+      const isKrHomeTime = (kstHourNav >= 9);
       nav.innerHTML = `
         <div class="nav-section">
           <div class="nav-section-title">미국 시장</div>
           <button class="nav-item ${{currentViewMode === 'US' ? 'active' : ''}}" onclick="selectUsMarketView('MORNING')">
             <span class="nav-item-left"><span>🌅</span><span>미국 모닝 브리핑</span></span>
-            <span class="nav-badge" style="background:#dbeafe; color:#1d4ed8;">HOME</span>
+            ${{!isKrHomeTime ? '<span class="nav-badge" style="background:#dbeafe; color:#1d4ed8;">HOME</span>' : ''}}
           </button>
         </div>
         <div class="nav-divider"></div>
         <div class="nav-section">
-          <div class="nav-section-title">국내 시장 (NXT · 섹터)</div>
+          <div class="nav-section-title">국내 시장</div>
           <button class="nav-item ${{currentViewMode === 'KR' ? 'active' : ''}}" onclick="selectKrMarketView()">
-            <span class="nav-item-left"><span>🇰🇷</span><span>국내 브리핑 · NXT</span></span>
-            <span class="nav-badge" style="background:#fef3c7; color:#b45309;">NXT</span>
+            <span class="nav-item-left"><span>🇰🇷</span><span>국내 브리핑</span></span>
+            ${{isKrHomeTime ? '<span class="nav-badge" style="background:#dbeafe; color:#1d4ed8;">HOME</span>' : ''}}
           </button>
         </div>
         <div class="nav-divider"></div>
@@ -8366,7 +8374,13 @@ def build_web_dashboard(here):
     }}
 
     // ================= 국내 시장 브리핑 · 테마맵 · 전체 시장(KRX) & NXT · 시간대별 변화 · 국내 섹터 강도 보드 =================
-    let currentKrTab = 'BRIEFING'; // 'BRIEFING' | 'THEMEMAP'
+    let currentKrTab = 'THEMEMAP'; // 'THEMEMAP' | 'BRIEFING'
+
+    function selectDefaultHomeByTime() {{
+      const kstH = new Date(Date.now() + 9 * 3600 * 1000).getUTCHours();
+      if (kstH >= 9) selectKrMarketView('THEMEMAP');
+      else selectUsMarketView('MORNING');
+    }}
     let currentKrMarketMode = (KR_DATA && KR_DATA.defaultMode) ? KR_DATA.defaultMode : 'KRX'; // 'KRX' | 'NXT'
     let currentKrSnapIdx = -1; // -1 = 최신 스냅샷, 0..N-1 = 특정 시간대 스냅샷 선택
     let currentKrSsFilter = 'ALL'; // 'ALL' | 'UP' | 'DN'
