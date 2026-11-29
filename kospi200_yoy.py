@@ -6143,6 +6143,7 @@ def build_web_dashboard(here):
       #usMarketView .filter-left {{ width: 100%; }}
       #usSubTabs {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; gap: 4px; }}
       #usSubTabs .flow-mode-btn {{ text-align: center; justify-content: center; padding: 7px 6px; font-size: 12px; }}
+      #usSubTabs > :last-child {{ grid-column: 1 / -1; }}
       .usm-sec-title {{ flex-wrap: wrap; gap: 4px; }}
       .usm-hero-head {{ padding: 12px 14px; }}
       .usm-hero-title {{ font-size: 15px; }}
@@ -6474,6 +6475,7 @@ def build_web_dashboard(here):
         <div class="filter-left">
           <div class="flow-mode-group" id="usSubTabs">
             <button class="flow-mode-btn active" id="btnUsTabMorning" onclick="setUsTab('MORNING')">🌅 모닝 브리핑</button>
+            <button class="flow-mode-btn" id="btnUsTabThemeMap" onclick="setUsTab('THEMEMAP')">🫧 테마맵</button>
             <button class="flow-mode-btn" id="btnUsTabVol" onclick="setUsTab('VOLUME')">🔥 거래대금 TOP</button>
             <button class="flow-mode-btn" id="btnUsTabSurge" onclick="setUsTab('SURGE')">⚡ 거래량 급증 · 매집</button>
             <button class="flow-mode-btn" id="btnUsTabSector" onclick="setUsTab('SECTOR')">🧭 섹터 자금 흐름</button>
@@ -7826,17 +7828,19 @@ def build_web_dashboard(here):
 
     function updateUsControlButtons() {{
       const bM = document.getElementById('btnUsTabMorning');
+      const bTM = document.getElementById('btnUsTabThemeMap');
       const bV = document.getElementById('btnUsTabVol');
       const bS = document.getElementById('btnUsTabSurge');
       const bSec = document.getElementById('btnUsTabSector');
       if (bM) bM.classList.toggle('active', currentUsTab === 'MORNING');
+      if (bTM) bTM.classList.toggle('active', currentUsTab === 'THEMEMAP');
       if (bV) bV.classList.toggle('active', currentUsTab === 'VOLUME');
       if (bS) bS.classList.toggle('active', currentUsTab === 'SURGE');
       if (bSec) bSec.classList.toggle('active', currentUsTab === 'SECTOR');
-      const isMorning = (currentUsTab === 'MORNING');
+      const hideTableCtrl = (currentUsTab === 'MORNING' || currentUsTab === 'THEMEMAP');
       ['usSectorSelect', 'usSearchInput', 'usSortSelect', 'usEtfPeriodWrap'].forEach(id => {{
         const el = document.getElementById(id);
-        if (el) el.style.display = isMorning ? 'none' : '';
+        if (el) el.style.display = hideTableCtrl ? 'none' : '';
       }});
       const e1 = document.getElementById('btnUsEtf1D');
       const e5 = document.getElementById('btnUsEtf5D');
@@ -8163,12 +8167,364 @@ def build_web_dashboard(here):
       renderUsSectorStrengthBoard();
     }}
 
+    // ================= 미국 테마맵 (좌: 버블맵 / 우: 60일 일간 차트 · 관련주 · 한국 관련주) =================
+    let currentUsTmPeriod = '1D'; // '1D' | '5D'
+    let currentUsTmFilter = 'ALL'; // 'ALL' | 'UP' | 'DN'
+    let currentUsTmSelectedId = '';
+    let currentUsTmStockSort = 'CHG'; // 'CHG' | 'VAL'
+
+    function setUsTmPeriod(p) {{ currentUsTmPeriod = p || '1D'; renderUsMarketView(); }}
+    function setUsTmFilter(f) {{ currentUsTmFilter = f || 'ALL'; renderUsMarketView(); }}
+    function setUsTmStockSort(s) {{ currentUsTmStockSort = s || 'CHG'; renderUsThemeMapRight(); }}
+    function selectUsTmTheme(id) {{
+      currentUsTmSelectedId = id || '';
+      renderUsThemeMapBubbles();
+      renderUsThemeMapRight();
+    }}
+
+    function renderUsThemeMapBubbles() {{
+      const box = document.getElementById('usmBubbleSvgBox');
+      if (!box) return;
+      const m = (US_DATA && US_DATA.morning) || {{}};
+      const all = (m.sectorStrength || []).filter(x => x.id !== 'us_top10');
+      const getVal = (x) => Number(currentUsTmPeriod === '5D' ? x.avgChg5d : x.avgChg1d) || 0;
+
+      const list = all.filter(x => {{
+        const v = getVal(x);
+        if (currentUsTmFilter === 'UP' && v <= 0) return false;
+        if (currentUsTmFilter === 'DN' && v >= 0) return false;
+        return true;
+      }});
+      if (!list.length) {{
+        box.innerHTML = `<div style="padding:36px; text-align:center; color:#94a3b8; font-size:13px;">해당 조건의 미국 테마가 없습니다.</div>`;
+        return;
+      }}
+      if (!currentUsTmSelectedId || !list.some(x => x.id === currentUsTmSelectedId)) {{
+        const top = [...list].sort((a, b) => Math.abs(getVal(b)) - Math.abs(getVal(a)))[0];
+        if (top) currentUsTmSelectedId = top.id;
+      }}
+
+      const metrics = list.map(x => Math.abs(getVal(x)));
+      const minM = Math.min(...metrics), maxM = Math.max(...metrics);
+      const span = Math.max(0.001, maxM - minM);
+
+      const rawNodes = list.map((x, idx) => {{
+        const norm = (metrics[idx] - minM) / span;
+        const r = 20 + Math.pow(norm, 0.72) * 35;
+        return {{ id: x.id, name: x.name, val: getVal(x), count: x.count, r, item: x }};
+      }});
+
+      const packed = _packKrThemeBubbles(rawNodes);
+      let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+      packed.forEach(p => {{
+        minX = Math.min(minX, p.x - p.r); maxX = Math.max(maxX, p.x + p.r);
+        minY = Math.min(minY, p.y - p.r); maxY = Math.max(maxY, p.y + p.r);
+      }});
+      const margin = 14;
+      const vbX = (minX - margin).toFixed(1), vbY = (minY - margin).toFixed(1);
+      const vbW = Math.max(200, (maxX - minX + margin * 2)).toFixed(1);
+      const vbH = Math.max(200, (maxY - minY + margin * 2)).toFixed(1);
+
+      const bubblesSvg = packed.map(p => {{
+        const col = _krBubbleColors(p.val);
+        const isSel = (p.id === currentUsTmSelectedId);
+        const pctTxt = `${{p.val > 0 ? '+' : ''}}${{p.val.toFixed(1)}}%`;
+        const cleanName = p.name.replace(/\\s*\\/\\s*/g, '/');
+        let fontSz = p.r >= 46 ? 12 : (p.r >= 36 ? 10.4 : (p.r >= 28 ? 9 : 7.6));
+        const pctSz = p.r >= 46 ? 12.6 : (p.r >= 36 ? 11 : (p.r >= 28 ? 9.4 : 8));
+        const maxChars = p.r >= 46 ? 7 : (p.r >= 36 ? 6 : (p.r >= 28 ? 5 : 4));
+        let nameLines = [];
+        if (cleanName.length <= maxChars) {{
+          nameLines = [cleanName];
+        }} else if (p.r >= 33 && (cleanName.includes('/') || cleanName.includes('('))) {{
+          const sep = cleanName.includes('/') ? '/' : '(';
+          const parts = cleanName.split(sep);
+          const l1 = parts[0].slice(0, maxChars + 1);
+          const l2 = (sep === '(' ? '(' : '') + parts.slice(1).join(sep);
+          nameLines = [l1, l2.length > maxChars + 1 ? l2.slice(0, maxChars) + '…' : l2];
+        }} else {{
+          nameLines = [cleanName.slice(0, maxChars) + '…'];
+        }}
+        const topStocks = (p.item.stocks || []).slice(0, 3).map(s => `${{s.symbol}}(${{_usFmtPct(s.chg1d)}})`).join(', ');
+        const tip = `[${{p.name}}] ${{currentUsTmPeriod === '5D' ? '5일' : '1일'}} ${{_usFmtPct(p.val)}}\\n• 대표 미국주: ${{topStocks}}\\n• 🇰🇷 한국 관련주: ${{p.item.krStocks || '-'}}\\n(클릭 시 오른쪽 60일 일간 차트 표시)`;
+
+        const textHtml = nameLines.length === 2
+          ? `<text x="${{p.x.toFixed(1)}}" y="${{(p.y - fontSz * 0.65).toFixed(1)}}" text-anchor="middle" fill="${{col.text}}" font-size="${{fontSz}}" font-weight="900">${{escapeHtml(nameLines[0])}}</text>
+             <text x="${{p.x.toFixed(1)}}" y="${{(p.y + fontSz * 0.45).toFixed(1)}}" text-anchor="middle" fill="${{col.text}}" font-size="${{fontSz}}" font-weight="900">${{escapeHtml(nameLines[1])}}</text>
+             <text x="${{p.x.toFixed(1)}}" y="${{(p.y + fontSz * 1.55).toFixed(1)}}" text-anchor="middle" fill="${{col.text}}" font-size="${{pctSz}}" font-weight="800" opacity="0.95">${{pctTxt}}</text>`
+          : `<text x="${{p.x.toFixed(1)}}" y="${{(p.y - 2).toFixed(1)}}" text-anchor="middle" fill="${{col.text}}" font-size="${{fontSz}}" font-weight="900">${{escapeHtml(nameLines[0])}}</text>
+             <text x="${{p.x.toFixed(1)}}" y="${{(p.y + pctSz + 1.5).toFixed(1)}}" text-anchor="middle" fill="${{col.text}}" font-size="${{pctSz}}" font-weight="800" opacity="0.95">${{pctTxt}}</text>`;
+        const selRing = isSel
+          ? `<circle cx="${{p.x.toFixed(1)}}" cy="${{p.y.toFixed(1)}}" r="${{(p.r + 3.2).toFixed(1)}}" fill="none" stroke="#0f172a" stroke-width="2.8" stroke-dasharray="5 3"/>`
+          : '';
+        return `<g class="krm-bubble-g" onclick="selectUsTmTheme('${{p.id}}')" data-tip="${{escapeHtml(tip)}}">
+          ${{selRing}}
+          <circle class="krm-b-main" cx="${{p.x.toFixed(1)}}" cy="${{p.y.toFixed(1)}}" r="${{p.r.toFixed(1)}}" fill="${{col.fill}}" stroke="${{isSel ? '#ffffff' : col.stroke}}" stroke-width="${{isSel ? '2.5' : '1.2'}}"/>
+          ${{textHtml}}
+        </g>`;
+      }}).join('');
+
+      box.innerHTML = `<svg viewBox="${{vbX}} ${{vbY}} ${{vbW}} ${{vbH}}" preserveAspectRatio="xMidYMid meet">${{bubblesSvg}}</svg>`;
+      bindTooltips();
+    }}
+
+    function drawUsTheme60Chart(container, stocks) {{
+      if (!container) return;
+      const m = (US_DATA && US_DATA.morning) || {{}};
+      const dates = m.daily60Dates || [];
+      const curves = m.daily60Curves || {{}};
+      const n = dates.length;
+      if (n < 2) {{
+        container.innerHTML = `<div style="padding:36px; text-align:center; color:#94a3b8; font-size:13px;">60일 일간 추이 데이터가 없습니다.</div>`;
+        return;
+      }}
+      const series = stocks.slice(0, 6).map((s, si) => {{
+        const raw = curves[s.symbol];
+        const vals = raw ? raw.slice(0, n) : new Array(n).fill(null);
+        return {{ symbol: s.symbol, name: `${{s.symbol}} ${{s.nameKo || ''}}`.trim(), color: KRM_LINE_COLORS[si % KRM_LINE_COLORS.length], vals }};
+      }});
+      const allVals = series.flatMap(s => s.vals.filter(v => v !== null && v !== undefined));
+      if (!allVals.length) {{
+        container.innerHTML = `<div style="padding:36px; text-align:center; color:#94a3b8; font-size:13px;">선택한 미국 테마 종목의 60일 일간 데이터가 없습니다.</div>`;
+        return;
+      }}
+      let yMin = Math.min(0, ...allVals), yMax = Math.max(0, ...allVals);
+      const yPad = Math.max(5, (yMax - yMin) * 0.12);
+      yMin -= yPad; yMax += yPad;
+
+      const W = 620, H = 248;
+      const padL = 50, padR = 14, padT = 16, padB = 28;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const xOf = (i) => padL + (i / (n - 1)) * plotW;
+      const yOf = (v) => padT + (1 - (v - yMin) / (yMax - yMin)) * plotH;
+
+      let gridHtml = '';
+      for (let g = 0; g <= 4; g++) {{
+        const f = g / 4, y = padT + f * plotH, v = yMax - f * (yMax - yMin);
+        gridHtml += `<line x1="${{padL}}" y1="${{y.toFixed(1)}}" x2="${{W - padR}}" y2="${{y.toFixed(1)}}" stroke="#e2e8f0" stroke-width="1"/>`;
+        gridHtml += `<text x="${{padL - 7}}" y="${{(y + 3.5).toFixed(1)}}" text-anchor="end" font-size="10.5" fill="#64748b" font-weight="600">${{v > 0 ? '+' : ''}}${{Math.round(v)}}%</text>`;
+      }}
+      const y0 = yOf(0);
+      gridHtml += `<line x1="${{padL}}" y1="${{y0.toFixed(1)}}" x2="${{W - padR}}" y2="${{y0.toFixed(1)}}" stroke="#64748b" stroke-width="1.3" stroke-dasharray="4 3"/>`;
+
+      const tickIdxs = Array.from(new Set([0, Math.floor((n - 1) * 0.25), Math.floor((n - 1) * 0.5), Math.floor((n - 1) * 0.75), n - 1]));
+      const xLblHtml = tickIdxs.map((ti, idx) => {{
+        const mmdd = (dates[ti] || '').slice(5).replace('-', '/');
+        const isLast = (idx === tickIdxs.length - 1);
+        return `<text x="${{xOf(ti).toFixed(1)}}" y="${{H - 9}}" text-anchor="middle" font-size="10.5" fill="${{isLast ? '#0f172a' : '#64748b'}}" font-weight="${{isLast ? '700' : '600'}}">${{mmdd}}</text>`;
+      }}).join('');
+
+      const pathsHtml = series.map((s, si) => {{
+        let d = '', started = false;
+        s.vals.forEach((v, i) => {{
+          if (v === null || v === undefined) {{ started = false; return; }}
+          d += `${{started ? 'L' : 'M'}}${{xOf(i).toFixed(1)}},${{yOf(v).toFixed(1)}} `;
+          started = true;
+        }});
+        return d ? `<path id="usmD60Path_${{si}}" d="${{d}}" fill="none" stroke="${{s.color}}" stroke-width="2.1" stroke-linejoin="round" opacity="0.92"/>` : '';
+      }}).join('');
+      const dotsHtml = series.map((s, si) =>
+        `<circle id="usmD60Dot_${{si}}" cx="0" cy="0" r="4" fill="${{s.color}}" stroke="#fff" stroke-width="1.8" style="display:none;"/>`
+      ).join('');
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${{W}} ${{H}}" preserveAspectRatio="xMidYMid meet">
+          ${{gridHtml}}${{pathsHtml}}${{xLblHtml}}
+          <line id="usmD60Cross" x1="0" y1="${{padT}}" x2="0" y2="${{padT + plotH}}" stroke="#334155" stroke-width="1" stroke-dasharray="3 3" style="display:none;"/>
+          ${{dotsHtml}}
+          <rect id="usmD60Hit" x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{plotH}}" fill="transparent" style="cursor:crosshair;"/>
+        </svg>
+      `;
+      const svg = container.querySelector('svg');
+      const hit = container.querySelector('#usmD60Hit');
+      const cross = container.querySelector('#usmD60Cross');
+      const tipBox = document.getElementById('tooltipBox');
+      hit.onmousemove = (e) => {{
+        const rect = svg.getBoundingClientRect();
+        let idx = Math.round(((e.clientX - rect.left) / rect.width * W - padL) / plotW * (n - 1));
+        idx = Math.max(0, Math.min(n - 1, idx));
+        const cx = xOf(idx);
+        cross.setAttribute('x1', cx); cross.setAttribute('x2', cx); cross.style.display = '';
+        const rowsAt = [];
+        series.forEach((s, si) => {{
+          const dot = container.querySelector(`#usmD60Dot_${{si}}`);
+          const v = s.vals[idx];
+          if (v !== null && v !== undefined) {{
+            if (dot) {{ dot.setAttribute('cx', cx); dot.setAttribute('cy', yOf(v)); dot.style.display = ''; }}
+            rowsAt.push({{ name: s.name, v }});
+          }} else if (dot) dot.style.display = 'none';
+        }});
+        rowsAt.sort((a, b) => b.v - a.v);
+        const lines = [`[${{dates[idx]}}] 60일 누적등락률`].concat(rowsAt.map(r => `• ${{r.name}}: ${{r.v > 0 ? '+' : ''}}${{r.v.toFixed(1)}}%`));
+        tipBox.textContent = lines.join('\\n');
+        tipBox.style.display = 'block';
+        positionTip(e);
+      }};
+      hit.onmouseleave = () => {{
+        cross.style.display = 'none';
+        series.forEach((_s, si) => {{ const dot = container.querySelector(`#usmD60Dot_${{si}}`); if (dot) dot.style.display = 'none'; }});
+        tipBox.style.display = 'none';
+      }};
+    }}
+
+    function highlightUsD60Line(activeSi) {{
+      for (let i = 0; i < 6; i++) {{
+        const p = document.getElementById(`usmD60Path_${{i}}`);
+        if (!p) continue;
+        if (activeSi < 0) {{ p.setAttribute('stroke-width', '2.1'); p.setAttribute('opacity', '0.92'); }}
+        else if (i === activeSi) {{ p.setAttribute('stroke-width', '3.6'); p.setAttribute('opacity', '1'); }}
+        else {{ p.setAttribute('stroke-width', '1.4'); p.setAttribute('opacity', '0.25'); }}
+      }}
+    }}
+
+    function renderUsThemeMapRight() {{
+      const host = document.getElementById('usmTheme60Card');
+      if (!host) return;
+      const m = (US_DATA && US_DATA.morning) || {{}};
+      const all = m.sectorStrength || [];
+      const item = all.find(x => x.id === currentUsTmSelectedId) || all[0];
+      if (!item) return;
+
+      const avgV = currentUsTmPeriod === '5D' ? item.avgChg5d : item.avgChg1d;
+      const sortedStocks = [...(item.stocks || [])].sort((a, b) => {{
+        if (currentUsTmStockSort === 'VAL') return (Number(b.dollarVolB) || 0) - (Number(a.dollarVolB) || 0);
+        const ca = Number(currentUsTmPeriod === '5D' ? a.chg5d : a.chg1d) || -999;
+        const cb = Number(currentUsTmPeriod === '5D' ? b.chg5d : b.chg1d) || -999;
+        return cb - ca;
+      }});
+      const chartStocks = sortedStocks.slice(0, 6);
+      const d60Map = m.daily60Curves || {{}};
+      const d60Dates = m.daily60Dates || [];
+      const d60Range = d60Dates.length >= 2
+        ? `${{d60Dates[0].slice(5).replace('-', '/')}} ~ ${{d60Dates[d60Dates.length - 1].slice(5).replace('-', '/')}}`
+        : '';
+
+      const krItems = (item.krStockList && item.krStockList.length)
+        ? item.krStockList
+        : String(item.krStocks || '').split('·').map(s => ({{ name: s.trim(), code: '' }})).filter(x => x.name);
+      const krBarHtml = krItems.length ? `
+        <div class="usm-kr-box" style="margin:8px 0 4px; padding:8px 10px;">
+          <div class="usm-kr-title" style="margin-bottom:4px;">🇰🇷 한국 연동 관련주 (호버→실시간주가 · 클릭→네이버)</div>
+          <div class="usm-kr-chips">
+            ${{krItems.map(kObj => {{
+              const cd = kObj.code || _findKrCodeByName(kObj.name.replace(/\\(.*?\\)/g, '').trim());
+              const href = cd ? `https://stock.naver.com/domestic/stock/${{cd}}/price` : `https://stock.naver.com/search?q=${{encodeURIComponent(kObj.name)}}`;
+              const liveAttr = cd ? `data-live-code="${{cd}}" data-live-name="${{escapeHtml(kObj.name)}}"` : '';
+              return `<a class="usm-kr-chip" style="padding:3px 8px; font-size:11.5px;" href="${{href}}" target="_blank" rel="noopener noreferrer" ${{liveAttr}}>${{escapeHtml(kObj.name)}} ↗</a>`;
+            }}).join('')}}
+          </div>
+        </div>
+      ` : '';
+
+      const legHtml = chartStocks.map((s, si) => {{
+        const col = KRM_LINE_COLORS[si % KRM_LINE_COLORS.length];
+        const chg = currentUsTmPeriod === '5D' ? s.chg5d : s.chg1d;
+        const cArr = d60Map[s.symbol];
+        const ret60 = (cArr && cArr.length) ? cArr[cArr.length - 1] : null;
+        const ret60Html = (ret60 !== null && ret60 !== undefined)
+          ? `<span class="${{_usPctCls(ret60)}}" style="font-size:11px; font-weight:800; opacity:0.9;">(${{ret60 > 0 ? '+' : ''}}${{Math.round(ret60)}}%)</span>`
+          : '';
+        return `<a class="krm-leg-item" href="https://www.tradingview.com/symbols/${{s.symbol}}/" target="_blank" rel="noopener noreferrer" onmouseenter="highlightUsD60Line(${{si}})" onmouseleave="highlightUsD60Line(-1)">
+          <div class="krm-leg-top">
+            <span style="display:flex; align-items:center; gap:7px; min-width:0;">
+              <span class="krm-leg-swatch" style="background:${{col}};"></span>
+              <b style="color:#1d4ed8;">${{s.symbol}}</b>
+              <b style="color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${{escapeHtml(s.nameKo || '')}}</b>
+            </span>
+            <span style="display:flex; align-items:center; gap:7px; flex-shrink:0; font-variant-numeric:tabular-nums;">
+              <span style="font-size:12px; font-weight:700; color:#334155;">$${{s.price ? Number(s.price).toFixed(2) : '-'}}</span>
+              <b class="${{_usPctCls(chg)}}" style="min-width:54px; text-align:right;">${{_usFmtPct(chg)}}</b>
+              ${{ret60Html}}
+            </span>
+          </div>
+          ${{s.desc ? `<div class="krm-leg-desc">${{escapeHtml(s.desc)}}</div>` : ''}}
+        </a>`;
+      }}).join('');
+
+      host.innerHTML = `
+        <div class="krm-tm-head">
+          <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+            <span style="font-size:15px; font-weight:900; color:#0f172a;">${{item.icon || ''}} ${{escapeHtml(item.name)}}</span>
+            <span class="usm-pop-chg ${{avgV > 0 ? 'up' : (avgV < 0 ? 'dn' : 'flat')}}">${{currentUsTmPeriod === '5D' ? '5일' : '1일'}} ${{_usFmtPct(avgV)}}</span>
+            <span style="font-size:11px; color:#64748b; font-weight:700;">60일 누적등락률 ${{d60Range ? '(' + d60Range + ')' : ''}}</span>
+          </div>
+          <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+            <div class="flow-mode-group">
+              <button class="flow-mode-btn ${{currentUsTmStockSort === 'CHG' ? 'active' : ''}}" style="padding:3px 8px; font-size:11px;" onclick="setUsTmStockSort('CHG')">강한 순</button>
+              <button class="flow-mode-btn ${{currentUsTmStockSort === 'VAL' ? 'active' : ''}}" style="padding:3px 8px; font-size:11px;" onclick="setUsTmStockSort('VAL')">대금 순</button>
+            </div>
+            <button class="usm-link-btn" onclick="openUsThemeModal('${{item.id}}')">뉴스·상세 ↗</button>
+          </div>
+        </div>
+        <div class="krm-intra-grid">
+          <div class="krm-intra-svg-wrap" id="usmTheme60Svg"></div>
+          ${{krBarHtml}}
+          <div>
+            <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:5px; font-size:11.5px; font-weight:800; color:#334155;">
+              <span>🇺🇸 미국 구성 종목 (${{sortedStocks.length}}종목 · ( ) 안은 60일 상승률)</span>
+              <span style="font-size:10.5px; color:#64748b; font-weight:600;">호버→선 강조 · 클릭→차트</span>
+            </div>
+            <div class="krm-leg-list">${{legHtml}}</div>
+          </div>
+        </div>
+      `;
+      drawUsTheme60Chart(document.getElementById('usmTheme60Svg'), chartStocks);
+      if (typeof bindLiveQuotes === 'function') bindLiveQuotes();
+    }}
+
+    function renderUsThemeMapView(ud, wrap) {{
+      const m = ud.morning || {{}};
+      const all = (m.sectorStrength || []).filter(x => x.id !== 'us_top10');
+      const getVal = (x) => Number(currentUsTmPeriod === '5D' ? x.avgChg5d : x.avgChg1d) || 0;
+      const upCnt = all.filter(x => getVal(x) > 0).length;
+      const dnCnt = all.filter(x => getVal(x) < 0).length;
+
+      document.getElementById('pageTitle').textContent = '🫧 미국 테마맵 · 60일 추이';
+      document.getElementById('pageSubtitle').textContent = '미국 47개 핵심 테마 원형 버블맵 · 버블 클릭 시 오른쪽에 미국 관련주 60일 누적등락률 & 🇰🇷 한국 연동 관련주 표시';
+      document.getElementById('metaBadges').innerHTML = `
+        <span class="meta-pill">📅 미국 거래일: ${{ud.tradeDate || '-'}}</span>
+        <span class="meta-pill">🫧 ${{all.length}}개 테마 (상승 ${{upCnt}} / 하락 ${{dnCnt}})</span>
+        <span class="meta-pill">🕒 업데이트: ${{ud.updatedAt || '-'}}</span>
+      `;
+      if (!all.length) {{
+        wrap.innerHTML = `<div class="flow-empty-guide"><h3>🫧 미국 테마맵 데이터가 없습니다</h3><p><code>python us_market.py</code> 실행 시 미국 테마맵과 60일 추이가 자동 반영됩니다.</p></div>`;
+        return;
+      }}
+      const bubbleCardHtml = `
+        <div class="usm-card">
+          <div class="krm-tm-head">
+            <div style="font-size:13px; font-weight:900; color:#0f172a;">
+              🫧 미국 주요 테마 버블맵 <span style="font-size:11.5px; color:#64748b; font-weight:600;">· 많이 오르거나 내린 테마일수록 큰 원 · 클릭 시 오른쪽 60일 추이</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <div class="flow-mode-group">
+                <button class="flow-mode-btn ${{currentUsTmPeriod === '1D' ? 'active' : ''}}" style="padding:3px 9px; font-size:11.5px;" onclick="setUsTmPeriod('1D')">1일 등락</button>
+                <button class="flow-mode-btn ${{currentUsTmPeriod === '5D' ? 'active' : ''}}" style="padding:3px 9px; font-size:11.5px;" onclick="setUsTmPeriod('5D')">5일 등락</button>
+              </div>
+              <button class="usm-ss-pill ${{currentUsTmFilter === 'ALL' ? 'active-all' : ''}}" onclick="setUsTmFilter('ALL')">전체 ${{all.length}}</button>
+              <button class="usm-ss-pill up ${{currentUsTmFilter === 'UP' ? 'active-up' : ''}}" onclick="setUsTmFilter('UP')">▲ 상승 ${{upCnt}}</button>
+              <button class="usm-ss-pill dn ${{currentUsTmFilter === 'DN' ? 'active-dn' : ''}}" onclick="setUsTmFilter('DN')">▼ 하락 ${{dnCnt}}</button>
+            </div>
+          </div>
+          <div class="krm-bubble-wrap" id="usmBubbleSvgBox"></div>
+        </div>
+      `;
+      const rightCardHtml = `<div class="usm-card" id="usmTheme60Card"></div>`;
+      wrap.innerHTML = `<div class="krm-tm-split">${{bubbleCardHtml}}${{rightCardHtml}}</div>`;
+      renderUsThemeMapBubbles();
+      renderUsThemeMapRight();
+    }}
+
     function renderUsMarketView() {{
       const wrap = document.getElementById('usMarketBodyWrap');
       if (!wrap) return;
       const ud = US_DATA || {{ indices: [], sectorEtfs: [], sectorFlows: [], stocks: [], summary: {{}}, morning: {{}} }};
       if (currentUsTab === 'MORNING') {{
         renderUsMorningView(ud, wrap);
+        return;
+      }}
+      if (currentUsTab === 'THEMEMAP') {{
+        renderUsThemeMapView(ud, wrap);
         return;
       }}
       const stocks = ud.stocks || [];

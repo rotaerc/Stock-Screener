@@ -721,6 +721,7 @@ def fetch_yahoo_1mo_stats(symbol):
             "chg1d": chg1d,
             "chg5d": chg5d,
             "chg1m": chg1m,
+            "dailyBars": [(b[0], b[1]) for b in bars[-65:]],
         }
     except Exception:
         return symbol, None
@@ -1454,6 +1455,37 @@ def collect_us_market(here=HERE):
         })
     sector_strength_out.sort(key=lambda x: abs(x["avgChg1d"]), reverse=True)
 
+    # 미국 테마 구성 종목 60거래일 일간 누적등락률 곡선 (이미 수집된 Yahoo 3개월 일봉 활용 -> 추가 요청 0건!)
+    us_date_set = set()
+    for sym in theme_syms:
+        st = yahoo_stats.get(sym) or {}
+        for dt_s, _c in (st.get("dailyBars") or []):
+            us_date_set.add(dt_s)
+    us_daily60_dates = sorted(us_date_set)[-60:]
+    us_daily60_curves = {}
+    if us_daily60_dates:
+        for sym in theme_syms:
+            st = yahoo_stats.get(sym) or {}
+            bmap = {dt_s: c for dt_s, c in (st.get("dailyBars") or []) if c and c > 0}
+            if not bmap:
+                continue
+            base_p = None
+            for d_s in us_daily60_dates:
+                if d_s in bmap:
+                    base_p = bmap[d_s]
+                    break
+            if not base_p or base_p <= 0:
+                continue
+            arr = []
+            last_v = None
+            for d_s in us_daily60_dates:
+                if d_s in bmap:
+                    last_v = round((bmap[d_s] - base_p) / base_p * 100.0, 1)
+                    arr.append(last_v)
+                else:
+                    arr.append(last_v)
+            us_daily60_curves[sym] = arr
+
     briefing_meta = build_morning_briefing(
         major_indices_out,
         macro_indicators_out,
@@ -1486,6 +1518,8 @@ def collect_us_market(here=HERE):
             "fearGreed": fear_greed,
             "bigTech": big_tech_out,
             "sectorStrength": sector_strength_out,
+            "daily60Dates": us_daily60_dates,
+            "daily60Curves": us_daily60_curves,
             "news": morning_news,
         },
     }
