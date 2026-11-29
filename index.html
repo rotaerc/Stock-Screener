@@ -1265,6 +1265,11 @@
     }
     .flow-subhead.buy { background: #fef2f2; color: #b91c1c; border-bottom: 1px solid #fecaca; }
     .flow-subhead.sell { background: #eff6ff; color: #1d4ed8; border-top: 1px solid #bfdbfe; border-bottom: 1px solid #bfdbfe; }
+    .flow-tbl-scroll {
+      width: 100%;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
     .flow-mini-tbl {
       width: 100%;
       border-collapse: collapse;
@@ -1402,7 +1407,7 @@
     }
     .flow-ins-link:hover { color: #2563eb; text-decoration-color: #2563eb; }
     @media (max-width: 960px) {
-      .flow-insight-grid { grid-template-columns: 1fr; }
+      .flow-insight-grid { grid-template-columns: minmax(0, 1fr); }
     }
     .home-view {
       display: none;
@@ -1587,10 +1592,10 @@
       gap: 12px;
     }
     @media (max-width: 1100px) {
-      .home-split-grid, .home-top15-grid { grid-template-columns: 1fr; }
+      .home-split-grid, .home-top15-grid { grid-template-columns: minmax(0, 1fr); }
     }
     @media (max-width: 680px) {
-      .home-sec-row { grid-template-columns: 1fr; gap: 4px; }
+      .home-sec-row { grid-template-columns: minmax(0, 1fr); gap: 4px; }
       .home-sec-stat { text-align: left; }
     }
     .flow-mkt-tag {
@@ -2353,6 +2358,8 @@
       border-radius: 12px;
       padding: 14px 16px;
       box-shadow: 0 1px 3px rgba(15,23,42,0.03);
+      min-width: 0;
+      max-width: 100%;
     }
     .usm-macro-grid {
       display: grid;
@@ -2917,11 +2924,14 @@
       flex-shrink: 0;
     }
     @media (max-width: 1040px) {
-      .krm-tm-split { grid-template-columns: 1fr; }
+      .krm-tm-split { grid-template-columns: minmax(0, 1fr); }
     }
     @media (max-width: 640px) {
       #krSubTabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; gap: 4px; }
       #krSubTabs .flow-mode-btn { text-align: center; justify-content: center; padding: 7px 6px; font-size: 12px; }
+      .krm-leg-top { flex-wrap: wrap; gap: 4px; }
+      .krm-leg-desc { padding-left: 10px; }
+      .krm-tm-head { gap: 6px; }
     }
     @media (max-width: 1280px) {
       .usm-ss-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
@@ -2929,24 +2939,68 @@
     @media (max-width: 1150px) {
       .us-etf-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
       .usm-idx-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-      .usm-split { grid-template-columns: 1fr; }
+      .usm-split { grid-template-columns: minmax(0, 1fr); }
       .usm-bt-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     }
     @media (max-width: 900px) {
       .us-idx-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
       .us-etf-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-      .usm-two-col { grid-template-columns: 1fr; }
+      .usm-two-col { grid-template-columns: minmax(0, 1fr); }
       .usm-ss-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
     }
     @media (max-width: 640px) {
-      .us-idx-grid { grid-template-columns: 1fr; }
+      .us-idx-grid { grid-template-columns: minmax(0, 1fr); }
       .us-etf-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .us-flow-row { grid-template-columns: 1fr; gap: 3px; }
-      #usMarketView .controls-panel { padding: 8px 10px; }
-      #usMarketView .filter-left { width: 100%; }
+      .us-flow-row { grid-template-columns: minmax(0, 1fr); gap: 3px; }
+      #usMarketView .controls-panel, #krMarketView .controls-panel,
+      #homeView .controls-panel, #flowView .controls-panel, #reportsView .controls-panel { padding: 8px 10px; }
+      #usMarketView .filter-left, #krMarketView .filter-left,
+      #homeView .filter-left, #flowView .filter-left, #reportsView .filter-left,
+      #homeView .group-right, #flowView .group-right, #reportsView .group-right { width: 100%; min-width: 0; }
       #usSubTabs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; gap: 4px; }
       #usSubTabs .flow-mode-btn { text-align: center; justify-content: center; padding: 7px 6px; font-size: 12px; }
       #usSubTabs > :last-child { grid-column: 1 / -1; }
+      .date-nav-pill { display: flex !important; width: 100%; max-width: 100%; box-sizing: border-box; }
+      .date-nav-pill select { flex: 1; min-width: 0; width: 100%; max-width: 100%; font-size: 12px; }
+      .date-nav-pill .pg-btn { flex-shrink: 0; padding: 4px 8px; }
+      #flowView .flow-mode-group, #homeView .flow-mode-group {
+        display: flex;
+        flex-wrap: wrap;
+        width: 100%;
+        max-width: 100%;
+        box-sizing: border-box;
+      }
+      #flowView .flow-mode-group .flow-mode-btn, #homeView .flow-mode-group .flow-mode-btn {
+        flex: 1 1 auto;
+        justify-content: center;
+        text-align: center;
+        font-size: 11.5px;
+        padding: 6px 5px;
+        white-space: normal;
+        line-height: 1.25;
+      }
+      #flowSearchInput, #repSearchInput, #usSearchInput,
+      #flowSideSelect, #flowSortSelect, #repSortSelect, #usSectorSelect, #usSortSelect {
+        width: 100% !important;
+        max-width: 100%;
+        min-width: 0;
+        box-sizing: border-box;
+      }
+      #repBrokerSelect, #repChangeSelect {
+        flex: 1 1 130px;
+        min-width: 0;
+        max-width: 100%;
+      }
+      .flow-mini-tbl { font-size: 11px; }
+      .flow-mini-tbl th, .flow-mini-tbl td { padding: 4px 5px; }
+      .flow-card-head { flex-wrap: wrap; padding: 8px 10px; }
+      .flow-card-title { font-size: 13px; }
+      .home-mkt-card, .home-sec-card { padding: 10px 12px; min-width: 0; max-width: 100%; }
+      .rep-sheet-head { padding: 9px 10px; }
+      .rep-sheet-tbl { font-size: 11.5px; }
+      .rep-sheet-tbl th, .rep-sheet-tbl td { padding: 5px 6px; }
+      .rep-sheet-tbl td:nth-child(3) { min-width: 185px; max-width: 245px; white-space: normal; line-height: 1.38; }
+      .usm-mini-row { flex-wrap: wrap; gap: 4px 6px; font-size: 12px; min-width: 0; }
       .usm-sec-title { flex-wrap: wrap; gap: 4px; }
       .usm-hero-head { padding: 12px 14px; }
       .usm-hero-title { font-size: 15px; }
@@ -2965,26 +3019,32 @@
       .usm-card { padding: 12px; }
       .usm-news-item { padding: 10px; }
       .usm-news-title { font-size: 13px; }
+      .wl-modal-backdrop { padding: 8px; }
+      .wl-modal { max-height: 90vh; border-radius: 12px; }
+      .wl-modal-head { padding: 11px 14px; }
+      .wl-modal-body { padding: 11px 14px; }
     }
     @media (max-width: 1080px) {
       .semi-kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-      .semi-split-grid { grid-template-columns: 1fr; }
+      .semi-split-grid { grid-template-columns: minmax(0, 1fr); }
     }
     @media (max-width: 600px) {
-      .semi-kpi-grid { grid-template-columns: 1fr; }
+      .semi-kpi-grid { grid-template-columns: minmax(0, 1fr); }
       .topbar-center { display: none; }
     }
     @media (max-width: 1180px) {
-      .flow-cols-grid { grid-template-columns: 1fr; }
+      .flow-cols-grid { grid-template-columns: minmax(0, 1fr); }
     }
     @media (max-width: 768px) {
-      body { height: auto; overflow: auto; }
+      body { height: auto; overflow: auto; overflow-x: clip; }
       .app-shell { overflow: visible; }
-      .top-disclaimer, .top-date-chip, .top-visitor-chip { display: none; }
+      .top-disclaimer, .top-date-chip, .top-visitor-chip { display: none !important; }
       .topbar { padding: 0 8px; gap: 6px; }
+      .topbar-left, .top-actions { flex-shrink: 0; gap: 5px; }
+      #navBackBtn { white-space: nowrap; flex-shrink: 0; padding: 0 8px !important; }
       .brand-logo span { display: none; }
       .global-search { width: 120px; font-size: 12px; padding: 4px 8px; }
-      .gh-upd-btn, .wl-top-btn { padding: 0 8px; font-size: 11.5px; height: 28px; }
+      .gh-upd-btn, .wl-top-btn { padding: 0 8px; font-size: 11.5px; height: 28px; white-space: nowrap; }
       .sidebar {
         position: fixed;
         top: 48px;
@@ -3004,11 +3064,14 @@
       body.mobile-nav-open .sidebar-backdrop {
         display: block;
       }
-      .container { flex: none; width: 100%; overflow: visible; }
-      .us-view, .us-body-wrap, .semi-view, .semi-body-wrap { overflow: visible; padding-right: 0; }
+      .container { flex: none; width: 100%; min-width: 0; overflow: visible; padding: 10px 10px 18px; }
+      .us-view, .us-body-wrap, .semi-view, .semi-body-wrap,
+      .home-view, .home-body-wrap, .flow-view, .flow-body-wrap,
+      .reports-view, .reports-grid-wrap { overflow: visible; padding-right: 0; min-width: 0; }
+      .flow-card, .rep-sheet-card, .report-card { min-width: 0; max-width: 100%; }
       .table-wrap { max-height: 68vh; min-height: 320px; }
       .search-input { width: 150px; }
-      .reports-grid { grid-template-columns: 1fr; }
+      .reports-grid { grid-template-columns: minmax(0, 1fr); }
     }
   </style>
 </head>
@@ -3016,7 +3079,7 @@
   <header class="topbar">
     <div class="topbar-left">
       <button class="menu-toggle-btn" id="menuToggleBtn" onclick="toggleSidebar()" title="좌측 메뉴 접기/펼치기">☰</button>
-      <button class="menu-toggle-btn" id="navBackBtn" onclick="window.history.back()" title="이전 페이지로 돌아가기 (브라우저 뒤로가기 동일)" style="width:auto; padding:0 9px; font-size:12px; font-weight:800; color:#334155; gap:3px;">← 뒤로</button>
+      <button class="menu-toggle-btn" id="navBackBtn" onclick="window.history.back()" title="이전 페이지로 돌아가기 (브라우저 뒤로가기 동일)" style="width:auto; padding:0 9px; font-size:12px; font-weight:800; color:#334155; gap:3px; white-space:nowrap; flex-shrink:0;">← 뒤로</button>
       <div class="brand-logo" onclick="selectDefaultHomeByTime()" title="시간대별 메인 화면(09시 전 미국 · 09시 이후 국내)으로 이동">
         <img src="favicon.svg" alt="R" class="brand-icon" />
         <span>STOCK SCREENER</span>
@@ -3138,7 +3201,7 @@
     <div class="reports-view" id="reportsView">
       <div class="controls-panel" style="margin-bottom:10px;">
         <div class="filter-left">
-          <div style="display:inline-flex; align-items:center; gap:4px; background:#eff6ff; padding:3px 6px; border-radius:8px; border:1px solid #bfdbfe;">
+          <div class="date-nav-pill" style="display:inline-flex; align-items:center; gap:4px; background:#eff6ff; padding:3px 6px; border-radius:8px; border:1px solid #bfdbfe;">
             <button class="pg-btn" id="btnPrevRepDate" onclick="stepReportDate(1)" title="이전 날짜 리포트">◀</button>
             <select id="repDateSelect" class="select-box" style="font-weight:800; color:#1e3a8a; border-color:#93c5fd;" onchange="onReportDateChange()"></select>
             <button class="pg-btn" id="btnNextRepDate" onclick="stepReportDate(-1)" title="다음 날짜 리포트">▶</button>
@@ -3186,7 +3249,7 @@
             <button class="flow-mode-btn active" id="btnHomeDaily" onclick="selectHomeView('DAILY')">📅 일간 브리핑 (1년)</button>
             <button class="flow-mode-btn" id="btnHomeWeekly" onclick="selectHomeView('WEEKLY')">📆 주간 브리핑 (1년)</button>
           </div>
-          <div style="display:inline-flex; align-items:center; gap:4px; background:#eff6ff; padding:3px 6px; border-radius:8px; border:1px solid #bfdbfe;">
+          <div class="date-nav-pill" style="display:inline-flex; align-items:center; gap:4px; background:#eff6ff; padding:3px 6px; border-radius:8px; border:1px solid #bfdbfe;">
             <button class="pg-btn" id="btnPrevHomePeriod" onclick="stepHomePeriod(1)" title="이전 날짜/주">◀</button>
             <select id="homePeriodSelect" class="select-box" style="font-weight:800; color:#1e3a8a; border-color:#93c5fd;" onchange="onHomePeriodChange()"></select>
             <button class="pg-btn" id="btnNextHomePeriod" onclick="stepHomePeriod(-1)" title="다음 날짜/주">▶</button>
@@ -3219,7 +3282,7 @@
             <button class="flow-mode-btn mkt-kp" id="btnFlowMktKP" onclick="setFlowMarket('KOSPI')">📊 KOSPI</button>
             <button class="flow-mode-btn mkt-kq" id="btnFlowMktKQ" onclick="setFlowMarket('KOSDAQ')">🚀 KOSDAQ</button>
           </div>
-          <div style="display:inline-flex; align-items:center; gap:4px; background:#eff6ff; padding:3px 6px; border-radius:8px; border:1px solid #bfdbfe;">
+          <div class="date-nav-pill" style="display:inline-flex; align-items:center; gap:4px; background:#eff6ff; padding:3px 6px; border-radius:8px; border:1px solid #bfdbfe;">
             <button class="pg-btn" id="btnPrevFlowPeriod" onclick="stepFlowPeriod(1)" title="이전 날짜/주">◀</button>
             <select id="flowPeriodSelect" class="select-box" style="font-weight:800; color:#1e3a8a; border-color:#93c5fd;" onchange="onFlowPeriodChange()"></select>
             <button class="pg-btn" id="btnNextFlowPeriod" onclick="stepFlowPeriod(-1)" title="다음 날짜/주">▶</button>
@@ -7660,10 +7723,12 @@
             <div class="flow-card-title">${isKQ ? '🚀' : '📊'} ${a.mkt} 3주체 합산 순매수 주요 15종목</div>
             <span style="font-size:11px; color:#64748b; font-weight:700;">시총 3천억↑ · ETF 제외</span>
           </div>
+          <div class="flow-tbl-scroll">
           <table class="flow-mini-tbl">
             <thead><tr><th>#</th><th>종목명</th><th style="text-align:left;">섹터</th><th>합산(억)</th><th>시총대비</th><th>${chgColLbl}</th><th style="text-align:center;">매수주체</th></tr></thead>
             <tbody>${rowsHtml || '<tr><td colspan="7" style="text-align:center; padding:16px; color:#94a3b8;">데이터 없음</td></tr>'}</tbody>
           </table>
+          </div>
         </div>`;
       };
       top15Box.innerHTML = renderTop15Card(kp) + renderTop15Card(kq);
@@ -8455,7 +8520,7 @@
         const periodHead = currentFlowMode === 'DAILY' ? '등장일수' : '등장주수';
         const chgHead = currentFlowMode === 'DAILY' ? '일간등락' : '주간등락';
         const sideLbl = isBuy ? '순매수' : '순매도';
-        return `<table class="flow-mini-tbl"><thead><tr><th>#</th><th>종목명</th><th>순매매(억)</th><th>시총대비</th><th>${chgHead}</th><th>시총(억)</th><th>${periodHead}</th></tr></thead><tbody>` +
+        return `<div class="flow-tbl-scroll"><table class="flow-mini-tbl"><thead><tr><th>#</th><th>종목명</th><th>순매매(억)</th><th>시총대비</th><th>${chgHead}</th><th>시총(억)</th><th>${periodHead}</th></tr></thead><tbody>` +
           list.map((r, idx) => {
             const amt = Number(r.netAmt) || 0;
             const amtStr = `${amt > 0 ? '+' : ''}${amt.toLocaleString('ko-KR', { maximumFractionDigits: 1 })}`;
@@ -8502,7 +8567,7 @@
               <td style="color:#475569;">${mcStr}</td>
               <td ${stTip}>${stCell}</td>
             </tr>`;
-          }).join('') + `</tbody></table>`;
+          }).join('') + `</tbody></table></div>`;
       };
 
       grid.innerHTML = invMeta.map(im => {
