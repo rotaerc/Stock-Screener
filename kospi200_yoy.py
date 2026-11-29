@@ -7288,6 +7288,7 @@ def build_web_dashboard(here):
     }}
 
     function setScreenerVisibility(showScreener) {{
+      if (typeof hideFloatingTips === 'function') hideFloatingTips();
       const showRep = (!showScreener && currentViewMode === 'REPORTS');
       const showFlow = (!showScreener && currentViewMode === 'FLOW');
       const showHome = (!showScreener && currentViewMode === 'HOME');
@@ -8240,6 +8241,7 @@ def build_web_dashboard(here):
     function setUsTmFilter(f) {{ currentUsTmFilter = f || 'ALL'; renderUsMarketView(); }}
     function setUsTmStockSort(s) {{ currentUsTmStockSort = s || 'CHG'; renderUsThemeMapRight(); }}
     function selectUsTmTheme(id) {{
+      if (typeof hideFloatingTips === 'function') hideFloatingTips();
       currentUsTmSelectedId = id || '';
       renderUsThemeMapBubbles();
       renderUsThemeMapRight();
@@ -8855,6 +8857,7 @@ def build_web_dashboard(here):
     function setKrTmFilter(f) {{ currentKrTmFilter = f || 'ALL'; renderKrMarketView(); }}
     function setKrTmStockSort(s) {{ currentKrTmStockSort = s || 'CHG'; renderKrThemeMapBottom(); }}
     function selectKrTmTheme(id) {{
+      if (typeof hideFloatingTips === 'function') hideFloatingTips();
       currentKrTmSelectedId = id || '';
       renderKrThemeMapBubbles();
       renderKrThemeMapBottom();
@@ -12994,6 +12997,46 @@ def build_web_dashboard(here):
       `;
     }}
 
+    let _lastTouchTs = 0;
+    function isTouchHoverSuppressed() {{
+      try {{
+        if (window.matchMedia && window.matchMedia('(hover: none), (pointer: coarse)').matches) return true;
+      }} catch (e) {{}}
+      return (Date.now() - _lastTouchTs) < 850;
+    }}
+    function hideFloatingTips() {{
+      clearTimeout(liveQuoteTimer);
+      activeLiveCode = '';
+      const tipBox = document.getElementById('tooltipBox');
+      if (tipBox) tipBox.style.display = 'none';
+      const lqBox = document.getElementById('liveQuoteBox');
+      if (lqBox) lqBox.style.display = 'none';
+      ['usmD60Cross', 'krmIntraCross'].forEach(cid => {{
+        const c = document.getElementById(cid);
+        if (c) c.style.display = 'none';
+      }});
+    }}
+    if (!window._floatingTipDismissBound) {{
+      window._floatingTipDismissBound = true;
+      document.addEventListener('touchstart', () => {{
+        _lastTouchTs = Date.now();
+        hideFloatingTips();
+      }}, {{ passive: true, capture: true }});
+      document.addEventListener('pointerdown', (e) => {{
+        if (e.pointerType === 'touch') {{
+          _lastTouchTs = Date.now();
+          hideFloatingTips();
+          return;
+        }}
+        if (!e.target || !e.target.closest || !e.target.closest('[data-tip],[data-live-code]')) {{
+          hideFloatingTips();
+        }}
+      }}, {{ passive: true, capture: true }});
+      window.addEventListener('scroll', hideFloatingTips, {{ passive: true, capture: true }});
+      window.addEventListener('hashchange', hideFloatingTips);
+      window.addEventListener('popstate', hideFloatingTips);
+    }}
+
     function bindLiveQuotes() {{
       const box = document.getElementById('liveQuoteBox');
       if (!box) return;
@@ -13001,6 +13044,7 @@ def build_web_dashboard(here):
         if (el._lqBound) return;
         el._lqBound = true;
         el.addEventListener('mouseenter', (e) => {{
+          if (isTouchHoverSuppressed()) return;
           const cd = String(el.getAttribute('data-live-code') || '').trim();
           if (!cd) return;
           activeLiveCode = cd;
@@ -13036,13 +13080,16 @@ def build_web_dashboard(here):
       const tipBox = document.getElementById('tooltipBox');
       document.querySelectorAll('[data-tip]').forEach(el => {{
         el.onmouseenter = (e) => {{
+          if (isTouchHoverSuppressed()) return;
           const txt = el.getAttribute('data-tip');
           if (!txt) return;
           tipBox.textContent = txt;
           tipBox.style.display = 'block';
           positionTip(e);
         }};
-        el.onmousemove = (e) => positionTip(e);
+        el.onmousemove = (e) => {{
+          if (tipBox.style.display === 'block') positionTip(e);
+        }};
         el.onmouseleave = () => {{ tipBox.style.display = 'none'; }};
       }});
       bindLiveQuotes();
@@ -13080,7 +13127,7 @@ def build_web_dashboard(here):
             selectReportsView(cd);
           }};
           btn.onmouseenter = (e) => {{
-            if (!tipBox) return;
+            if (!tipBox || isTouchHoverSuppressed()) return;
             tipBox.textContent = tip;
             tipBox.style.display = 'block';
             positionTip(e);
