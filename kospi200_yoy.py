@@ -11238,6 +11238,15 @@ def build_web_dashboard(here):
           </div>
           <div class="usm-card">
             <div class="usm-sec-title">
+              <span>🚀 ${{boardModeTitle}} 상승률 급등 TOP 15</span>
+              <span style="font-size:11px; color:#64748b; font-weight:600;">거래대금 필터 적용 강세주</span>
+            </div>
+            <div class="usm-mini-list">${{renderRows(topUpList) || '<div style="padding:18px; text-align:center; color:#94a3b8;">급등 데이터가 없습니다.</div>'}}</div>
+          </div>
+        </div>
+      `;
+
+      // 5) 자금 집중 국내 테마 TOP 8 바 차트
       const maxThemeVal = Math.max(1, ...themeFlow.map(t => Number(t.valEok ?? t.nxtValEok) || 0));
       const themeBarHtml = themeFlow.length ? `
         <div class="usm-card">
