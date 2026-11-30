@@ -163,15 +163,52 @@ def _has_kosis_key():
     return False
 
 
+def _cleanup_stuck_git_state():
+    """이전 실행에서 남은 미완료 rebase/merge 상태를 안전하게 정리합니다."""
+    git_dir = os.path.join(HERE, ".git")
+    if os.path.isdir(os.path.join(git_dir, "rebase-merge")) or os.path.isdir(os.path.join(git_dir, "rebase-apply")):
+        _run_cmd(["git", "rebase", "--abort"], timeout=20)
+    if os.path.isfile(os.path.join(git_dir, "MERGE_HEAD")):
+        _run_cmd(["git", "merge", "--abort"], timeout=20)
+
+
+def _merge_remote_prefer_local():
+    """원격 origin/main과 충돌이 나도 내 PC의 최신 결과물(PUBLISH_FILES)을 우선해 자동 병합합니다."""
+    _cleanup_stuck_git_state()
+    r_m = _run_cmd(["git", "merge", "-X", "ours", "origin/main", "--no-edit"], timeout=45)
+    if r_m.returncode == 0:
+        return True
+    # 바이너리(.xlsx) 등 add/add 충돌 시 로컬 PUBLISH_FILES는 ours, 원격 트리거는 theirs로 강제 정리
+    r_u = _run_cmd(["git", "diff", "--name-only", "--diff-filter=U"], timeout=20)
+    unmerged = [ln.strip() for ln in (r_u.stdout or "").splitlines() if ln.strip()]
+    if unmerged:
+        for fn in unmerged:
+            if fn == "pc_remote_trigger.json":
+                _run_cmd(["git", "checkout", "--theirs", "--", fn], timeout=15)
+            else:
+                _run_cmd(["git", "checkout", "--ours", "--", fn], timeout=15)
+            _run_cmd(["git", "add", "--", fn], timeout=15)
+        r_cm = _run_cmd(["git", "commit", "--no-edit"], timeout=30)
+        if r_cm.returncode == 0:
+            return True
+    _cleanup_stuck_git_state()
+    return False
+
+
 def _sync_from_github():
+    _cleanup_stuck_git_state()
     r1 = _run_cmd(["git", "fetch", "origin", "main"], timeout=45)
     if r1.returncode != 0:
         _log(f"[경고] git fetch 실패: {r1.stderr.strip()[:160]}")
         return
     r2 = _run_cmd(["git", "pull", "--rebase", "--autostash", "origin", "main"], timeout=60)
     if r2.returncode != 0:
-        _log(f"[경고] git pull --rebase 실패(중단 후 복구 시도): {r2.stderr.strip()[:160]}")
-        _run_cmd(["git", "rebase", "--abort"], timeout=20)
+        _log(f"[경고] git pull --rebase 충돌 → 로컬 우선 자동 병합(merge -X ours)으로 복구 시도")
+        _cleanup_stuck_git_state()
+        if _merge_remote_prefer_local():
+            _log("★ 원격 분기 자동 병합 복구 완료")
+        else:
+            _log(f"[경고] 자동 병합 복구 실패: {r2.stderr.strip()[:160]}")
 
 
 def _record_pc_sync_state(modes_updated):
@@ -257,12 +294,15 @@ def _publish_to_github(mode_label):
         _log(f"★ GitHub 푸시 완료: {msg}")
         return True
 
-    # 원격에 동시 커밋이 생겼으면 리베이스 후 재푸시
-    _log("원격 변경 감지 → rebase 후 재푸시 시도...")
-    _run_cmd(["git", "pull", "--rebase", "--autostash", "origin", "main"], timeout=60)
+    # 원격에 동시 커밋이 생겼으면(GitHub Actions/원격 트리거 등) 로컬 최신 데이터 우선 병합 후 재푸시
+    _log("원격 변경 감지 → 로컬 우선 병합 후 재푸시 시도...")
+    _run_cmd(["git", "fetch", "origin", "main"], timeout=45)
+    if not _merge_remote_prefer_local():
+        _log("[오류] 원격 병합 실패 — 다음 주기 재시도")
+        return False
     r_push2 = _run_cmd(["git", "push", "origin", "main"], timeout=60)
     if r_push2.returncode == 0:
-        _log(f"★ GitHub 재푸시 완료: {msg}")
+        _log(f"★ GitHub 병합 재푸시 완료: {msg}")
         return True
     _log(f"[오류] git push 최종 실패: {r_push2.stderr.strip()[:200]}")
     return False
