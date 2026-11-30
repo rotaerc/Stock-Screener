@@ -1,6 +1,6 @@
 {
   "date": "2026-11-30",
-  "updatedAt": "2026-11-30 00:13",
+  "updatedAt": "2026-11-30 04:02",
   "retentionDays": 60,
   "sourceUrl": "https://consensus.hankyung.com/analysis/list?skinType=business",
   "dates": [
@@ -6666,6 +6666,159 @@
           "고객께서는 자신의 판단과 책임 하에 종목 선택이나 투자시기에 대해 최종 결정하시기 바라며, 본 자료는 어떠한 경우에도 고객의 증권 투자 결과에 대한 법적 책임소재의 증빙자료로 사용될 수 없습니다.",
           "양수주식수는 53만 5,500주로 사업포트폴리오 다각화 및 미래 성장동력 확보를 위한 투자 목적으로 인수 의사를 밝혔다."
         ]
+      },
+      {
+        "date": "2026-11-30",
+        "stock_name": "LG화학",
+        "stock_code": "051910",
+        "title": "업데이트: 2차 PRS와 기업가치 제고 계획",
+        "target_price": "239,000",
+        "opinion": "Hold",
+        "analyst": "정경희",
+        "broker": "LS증권",
+        "report_idx": "654654",
+        "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=654654",
+        "current_price": 220500.0,
+        "upside_pct": 8.4,
+        "target_change": "하향",
+        "summary": [
+          "LG화학 (051910) Update Note Company Analysis | 이차전지/화학 | 2026. 11. 30 업데이트: 2차 PRS와 기업가치 제고 계획 2차 PRS 처분조건 확정(주당 17.8% 하락한 314.500원) 동사는 2차 PRS를 최초 공시(이사회 결의)한 가격 보통주 1주당 382,500 대비 약 17.8% 감소한 314,500원으로 기준가격 확정. 이는 그간...",
+          "2026년 기업가치 제고 계획, ’28년 ROE 10% 이상(LGES제외) 동사는 자율공시를 통해 ‘2026년 LG화학 기업가치 제고 계획 이행현황 및 향후 계획’ 밝혀. 핵심 내용은 기존 석유화학과 전지소재(배터리 소재) 양대 산업 ‘구조적 사이클 붕괴’를 공식 언급, 저평가 해소와 자기자본이익(ROE) 개선을 위해 1) 사업포트폴리오 재편, 2) 자본 배분 및 주주환원, 3) 거버넌..."
+        ],
+        "source": "한경",
+        "curated": false
+      },
+      {
+        "date": "2026-11-30",
+        "stock_name": "제주항공",
+        "stock_code": "089590",
+        "title": "재도약의 시간",
+        "target_price": "8,000",
+        "opinion": "Hold",
+        "analyst": "이재혁",
+        "broker": "LS증권",
+        "report_idx": "654653",
+        "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=654653",
+        "current_price": 7980.0,
+        "upside_pct": 0.3,
+        "target_change": "상향",
+        "prev_target_price": 5300,
+        "target_change_pct": 50.9,
+        "summary": [
+          "14.6 -13.6 +16.8 +22.2 +8.8 -10.5 +7.8 -0.9 여객수익 (국내선) 233 320 327 40 65 64 63 56 91 88 84 %YoY -14.9 +37.5 +2.3 -36.0 -13.0 -6.6 -5.9 +39.0 +39.6 +38.1 +33.6 ASK (백만인 km) 2,372 2,601 2,665 501 634 623 614 569 673 682..."
+        ],
+        "source": "한경",
+        "curated": false
+      },
+      {
+        "date": "2026-11-30",
+        "stock_name": "펌텍코리아",
+        "stock_code": "251970",
+        "title": "화장품 Corporate Day 후기",
+        "target_price": "110,000",
+        "target_change": "상향",
+        "opinion": "Buy",
+        "analyst": "",
+        "broker": "한화투자증권",
+        "report_idx": "naver_98583",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/16/20261130_company_275331000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98583",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "Analyst 한유정 yujung.han@hanwha.com 02-3772-7693 Buy (유지) 목표주가(유지): 110,000원 현재 주가(11/27) 78,400원 상승여력 ▲40.3% 시가총액 9,722억원 발행주식수 12,400천주 52 주 최고가 / 최저가 79,900 / 32,550원 90 일 일평균 거래대금 68.15억원 외국인 지분율 12.7% 주주 구성 이도훈 (외..."
+        ],
+        "prev_target_price": 78000,
+        "target_change_pct": 41.0,
+        "current_price": 78400.0
+      },
+      {
+        "date": "2026-11-30",
+        "stock_name": "아로마티카",
+        "stock_code": "0015N0",
+        "title": "화장품 Corporate Day 후기",
+        "target_price": "0",
+        "target_change": "없음",
+        "opinion": "없음",
+        "analyst": "",
+        "broker": "한화투자증권",
+        "report_idx": "naver_98579",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/16/20261130_company_394336000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98579",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "해외 오프라인 확장 가속화: 2025년 말 763개 → 2027년 1분기 말 5,479개",
+          "2026년 3분기 매출액은 171억원(+32.0% YoY, -3.5% QoQ), 영업이익은 21억원(+7.7% YoY, -8.5% QoQ, OPM 12.0%)을 기록했다. 매출액이 전분기 대비 감소한 이유는 글로벌 매출액이 58억원(+50.1% YoY, -15.3% QoQ)에 그쳤기 때문이다. 이는 1) 러시아 Gold Apple의 분기 발주분 선적 공백, 2) 2분기 미국 Target...",
+          "해외 오프라인 매장은 2025년 말 763개에서 2026년 3분기 말 2,715개로 늘었고, 입점 확정 기준 2026년 말 3,628개, 2027년 1분기 5,479개로 늘어날 전망이다. 4분기에는 미국 ULTA(504개)와 대만 POYA(405개), 2027년 1분기에는 미국 Kroger(1,525개)·Meijer(276개)와 멕시코 Euphoria 입점이 예정돼 있다. 2026년부터...",
+          "공헌이익률 기준 온라인 채널 대비 오프라인 채널의 수익성이 월등히 높아 오프라인 비중이 확대될수록 전사 수익성 개선에 긍정적이다."
+        ],
+        "current_price": 8370.0
+      },
+      {
+        "date": "2026-11-30",
+        "stock_name": "두산테스나",
+        "stock_code": "131970",
+        "title": "LPU가 견인하는 성장",
+        "target_price": "100,000",
+        "target_change": "하향",
+        "opinion": "Buy",
+        "analyst": "",
+        "broker": "한화투자증권",
+        "report_idx": "naver_98578",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/16/20261130_company_735198000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98578",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "3Q26 Review: 다소 아쉬웠던 실적",
+          "동사의 3분기 실적은 매출액 734억원(QoQ -9.3%, YoY -11.8%)과 영업이익 10억원(QoQ -89.6%, YoY -80.7%)을 기록하며 시장 기대치를 하회. 모바일 수요 비수기 진입에 따라 5,000만 화소 CIS를 중심으로 테스트 물량이 감소했음. 여기에 메모리 가격 상승에 따른 세트 수요 둔화가 모바일 AP향 테스트 물량에도 영향을 미쳤으며 고객사의 생산 스케줄 조..."
+        ],
+        "prev_target_price": 175000,
+        "target_change_pct": -42.9,
+        "current_price": 57000.0
+      },
+      {
+        "date": "2026-11-30",
+        "stock_name": "유니테스트",
+        "stock_code": "086390",
+        "title": "HBM 번인테스터 성장 시작",
+        "target_price": "15,000",
+        "target_change": "신규",
+        "opinion": "Buy",
+        "analyst": "",
+        "broker": "한화투자증권",
+        "report_idx": "naver_98577",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/16/20261130_company_143152000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98577",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "3Q26 Review: HBM용 번인테스터의 높은 수익성 확인",
+          "동사의 3분기 실적은 매출액 494억원(QoQ -2%, YoY +58%)과 영업이익 151억원(QoQ +92%, YoY 흑자전환)을 기록. HBM용 번인테스터 매출이 확대되며 전분기 대비 큰 폭의 이익 성장을 시현했으며 일부 SSD 테스터 매출도 실적에 기여한 것으로 파악됨. 특히 전사 영업이익률이 전분기 15.6%에서 30.6%로 상승했다는 점에서 HBM용 번인테스터의 높은 수익성을..."
+        ],
+        "current_price": 8810.0
+      },
+      {
+        "date": "2026-11-30",
+        "stock_name": "포스코인터내셔널",
+        "stock_code": "047050",
+        "title": "2026 인니팜사업 밸류데이 후기",
+        "target_price": "105,000",
+        "target_change": "유지",
+        "opinion": "Buy",
+        "analyst": "",
+        "broker": "하나증권",
+        "report_idx": "naver_98576",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/57/20261130_company_619679000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98576",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "신규 농장 인수와 정제공장 준공으로 팜 밸류체인 확장",
+          "2025년 11월 인도네시아 팜 기업 Sampoerna Agro 지분 65.72%를 인수한 이후 2026년 사명을 PT. PAR(Prime Agri Resources)로 변경했고 이어 2월 의무적 공개매수를 통해 지분 32.98%를 추가로 취득했다. PT. PAR의 농장 규모는 12.8ha, 팜오일(CPO) 생산능력은 연간 40만톤이다. 업계 2위 규모의 종자 연구개발 및 생산 자회사를..."
+        ],
+        "current_price": 47750.0
       }
     ]
   },
@@ -7168,6 +7321,159 @@
         "고객께서는 자신의 판단과 책임 하에 종목 선택이나 투자시기에 대해 최종 결정하시기 바라며, 본 자료는 어떠한 경우에도 고객의 증권 투자 결과에 대한 법적 책임소재의 증빙자료로 사용될 수 없습니다.",
         "양수주식수는 53만 5,500주로 사업포트폴리오 다각화 및 미래 성장동력 확보를 위한 투자 목적으로 인수 의사를 밝혔다."
       ]
+    },
+    {
+      "date": "2026-11-30",
+      "stock_name": "LG화학",
+      "stock_code": "051910",
+      "title": "업데이트: 2차 PRS와 기업가치 제고 계획",
+      "target_price": "239,000",
+      "opinion": "Hold",
+      "analyst": "정경희",
+      "broker": "LS증권",
+      "report_idx": "654654",
+      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=654654",
+      "current_price": 220500.0,
+      "upside_pct": 8.4,
+      "target_change": "하향",
+      "summary": [
+        "LG화학 (051910) Update Note Company Analysis | 이차전지/화학 | 2026. 11. 30 업데이트: 2차 PRS와 기업가치 제고 계획 2차 PRS 처분조건 확정(주당 17.8% 하락한 314.500원) 동사는 2차 PRS를 최초 공시(이사회 결의)한 가격 보통주 1주당 382,500 대비 약 17.8% 감소한 314,500원으로 기준가격 확정. 이는 그간...",
+        "2026년 기업가치 제고 계획, ’28년 ROE 10% 이상(LGES제외) 동사는 자율공시를 통해 ‘2026년 LG화학 기업가치 제고 계획 이행현황 및 향후 계획’ 밝혀. 핵심 내용은 기존 석유화학과 전지소재(배터리 소재) 양대 산업 ‘구조적 사이클 붕괴’를 공식 언급, 저평가 해소와 자기자본이익(ROE) 개선을 위해 1) 사업포트폴리오 재편, 2) 자본 배분 및 주주환원, 3) 거버넌..."
+      ],
+      "source": "한경",
+      "curated": false
+    },
+    {
+      "date": "2026-11-30",
+      "stock_name": "제주항공",
+      "stock_code": "089590",
+      "title": "재도약의 시간",
+      "target_price": "8,000",
+      "opinion": "Hold",
+      "analyst": "이재혁",
+      "broker": "LS증권",
+      "report_idx": "654653",
+      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=654653",
+      "current_price": 7980.0,
+      "upside_pct": 0.3,
+      "target_change": "상향",
+      "prev_target_price": 5300,
+      "target_change_pct": 50.9,
+      "summary": [
+        "14.6 -13.6 +16.8 +22.2 +8.8 -10.5 +7.8 -0.9 여객수익 (국내선) 233 320 327 40 65 64 63 56 91 88 84 %YoY -14.9 +37.5 +2.3 -36.0 -13.0 -6.6 -5.9 +39.0 +39.6 +38.1 +33.6 ASK (백만인 km) 2,372 2,601 2,665 501 634 623 614 569 673 682..."
+      ],
+      "source": "한경",
+      "curated": false
+    },
+    {
+      "date": "2026-11-30",
+      "stock_name": "펌텍코리아",
+      "stock_code": "251970",
+      "title": "화장품 Corporate Day 후기",
+      "target_price": "110,000",
+      "target_change": "상향",
+      "opinion": "Buy",
+      "analyst": "",
+      "broker": "한화투자증권",
+      "report_idx": "naver_98583",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/16/20261130_company_275331000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98583",
+      "source": "네이버",
+      "curated": false,
+      "summary": [
+        "Analyst 한유정 yujung.han@hanwha.com 02-3772-7693 Buy (유지) 목표주가(유지): 110,000원 현재 주가(11/27) 78,400원 상승여력 ▲40.3% 시가총액 9,722억원 발행주식수 12,400천주 52 주 최고가 / 최저가 79,900 / 32,550원 90 일 일평균 거래대금 68.15억원 외국인 지분율 12.7% 주주 구성 이도훈 (외..."
+      ],
+      "prev_target_price": 78000,
+      "target_change_pct": 41.0,
+      "current_price": 78400.0
+    },
+    {
+      "date": "2026-11-30",
+      "stock_name": "아로마티카",
+      "stock_code": "0015N0",
+      "title": "화장품 Corporate Day 후기",
+      "target_price": "0",
+      "target_change": "없음",
+      "opinion": "없음",
+      "analyst": "",
+      "broker": "한화투자증권",
+      "report_idx": "naver_98579",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/16/20261130_company_394336000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98579",
+      "source": "네이버",
+      "curated": false,
+      "summary": [
+        "해외 오프라인 확장 가속화: 2025년 말 763개 → 2027년 1분기 말 5,479개",
+        "2026년 3분기 매출액은 171억원(+32.0% YoY, -3.5% QoQ), 영업이익은 21억원(+7.7% YoY, -8.5% QoQ, OPM 12.0%)을 기록했다. 매출액이 전분기 대비 감소한 이유는 글로벌 매출액이 58억원(+50.1% YoY, -15.3% QoQ)에 그쳤기 때문이다. 이는 1) 러시아 Gold Apple의 분기 발주분 선적 공백, 2) 2분기 미국 Target...",
+        "해외 오프라인 매장은 2025년 말 763개에서 2026년 3분기 말 2,715개로 늘었고, 입점 확정 기준 2026년 말 3,628개, 2027년 1분기 5,479개로 늘어날 전망이다. 4분기에는 미국 ULTA(504개)와 대만 POYA(405개), 2027년 1분기에는 미국 Kroger(1,525개)·Meijer(276개)와 멕시코 Euphoria 입점이 예정돼 있다. 2026년부터...",
+        "공헌이익률 기준 온라인 채널 대비 오프라인 채널의 수익성이 월등히 높아 오프라인 비중이 확대될수록 전사 수익성 개선에 긍정적이다."
+      ],
+      "current_price": 8370.0
+    },
+    {
+      "date": "2026-11-30",
+      "stock_name": "두산테스나",
+      "stock_code": "131970",
+      "title": "LPU가 견인하는 성장",
+      "target_price": "100,000",
+      "target_change": "하향",
+      "opinion": "Buy",
+      "analyst": "",
+      "broker": "한화투자증권",
+      "report_idx": "naver_98578",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/16/20261130_company_735198000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98578",
+      "source": "네이버",
+      "curated": false,
+      "summary": [
+        "3Q26 Review: 다소 아쉬웠던 실적",
+        "동사의 3분기 실적은 매출액 734억원(QoQ -9.3%, YoY -11.8%)과 영업이익 10억원(QoQ -89.6%, YoY -80.7%)을 기록하며 시장 기대치를 하회. 모바일 수요 비수기 진입에 따라 5,000만 화소 CIS를 중심으로 테스트 물량이 감소했음. 여기에 메모리 가격 상승에 따른 세트 수요 둔화가 모바일 AP향 테스트 물량에도 영향을 미쳤으며 고객사의 생산 스케줄 조..."
+      ],
+      "prev_target_price": 175000,
+      "target_change_pct": -42.9,
+      "current_price": 57000.0
+    },
+    {
+      "date": "2026-11-30",
+      "stock_name": "유니테스트",
+      "stock_code": "086390",
+      "title": "HBM 번인테스터 성장 시작",
+      "target_price": "15,000",
+      "target_change": "신규",
+      "opinion": "Buy",
+      "analyst": "",
+      "broker": "한화투자증권",
+      "report_idx": "naver_98577",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/16/20261130_company_143152000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98577",
+      "source": "네이버",
+      "curated": false,
+      "summary": [
+        "3Q26 Review: HBM용 번인테스터의 높은 수익성 확인",
+        "동사의 3분기 실적은 매출액 494억원(QoQ -2%, YoY +58%)과 영업이익 151억원(QoQ +92%, YoY 흑자전환)을 기록. HBM용 번인테스터 매출이 확대되며 전분기 대비 큰 폭의 이익 성장을 시현했으며 일부 SSD 테스터 매출도 실적에 기여한 것으로 파악됨. 특히 전사 영업이익률이 전분기 15.6%에서 30.6%로 상승했다는 점에서 HBM용 번인테스터의 높은 수익성을..."
+      ],
+      "current_price": 8810.0
+    },
+    {
+      "date": "2026-11-30",
+      "stock_name": "포스코인터내셔널",
+      "stock_code": "047050",
+      "title": "2026 인니팜사업 밸류데이 후기",
+      "target_price": "105,000",
+      "target_change": "유지",
+      "opinion": "Buy",
+      "analyst": "",
+      "broker": "하나증권",
+      "report_idx": "naver_98576",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/57/20261130_company_619679000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98576",
+      "source": "네이버",
+      "curated": false,
+      "summary": [
+        "신규 농장 인수와 정제공장 준공으로 팜 밸류체인 확장",
+        "2025년 11월 인도네시아 팜 기업 Sampoerna Agro 지분 65.72%를 인수한 이후 2026년 사명을 PT. PAR(Prime Agri Resources)로 변경했고 이어 2월 의무적 공개매수를 통해 지분 32.98%를 추가로 취득했다. PT. PAR의 농장 규모는 12.8ha, 팜오일(CPO) 생산능력은 연간 40만톤이다. 업계 2위 규모의 종자 연구개발 및 생산 자회사를..."
+      ],
+      "current_price": 47750.0
     }
   ],
   "reportCounts3m": {
@@ -7183,6 +7489,7 @@
     "001040": 5,
     "001250": 1,
     "001430": 8,
+    "0015N0": 2,
     "002880": 1,
     "002990": 1,
     "003220": 2,
@@ -7260,10 +7567,11 @@
     "042510": 1,
     "042660": 16,
     "043370": 3,
-    "047050": 18,
+    "047050": 19,
     "047810": 15,
     "051600": 6,
     "051900": 6,
+    "051910": 7,
     "052400": 3,
     "052710": 4,
     "053690": 2,
@@ -7284,10 +7592,11 @@
     "080580": 1,
     "085310": 1,
     "086280": 16,
+    "086390": 1,
     "086900": 3,
     "088350": 5,
     "089010": 1,
-    "089590": 7,
+    "089590": 8,
     "089890": 3,
     "090430": 19,
     "092780": 1,
@@ -7320,7 +7629,7 @@
     "126720": 1,
     "128940": 15,
     "129920": 3,
-    "131970": 2,
+    "131970": 3,
     "140860": 3,
     "141080": 2,
     "142210": 1,
@@ -7344,6 +7653,7 @@
     "240550": 1,
     "241710": 8,
     "248070": 2,
+    "251970": 11,
     "253450": 8,
     "263750": 2,
     "265520": 1,
@@ -7718,6 +8028,18 @@
         "2026-10-14",
         "하나증권",
         "3분기는 다소 부진하겠지만 4분기부터 회복 기대"
+      ]
+    ],
+    "0015N0": [
+      [
+        "2026-11-30",
+        "한화투자증권",
+        "화장품 Corporate Day 후기"
+      ],
+      [
+        "2026-09-08",
+        "하나증권",
+        "K-두피케어를 세계에 알리다"
       ]
     ],
     "002880": [
@@ -10126,6 +10448,11 @@
         "인도네시아에서 확인한 팜 사업의 가치"
       ],
       [
+        "2026-11-30",
+        "하나증권",
+        "2026 인니팜사업 밸류데이 후기"
+      ],
+      [
         "2026-11-03",
         "하나증권",
         "다변화된 포트폴리오의 안정적인 실적"
@@ -10345,6 +10672,43 @@
         "2026-09-29",
         "교보증권",
         "쉬어가는 3분기"
+      ]
+    ],
+    "051910": [
+      [
+        "2026-11-30",
+        "LS증권",
+        "업데이트: 2차 PRS와 기업가치 제고 계획"
+      ],
+      [
+        "2026-11-06",
+        "신한투자증권",
+        "시선은 본업과 주주환원으로"
+      ],
+      [
+        "2026-11-06",
+        "유진투자증권",
+        "Non-Petchem 개선 중"
+      ],
+      [
+        "2026-11-06",
+        "iM증권",
+        "4분기까지는 눈높이 하향 조정 필요"
+      ],
+      [
+        "2026-11-06",
+        "미래에셋증권",
+        "화학 단기 실적 우려 vs. 양극재 회복"
+      ],
+      [
+        "2026-10-29",
+        "신한투자증권",
+        "지분가치의 주주환원 전환"
+      ],
+      [
+        "2026-10-15",
+        "삼성증권",
+        "3Q26 preview - 자회사 서프라이즈 영향"
       ]
     ],
     "052400": [
@@ -10837,6 +11201,13 @@
         "PCTC 전성시대"
       ]
     ],
+    "086390": [
+      [
+        "2026-11-30",
+        "한화투자증권",
+        "HBM 번인테스터 성장 시작"
+      ]
+    ],
     "086900": [
       [
         "2026-11-23",
@@ -10889,6 +11260,11 @@
       ]
     ],
     "089590": [
+      [
+        "2026-11-30",
+        "LS증권",
+        "재도약의 시간"
+      ],
       [
         "2026-11-24",
         "미래에셋증권",
@@ -11751,6 +12127,11 @@
     ],
     "131970": [
       [
+        "2026-11-30",
+        "한화투자증권",
+        "LPU가 견인하는 성장"
+      ],
+      [
         "2026-11-23",
         "교보증권",
         "NDR 후기: 계획대로 탄탄하게"
@@ -12375,6 +12756,63 @@
         "2026-10-19",
         "미래에셋증권",
         "전력 기업으로 급부상"
+      ]
+    ],
+    "251970": [
+      [
+        "2026-11-30",
+        "한화투자증권",
+        "화장품 Corporate Day 후기"
+      ],
+      [
+        "2026-11-16",
+        "유안타증권",
+        "비수기 없는 성장, 용기 부족은 기회"
+      ],
+      [
+        "2026-11-10",
+        "한화투자증권",
+        "프리미엄 받아 마땅한"
+      ],
+      [
+        "2026-11-10",
+        "하나증권",
+        "3Q26 Re: 맘껏 호황을 누리다"
+      ],
+      [
+        "2026-11-10",
+        "IBK투자증권",
+        "3Q26 Review: 견조한 수요, 높아진 생산 효율"
+      ],
+      [
+        "2026-11-02",
+        "유안타증권",
+        "증설과 글로벌 고객 확대로 성장 가속"
+      ],
+      [
+        "2026-10-19",
+        "교보증권",
+        "탄탄한게 매력, 높아지는 실적"
+      ],
+      [
+        "2026-10-12",
+        "하나증권",
+        "하반기 실적의 다크호스"
+      ],
+      [
+        "2026-10-07",
+        "IBK투자증권",
+        "K뷰티, 용기가 필요해"
+      ],
+      [
+        "2026-09-23",
+        "한국IR협의회",
+        "펌텍 Still Hungry"
+      ],
+      [
+        "2026-09-16",
+        "교보증권",
+        "작년과 다른 수주 흐름+ 가격 인상 + CAPA 증설"
       ]
     ],
     "253450": [
