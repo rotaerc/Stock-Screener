@@ -1423,6 +1423,7 @@ def collect_us_market(here=HERE):
                 "chg1d": chg1d,
                 "chg5d": chg5d,
                 "dollarVolB": dv_b,
+                "mcapB": base.get("mcapB"),
                 "news": stock_news_map.get(sym),
             })
         if not mem_rows:

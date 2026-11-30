@@ -660,10 +660,13 @@ def fetch_realtime_batch(codes):
                 nxt_time = str(ov.get("localTradedAt") or "")[:16].replace("T", " ") if has_nxt else ""
 
                 ex_name = str(((d.get("stockExchangeType") or {}).get("name")) or "")
+                mcap_raw = _num(d.get("marketValueFullRaw"))
+                mcap_eok = round(mcap_raw / 1e8, 1) if (mcap_raw is not None and mcap_raw > 0) else None
                 results[cd] = {
                     "code": cd,
                     "name": str(d.get("stockName") or "").strip(),
                     "market": "KOSDAQ" if "KOSDAQ" in ex_name.upper() else "KOSPI",
+                    "mcapEok": mcap_eok,
                     "krxPrice": int(round(krx_price)) if krx_price is not None else None,
                     "krxChg": round(krx_chg, 2) if krx_chg is not None else None,
                     "krxVol": krx_vol,
@@ -927,10 +930,15 @@ def collect_kr_market(here=HERE):
     krx_surge_pool.sort(key=lambda x: x.get("krxChg") or -999, reverse=True)
     krx_top_up = [_stock_row(x) for x in krx_surge_pool[:25]]
 
-    # 60일 일간 차트 대상 선정: 테마별 등락률 상위 8종목 + 거래대금 상위 6종목 (차트 TOP6 + 주요종목 60일 수익률 보장 & 수집 속도 최적화)
+    # 60일 일간 차트 대상 선정: 테마별 시총 상위 6종목 + 등락률 상위 8종목 + 거래대금 상위 6종목 (차트 TOP6 보장 & 속도 최적화)
     d60_target_codes = set()
     for _tid, _tnm, _ico, _nq, members in active_baskets:
         m_cds = [cd for cd, _nm, _desc in members]
+        by_mcap = sorted(
+            m_cds,
+            key=lambda c: ((rt_map.get(c) or {}).get("mcapEok") or (uni.get(c) or {}).get("mcapEok") or 0),
+            reverse=True,
+        )
         by_chg = sorted(
             m_cds,
             key=lambda c: ((rt_map.get(c) or {}).get("nxtChg") if default_mode == "NXT" else (rt_map.get(c) or {}).get("krxChg")) or -999,
@@ -941,6 +949,7 @@ def collect_kr_market(here=HERE):
             key=lambda c: ((rt_map.get(c) or {}).get("nxtValEok") if default_mode == "NXT" else (rt_map.get(c) or {}).get("krxValEok")) or 0,
             reverse=True,
         )
+        d60_target_codes.update(by_mcap[:6])
         d60_target_codes.update(by_chg[:8])
         d60_target_codes.update(by_val[:6])
 
@@ -988,6 +997,7 @@ def collect_kr_market(here=HERE):
                 "code": cd,
                 "name": v.get("name") or nm,
                 "market": v.get("market") or "KOSPI",
+                "mcapEok": v.get("mcapEok") or (uni.get(cd) or {}).get("mcapEok"),
                 "desc": desc,
                 "krxPrice": v.get("krxPrice"),
                 "krxChg": krx_c,

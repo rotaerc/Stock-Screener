@@ -8617,11 +8617,11 @@ def build_web_dashboard(here):
     let currentUsTmPeriod = '1D'; // '1D' | '5D'
     let currentUsTmFilter = 'ALL'; // 'ALL' | 'UP' | 'DN'
     let currentUsTmSelectedId = '';
-    let currentUsTmStockSort = 'CHG'; // 'CHG' | 'VAL'
+    let currentUsTmStockSort = 'MCAP'; // 'MCAP' (시총 순) | 'CHG' (강한 순) | 'VAL' (대금 순)
 
     function setUsTmPeriod(p) {{ currentUsTmPeriod = p || '1D'; renderUsMarketView(); }}
     function setUsTmFilter(f) {{ currentUsTmFilter = f || 'ALL'; renderUsMarketView(); }}
-    function setUsTmStockSort(s) {{ currentUsTmStockSort = s || 'CHG'; renderUsThemeMapRight(); }}
+    function setUsTmStockSort(s) {{ currentUsTmStockSort = s || 'MCAP'; renderUsThemeMapRight(); }}
     function selectUsTmTheme(id) {{
       if (typeof hideFloatingTips === 'function') hideFloatingTips();
       currentUsTmSelectedId = id || '';
@@ -8833,7 +8833,21 @@ def build_web_dashboard(here):
       if (!item) return;
 
       const avgV = currentUsTmPeriod === '5D' ? item.avgChg5d : item.avgChg1d;
+      const usMcapLookup = {{}};
+      ((US_DATA && US_DATA.stocks) || []).forEach(st => {{ if (st.symbol && st.mcapB) usMcapLookup[st.symbol] = Number(st.mcapB); }});
+      const getUsMcap = (s) => Number(s.mcapB ?? usMcapLookup[s.symbol] ?? 0) || 0;
+      const fmtUsMcap = (b) => {{
+        if (!b || b <= 0) return '';
+        if (b >= 1000) return `$${{(b / 1000).toFixed(2)}}T`;
+        if (b >= 10) return `$${{Math.round(b).toLocaleString('en-US')}}B`;
+        return `$${{b.toFixed(1)}}B`;
+      }};
       const sortedStocks = [...(item.stocks || [])].sort((a, b) => {{
+        if (currentUsTmStockSort === 'MCAP') {{
+          const ma = getUsMcap(a), mb = getUsMcap(b);
+          if (mb !== ma) return mb - ma;
+          return (Number(b.dollarVolB) || 0) - (Number(a.dollarVolB) || 0);
+        }}
         if (currentUsTmStockSort === 'VAL') return (Number(b.dollarVolB) || 0) - (Number(a.dollarVolB) || 0);
         const ca = Number(currentUsTmPeriod === '5D' ? a.chg5d : a.chg1d) || -999;
         const cb = Number(currentUsTmPeriod === '5D' ? b.chg5d : b.chg1d) || -999;
@@ -8863,7 +8877,8 @@ def build_web_dashboard(here):
         </div>
       ` : '';
 
-      const legHtml = chartStocks.map((s, si) => {{
+      const legHtml = sortedStocks.map((s, si) => {{
+        const inChart = si < 6;
         const col = KRM_LINE_COLORS[si % KRM_LINE_COLORS.length];
         const chg = currentUsTmPeriod === '5D' ? s.chg5d : s.chg1d;
         const cArr = d60Map[s.symbol];
@@ -8871,12 +8886,20 @@ def build_web_dashboard(here):
         const ret60Html = (ret60 !== null && ret60 !== undefined)
           ? `<span class="${{_usPctCls(ret60)}}" style="font-size:11px; font-weight:800; opacity:0.9;">(${{ret60 > 0 ? '+' : ''}}${{Math.round(ret60)}}%)</span>`
           : '';
-        return `<a class="krm-leg-item" href="https://www.tradingview.com/symbols/${{s.symbol}}/" target="_blank" rel="noopener noreferrer" onmouseenter="highlightUsD60Line(${{si}})" onmouseleave="highlightUsD60Line(-1)">
+        const mcStr = fmtUsMcap(getUsMcap(s));
+        const markerHtml = inChart
+          ? `<span class="krm-leg-swatch" style="background:${{col}};"></span>`
+          : `<span class="krm-leg-rank">${{si + 1}}</span>`;
+        const hoverAttr = inChart
+          ? `onmouseenter="highlightUsD60Line(${{si}})" onmouseleave="highlightUsD60Line(-1)"`
+          : '';
+        return `<a class="krm-leg-item" href="https://www.tradingview.com/symbols/${{s.symbol}}/" target="_blank" rel="noopener noreferrer" ${{hoverAttr}}>
           <div class="krm-leg-top">
             <span style="display:flex; align-items:center; gap:7px; min-width:0;">
-              <span class="krm-leg-swatch" style="background:${{col}};"></span>
+              ${{markerHtml}}
               <b style="color:#1d4ed8;">${{s.symbol}}</b>
               <b style="color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${{escapeHtml(s.nameKo || '')}}</b>
+              ${{mcStr ? `<span style="font-size:10px; color:#64748b; font-weight:700; flex-shrink:0;">${{mcStr}}</span>` : ''}}
             </span>
             <span style="display:flex; align-items:center; gap:7px; flex-shrink:0; font-variant-numeric:tabular-nums;">
               <span style="font-size:12px; font-weight:700; color:#334155;">$${{s.price ? Number(s.price).toFixed(2) : '-'}}</span>
@@ -8897,6 +8920,7 @@ def build_web_dashboard(here):
           </div>
           <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
             <div class="flow-mode-group">
+              <button class="flow-mode-btn ${{currentUsTmStockSort === 'MCAP' ? 'active' : ''}}" style="padding:3px 8px; font-size:11px;" onclick="setUsTmStockSort('MCAP')">시총 순</button>
               <button class="flow-mode-btn ${{currentUsTmStockSort === 'CHG' ? 'active' : ''}}" style="padding:3px 8px; font-size:11px;" onclick="setUsTmStockSort('CHG')">강한 순</button>
               <button class="flow-mode-btn ${{currentUsTmStockSort === 'VAL' ? 'active' : ''}}" style="padding:3px 8px; font-size:11px;" onclick="setUsTmStockSort('VAL')">대금 순</button>
             </div>
@@ -9192,7 +9216,7 @@ def build_web_dashboard(here):
     let currentKrTmSizeBy = 'ABS'; // 'ABS' (등락폭 크기) | 'VAL' (거래대금 크기)
     let currentKrTmFilter = 'ALL'; // 'ALL' | 'UP' | 'DN'
     let currentKrTmSelectedId = ''; // 테마맵 선택된 테마 ID
-    let currentKrTmStockSort = 'CHG'; // 'CHG' (오늘 강한 순) | 'VAL' (거래대금 큰 순)
+    let currentKrTmStockSort = 'MCAP'; // 'MCAP' (시총 큰 순) | 'CHG' (오늘 강한 순) | 'VAL' (거래대금 큰 순)
 
     function updateKrControlButtons() {{
       const bB = document.getElementById('btnKrTabBriefing');
@@ -9237,7 +9261,7 @@ def build_web_dashboard(here):
     function setKrSsQuery(q) {{ currentKrSsQuery = q || ''; renderKrSectorStrengthBoard(); }}
     function setKrTmSizeBy(s) {{ currentKrTmSizeBy = s || 'ABS'; renderKrMarketView(); }}
     function setKrTmFilter(f) {{ currentKrTmFilter = f || 'ALL'; renderKrMarketView(); }}
-    function setKrTmStockSort(s) {{ currentKrTmStockSort = s || 'CHG'; renderKrThemeMapBottom(); }}
+    function setKrTmStockSort(s) {{ currentKrTmStockSort = s || 'MCAP'; renderKrThemeMapBottom(); }}
     function selectKrTmTheme(id) {{
       if (typeof hideFloatingTips === 'function') hideFloatingTips();
       currentKrTmSelectedId = id || '';
@@ -9592,7 +9616,19 @@ def build_web_dashboard(here):
 
       const isNxt = (currentKrMarketMode === 'NXT');
       const avgChg = isNxt ? item.avgNxtChg : item.avgKrxChg;
+      const flowMcaps = (FLOW_DATA && FLOW_DATA.marketCaps) ? FLOW_DATA.marketCaps : {{}};
+      const getKrMcap = (s) => Number(s.mcapEok ?? flowMcaps[s.code] ?? 0) || 0;
+      const fmtKrMcap = (eok) => {{
+        if (!eok || eok <= 0) return '';
+        if (eok >= 10000) return `${{(eok / 10000).toFixed(eok >= 100000 ? 0 : 1)}}조`;
+        return `${{Math.round(eok).toLocaleString('ko-KR')}}억`;
+      }};
       const sortedStocks = [...(item.stocks || [])].sort((a, b) => {{
+        if (currentKrTmStockSort === 'MCAP') {{
+          const ma = getKrMcap(a), mb = getKrMcap(b);
+          if (mb !== ma) return mb - ma;
+          return (Number(isNxt ? b.nxtValEok : b.krxValEok) || 0) - (Number(isNxt ? a.nxtValEok : a.krxValEok) || 0);
+        }}
         if (currentKrTmStockSort === 'VAL') {{
           const va = Number(isNxt ? a.nxtValEok : a.krxValEok) || 0;
           const vb = Number(isNxt ? b.nxtValEok : b.krxValEok) || 0;
@@ -9626,12 +9662,14 @@ def build_web_dashboard(here):
         const hoverAttr = inChart
           ? `onmouseenter="highlightKrIntraLine(${{si}})" onmouseleave="highlightKrIntraLine(-1)"`
           : '';
+        const mcStr = fmtKrMcap(getKrMcap(s));
         return `<a class="krm-leg-item" href="https://stock.naver.com/domestic/stock/${{s.code}}/price" target="_blank" rel="noopener noreferrer" data-live-code="${{s.code}}" data-live-name="${{escapeHtml(s.name)}}" ${{hoverAttr}}>
           <div class="krm-leg-top">
             <span style="display:flex; align-items:center; gap:7px; min-width:0;">
               ${{markerHtml}}
               <b style="color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${{escapeHtml(s.name)}}</b>
               <span style="font-size:10.5px; color:#94a3b8; font-weight:600;">${{s.code}}</span>
+              ${{mcStr ? `<span style="font-size:10px; color:#64748b; font-weight:700; flex-shrink:0;">${{mcStr}}</span>` : ''}}
             </span>
             <span style="display:flex; align-items:center; gap:7px; flex-shrink:0; font-variant-numeric:tabular-nums;">
               <span style="font-size:12px; font-weight:700; color:#334155;">${{price ? Number(price).toLocaleString('ko-KR') + '원' : '-'}}</span>
@@ -9652,6 +9690,7 @@ def build_web_dashboard(here):
           </div>
           <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
             <div class="flow-mode-group">
+              <button class="flow-mode-btn ${{currentKrTmStockSort === 'MCAP' ? 'active' : ''}}" style="padding:3px 8px; font-size:11px;" onclick="setKrTmStockSort('MCAP')">시총 순</button>
               <button class="flow-mode-btn ${{currentKrTmStockSort === 'CHG' ? 'active' : ''}}" style="padding:3px 8px; font-size:11px;" onclick="setKrTmStockSort('CHG')">강한 순</button>
               <button class="flow-mode-btn ${{currentKrTmStockSort === 'VAL' ? 'active' : ''}}" style="padding:3px 8px; font-size:11px;" onclick="setKrTmStockSort('VAL')">대금 순</button>
             </div>
