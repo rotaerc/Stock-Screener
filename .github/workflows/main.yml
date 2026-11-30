@@ -46,7 +46,8 @@ on:
         options:
           - '리포트만 (1~2분)'
           - '미국 시장만 (30초)'
-          - '국내 시장·NXT만 (30초)'
+          - '국내 브리핑만 (30초)'
+          - '수급 브리핑만 (PC 자동실행)'
           - '스크리너만 (13분)'
           - '전체 (리포트+스크리너+미국)'
 
@@ -82,6 +83,9 @@ jobs:
                 ;;
               *국내*|*NXT*|kr)
                 MODE="kr"
+                ;;
+              *수급*|flow)
+                MODE="flow"
                 ;;
               *스크리너만*|screener)
                 MODE="screener"
@@ -139,17 +143,32 @@ jobs:
           echo "Resolved update mode: $MODE (event=$EVENT_NAME, cron=$SCHEDULE_CRON, ny_tz=${NY_TZ:-N/A}, input=$INPUT_MODE)"
 
       - name: 파이썬 설치
-        if: steps.resolve_mode.outputs.mode != 'skip'
+        if: steps.resolve_mode.outputs.mode != 'skip' && steps.resolve_mode.outputs.mode != 'flow'
         uses: actions/setup-python@v5
         with:
           python-version: '3.11'
 
       - name: 필수 프로그램(라이브러리) 설치
-        if: steps.resolve_mode.outputs.mode != 'skip'
+        if: steps.resolve_mode.outputs.mode != 'skip' && steps.resolve_mode.outputs.mode != 'flow'
         run: pip install -r requirements.txt
 
+      - name: 내 PC 키움 수급 브리핑 원격 실행 신호 전송
+        if: steps.resolve_mode.outputs.mode == 'flow'
+        env:
+          TZ: Asia/Seoul
+        run: |
+          TS=$(date +%s)
+          REQ_AT=$(date '+%Y-%m-%d %H:%M:%S KST')
+          printf '{"id":"%s","ts":%s,"mode":"flow","requestedAt":"%s"}\n' "$TS" "$TS" "$REQ_AT" > pc_remote_trigger.json
+          git config user.name "github-actions[bot]"
+          git config user.email "github-actions[bot]@users.noreply.github.com"
+          git add pc_remote_trigger.json
+          git commit -m "Remote trigger: Kiwoom flow ($REQ_AT)"
+          git push || (git pull --rebase --autostash origin main && git push)
+          echo "★ 내 PC로 키움 수급 브리핑 실행 신호를 전송했습니다 ($REQ_AT)"
+
       - name: 리포트 또는 스크리너 업데이트 및 웹페이지 생성
-        if: steps.resolve_mode.outputs.mode != 'skip'
+        if: steps.resolve_mode.outputs.mode != 'skip' && steps.resolve_mode.outputs.mode != 'flow'
         env:
           TZ: Asia/Seoul
           RUN_MODE: ${{ steps.resolve_mode.outputs.mode }}
@@ -200,7 +219,7 @@ jobs:
           fi
 
       - name: 최신 웹페이지(index.html)·데이터 GitHub 자동 저장
-        if: steps.resolve_mode.outputs.mode != 'skip'
+        if: steps.resolve_mode.outputs.mode != 'skip' && steps.resolve_mode.outputs.mode != 'flow'
         env:
           RUN_MODE: ${{ steps.resolve_mode.outputs.mode }}
         run: |
@@ -226,7 +245,7 @@ jobs:
           fi
 
       - name: 텔레그램 완료 알림 발송
-        if: steps.resolve_mode.outputs.mode != 'skip'
+        if: steps.resolve_mode.outputs.mode != 'skip' && steps.resolve_mode.outputs.mode != 'flow'
         env:
           TZ: Asia/Seoul
           RUN_MODE: ${{ steps.resolve_mode.outputs.mode }}

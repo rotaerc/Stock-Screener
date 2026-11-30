@@ -72,7 +72,20 @@ $trSemi = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday,Tuesday,Wednesday,
 Register-ScheduledTask -TaskName "StockScreener_Semicon" -Action $actSemi -Trigger $trSemi -Settings $cfg `
     -Description "PC-First KOSIS Semiconductor Inventory Cycle (Weekdays 08:10 KST after 08:00 release)" -Force | Out-Null
 
-Write-Host "[OK] 6 PC-First Scheduled Tasks registered successfully!"
+# 7. 웹 '즉시 업데이트 -> 수급 브리핑(키움)' 원격 실행 브리지 (1분 간격 초경량 폴링)
+$cfgBridge = New-ScheduledTaskSettingsSet `
+    -AllowStartIfOnBatteries `
+    -DontStopIfGoingOnBatteries `
+    -ExecutionTimeLimit (New-TimeSpan -Minutes 15) `
+    -MultipleInstances IgnoreNew
+$actBridge = New-ScheduledTaskAction -Execute "wscript.exe" -Argument "`"$vbs`" poll_remote" -WorkingDirectory $dir
+$trBridge = New-ScheduledTaskTrigger -Daily -At "00:00"
+$repBridge = New-ScheduledTaskTrigger -Once -At "00:00" -RepetitionInterval (New-TimeSpan -Minutes 1) -RepetitionDuration (New-TimeSpan -Hours 23 -Minutes 59)
+$trBridge.Repetition = $repBridge.Repetition
+Register-ScheduledTask -TaskName "StockScreener_RemoteBridge" -Action $actBridge -Trigger $trBridge -Settings $cfgBridge `
+    -Description "Web Remote Trigger Bridge for PC-only Kiwoom Flow (polls GitHub every 1 min)" -Force | Out-Null
+
+Write-Host "[OK] 7 PC-First Scheduled Tasks registered successfully!"
 Get-ScheduledTask -TaskName "StockScreener_*", "KiwoomInvestorFlow_*" | ForEach-Object {
     $info = Get-ScheduledTaskInfo -TaskName $_.TaskName
     [PSCustomObject]@{

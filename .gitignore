@@ -23,3 +23,4 @@ reports_auto.log
 kosis_semicon.log
 _updater.lock
 local_auto_updater.log
+_remote_bridge_state.json

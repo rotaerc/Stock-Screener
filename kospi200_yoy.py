@@ -8377,7 +8377,11 @@ def build_web_dashboard(here):
               _ghTriggerStartedAt = 0;
               if (run.conclusion === 'success') {{
                 _ghStatusType = 'ok';
-                _ghStatusMsg = `🎉 업데이트 실행 완료! (GitHub Pages 반영까지 약 20~30초 후 새로고침하시면 최신 데이터가 표시됩니다.)`;
+                if (_ghLastTriggeredVal && _ghLastTriggeredVal.includes('수급')) {{
+                  _ghStatusMsg = `📡 [수급 브리핑] 실행 신호를 내 PC로 전달했습니다! 내 PC가 켜져 있으면 1~2분 안에 키움 API로 수집 완료 후 웹페이지가 자동 새로고침됩니다.`;
+                }} else {{
+                  _ghStatusMsg = `🎉 업데이트 실행 완료! (GitHub Pages 반영까지 약 20~30초 후 자동 새로고침됩니다.)`;
+                }}
               }} else {{
                 _ghStatusType = 'err';
                 _ghStatusMsg = `⚠️ 워크플로가 '${{run.conclusion || '실패'}}' 상태로 종료되었습니다. 아래 로그 링크에서 확인해 주세요.`;
@@ -8397,6 +8401,7 @@ def build_web_dashboard(here):
       }}
     }}
 
+    let _ghLastTriggeredVal = '';
     async function triggerGhWorkflow(modeVal, label) {{
       const tok = _getGhToken();
       if (!tok) {{
@@ -8406,6 +8411,7 @@ def build_web_dashboard(here):
         renderGhUpdateModal();
         return;
       }}
+      _ghLastTriggeredVal = String(modeVal || '');
       _ghStatusType = 'run';
       _ghStatusMsg = `🚀 [${{label}}] 업데이트 요청을 GitHub에 전송하는 중...`;
       renderGhUpdateModal();
@@ -8461,10 +8467,11 @@ def build_web_dashboard(here):
 
       const modes = [
         {{ val: '미국 시장만 (30초)', icon: '🌅', title: '미국 모닝 브리핑', sub: '지수·매크로·48테마·뉴스 (약 30초)' }},
-        {{ val: '국내 시장·NXT만 (30초)', icon: '🇰🇷', title: '국내 시장 · NXT', sub: 'NXT 집중매수·42테마 강도 (약 20초)' }},
+        {{ val: '국내 브리핑만 (30초)', icon: '🇰🇷', title: '국내 브리핑', sub: '테마맵·투자자 동향·NXT·43테마 (약 30초)' }},
+        {{ val: '수급 브리핑만 (PC 자동실행)', icon: '🏦', title: '수급 브리핑', sub: '키움 외인·연기금·사모 (내 PC 자동실행)' }},
         {{ val: '리포트만 (1~2분)', icon: '📰', title: '기업 리포트만', sub: '한경·네이버 최신 리포트 (약 1~2분)' }},
         {{ val: '스크리너만 (13분)', icon: '📊', title: '한국 스크리너만', sub: '코스피·코스닥 200 (약 13분)' }},
-        {{ val: '전체 (리포트+스크리너+미국)', icon: '🚀', title: '전체 업데이트', sub: '미국 + 국내·NXT + 리포트 + 스크리너' }},
+        {{ val: '전체 (리포트+스크리너+미국)', icon: '🚀', title: '전체 업데이트', sub: '미국 + 국내 브리핑 + 리포트 + 스크리너' }},
       ];
 
       let lastRunHtml = '';

@@ -30,6 +30,7 @@ KST = timezone(timedelta(hours=9))
 LOCK_PATH = os.path.join(HERE, "_updater.lock")
 LOG_PATH = os.path.join(HERE, "local_auto_updater.log")
 SYNC_STATE_PATH = os.path.join(HERE, "pc_sync_state.json")
+REMOTE_STATE_PATH = os.path.join(HERE, "_remote_bridge_state.json")
 
 # Git 커밋 대상 데이터/웹 결과물 (개인 .env 나 미완성 코드 파일은 절대 건드리지 않음)
 PUBLISH_FILES = [
@@ -351,6 +352,15 @@ def run_update(mode, force=False, dry_run=False):
             updated_modes.append("reports")
             notify_mode = "reports"
 
+        elif mode == "flow":
+            _log("  -> [수급 브리핑 · 키움 REST API] kiwoom_flow.py 실행")
+            rf = _run_cmd([py, "kiwoom_flow.py", "--no-push"], timeout=360)
+            if rf.returncode != 0:
+                _log(f"[오류] kiwoom_flow.py 실패(code={rf.returncode}): {rf.stderr.strip()[-240:]}")
+                return rf.returncode
+            updated_modes.append("flow")
+            notify_mode = "flow"
+
         elif mode == "semicon":
             if not _has_kosis_key():
                 _log("KOSIS_API_KEY가 없어 반도체 재고순환 갱신을 건너뜁니다.")
@@ -431,7 +441,76 @@ def check_pc_fresh_skip(mode, cron=""):
     return ""
 
 
+def poll_remote_trigger():
+    """웹페이지 '즉시 업데이트 → 수급 브리핑(PC 자동실행)' 원격 요청 신호를 1분마다 초경량 확인합니다."""
+    # 다른 업데이트가 이미 실행 중이면 굳이 대기하지 않고 다음 분에 확인
+    if os.path.exists(LOCK_PATH):
+        return 0
+    state = {"lastSha": "", "lastTriggerId": ""}
+    if os.path.isfile(REMOTE_STATE_PATH):
+        try:
+            with open(REMOTE_STATE_PATH, "r", encoding="utf-8") as f:
+                old = json.load(f)
+            if isinstance(old, dict):
+                state.update(old)
+        except Exception:
+            pass
+
+    r_ls = _run_cmd(["git", "ls-remote", "origin", "refs/heads/main"], timeout=15)
+    if r_ls.returncode != 0 or not r_ls.stdout.strip():
+        return 0
+    remote_sha = r_ls.stdout.strip().split()[0]
+    if remote_sha == state.get("lastSha"):
+        return 0
+
+    # 원격 커밋이 바뀐 경우에만 fetch 후 pc_remote_trigger.json 확인
+    r_ft = _run_cmd(["git", "fetch", "origin", "main", "--quiet"], timeout=30)
+    if r_ft.returncode != 0:
+        return 0
+    state["lastSha"] = remote_sha
+
+    r_show = _run_cmd(["git", "show", "origin/main:pc_remote_trigger.json"], timeout=15)
+    trig = None
+    if r_show.returncode == 0 and r_show.stdout.strip():
+        try:
+            trig = json.loads(r_show.stdout)
+        except Exception:
+            trig = None
+
+    def _save_state():
+        try:
+            with open(REMOTE_STATE_PATH, "w", encoding="utf-8") as f:
+                json.dump(state, f, ensure_ascii=False)
+        except Exception:
+            pass
+
+    if not isinstance(trig, dict):
+        _save_state()
+        return 0
+
+    tid = str(trig.get("id") or "").strip()
+    tmode = str(trig.get("mode") or "").strip().lower()
+    req_ts = float(trig.get("ts") or 0)
+    age_sec = time.time() - req_ts if req_ts > 0 else 0
+
+    if (not tid) or tid == state.get("lastTriggerId") or age_sec > 900:
+        _save_state()
+        return 0
+
+    if tmode not in ("flow", "kr", "us", "reports", "semicon", "screener"):
+        state["lastTriggerId"] = tid
+        _save_state()
+        return 0
+
+    state["lastTriggerId"] = tid
+    _save_state()
+    _log(f"★ 웹 원격 실행 신호 수신: mode={tmode} (id={tid}, 요청={trig.get('requestedAt', '-')}) -> 내 PC 즉시 실행!")
+    return run_update(tmode, force=True, dry_run=False)
+
+
 if __name__ == "__main__":
+    if len(sys.argv) >= 2 and sys.argv[1] == "poll_remote":
+        sys.exit(poll_remote_trigger())
     if len(sys.argv) >= 3 and sys.argv[1] == "--check-skip":
         reason = check_pc_fresh_skip(sys.argv[2], sys.argv[3] if len(sys.argv) >= 4 else "")
         if reason:
