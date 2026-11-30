@@ -193,7 +193,47 @@ def _record_pc_sync_state(modes_updated):
         json.dump(state, f, ensure_ascii=False, indent=2)
 
 
+def _verify_index_html_integrity():
+    """배포 직전 index.html 핵심 함수 누락·손상 여부를 점검합니다 (에디터 미저장 버퍼 사고 방지)."""
+    idx_path = os.path.join(HERE, "index.html")
+    ver_path = os.path.join(HERE, "version.json")
+    if not os.path.isfile(idx_path):
+        return False, "index.html 없음"
+    try:
+        with open(idx_path, "r", encoding="utf-8") as f:
+            html = f.read()
+    except Exception as e:
+        return False, f"index.html 읽기 실패: {e}"
+
+    required_tokens = [
+        "const PAGE_BUILD_ID = ",
+        "function initAutoRefreshWatcher()",
+        "function selectHomeView(",
+        "function selectKrMarketView(",
+        "function renderKrThemeMapBottom(",
+        "function applyNavState(",
+    ]
+    missing = [tok for tok in required_tokens if tok not in html]
+    if missing:
+        return False, f"index.html 핵심 코드 누락({', '.join(missing[:3])}) — 배포 중단"
+
+    if os.path.isfile(ver_path):
+        try:
+            with open(ver_path, "r", encoding="utf-8") as vf:
+                v = json.load(vf)
+            bid = str(v.get("buildId") or "")
+            if bid and f'const PAGE_BUILD_ID = "{bid}"' not in html:
+                return False, f"version.json({bid})과 index.html PAGE_BUILD_ID 불일치"
+        except Exception as e:
+            return False, f"version.json 검증 실패: {e}"
+    return True, "OK"
+
+
 def _publish_to_github(mode_label):
+    ok_html, html_msg = _verify_index_html_integrity()
+    if not ok_html:
+        _log(f"[치명] {html_msg} (GitHub 푸시 취소 — 에디터에 열려 있는 kospi200_yoy.py 상태 확인 필요)")
+        return False
     existing = [f for f in PUBLISH_FILES if os.path.isfile(os.path.join(HERE, f))]
     if not existing:
         return False

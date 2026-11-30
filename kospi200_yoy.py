@@ -23,7 +23,7 @@ import shutil
 import sys
 import subprocess
 import time
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 
 import pandas as pd
 import requests
@@ -3226,13 +3226,14 @@ def build_web_dashboard(here):
     us_payload = json.dumps(us_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     kr_payload = json.dumps(kr_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     industry_reports_payload = json.dumps(industry_reports_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
-    page_build_id = datetime.now().strftime("%Y%m%d_%H%M%S")
+    _now_kst = datetime.now(timezone(timedelta(hours=9)))
+    page_build_id = _now_kst.strftime("%Y%m%d_%H%M%S")
     try:
         with open(os.path.join(here, "version.json"), "w", encoding="utf-8") as _vf:
             json.dump(
                 {
                     "buildId": page_build_id,
-                    "updatedAt": datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
+                    "updatedAt": _now_kst.strftime("%Y-%m-%d %H:%M:%S"),
                     "krAt": kr_data.get("updatedAt") or "",
                     "usAt": us_data.get("updatedAt") or "",
                 },
@@ -7196,16 +7197,41 @@ def build_web_dashboard(here):
     // ================= 최신 콘텐츠 자동 감지 & 무중단 자동 새로고침 =================
     let _autoRefreshPendingId = '';
     let _lastVersionCheckTs = 0;
+    let _lastUserInputTs = 0;
+    let _autoReloadInFlight = false;
     function _isUserBusyForReload() {{
       if (document.querySelector('.wl-modal-backdrop.open')) return true;
       const ae = document.activeElement;
-      if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA')) return true;
+      if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA') && (Date.now() - _lastUserInputTs) < 20000) return true;
       return false;
     }}
-    function _executeAutoReload(newBuildId) {{
+    function _readReloadGuard() {{
       try {{
+        const raw = sessionStorage.getItem('stock_screener_reload_guard_v1');
+        if (raw) return JSON.parse(raw);
+      }} catch (e) {{}}
+      return null;
+    }}
+    function _executeAutoReload(newBuildId) {{
+      if (_autoReloadInFlight) return;
+      const now = Date.now();
+      const prev = _readReloadGuard();
+      let tries = 1;
+      if (prev && prev.buildId === newBuildId) {{
+        // CDN 전파 지연으로 동일 buildId가 재감지된 경우: 최소 15초 대기, 최대 2회까지만 재시도 (무한 루프 방지)
+        if ((now - (prev.ts || 0)) < 15000) return;
+        if ((prev.tries || 0) >= 2) return;
+        tries = (prev.tries || 0) + 1;
+      }}
+      _autoReloadInFlight = true;
+      try {{
+        sessionStorage.setItem('stock_screener_reload_guard_v1', JSON.stringify({{
+          buildId: newBuildId,
+          tries,
+          ts: now,
+        }}));
         sessionStorage.setItem('stock_screener_auto_restore_v1', JSON.stringify({{
-          ts: Date.now(),
+          ts: now,
           state: captureNavState(),
         }}));
       }} catch (e) {{}}
@@ -7215,7 +7241,7 @@ def build_web_dashboard(here):
       setTimeout(() => {{
         try {{
           const u = new URL(window.location.href);
-          u.searchParams.set('_v', newBuildId);
+          u.searchParams.set('_v', tries > 1 ? `${{newBuildId}}_${{Date.now()}}` : newBuildId);
           window.location.replace(u.toString());
         }} catch (e) {{
           window.location.reload();
@@ -7224,6 +7250,7 @@ def build_web_dashboard(here):
     }}
     function checkNewContentVersion(force = false) {{
       if (window.location.protocol !== 'http:' && window.location.protocol !== 'https:') return;
+      if (_autoReloadInFlight) return;
       if (!force && document.hidden) return;
       const now = Date.now();
       if (!force && (now - _lastVersionCheckTs) < 20000) return;
@@ -7253,7 +7280,19 @@ def build_web_dashboard(here):
     }}
     function initAutoRefreshWatcher() {{
       if (window.location.protocol !== 'http:' && window.location.protocol !== 'https:') return;
-      // 60초마다 가벼운 version.json(약 100B) 확인
+      // 자동 새로고침용 ?_v=... 파라미터가 주소창에 남아 있으면 깔끔하게 정리
+      try {{
+        const curU = new URL(window.location.href);
+        if (curU.searchParams.has('_v')) {{
+          curU.searchParams.delete('_v');
+          window.history.replaceState(window.history.state, '', curU.pathname + curU.search + curU.hash);
+        }}
+      }} catch (e) {{}}
+      // 최근 타이핑 시각 추적 (검색창에 커서만 둔 상태로 자동 새로고침이 영구 보류되는 현상 방지)
+      document.addEventListener('input', () => {{ _lastUserInputTs = Date.now(); }}, true);
+      // 브라우저 캐시(max-age=600)로 이전 페이지가 열렸을 경우 4초 뒤 즉시 최신 여부 확인
+      setTimeout(() => checkNewContentVersion(true), 4000);
+      // 60초마다 가벼운 version.json(약 110B) 확인
       setInterval(() => checkNewContentVersion(false), 60000);
       // 모달/입력 대기 중인 새 버전이 있으면 5초마다 종료 여부 체크
       setInterval(() => {{
@@ -7263,11 +7302,14 @@ def build_web_dashboard(here):
           _executeAutoReload(bid);
         }}
       }}, 5000);
-      // 다른 앱/탭에서 돌아오면 즉시 최신 버전 확인
+      // 다른 앱/탭/bfcache에서 돌아오면 즉시 최신 버전 확인
       document.addEventListener('visibilitychange', () => {{
         if (!document.hidden) checkNewContentVersion(false);
       }});
       window.addEventListener('focus', () => checkNewContentVersion(false));
+      window.addEventListener('pageshow', (e) => {{
+        if (e && e.persisted) checkNewContentVersion(true);
+      }});
     }}
 
     let VISITOR_STATS = {{ today: null, total: null, views: null }};
