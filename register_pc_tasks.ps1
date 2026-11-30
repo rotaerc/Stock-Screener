@@ -34,16 +34,17 @@ $trKrPre = @(
 Register-ScheduledTask -TaskName "StockScreener_KR_Pre" -Action $actKr -Trigger $trKrPre -Settings $cfg `
     -Description "PC-First KR NXT Pre-Market every 10 min (08:00-08:49 KST)" -Force | Out-Null
 
-# 3. 국내 장중 · 마감 · 애프터마켓 (평일 월~금 10:00 / 12:00 / 14:00 / 15:37 / 20:02)
+# 3. 국내 정규장 10분 단위 (평일 월~금 09:00~15:30 매 10분) + 정규장 마감(15:37) + 애프터마켓 마감(20:02)
+$trKrIntraday = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday,Tuesday,Wednesday,Thursday,Friday -At "09:00"
+$repTemplate = New-ScheduledTaskTrigger -Once -At "09:00" -RepetitionInterval (New-TimeSpan -Minutes 10) -RepetitionDuration (New-TimeSpan -Hours 6 -Minutes 30)
+$trKrIntraday.Repetition = $repTemplate.Repetition
 $trKrDay = @(
-    (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday,Tuesday,Wednesday,Thursday,Friday -At "10:00"),
-    (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday,Tuesday,Wednesday,Thursday,Friday -At "12:00"),
-    (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday,Tuesday,Wednesday,Thursday,Friday -At "14:00"),
+    $trKrIntraday,
     (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday,Tuesday,Wednesday,Thursday,Friday -At "15:37"),
     (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday,Tuesday,Wednesday,Thursday,Friday -At "20:02")
 )
 Register-ScheduledTask -TaskName "StockScreener_KR_Day" -Action $actKr -Trigger $trKrDay -Settings $cfg `
-    -Description "PC-First KR Intraday / Close / After-Market Briefing" -Force | Out-Null
+    -Description "PC-First KR Regular Market every 10 min (09:00-15:30) + Close (15:37) + After-Market (20:02)" -Force | Out-Null
 
 # 4. 기업 리포트 + 산업 리포트 (매일 08:01 / 09:12[+산업] / 13:02 / 16:00[+산업])
 $actRep = New-ScheduledTaskAction -Execute "wscript.exe" -Argument "`"$vbs`" reports" -WorkingDirectory $dir
