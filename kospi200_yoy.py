@@ -8617,11 +8617,11 @@ def build_web_dashboard(here):
     let currentUsTmPeriod = '1D'; // '1D' | '5D'
     let currentUsTmFilter = 'ALL'; // 'ALL' | 'UP' | 'DN'
     let currentUsTmSelectedId = '';
-    let currentUsTmStockSort = 'MCAP'; // 'MCAP' (시총 순) | 'CHG' (강한 순) | 'VAL' (대금 순)
+    let currentUsTmStockSort = 'CHG'; // 'CHG' (강한 순) | 'MCAP' (시총 순) | 'VAL' (대금 순)
 
     function setUsTmPeriod(p) {{ currentUsTmPeriod = p || '1D'; renderUsMarketView(); }}
     function setUsTmFilter(f) {{ currentUsTmFilter = f || 'ALL'; renderUsMarketView(); }}
-    function setUsTmStockSort(s) {{ currentUsTmStockSort = s || 'MCAP'; renderUsThemeMapRight(); }}
+    function setUsTmStockSort(s) {{ currentUsTmStockSort = s || 'CHG'; renderUsThemeMapRight(); }}
     function selectUsTmTheme(id) {{
       if (typeof hideFloatingTips === 'function') hideFloatingTips();
       currentUsTmSelectedId = id || '';
@@ -8920,8 +8920,8 @@ def build_web_dashboard(here):
           </div>
           <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
             <div class="flow-mode-group">
-              <button class="flow-mode-btn ${{currentUsTmStockSort === 'MCAP' ? 'active' : ''}}" style="padding:3px 8px; font-size:11px;" onclick="setUsTmStockSort('MCAP')">시총 순</button>
               <button class="flow-mode-btn ${{currentUsTmStockSort === 'CHG' ? 'active' : ''}}" style="padding:3px 8px; font-size:11px;" onclick="setUsTmStockSort('CHG')">강한 순</button>
+              <button class="flow-mode-btn ${{currentUsTmStockSort === 'MCAP' ? 'active' : ''}}" style="padding:3px 8px; font-size:11px;" onclick="setUsTmStockSort('MCAP')">시총 순</button>
               <button class="flow-mode-btn ${{currentUsTmStockSort === 'VAL' ? 'active' : ''}}" style="padding:3px 8px; font-size:11px;" onclick="setUsTmStockSort('VAL')">대금 순</button>
             </div>
             <button class="usm-link-btn" onclick="openUsThemeModal('${{item.id}}')">뉴스·상세 ↗</button>
@@ -9216,7 +9216,7 @@ def build_web_dashboard(here):
     let currentKrTmSizeBy = 'ABS'; // 'ABS' (등락폭 크기) | 'VAL' (거래대금 크기)
     let currentKrTmFilter = 'ALL'; // 'ALL' | 'UP' | 'DN'
     let currentKrTmSelectedId = ''; // 테마맵 선택된 테마 ID
-    let currentKrTmStockSort = 'MCAP'; // 'MCAP' (시총 큰 순) | 'CHG' (오늘 강한 순) | 'VAL' (거래대금 큰 순)
+    let currentKrTmStockSort = 'CHG'; // 'CHG' (오늘 강한 순) | 'MCAP' (시총 큰 순) | 'VAL' (거래대금 큰 순)
 
     function updateKrControlButtons() {{
       const bB = document.getElementById('btnKrTabBriefing');
@@ -9261,7 +9261,7 @@ def build_web_dashboard(here):
     function setKrSsQuery(q) {{ currentKrSsQuery = q || ''; renderKrSectorStrengthBoard(); }}
     function setKrTmSizeBy(s) {{ currentKrTmSizeBy = s || 'ABS'; renderKrMarketView(); }}
     function setKrTmFilter(f) {{ currentKrTmFilter = f || 'ALL'; renderKrMarketView(); }}
-    function setKrTmStockSort(s) {{ currentKrTmStockSort = s || 'MCAP'; renderKrThemeMapBottom(); }}
+    function setKrTmStockSort(s) {{ currentKrTmStockSort = s || 'CHG'; renderKrThemeMapBottom(); }}
     function selectKrTmTheme(id) {{
       if (typeof hideFloatingTips === 'function') hideFloatingTips();
       currentKrTmSelectedId = id || '';
@@ -9690,8 +9690,8 @@ def build_web_dashboard(here):
           </div>
           <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
             <div class="flow-mode-group">
-              <button class="flow-mode-btn ${{currentKrTmStockSort === 'MCAP' ? 'active' : ''}}" style="padding:3px 8px; font-size:11px;" onclick="setKrTmStockSort('MCAP')">시총 순</button>
               <button class="flow-mode-btn ${{currentKrTmStockSort === 'CHG' ? 'active' : ''}}" style="padding:3px 8px; font-size:11px;" onclick="setKrTmStockSort('CHG')">강한 순</button>
+              <button class="flow-mode-btn ${{currentKrTmStockSort === 'MCAP' ? 'active' : ''}}" style="padding:3px 8px; font-size:11px;" onclick="setKrTmStockSort('MCAP')">시총 순</button>
               <button class="flow-mode-btn ${{currentKrTmStockSort === 'VAL' ? 'active' : ''}}" style="padding:3px 8px; font-size:11px;" onclick="setKrTmStockSort('VAL')">대금 순</button>
             </div>
             <button class="usm-link-btn" onclick="openKrThemeModal('${{item.id}}')">뉴스·상세 ↗</button>
