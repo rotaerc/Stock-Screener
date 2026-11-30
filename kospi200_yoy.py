@@ -10572,16 +10572,18 @@ def build_web_dashboard(here):
         if (dStr) {{
           idxPathHtml += `<path d="${{dStr}}" fill="none" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.78"/>`;
         }}
-        // 우측 지수 눈금 (최고/중간/최저)
+        // 우측 지수 눈금 (최고/중간/최저) + 지수 라벨
+        idxPathHtml += `<text x="${{(padL + plotW + 6).toFixed(1)}}" y="${{(padT - 8).toFixed(1)}}" text-anchor="start" font-size="9.5" font-weight="700" fill="#64748b">지수(점선)</text>`;
         [iMax, (iMax + iMin) / 2, iMin].forEach(iv => {{
           const y = yOfIdx(iv);
           idxPathHtml += `<text x="${{(padL + plotW + 6).toFixed(1)}}" y="${{(y + 3.5).toFixed(1)}}" text-anchor="start" font-size="10" fill="#64748b">${{iv.toFixed(0)}}</text>`;
         }});
       }}
 
-      // 투자자별 라인 + 끝점 라벨
+      // 투자자별 라인 + 끝점 원 + 차트 내부 동색 라벨(겹침 자동 방지)
       let linesHtml = '';
       const lastX = xOfMin(mins[mins.length - 1]);
+      const endLabels = [];
       useMeta.forEach(meta => {{
         const arr = ser[meta.key] || [];
         let dStr = '';
@@ -10595,7 +10597,52 @@ def build_web_dashboard(here):
         const lastY = yOfVal(lastV);
         linesHtml += `<path d="${{dStr}}" fill="none" stroke="${{meta.color}}" stroke-width="${{meta.width}}" stroke-linejoin="round" stroke-linecap="round"/>`;
         linesHtml += `<circle cx="${{lastX.toFixed(1)}}" cy="${{lastY.toFixed(1)}}" r="3.4" fill="${{meta.color}}" stroke="#ffffff" stroke-width="1.2"/>`;
+        endLabels.push({{
+          label: meta.label,
+          valTxt: `${{_krInvFmtEok(lastV)}}억`,
+          color: meta.color,
+          rawY: lastY,
+          y: lastY,
+        }});
       }});
+
+      // 끝점 라벨 수직 겹침 방지 (2-pass 상하 분산)
+      const minGap = isMob ? 14 : 15.5;
+      const topLim = padT + 9;
+      const botLim = padT + plotH - 6;
+      endLabels.sort((a, b) => a.rawY - b.rawY);
+      for (let i = 0; i < endLabels.length; i++) {{
+        if (i === 0) {{
+          endLabels[i].y = Math.max(topLim, Math.min(botLim, endLabels[i].rawY));
+        }} else {{
+          endLabels[i].y = Math.max(endLabels[i].rawY, endLabels[i - 1].y + minGap);
+        }}
+      }}
+      for (let i = endLabels.length - 1; i >= 0; i--) {{
+        if (i === endLabels.length - 1) {{
+          endLabels[i].y = Math.min(botLim, endLabels[i].y);
+        }} else {{
+          endLabels[i].y = Math.min(endLabels[i].y, endLabels[i + 1].y - minGap);
+        }}
+        if (endLabels[i].y < topLim) endLabels[i].y = topLim;
+      }}
+
+      // 라벨 위치: 우측 여유 공간이 충분하면 점 오른쪽, 끝(19~20시·확대모드)이면 점 왼쪽에 배치
+      const placeLeft = (lastX + (isMob ? 86 : 112) > padL + plotW);
+      const lblX = placeLeft ? (lastX - 8) : (lastX + 9);
+      const anchor = placeLeft ? 'end' : 'start';
+      const lblFs = isMob ? 10 : 11.5;
+      let labelsHtml = '';
+      endLabels.forEach(lb => {{
+        const leaderX1 = placeLeft ? (lastX - 4) : (lastX + 4);
+        const leaderX2 = placeLeft ? (lblX + 2) : (lblX - 2);
+        if (Math.abs(lb.y - lb.rawY) >= 2.5) {{
+          labelsHtml += `<line x1="${{leaderX1.toFixed(1)}}" y1="${{lb.rawY.toFixed(1)}}" x2="${{leaderX2.toFixed(1)}}" y2="${{lb.y.toFixed(1)}}" stroke="${{lb.color}}" stroke-width="1" stroke-opacity="0.55"/>`;
+        }}
+        const txt = isMob ? lb.label : `${{lb.label}} ${{lb.valTxt}}`;
+        labelsHtml += `<text x="${{lblX.toFixed(1)}}" y="${{(lb.y + 3.8).toFixed(1)}}" text-anchor="${{anchor}}" font-size="${{lblFs}}" font-weight="800" fill="${{lb.color}}" paint-order="stroke" stroke="#ffffff" stroke-width="3.6" stroke-linejoin="round" style="pointer-events:none;">${{txt}}</text>`;
+      }});
+      linesHtml += labelsHtml;
 
       // 현재 최신 시각 수직 가이드선
       const nowLineHtml = (currentKrInvFullDay && lastX < padL + plotW - 4)
