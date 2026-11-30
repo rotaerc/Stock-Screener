@@ -6555,6 +6555,8 @@ def build_web_dashboard(here):
     .krinv-hts-tbl tr.row-inst td.lbl {{ background: #f0fdf4; }}
     .krinv-hts-tbl tr.row-inst td {{ background: #f8fafc; font-weight: 800; }}
     .krinv-hts-tbl tr.row-sub td.lbl {{ background: #f8fafc; color: #475569; font-weight: 700; padding-left: 16px; }}
+    .pct-up {{ color: #dc2626 !important; }}
+    .pct-down {{ color: #2563eb !important; }}
     .krinv-pos {{ color: #dc2626; }}
     .krinv-neg {{ color: #2563eb; }}
     .krinv-zer {{ color: #64748b; }}
@@ -9293,7 +9295,7 @@ def build_web_dashboard(here):
               ${{mcStr ? `<span style="font-size:10px; color:#64748b; font-weight:700; flex-shrink:0;">${{mcStr}}</span>` : ''}}
             </span>
             <span style="display:flex; align-items:center; gap:7px; flex-shrink:0; font-variant-numeric:tabular-nums;">
-              <span style="font-size:12px; font-weight:700; color:#334155;">$${{s.price ? Number(s.price).toFixed(2) : '-'}}</span>
+              <span class="${{_usPctCls(chg)}}" style="font-size:12px; font-weight:800; color:#334155;">$${{s.price ? Number(s.price).toFixed(2) : '-'}}</span>
               <b class="${{_usPctCls(chg)}}" style="min-width:54px; text-align:right;">${{_usFmtPct(chg)}}</b>
               ${{ret60Html}}
             </span>
@@ -10097,7 +10099,7 @@ def build_web_dashboard(here):
               ${{mcStr ? `<span style="font-size:10px; color:#64748b; font-weight:700; flex-shrink:0;">${{mcStr}}</span>` : ''}}
             </span>
             <span style="display:flex; align-items:center; gap:7px; flex-shrink:0; font-variant-numeric:tabular-nums;">
-              <span style="font-size:12px; font-weight:700; color:#334155;">${{price ? Number(price).toLocaleString('ko-KR') + '원' : '-'}}</span>
+              <span class="${{_usPctCls(chg)}}" style="font-size:12px; font-weight:800; color:#334155;">${{price ? Number(price).toLocaleString('ko-KR') + '원' : '-'}}</span>
               <b class="${{_usPctCls(chg)}}" style="min-width:54px; text-align:right;">${{_usFmtPct(chg)}}</b>
               ${{ret60Html}}
             </span>
