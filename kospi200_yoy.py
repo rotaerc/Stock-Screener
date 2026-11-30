@@ -4261,6 +4261,28 @@ def build_web_dashboard(here):
     .rep-sheet-tbl tbody tr:hover td {{ background: #f8fafc; }}
     .rep-sheet-tbl tbody tr.row-up td {{ background: #fff7f8; }}
     .rep-sheet-tbl tbody tr.row-up:hover td {{ background: #ffeef0; }}
+    .rep-scr-mini {{
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      margin-left: 5px;
+      padding: 1px 6px;
+      border-radius: 5px;
+      border: 1px solid #bfdbfe;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-size: 10.5px;
+      font-weight: 800;
+      cursor: pointer;
+      vertical-align: middle;
+      line-height: 1.4;
+      transition: all 0.14s ease;
+    }}
+    .rep-scr-mini:hover {{
+      background: #dbeafe;
+      border-color: #60a5fa;
+      color: #1e40af;
+    }}
     .rep-sheet-link {{
       color: #0f172a;
       font-weight: 700;
@@ -11216,15 +11238,6 @@ def build_web_dashboard(here):
           </div>
           <div class="usm-card">
             <div class="usm-sec-title">
-              <span>🚀 ${{boardModeTitle}} 상승률 급등 TOP 15</span>
-              <span style="font-size:11px; color:#64748b; font-weight:600;">거래대금 필터 적용 강세주</span>
-            </div>
-            <div class="usm-mini-list">${{renderRows(topUpList) || '<div style="padding:18px; text-align:center; color:#94a3b8;">급등 데이터가 없습니다.</div>'}}</div>
-          </div>
-        </div>
-      `;
-
-      // 5) 자금 집중 국내 테마 TOP 8 바 차트
       const maxThemeVal = Math.max(1, ...themeFlow.map(t => Number(t.valEok ?? t.nxtValEok) || 0));
       const themeBarHtml = themeFlow.length ? `
         <div class="usm-card">
@@ -13959,12 +13972,15 @@ def build_web_dashboard(here):
               ? '<span style="background:#dcfce7; color:#15803d; font-size:9.5px; font-weight:800; padding:0 4px; border-radius:3px; margin-left:4px;">N</span>'
               : '<span style="background:#fef3c7; color:#92400e; font-size:9.5px; font-weight:800; padding:0 4px; border-radius:3px; margin-left:4px;">한</span>';
             const pdfMini = r.pdf_url ? ` <a href="${{r.pdf_url}}" target="_blank" style="font-size:10.5px; color:#b91c1c; font-weight:700; text-decoration:none; margin-left:4px;" title="원문 PDF 열기">[PDF]</a>` : '';
+            const scrMiniBtn = info
+              ? `<button type="button" class="rep-scr-mini" onclick="jumpToStockInScreener('${{r.stock_code}}', '${{info.market}}')" title="${{info.market}} 스크리너에서 이 종목 바로 보기">📊 표</button>`
+              : '';
             return `<tr class="${{chg === '상향' ? 'row-up' : ''}}">
               <td class="ctr" style="color:#94a3b8; font-weight:700; width:34px;">${{idx + 1}}</td>
               <td style="white-space:nowrap;">
                 <a class="rep-sheet-link" data-live-code="${{r.stock_code}}" href="https://finance.naver.com/item/main.naver?code=${{r.stock_code}}" target="_blank" style="text-decoration:none;">${{escapeHtml(r.stock_name || '-')}}</a>
                 ${{miniTags.join('')}}
-                <span style="font-size:10.5px; color:#94a3b8; margin-left:2px;">${{escapeHtml(r.stock_code || '')}}</span>
+                <span style="font-size:10.5px; color:#94a3b8; margin-left:2px;">${{escapeHtml(r.stock_code || '')}}</span>${{scrMiniBtn}}
               </td>
               <td>
                 <span class="rep-sheet-link" style="font-weight:600;" onclick="scrollToReportCard('${{cardDomId}}')" title="클릭하면 리포트 상세 요약으로 이동">${{escapeHtml(r.title || '-')}}</span>${{pdfMini}}
@@ -14021,6 +14037,7 @@ def build_web_dashboard(here):
         grid.style.display = 'none';
         grid.innerHTML = '';
         bindTooltips();
+        if (typeof bindLiveQuotes === 'function') bindLiveQuotes();
         return;
       }}
       grid.style.display = 'grid';
