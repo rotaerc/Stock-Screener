@@ -270,6 +270,9 @@ def _publish_to_github(mode_label):
 def _should_send_telegram(mode, force):
     if force:
         return True
+    # 반도체 재고순환 단독(08:10) 정기 체크는 텔레그램 알림 생략 (수동 --force 시에만 발송)
+    if mode == "semicon":
+        return False
     if mode != "kr":
         return True
     now = _now_kst()
@@ -348,10 +351,23 @@ def run_update(mode, force=False, dry_run=False):
             updated_modes.append("reports")
             notify_mode = "reports"
 
+        elif mode == "semicon":
+            if not _has_kosis_key():
+                _log("KOSIS_API_KEY가 없어 반도체 재고순환 갱신을 건너뜁니다.")
+                return 0
+            _log("  -> [반도체 재고순환 · 08:10] kosis_semicon.py 실행")
+            rk = _run_cmd([py, "kosis_semicon.py", "--no-push"], timeout=180)
+            if rk.returncode != 0:
+                _log(f"[오류] kosis_semicon.py 실패(code={rk.returncode}): {rk.stderr.strip()[-240:]}")
+                return rk.returncode
+            updated_modes.append("semicon")
+
         elif mode == "screener":
-            if _has_kosis_key():
+            # 통계청 반도체 재고순환은 오전 08:10 단독 스케줄(StockScreener_Semicon) 및 오후 16:12(2차 확인)에 실행
+            if _has_kosis_key() and (force or now.hour >= 12):
                 _log("  -> [반도체 재고순환] kosis_semicon.py 실행")
                 _run_cmd([py, "kosis_semicon.py", "--no-push"], timeout=180)
+                updated_modes.append("semicon")
             _log("  -> [코스피/코스닥 200] kospi200_yoy.py --screener 실행")
             rs = _run_cmd([py, "kospi200_yoy.py", "--screener", "--no-push"], timeout=1500)
             if rs.returncode != 0:
@@ -399,7 +415,7 @@ def check_pc_fresh_skip(mode, cron=""):
             d = json.load(f)
         modes = d.get("modes") or {}
         now = time.time()
-        limits = {"kr": 420, "reports": 1500, "us": 1800, "screener": 2400}
+        limits = {"kr": 420, "reports": 1500, "us": 1800, "screener": 2400, "semicon": 1500}
         lim = limits.get(mode, 1500)
         ent = modes.get(mode) or {}
         age = now - float(ent.get("ts") or 0)

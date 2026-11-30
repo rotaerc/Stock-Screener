@@ -168,10 +168,17 @@ jobs:
             echo "▶ [미국 시장 전용] 미국 거래대금·RVOL·섹터 자금 흐름 수집 및 index.html 갱신"
             python us_market.py --no-push
           elif [ "$RUN_MODE" = "kr" ]; then
+            if [ -n "$KOSIS_API_KEY" ] && [ "$EVENT_NAME" = "schedule" ] && [ "$SCHEDULE_CRON" = "2,12,22,32,42,51 23 * * 0-4" ]; then
+              KST_MIN=$((10#$(date +%M)))
+              if [ "$KST_MIN" -ge 10 ] && [ "$KST_MIN" -lt 20 ]; then
+                echo "▶ [통계청 KOSIS · 08:12 백업] 반도체 재고순환지표 갱신"
+                python kosis_semicon.py --no-push || true
+              fi
+            fi
             echo "▶ [국내 시장·NXT 전용] NXT 집중 매수 종목 및 국내 42개 섹터 강도 보드 갱신"
             python kr_market.py --no-push
           elif [ "$RUN_MODE" = "screener" ]; then
-            if [ -n "$KOSIS_API_KEY" ]; then
+            if [ -n "$KOSIS_API_KEY" ] && { [ "$EVENT_NAME" = "workflow_dispatch" ] || [ "$SCHEDULE_CRON" = "18 7 * * *" ]; }; then
               echo "▶ [통계청 KOSIS] 반도체 재고순환지표 갱신"
               python kosis_semicon.py --no-push || true
             fi

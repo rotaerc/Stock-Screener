@@ -57,16 +57,22 @@ $trRep = @(
 Register-ScheduledTask -TaskName "StockScreener_Reports" -Action $actRep -Trigger $trRep -Settings $cfg `
     -Description "PC-First Corporate + Twice-Daily Industry Reports (09:12 & 16:00)" -Force | Out-Null
 
-# 5. 코스피/코스닥 200 스크리너 + 반도체 재고순환 (평일 07:32 + 매일 16:12)
+# 5. 코스피/코스닥 200 스크리너 (평일 07:32 + 매일 16:12[오후 재고순환 2차 확인 포함])
 $actScr = New-ScheduledTaskAction -Execute "wscript.exe" -Argument "`"$vbs`" screener" -WorkingDirectory $dir
 $trScr = @(
     (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday,Tuesday,Wednesday,Thursday,Friday -At "07:32"),
     (New-ScheduledTaskTrigger -Daily -At "16:12")
 )
 Register-ScheduledTask -TaskName "StockScreener_Screener" -Action $actScr -Trigger $trScr -Settings $cfg `
-    -Description "PC-First KOSPI/KOSDAQ 200 Screener + KOSIS Semicon" -Force | Out-Null
+    -Description "PC-First KOSPI/KOSDAQ 200 Screener (07:32 & 16:12 KST)" -Force | Out-Null
 
-Write-Host "[OK] 5 PC-First Scheduled Tasks registered successfully!"
+# 6. 반도체 재고순환 (통계청 매월 말일 08:00 발표 직후 반영 -> 평일 08:10 KST)
+$actSemi = New-ScheduledTaskAction -Execute "wscript.exe" -Argument "`"$vbs`" semicon" -WorkingDirectory $dir
+$trSemi = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday,Tuesday,Wednesday,Thursday,Friday -At "08:10"
+Register-ScheduledTask -TaskName "StockScreener_Semicon" -Action $actSemi -Trigger $trSemi -Settings $cfg `
+    -Description "PC-First KOSIS Semiconductor Inventory Cycle (Weekdays 08:10 KST after 08:00 release)" -Force | Out-Null
+
+Write-Host "[OK] 6 PC-First Scheduled Tasks registered successfully!"
 Get-ScheduledTask -TaskName "StockScreener_*", "KiwoomInvestorFlow_*" | ForEach-Object {
     $info = Get-ScheduledTaskInfo -TaskName $_.TaskName
     [PSCustomObject]@{
