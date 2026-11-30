@@ -11020,6 +11020,140 @@ def build_web_dashboard(here):
           ${{polyAct ? `<path d="${{polyAct}}" fill="none" stroke="#0f766e" stroke-width="1.8" stroke-opacity="0.65" stroke-linejoin="round"/>` : ''}}
           ${{polyFc ? `<path d="${{polyFc}}" fill="none" stroke="#d97706" stroke-width="2" stroke-dasharray="4 3" stroke-linejoin="round"/>` : ''}}
           ${{dotsHtml}}
+          <text x="${{(padL + plotW / 2).toFixed(1)}}" y="${{H - 7}}" text-anchor="middle" font-size="10" fill="#475569" font-weight="700">← 재고 감소 | 재고증가율 (YoY, %) | 재고 증가 →</text>
+        </svg>
+      `;
+      bindTooltips();
+    }}
+
+    let currentFlowMode = 'DAILY';
+    let currentFlowSubTab = 'ALL'; // 'ALL' | 'PRIVATE_TOP50'
+    let currentPrivateWindow = 1; // 1 | 3 | 5 (영업일 누적)
+    let currentPrivateRankFilter = 'ALL'; // 'ALL' | 'R1' | 'R3'
+    let currentPrivateSort = 'mcapPct'; // 'mcapPct' | 'rank' | 'amt' | 'chgPct' | 'streak'
+    let _privateAnnualCacheMap = {{}};
+    let currentFlowKeyByMode = {{ DAILY: '', WEEKLY: '' }};
+    let currentFlowKey = '';
+    let currentFlowMarket = '';
+
+    function setFlowMarket(mkt) {{
+      currentFlowMarket = mkt || '';
+      const bAll = document.getElementById('btnFlowMktAll');
+      const bKP = document.getElementById('btnFlowMktKP');
+      const bKQ = document.getElementById('btnFlowMktKQ');
+      if (bAll) bAll.classList.toggle('active', currentFlowMarket === '');
+      if (bKP) bKP.classList.toggle('active', currentFlowMarket === 'KOSPI');
+      if (bKQ) bKQ.classList.toggle('active', currentFlowMarket === 'KOSDAQ');
+      renderFlowView();
+      pushNavHistory();
+    }}
+
+    function getFlowKeys(mode) {{
+      if (!FLOW_DATA) return [];
+      return mode === 'WEEKLY' ? (FLOW_DATA.weeks || []) : (FLOW_DATA.dates || []);
+    }}
+
+    function initFlowControls() {{
+      const dKeys = getFlowKeys('DAILY');
+      const wKeys = getFlowKeys('WEEKLY');
+      // 웹페이지를 처음 열었을 때는 일간/주간 모두 가장 최근일로 초기화
+      currentFlowKeyByMode.DAILY = dKeys.length ? dKeys[0] : '';
+      currentFlowKeyByMode.WEEKLY = wKeys.length ? wKeys[0] : '';
+      currentFlowKey = currentFlowKeyByMode[currentFlowMode] || '';
+      refreshFlowPeriodSelect();
+    }}
+
+    function refreshFlowPeriodSelect() {{
+      const keys = getFlowKeys(currentFlowMode);
+      const sels = [document.getElementById('flowPeriodSelect'), document.getElementById('homePeriodSelect')].filter(Boolean);
+      if (!sels.length) return;
+      if (!keys.length) {{
+        sels.forEach(s => {{ s.innerHTML = `<option value="">데이터 없음</option>`; }});
+        currentFlowKey = '';
+        currentFlowKeyByMode[currentFlowMode] = '';
+        updateFlowPeriodNavButtons();
+        return;
+      }}
+      let savedKey = currentFlowKeyByMode[currentFlowMode] || '';
+      if (!savedKey || !keys.includes(savedKey)) {{
+        savedKey = keys[0];
+      }}
+      currentFlowKey = savedKey;
+      currentFlowKeyByMode[currentFlowMode] = savedKey;
+      const bucket = currentFlowMode === 'WEEKLY' ? (FLOW_DATA.byWeek || {{}}) : (FLOW_DATA.byDate || {{}});
+      const optsHtml = keys.map((k, idx) => {{
+        const snap = bucket[k] || {{}};
+        let label = k;
+        if (currentFlowMode === 'WEEKLY') {{
+          label = snap.weekLabel || `${{snap.startDate || k}} ~ ${{snap.endDate || ''}}`;
+        }} else {{
+          label = `${{k}}${{idx === 0 ? ' · 최신' : ''}}`;
+        }}
+        return `<option value="${{k}}">${{escapeHtml(label)}}</option>`;
+      }}).join('');
+      sels.forEach(s => {{
+        s.innerHTML = optsHtml;
+        s.value = currentFlowKey;
+      }});
+      updateFlowPeriodNavButtons();
+    }}
+
+    function updateFlowPeriodNavButtons() {{
+      const keys = getFlowKeys(currentFlowMode);
+      const idx = keys.indexOf(currentFlowKey);
+      const prevDis = (idx < 0 || idx >= keys.length - 1);
+      const nextDis = (idx <= 0);
+      ['btnPrevFlowPeriod', 'btnPrevHomePeriod'].forEach(id => {{
+        const el = document.getElementById(id);
+        if (el) el.disabled = prevDis;
+      }});
+      ['btnNextFlowPeriod', 'btnNextHomePeriod'].forEach(id => {{
+        const el = document.getElementById(id);
+        if (el) el.disabled = nextDis;
+      }});
+    }}
+
+    function stepFlowPeriod(delta) {{
+      const keys = getFlowKeys(currentFlowMode);
+      const idx = keys.indexOf(currentFlowKey);
+      const nextIdx = idx + delta;
+      if (nextIdx >= 0 && nextIdx < keys.length) {{
+        currentFlowKey = keys[nextIdx];
+        currentFlowKeyByMode[currentFlowMode] = currentFlowKey;
+        const fs = document.getElementById('flowPeriodSelect');
+        const hs = document.getElementById('homePeriodSelect');
+        if (fs) fs.value = currentFlowKey;
+        if (hs) hs.value = currentFlowKey;
+        updateFlowPeriodNavButtons();
+        if (currentViewMode === 'HOME') renderHomeView();
+        else renderFlowView();
+        pushNavHistory();
+      }}
+    }}
+
+    function stepHomePeriod(delta) {{ stepFlowPeriod(delta); }}
+
+    function onHomePeriodChange() {{
+      const hs = document.getElementById('homePeriodSelect');
+      currentFlowKey = hs ? (hs.value || '') : '';
+      currentFlowKeyByMode[currentFlowMode] = currentFlowKey;
+      const fs = document.getElementById('flowPeriodSelect');
+      if (fs) fs.value = currentFlowKey;
+      updateFlowPeriodNavButtons();
+      renderHomeView();
+      pushNavHistory();
+    }}
+
+    function openFlowMarketDetail(mkt) {{
+      withSingleHistory(() => {{
+        selectFlowView(currentFlowMode);
+        setFlowMarket(mkt);
+      }});
+    }}
+
+    function selectHomeView(mode = null) {{
+      closeMobileNav();
+      currentViewMode = 'HOME';
       if (mode === 'DAILY' || mode === 'WEEKLY') {{
         currentFlowMode = mode;
       }}
