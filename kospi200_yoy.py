@@ -6459,7 +6459,7 @@ def build_web_dashboard(here):
       background: #ffffff;
       border: 1px solid #e2e8f0;
       border-radius: 14px;
-      padding: 14px 16px;
+      padding: 11px 14px;
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
       min-width: 0;
     }}
@@ -6468,11 +6468,11 @@ def build_web_dashboard(here):
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
+      gap: 6px;
+      margin-bottom: 7px;
     }}
     .krinv-card-title {{
-      font-size: 14.5px;
+      font-size: 14px;
       font-weight: 800;
       color: #0f172a;
       display: flex;
@@ -6489,12 +6489,12 @@ def build_web_dashboard(here):
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 8px;
-      margin-bottom: 10px;
-      padding: 10px 12px;
+      gap: 6px;
+      margin-bottom: 8px;
+      padding: 7px 10px;
       background: #f8fafc;
       border: 1px solid #e2e8f0;
-      border-radius: 12px;
+      border-radius: 11px;
     }}
     .krinv-btn-group {{
       display: inline-flex;
@@ -6562,18 +6562,18 @@ def build_web_dashboard(here):
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 6px;
-      margin-bottom: 10px;
+      gap: 5px;
+      margin-bottom: 7px;
     }}
     .krinv-chip {{
       display: inline-flex;
       align-items: center;
       gap: 5px;
-      padding: 4px 10px;
+      padding: 3px 9px;
       border-radius: 999px;
       border: 1px solid #cbd5e1;
       background: #ffffff;
-      font-size: 12px;
+      font-size: 11.5px;
       font-weight: 700;
       color: #334155;
       cursor: pointer;
@@ -6586,8 +6586,8 @@ def build_web_dashboard(here):
       text-decoration: line-through;
     }}
     .krinv-dot {{
-      width: 9px;
-      height: 9px;
+      width: 8px;
+      height: 8px;
       border-radius: 50%;
       flex-shrink: 0;
     }}
@@ -6596,19 +6596,23 @@ def build_web_dashboard(here):
       width: 100%;
       overflow: hidden;
     }}
+    .krinv-chart-wrap svg {{
+      max-height: 410px;
+      margin: 0 auto;
+    }}
     .krinv-hover-bar {{
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 8px 12px;
-      padding: 7px 11px;
-      margin-bottom: 8px;
+      gap: 6px 11px;
+      padding: 5px 10px;
+      margin-bottom: 6px;
       background: #f8fafc;
       border: 1px solid #e2e8f0;
-      border-radius: 9px;
-      font-size: 12px;
+      border-radius: 8px;
+      font-size: 11.5px;
       font-variant-numeric: tabular-nums;
-      min-height: 34px;
+      min-height: 30px;
     }}
     .krinv-bar-list {{
       display: flex;
@@ -10438,12 +10442,13 @@ def build_web_dashboard(here):
       const activeMeta = KR_INV_META.filter(m => currentKrInvLines[m.key]);
       const useMeta = activeMeta.length ? activeMeta : KR_INV_META.slice(0, 3);
 
-      const W = 920;
-      const H = heightPx;
+      const isMob = (window.innerWidth <= 640);
+      const W = isMob ? 640 : 1200;
+      const H = isMob ? Math.min(heightPx, 270) : heightPx;
       const padL = 62;
-      const padR = (currentKrInvShowIdx && ser.idx && ser.idx.some(v => v !== null)) ? 58 : 22;
-      const padT = 26;
-      const padB = 30;
+      const padR = (currentKrInvShowIdx && ser.idx && ser.idx.some(v => v !== null)) ? 56 : 20;
+      const padT = 22;
+      const padB = 26;
       const plotW = W - padL - padR;
       const plotH = H - padT - padB;
 
@@ -10902,33 +10907,33 @@ def build_web_dashboard(here):
       let chartsHtml = '';
       if (currentKrInvMarket === 'ALL') {{
         chartsHtml = `
-          <div class="krinv-card" style="margin-bottom:12px;">${{legChipsHtml}}</div>
+          <div class="krinv-card" style="margin-bottom:10px;">${{legChipsHtml}}</div>
           <div class="krinv-multi-grid">
-            ${{renderChartCard('KOSPI', '📈 코스피 당일 투자자 추이 (08:00~20:00)', `${{venueLabel}} · 단위: 억원`, vSer.KOSPI, 280)}}
-            ${{renderChartCard('KOSDAQ', '📈 코스닥 당일 투자자 추이 (08:00~20:00)', `${{venueLabel}} · 단위: 억원`, vSer.KOSDAQ, 280)}}
-            ${{renderChartCard('FUT', '📊 코스피200 선물 당일 투자자 추이 (08:45~15:45)', 'KRX 파생시장 · 단위: 억원', (serAll.COMBINED || {{}}).FUT, 260)}}
+            ${{renderChartCard('KOSPI', '📈 코스피 당일 투자자 추이 (08:00~20:00)', `${{venueLabel}} · 단위: 억원`, vSer.KOSPI, 225)}}
+            ${{renderChartCard('KOSDAQ', '📈 코스닥 당일 투자자 추이 (08:00~20:00)', `${{venueLabel}} · 단위: 억원`, vSer.KOSDAQ, 225)}}
+            ${{renderChartCard('FUT', '📊 코스피200 선물 당일 투자자 추이 (08:45~15:45)', 'KRX 파생시장 · 단위: 억원', (serAll.COMBINED || {{}}).FUT, 215)}}
           </div>
         `;
       }} else if (currentKrInvMarket === 'FUT') {{
         chartsHtml = `
           <div class="krinv-card">
             ${{legChipsHtml}}
-            <div class="krinv-card-head" style="margin-bottom:6px;">
+            <div class="krinv-card-head" style="margin-bottom:5px;">
               <div class="krinv-card-title">📊 코스피200 선물 당일 투자자 매매동향 추이</div>
               <div class="krinv-sub-note">KRX 파생시장 (08:45~15:45) · 단위: 억원 · 차트 위 마우스/터치로 분별 조회</div>
             </div>
             <div class="krinv-hover-bar" id="krInvChart_FUT_bar"></div>
-            <div class="krinv-chart-wrap">${{_buildKrInvChartSvg('krInvChart_FUT', 'FUT', 'KRX', (serAll.COMBINED || {{}}).FUT, 360)}}</div>
+            <div class="krinv-chart-wrap">${{_buildKrInvChartSvg('krInvChart_FUT', 'FUT', 'KRX', (serAll.COMBINED || {{}}).FUT, 285)}}</div>
           </div>
         `;
       }} else {{
         const mLabel = currentKrInvMarket === 'KOSDAQ' ? '코스닥' : '코스피';
         const cid = `krInvChart_${{currentKrInvMarket}}`;
-        const svgHtml = _buildKrInvChartSvg(cid, currentKrInvMarket, venue, vSer[currentKrInvMarket], 360);
+        const svgHtml = _buildKrInvChartSvg(cid, currentKrInvMarket, venue, vSer[currentKrInvMarket], 285);
         chartsHtml = `
           <div class="krinv-card">
             ${{legChipsHtml}}
-            <div class="krinv-card-head" style="margin-bottom:6px;">
+            <div class="krinv-card-head" style="margin-bottom:5px;">
               <div class="krinv-card-title">📈 ${{mLabel}} 당일 투자자 매매동향 추이 (08:00 ~ 20:00)</div>
               <div class="krinv-sub-note">${{venueLabel}} · 단위: 억원 · 차트 위 마우스/터치로 분별 조회</div>
             </div>
