@@ -4330,6 +4330,8 @@ def build_web_dashboard(here):
       color: #15803d;
     }}
     .lq-stat.closed {{ background: #f1f5f9; color: #64748b; }}
+    .lq-stat.nxt-pre {{ background: #fef3c7; color: #b45309; }}
+    .lq-stat.nxt-after {{ background: #ede9fe; color: #6d28d9; }}
     .lq-price-row {{
       display: flex;
       align-items: baseline;
@@ -4356,6 +4358,51 @@ def build_web_dashboard(here):
       border-radius: 6px;
       border: 1px solid #f1f5f9;
       background: #fafafa;
+    }}
+    .lq-nxt-chart-wrap {{
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%);
+      padding: 5px 6px 4px;
+    }}
+    .lq-nxt-chart-hd {{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 9.5px;
+      font-weight: 800;
+      color: #6d28d9;
+      margin-bottom: 3px;
+    }}
+    .lq-nxt-chart-img-box {{
+      position: relative;
+      height: 68px;
+      border-radius: 4px;
+      background-image:
+        linear-gradient(to bottom, rgba(148,163,184,0.16) 1px, transparent 1px),
+        linear-gradient(to right, rgba(148,163,184,0.12) 1px, transparent 1px);
+      background-size: 100% 22px, 25% 100%;
+      overflow: hidden;
+    }}
+    .lq-nxt-chart-img {{
+      width: 100%;
+      height: 100%;
+      object-fit: fill;
+      display: block;
+    }}
+    .lq-nxt-chart-img.up {{
+      filter: brightness(0) saturate(100%) invert(23%) sepia(89%) saturate(4200%) hue-rotate(350deg) brightness(92%) contrast(102%);
+    }}
+    .lq-nxt-chart-img.down {{
+      filter: brightness(0) saturate(100%) invert(31%) sepia(93%) saturate(2600%) hue-rotate(210deg) brightness(96%) contrast(102%);
+    }}
+    .lq-nxt-axis {{
+      display: flex;
+      justify-content: space-between;
+      font-size: 9px;
+      color: #94a3b8;
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
     }}
     .lq-foot {{
       margin-top: 4px;
@@ -13584,6 +13631,30 @@ def build_web_dashboard(here):
               const isDown = (rf === '4' || rf === '5');
               const isUp = (rf === '1' || rf === '2');
               const sign = isDown ? -1 : (isUp ? 1 : 0);
+              const rawNxt = d.nxtOverMarketPriceInfo || null;
+              let nxt = null;
+              if (rawNxt && rawNxt.overPrice) {{
+                const pNum = (v) => Number(String(v || '').replace(/,/g, '').replace(/[^0-9.\\-]/g, '')) || 0;
+                const nRf = String((rawNxt.compareToPreviousPrice && rawNxt.compareToPreviousPrice.code) || '3');
+                const nDown = (nRf === '4' || nRf === '5');
+                const nUp = (nRf === '1' || nRf === '2');
+                const nSign = nDown ? -1 : (nUp ? 1 : 0);
+                const nNv = pNum(rawNxt.overPrice);
+                if (nNv > 0) {{
+                  nxt = {{
+                    nv: nNv,
+                    cv: nSign * Math.abs(pNum(rawNxt.compareToPreviousClosePrice)),
+                    cr: nSign * Math.abs(pNum(rawNxt.fluctuationsRatio)),
+                    ov: pNum(rawNxt.openPrice),
+                    hv: pNum(rawNxt.highPrice),
+                    lv: pNum(rawNxt.lowPrice),
+                    rf: nRf,
+                    status: String(rawNxt.overMarketStatus || ''),
+                    session: String(rawNxt.tradingSessionType || ''),
+                    valTxt: String(rawNxt.accumulatedTradingValue || ''),
+                  }};
+                }}
+              }}
               finish({{
                 cd,
                 nm: d.nm || '',
@@ -13595,6 +13666,7 @@ def build_web_dashboard(here):
                 lv: Number(d.lv) || 0,
                 ms: d.ms || '',
                 rf,
+                nxt,
               }});
               return;
             }}
@@ -13619,6 +13691,14 @@ def build_web_dashboard(here):
       box.style.top = y + 'px';
     }}
 
+    function _isKstNxtOnlyClock() {{
+      const kst = new Date(Date.now() + 9 * 3600 * 1000);
+      const day = kst.getUTCDay(); // 1~5 평일
+      if (day === 0 || day === 6) return false;
+      const mins = kst.getUTCHours() * 60 + kst.getUTCMinutes();
+      return (mins >= 8 * 60 && mins < 9 * 60) || (mins >= 15 * 60 + 30 && mins <= 20 * 60);
+    }}
+
     function renderLiveQuoteBox(cd, fallbackName, q) {{
       const box = document.getElementById('liveQuoteBox');
       if (!box || activeLiveCode !== cd) return;
@@ -13639,13 +13719,62 @@ def build_web_dashboard(here):
         }}
         return;
       }}
+      const isKrxOpen = (q.ms === 'OPEN');
+      const hasNxt = !!(q.nxt && q.nxt.nv > 0);
+      const isNxtOpen = !!(hasNxt && q.nxt.status === 'OPEN');
+      const isNxtOnlySessionTag = !!(hasNxt && (q.nxt.session === 'PRE_MARKET' || q.nxt.session === 'AFTER_MARKET'));
+      // NXT 단독 운영 시간(프리마켓 08:00~08:59 · 애프터마켓 15:30~20:00, KRX 정규장 미개장 & NXT 시세 존재)에는 NXT 시세 + NXT 적용 네이버 차트 표시
+      const useNxtMode = hasNxt && !isKrxOpen && (isNxtOpen || (isNxtOnlySessionTag && _isKstNxtOnlyClock()) || _isKstNxtOnlyClock());
+      const chartTs = Math.floor(Date.now() / 60000);
+
+      if (useNxtMode) {{
+        const n = q.nxt;
+        const cls = n.cr > 0 ? 'lq-up' : (n.cr < 0 ? 'lq-down' : 'lq-flat');
+        const imgTone = n.cr > 0 ? 'up' : (n.cr < 0 ? 'down' : '');
+        const arrow = n.rf === '1' ? '▲▲' : (n.rf === '2' ? '▲' : (n.rf === '4' ? '▼▼' : (n.rf === '5' ? '▼' : '-')));
+        const cvStr = `${{arrow}} ${{Math.abs(n.cv).toLocaleString('ko-KR')}}`;
+        const crStr = `(${{n.cr > 0 ? '+' : ''}}${{n.cr.toFixed(2)}}%)`;
+        const isPre = (n.session === 'PRE_MARKET') || (n.session !== 'AFTER_MARKET' && new Date(Date.now() + 9 * 3600 * 1000).getUTCHours() < 12);
+        const stCls = isPre ? 'nxt-pre' : 'nxt-after';
+        const stTxt = isPre
+          ? (isNxtOpen ? '⚡ NXT 프리 실시간' : '⚡ NXT 프리 마감')
+          : (isNxtOpen ? '🌙 NXT 애프터 실시간' : '🌙 NXT 애프터 마감');
+        const krxRef = q.nv ? `KRX ${{q.nv.toLocaleString('ko-KR')}}원` : '';
+        const valRef = n.valTxt ? `대금 ${{escapeHtml(n.valTxt)}}` : '';
+        const footTxt = [valRef, krxRef, '클릭→네이버'].filter(Boolean).join(' · ');
+        const nxtChartUrl = `https://financial-vn.pstatic.net/chart/mobile/mini/nxt/${{cd}}_transparent.png?t=${{chartTs}}`;
+        const krxFallbackUrl = `https://ssl.pstatic.net/imgfinance/chart/item/area/day/${{cd}}.png?t=${{chartTs}}`;
+        box.innerHTML = `
+          <div class="lq-head"><span class="lq-name">${{escapeHtml(q.nm || fallbackName || cd)}} <span style="font-size:10.5px; color:#94a3b8; font-weight:600;">${{cd}}</span></span><span class="lq-stat ${{stCls}}">${{stTxt}}</span></div>
+          <div class="lq-price-row">
+            <span class="lq-price ${{cls}}">${{n.nv.toLocaleString('ko-KR')}}원</span>
+            <span class="lq-chg ${{cls}}">${{cvStr}} ${{crStr}}</span>
+          </div>
+          <div class="lq-ohl">
+            <span>시 ${{n.ov ? n.ov.toLocaleString('ko-KR') : '-'}}</span>
+            <span style="color:#dc2626;">고 ${{n.hv ? n.hv.toLocaleString('ko-KR') : '-'}}</span>
+            <span style="color:#2563eb;">저 ${{n.lv ? n.lv.toLocaleString('ko-KR') : '-'}}</span>
+          </div>
+          <div class="lq-nxt-chart-wrap">
+            <div class="lq-nxt-chart-hd">
+              <span>⚡ 네이버 NXT 일중 차트</span>
+              <span style="color:#64748b; font-weight:700;">08:00~20:00</span>
+            </div>
+            <div class="lq-nxt-chart-img-box">
+              <img class="lq-nxt-chart-img ${{imgTone}}" src="${{nxtChartUrl}}" alt="네이버 NXT 차트" onerror="this.onerror=null; this.className='lq-chart'; this.parentElement.style.height='auto'; this.src='${{krxFallbackUrl}}';" />
+            </div>
+            <div class="lq-nxt-axis"><span>08:00</span><span>12:00</span><span>16:00</span><span>20:00</span></div>
+          </div>
+          <div class="lq-foot">${{footTxt}}</div>
+        `;
+        return;
+      }}
+
       const cls = q.cr > 0 ? 'lq-up' : (q.cr < 0 ? 'lq-down' : 'lq-flat');
       const arrow = q.rf === '1' ? '▲▲' : (q.rf === '2' ? '▲' : (q.rf === '4' ? '▼▼' : (q.rf === '5' ? '▼' : '-')));
       const cvStr = `${{arrow}} ${{Math.abs(q.cv).toLocaleString('ko-KR')}}`;
       const crStr = `(${{q.cr > 0 ? '+' : ''}}${{q.cr.toFixed(2)}}%)`;
-      const isOpen = (q.ms === 'OPEN');
-      const stBadge = `<span class="lq-stat ${{isOpen ? '' : 'closed'}}">${{isOpen ? '● 장중 실시간' : '장마감'}}</span>`;
-      const chartTs = Math.floor(Date.now() / 60000);
+      const stBadge = `<span class="lq-stat ${{isKrxOpen ? '' : 'closed'}}">${{isKrxOpen ? '● 장중 실시간' : '장마감'}}</span>`;
       box.innerHTML = `
         <div class="lq-head"><span class="lq-name">${{escapeHtml(q.nm || fallbackName || cd)}} <span style="font-size:10.5px; color:#94a3b8; font-weight:600;">${{cd}}</span></span>${{stBadge}}</div>
         <div class="lq-price-row">
