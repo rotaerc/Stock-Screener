@@ -281,6 +281,9 @@ def _should_send_telegram(mode, force):
     # 09:00~15:34 KRX 정규장 10분 단위 갱신 중에는 09:00/10:00/12:00/14:00 핵심 정시 체크포인트에만 알림 (텔레그램 도배 방지)
     if (9 <= now.hour <= 14) or (now.hour == 15 and now.minute <= 34):
         return (now.hour in (9, 10, 12, 14) and now.minute <= 6)
+    # 15:40~19:59 NXT 애프터마켓 10분 단위 갱신 중에는 텔레그램 생략 (15:37 정규장 마감 / 20:02 최종 마감만 발송)
+    if (now.hour == 15 and now.minute >= 40) or (16 <= now.hour <= 19):
+        return False
     return True
 
 

@@ -766,6 +766,306 @@ def fetch_kr_daily60_curves(codes, rt_map, num_days=60):
     return dates, curves
 
 
+def _parse_investor_row(net_amounts, is_fut=False):
+    """네이버 투자자별 매매동향 netAmounts 배열을 억원(선물은 억원+계약수) 딕셔너리로 변환"""
+    amts = {str(a.get("investorGubun") or ""): a for a in (net_amounts or [])}
+
+    def _val(code):
+        a = amts.get(code)
+        if not a:
+            return 0.0
+        try:
+            if is_fut:
+                return round((int(a.get("buyPrice") or 0) - int(a.get("sellPrice") or 0)) / 100.0, 1)
+            return round(int(a.get("diffValue") or 0) / 1e8, 1)
+        except Exception:
+            return 0.0
+
+    def _qty(code):
+        a = amts.get(code)
+        if not a:
+            return 0
+        try:
+            return int(a.get("diffValue") or 0)
+        except Exception:
+            return 0
+
+    fin = _val("1000")
+    ins = _val("2000")
+    trust = _val("3000")
+    priv = _val("3100")
+    bank = _val("4000")
+    etc_fin = _val("5000")
+    pension = _val("6000")
+    etc_corp = _val("7100")
+    ind = _val("8000")
+    frg = _val("9000")
+    inst = round(fin + ins + trust + priv + bank + etc_fin + pension, 1)
+
+    rec = {
+        "ind": ind,
+        "frg": frg,
+        "inst": inst,
+        "fin": fin,
+        "trust": trust,
+        "priv": priv,
+        "pension": pension,
+        "ins": ins,
+        "bank": bank,
+        "etcFin": etc_fin,
+        "etcCorp": etc_corp,
+    }
+    if is_fut:
+        q_fin = _qty("1000")
+        q_ins = _qty("2000")
+        q_trust = _qty("3000")
+        q_priv = _qty("3100")
+        q_bank = _qty("4000")
+        q_etc_fin = _qty("5000")
+        q_pension = _qty("6000")
+        rec["_qty"] = {
+            "ind": _qty("8000"),
+            "frg": _qty("9000"),
+            "inst": q_fin + q_ins + q_trust + q_priv + q_bank + q_etc_fin + q_pension,
+            "fin": q_fin,
+            "trust": q_trust,
+            "priv": q_priv,
+            "pension": q_pension,
+            "ins": q_ins,
+            "bank": q_bank,
+            "etcFin": q_etc_fin,
+            "etcCorp": _qty("7100"),
+        }
+    return rec
+
+
+def _fetch_naver_investor_time_series(trade_type, market_type, bizdate):
+    """네이버 증권 시간별 투자자 매매동향 전체 페이지 수집 (08:00~20:00)"""
+    hdr = {
+        "User-Agent": UA,
+        "Referer": "https://stock.naver.com/market/stock/kr/trend/trader",
+    }
+    rows_by_hm = {}
+    actual_bizdate = bizdate
+    is_fut = (market_type == "FUT")
+    for page_idx in range(12):
+        url = (
+            "https://stock.naver.com/api/domestic/market/trend/time"
+            f"?tradeType={trade_type}&marketType={market_type}"
+            f"&bizdate={bizdate}&startIdx={page_idx}&pageSize=100"
+        )
+        try:
+            r = requests.get(url, headers=hdr, timeout=9)
+            if r.status_code != 200:
+                break
+            d = r.json()
+        except Exception:
+            break
+        content = d.get("content") or []
+        if not content:
+            break
+        for row in content:
+            bd = str(row.get("bizdate") or "").strip()
+            if len(bd) == 8 and bd.isdigit():
+                actual_bizdate = bd
+            tm = str(row.get("time") or "").strip()
+            if len(tm) < 4:
+                continue
+            hm = f"{tm[:2]}:{tm[2:4]}"
+            if hm < "08:00" or hm > "20:05":
+                continue
+            if hm not in rows_by_hm:
+                rows_by_hm[hm] = _parse_investor_row(row.get("netAmounts"), is_fut=is_fut)
+        if d.get("last"):
+            break
+    return actual_bizdate, rows_by_hm
+
+
+def _fetch_naver_index_intraday(code):
+    """네이버 증권 코스피/코스닥 당일 1분봉 지수 추이 수집"""
+    url = f"https://api.stock.naver.com/chart/domestic/index/{code}?periodType=day"
+    def _num(v):
+        try:
+            return float(str(v).replace(",", "")) if v is not None and str(v).strip() != "" else None
+        except Exception:
+            return None
+    try:
+        r = requests.get(url, headers=NAVER_HDR, timeout=9)
+        if r.status_code != 200:
+            return None, {}
+        d = r.json()
+        last_close = _num(d.get("lastClosePrice"))
+        pts = {}
+        for p in (d.get("priceInfos") or []):
+            ldt = str(p.get("localDateTime") or "")
+            if len(ldt) >= 12:
+                hm = f"{ldt[8:10]}:{ldt[10:12]}"
+                cp = _num(p.get("currentPrice"))
+                if cp is not None:
+                    pts[hm] = round(cp, 2)
+        return last_close, pts
+    except Exception:
+        return None, {}
+
+
+def _downsample_hm_keys(sorted_hms, step_min=2):
+    """시각 키를 step_min 간격으로 균일 샘플링 (시작·종료·세션 경계 시각은 항상 유지)"""
+    if len(sorted_hms) <= 120:
+        return list(sorted_hms)
+    out = []
+    last_m = -999
+    for i, hm in enumerate(sorted_hms):
+        try:
+            m = int(hm[:2]) * 60 + int(hm[3:5])
+        except Exception:
+            continue
+        is_edge = (i == 0 or i == len(sorted_hms) - 1 or hm in ("08:00", "08:50", "09:00", "09:01", "15:20", "15:30", "20:00"))
+        if is_edge or (m - last_m >= step_min):
+            out.append(hm)
+            last_m = m
+    return out
+
+
+def _pack_investor_series(hm_map, idx_map=None, last_close=None):
+    """시각별 투자자 딕셔너리를 차트용 컴팩트 배열 구조로 패킹"""
+    series_keys = ("ind", "frg", "inst", "fin", "trust", "priv", "pension")
+    sorted_hms = sorted(hm_map.keys())
+    sampled = _downsample_hm_keys(sorted_hms, step_min=2)
+    packed = {"t": sampled}
+    for k in series_keys:
+        packed[k] = [hm_map[hm].get(k, 0.0) for hm in sampled]
+    if idx_map is not None:
+        idx_arr = []
+        last_idx = None
+        idx_sorted = sorted(idx_map.keys())
+        p_ptr = 0
+        for hm in sampled:
+            while p_ptr < len(idx_sorted) and idx_sorted[p_ptr] <= hm:
+                last_idx = idx_map[idx_sorted[p_ptr]]
+                p_ptr += 1
+            idx_arr.append(last_idx)
+        packed["idx"] = idx_arr
+        packed["lastClose"] = last_close
+    return packed
+
+
+def fetch_intraday_investor_flow(trade_date=None):
+    """당일(08:00~20:00) KRX·NXT 통합 및 분리 투자자별 매매동향(코스피·코스닥·코스피200선물) 시계열 수집"""
+    bizdate = re.sub(r"[^0-9]", "", str(trade_date or ""))
+    if len(bizdate) != 8:
+        bizdate = datetime.now(KST).strftime("%Y%m%d")
+
+    tasks = {
+        "KRX_KOSPI": lambda: _fetch_naver_investor_time_series("KRX", "KOSPI", bizdate),
+        "NXT_KOSPI": lambda: _fetch_naver_investor_time_series("NXT", "KOSPI", bizdate),
+        "KRX_KOSDAQ": lambda: _fetch_naver_investor_time_series("KRX", "KOSDAQ", bizdate),
+        "NXT_KOSDAQ": lambda: _fetch_naver_investor_time_series("NXT", "KOSDAQ", bizdate),
+        "KRX_FUT": lambda: _fetch_naver_investor_time_series("KRX", "FUT", bizdate),
+        "IDX_KOSPI": lambda: _fetch_naver_index_intraday("KOSPI"),
+        "IDX_KOSDAQ": lambda: _fetch_naver_index_intraday("KOSDAQ"),
+    }
+    res = {}
+    with ThreadPoolExecutor(max_workers=7) as ex:
+        futs = {ex.submit(fn): key for key, fn in tasks.items()}
+        for f in as_completed(futs):
+            key = futs[f]
+            try:
+                res[key] = f.result()
+            except Exception:
+                res[key] = (bizdate, {}) if not key.startswith("IDX_") else (None, {})
+
+    actual_bd = bizdate
+    for k in ("KRX_KOSPI", "NXT_KOSPI", "KRX_KOSDAQ", "NXT_KOSDAQ"):
+        bd_k = res.get(k, (bizdate, {}))[0]
+        if bd_k and len(bd_k) == 8:
+            actual_bd = bd_k
+            break
+
+    krx_kp = res.get("KRX_KOSPI", (actual_bd, {}))[1]
+    nxt_kp = res.get("NXT_KOSPI", (actual_bd, {}))[1]
+    krx_kq = res.get("KRX_KOSDAQ", (actual_bd, {}))[1]
+    nxt_kq = res.get("NXT_KOSDAQ", (actual_bd, {}))[1]
+    krx_fut = res.get("KRX_FUT", (actual_bd, {}))[1]
+    kp_lc, kp_idx = res.get("IDX_KOSPI", (None, {}))
+    kq_lc, kq_idx = res.get("IDX_KOSDAQ", (None, {}))
+
+    all_fields = ("ind", "frg", "inst", "fin", "trust", "priv", "pension", "ins", "bank", "etcFin", "etcCorp")
+
+    def _combine_krx_nxt(krx_m, nxt_m):
+        union_hms = sorted(set(krx_m.keys()) | set(nxt_m.keys()))
+        comb = {}
+        last_k = {f: 0.0 for f in all_fields}
+        last_n = {f: 0.0 for f in all_fields}
+        for hm in union_hms:
+            if hm in krx_m:
+                last_k = krx_m[hm]
+            if hm in nxt_m:
+                last_n = nxt_m[hm]
+            comb[hm] = {f: round(last_k.get(f, 0.0) + last_n.get(f, 0.0), 1) for f in all_fields}
+        return comb
+
+    comb_kp = _combine_krx_nxt(krx_kp, nxt_kp)
+    comb_kq = _combine_krx_nxt(krx_kq, nxt_kq)
+
+    def _latest(m):
+        if not m:
+            return None
+        hm = max(m.keys())
+        return {k: v for k, v in m[hm].items() if k != "_qty"}
+
+    def _latest_qty(m):
+        if not m:
+            return None
+        hm = max(m.keys())
+        return m[hm].get("_qty")
+
+    all_times = list(comb_kp.keys()) + list(comb_kq.keys())
+    latest_time = max(all_times) if all_times else ""
+    fut_latest_time = max(krx_fut.keys()) if krx_fut else ""
+
+    bd_fmt = f"{actual_bd[:4]}-{actual_bd[4:6]}-{actual_bd[6:8]}" if len(actual_bd) == 8 else str(trade_date or "")
+
+    return {
+        "bizdate": bd_fmt,
+        "latestTime": latest_time,
+        "futLatestTime": fut_latest_time,
+        "summary": {
+            "COMBINED": {
+                "KOSPI": _latest(comb_kp),
+                "KOSDAQ": _latest(comb_kq),
+                "FUT": _latest(krx_fut),
+                "FUT_QTY": _latest_qty(krx_fut),
+            },
+            "KRX": {
+                "KOSPI": _latest(krx_kp),
+                "KOSDAQ": _latest(krx_kq),
+                "FUT": _latest(krx_fut),
+                "FUT_QTY": _latest_qty(krx_fut),
+            },
+            "NXT": {
+                "KOSPI": _latest(nxt_kp),
+                "KOSDAQ": _latest(nxt_kq),
+            },
+        },
+        "series": {
+            "COMBINED": {
+                "KOSPI": _pack_investor_series(comb_kp, kp_idx, kp_lc),
+                "KOSDAQ": _pack_investor_series(comb_kq, kq_idx, kq_lc),
+                "FUT": _pack_investor_series(krx_fut),
+            },
+            "KRX": {
+                "KOSPI": _pack_investor_series(krx_kp, kp_idx, kp_lc),
+                "KOSDAQ": _pack_investor_series(krx_kq, kq_idx, kq_lc),
+                "FUT": _pack_investor_series(krx_fut),
+            },
+            "NXT": {
+                "KOSPI": _pack_investor_series(nxt_kp, kp_idx, kp_lc),
+                "KOSDAQ": _pack_investor_series(nxt_kq, kq_idx, kq_lc),
+            },
+        },
+    }
+
+
 def fetch_google_kr_news(query, limit=3, days=3):
     """Google News KR RSS에서 국내 시장/테마 최신 뉴스 수집"""
     try:
@@ -1197,6 +1497,18 @@ def collect_kr_market(here=HERE):
     total_nxt_val_eok = round(sum(x.get("nxtValEok") or 0 for x in nxt_stocks), 1)
     total_krx_val_eok = round(sum(x.get("krxValEok") or 0 for x in all_krx_stocks), 1)
 
+    print("[3.5/4] 당일(08:00~20:00) 투자자별 매매동향(코스피·코스닥·선물 · KRX/NXT) 시계열 수집 중...")
+    try:
+        intraday_investor = fetch_intraday_investor_flow(trade_date)
+        _kp_pts = len((((intraday_investor.get("series") or {}).get("COMBINED") or {}).get("KOSPI") or {}).get("t") or [])
+        print(
+            f"  - 투자자 동향 수집 완료: 기준일 {intraday_investor.get('bizdate')} "
+            f"(최신 {intraday_investor.get('latestTime') or '-'}, 시계열 {_kp_pts}포인트)"
+        )
+    except Exception as _ie:
+        print(f"  [경고] 투자자 동향 수집 오류(무시하고 계속): {_ie}")
+        intraday_investor = {}
+
     payload = {
         "updatedAt": now_kst_dt.strftime("%Y-%m-%d %H:%M"),
         "tradeDate": trade_date,
@@ -1213,6 +1525,7 @@ def collect_kr_market(here=HERE):
         "totalKrxValEok": total_krx_val_eok,
         "prevSnapLabel": prev_snap_label,
         "intradaySnapshots": snapshots,
+        "intradayInvestor": intraday_investor,
         "daily60Dates": daily60_dates,
         "daily60Curves": daily60_curves,
         "indices": indices,

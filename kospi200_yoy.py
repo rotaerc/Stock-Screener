@@ -6442,11 +6442,224 @@ def build_web_dashboard(here):
       .krm-leg-list {{ max-height: none; overflow-y: visible; padding-right: 0; }}
     }}
     @media (max-width: 640px) {{
-      #krSubTabs {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; gap: 4px; }}
-      #krSubTabs .flow-mode-btn {{ text-align: center; justify-content: center; padding: 7px 6px; font-size: 12px; }}
+      #krSubTabs {{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; gap: 4px; }}
+      #krSubTabs .flow-mode-btn {{ text-align: center; justify-content: center; padding: 7px 4px; font-size: 11.5px; letter-spacing: -0.02em; }}
       .krm-leg-top {{ flex-wrap: wrap; gap: 4px; }}
       .krm-leg-desc {{ padding-left: 10px; }}
       .krm-tm-head {{ gap: 6px; }}
+    }}
+    /* 당일(08:00~20:00) 투자자 매매동향 차트 & HTS 요약표 */
+    .krinv-top-grid {{
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      gap: 12px;
+      margin-bottom: 12px;
+    }}
+    .krinv-card {{
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      padding: 14px 16px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      min-width: 0;
+    }}
+    .krinv-card-head {{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }}
+    .krinv-card-title {{
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }}
+    .krinv-sub-note {{
+      font-size: 11.5px;
+      color: #64748b;
+      font-weight: 600;
+    }}
+    .krinv-toolbar {{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+    }}
+    .krinv-btn-group {{
+      display: inline-flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 9px;
+    }}
+    .krinv-btn {{
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      white-space: nowrap;
+    }}
+    .krinv-btn.active {{
+      background: #ffffff;
+      color: #0f172a;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+    }}
+    .krinv-hts-tbl {{
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      font-variant-numeric: tabular-nums;
+    }}
+    .krinv-hts-tbl th {{
+      background: #f1f5f9;
+      color: #334155;
+      font-weight: 800;
+      padding: 7px 8px;
+      border: 1px solid #cbd5e1;
+      text-align: center;
+      white-space: nowrap;
+    }}
+    .krinv-hts-tbl td {{
+      padding: 6px 9px;
+      border: 1px solid #e2e8f0;
+      text-align: right;
+      font-weight: 700;
+      white-space: nowrap;
+    }}
+    .krinv-hts-tbl td.lbl {{
+      text-align: left;
+      font-weight: 800;
+      color: #1e293b;
+      padding-left: 10px;
+    }}
+    .krinv-hts-tbl tr.row-ind td.lbl {{ background: #fef2f2; }}
+    .krinv-hts-tbl tr.row-frg td.lbl {{ background: #fefce8; }}
+    .krinv-hts-tbl tr.row-inst td.lbl {{ background: #f0fdf4; }}
+    .krinv-hts-tbl tr.row-inst td {{ background: #f8fafc; font-weight: 800; }}
+    .krinv-hts-tbl tr.row-sub td.lbl {{ background: #f8fafc; color: #475569; font-weight: 700; padding-left: 16px; }}
+    .krinv-pos {{ color: #dc2626; }}
+    .krinv-neg {{ color: #2563eb; }}
+    .krinv-zer {{ color: #64748b; }}
+    .krinv-leg-bar {{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+      margin-bottom: 10px;
+    }}
+    .krinv-chip {{
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.14s ease;
+    }}
+    .krinv-chip.off {{
+      opacity: 0.42;
+      background: #f8fafc;
+      text-decoration: line-through;
+    }}
+    .krinv-dot {{
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }}
+    .krinv-chart-wrap {{
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+    }}
+    .krinv-hover-bar {{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px 12px;
+      padding: 7px 11px;
+      margin-bottom: 8px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 9px;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+      min-height: 34px;
+    }}
+    .krinv-bar-list {{
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      margin-top: 6px;
+    }}
+    .krinv-bar-row {{
+      display: grid;
+      grid-template-columns: 74px minmax(0, 1fr) 74px;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }}
+    .krinv-bar-track {{
+      position: relative;
+      height: 16px;
+      background: #f1f5f9;
+      border-radius: 4px;
+      overflow: hidden;
+    }}
+    .krinv-bar-zero {{
+      position: absolute;
+      left: 50%;
+      top: 0;
+      bottom: 0;
+      width: 1px;
+      background: #94a3b8;
+    }}
+    .krinv-bar-fill {{
+      position: absolute;
+      top: 2px;
+      bottom: 2px;
+      border-radius: 3px;
+    }}
+    .krinv-multi-grid {{
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 12px;
+    }}
+    @media (max-width: 1040px) {{
+      .krinv-top-grid {{ grid-template-columns: minmax(0, 1fr); }}
+    }}
+    @media (max-width: 640px) {{
+      .krinv-card {{ padding: 11px 10px; }}
+      .krinv-toolbar {{ padding: 8px; gap: 6px; }}
+      .krinv-btn {{ font-size: 11px; padding: 5px 7px; }}
+      .krinv-chip {{ font-size: 11px; padding: 3px 8px; }}
+      .krinv-hts-tbl {{ font-size: 11.5px; }}
+      .krinv-hts-tbl th, .krinv-hts-tbl td {{ padding: 5px 6px; }}
     }}
     @media (max-width: 1280px) {{
       .usm-ss-grid {{ grid-template-columns: repeat(5, minmax(0, 1fr)); }}
@@ -6950,7 +7163,8 @@ def build_web_dashboard(here):
         <div class="filter-left">
           <div class="flow-mode-group" id="krSubTabs">
             <button class="flow-mode-btn active" id="btnKrTabThemeMap" onclick="setKrTab('THEMEMAP')">🫧 테마맵</button>
-            <button class="flow-mode-btn" id="btnKrTabBriefing" onclick="setKrTab('BRIEFING')">🇰🇷 국내 브리핑 · 섹터</button>
+            <button class="flow-mode-btn" id="btnKrTabBriefing" onclick="setKrTab('BRIEFING')">🇰🇷 브리핑·섹터</button>
+            <button class="flow-mode-btn" id="btnKrTabInvestor" onclick="setKrTab('INVESTOR')">📈 투자자 동향</button>
           </div>
         </div>
         <div class="group-right">
@@ -7433,6 +7647,9 @@ def build_web_dashboard(here):
         krMarketMode: currentKrMarketMode,
         krTmSel: currentKrTmSelectedId,
         krTmSort: currentKrTmStockSort,
+        krInvMkt: currentKrInvMarket,
+        krInvVenue: currentKrInvVenue,
+        krInvPreset: currentKrInvPreset,
         search: document.getElementById('searchInput') ? document.getElementById('searchInput').value : '',
       }};
     }}
@@ -7501,6 +7718,9 @@ def build_web_dashboard(here):
         if (st.krMarketMode) currentKrMarketMode = st.krMarketMode;
         if (st.krTmSel !== undefined) currentKrTmSelectedId = st.krTmSel || '';
         if (st.krTmSort) currentKrTmStockSort = st.krTmSort;
+        if (st.krInvMkt) currentKrInvMarket = st.krInvMkt;
+        if (st.krInvVenue) currentKrInvVenue = st.krInvVenue;
+        if (st.krInvPreset) currentKrInvPreset = st.krInvPreset;
 
         if (st.view === 'HOME') {{
           selectHomeView(st.flowMode || 'DAILY');
@@ -9367,8 +9587,14 @@ def build_web_dashboard(here):
       }}
     }}
 
-    // ================= 국내 시장 브리핑 · 테마맵 · 전체 시장(KRX) & NXT · 시간대별 변화 · 국내 섹터 강도 보드 =================
-    let currentKrTab = 'THEMEMAP'; // 'THEMEMAP' | 'BRIEFING'
+    // ================= 국내 시장 브리핑 · 테마맵 · 투자자 매매동향 · 전체 시장(KRX) & NXT · 국내 섹터 강도 보드 =================
+    let currentKrTab = 'THEMEMAP'; // 'THEMEMAP' | 'BRIEFING' | 'INVESTOR'
+    let currentKrInvMarket = 'KOSPI'; // 'KOSPI' | 'KOSDAQ' | 'FUT' | 'ALL'
+    let currentKrInvVenue = 'COMBINED'; // 'COMBINED' | 'KRX' | 'NXT'
+    let currentKrInvPreset = 'MAIN3'; // 'MAIN3' | 'INST' | 'ALL'
+    let currentKrInvLines = {{ ind: true, frg: true, inst: true, fin: false, trust: false, priv: false, pension: false }};
+    let currentKrInvFullDay = true; // true: 08:00~20:00 전체축, false: 현재 진행 구간 확대
+    let currentKrInvShowIdx = true; // 코스피/코스닥 지수 추이 오버레이
 
     function selectDefaultHomeByTime() {{
       const kstH = new Date(Date.now() + 9 * 3600 * 1000).getUTCHours();
@@ -9388,12 +9614,40 @@ def build_web_dashboard(here):
     function updateKrControlButtons() {{
       const bB = document.getElementById('btnKrTabBriefing');
       const bT = document.getElementById('btnKrTabThemeMap');
+      const bI = document.getElementById('btnKrTabInvestor');
       if (bB) bB.classList.toggle('active', currentKrTab === 'BRIEFING');
       if (bT) bT.classList.toggle('active', currentKrTab === 'THEMEMAP');
+      if (bI) bI.classList.toggle('active', currentKrTab === 'INVESTOR');
       const mK = document.getElementById('btnKrModeKrx');
       const mN = document.getElementById('btnKrModeNxt');
       if (mK) mK.classList.toggle('active', currentKrMarketMode !== 'NXT');
       if (mN) mN.classList.toggle('active', currentKrMarketMode === 'NXT');
+      if (mK && mK.parentElement) {{
+        mK.parentElement.style.display = (currentKrTab === 'INVESTOR') ? 'none' : '';
+      }}
+    }}
+
+    function setKrInvMarket(m) {{ currentKrInvMarket = m || 'KOSPI'; renderKrMarketView(); pushNavHistory(); }}
+    function setKrInvVenue(v) {{ currentKrInvVenue = v || 'COMBINED'; renderKrMarketView(); pushNavHistory(); }}
+    function setKrInvFullDay(flag) {{ currentKrInvFullDay = !!flag; renderKrMarketView(); }}
+    function toggleKrInvShowIdx() {{ currentKrInvShowIdx = !currentKrInvShowIdx; renderKrMarketView(); }}
+    function setKrInvPreset(p) {{
+      currentKrInvPreset = p || 'MAIN3';
+      if (p === 'MAIN3') {{
+        currentKrInvLines = {{ ind: true, frg: true, inst: true, fin: false, trust: false, priv: false, pension: false }};
+      }} else if (p === 'INST') {{
+        currentKrInvLines = {{ ind: false, frg: false, inst: true, fin: true, trust: true, priv: true, pension: true }};
+      }} else {{
+        currentKrInvLines = {{ ind: true, frg: true, inst: true, fin: true, trust: true, priv: true, pension: true }};
+      }}
+      renderKrMarketView();
+      pushNavHistory();
+    }}
+    function toggleKrInvLine(key) {{
+      if (!Object.prototype.hasOwnProperty.call(currentKrInvLines, key)) return;
+      currentKrInvLines[key] = !currentKrInvLines[key];
+      currentKrInvPreset = 'CUSTOM';
+      renderKrMarketView();
     }}
 
     function selectKrMarketView(tab = null) {{
@@ -10148,13 +10402,566 @@ def build_web_dashboard(here):
       host.innerHTML = snapBarHtml + toolbarHtml + gridHtml;
     }}
 
+    // ================= 당일(08:00~20:00) 투자자 매매동향 차트 & HTS 요약표 =================
+    const KR_INV_META = [
+      {{ key: 'frg', label: '외국인', color: '#dc2626', width: 2.6 }},
+      {{ key: 'inst', label: '기관계', color: '#2563eb', width: 2.6 }},
+      {{ key: 'ind', label: '개인', color: '#16a34a', width: 2.4 }},
+      {{ key: 'fin', label: '금융투자', color: '#d97706', width: 1.9 }},
+      {{ key: 'trust', label: '투신', color: '#7c3aed', width: 1.9 }},
+      {{ key: 'pension', label: '연기금등', color: '#0d9488', width: 1.9 }},
+      {{ key: 'priv', label: '사모', color: '#db2777', width: 1.8 }},
+    ];
+
+    function _krInvFmtEok(v, signed = true) {{
+      if (v === null || v === undefined || Number.isNaN(Number(v))) return '-';
+      const n = Math.round(Number(v));
+      if (n === 0) return '0';
+      return (signed && n > 0 ? '+' : '') + n.toLocaleString('ko-KR');
+    }}
+    function _krInvCls(v) {{
+      const n = Number(v) || 0;
+      return n > 0 ? 'krinv-pos' : (n < 0 ? 'krinv-neg' : 'krinv-zer');
+    }}
+    function _hmToMinutes(hm) {{
+      if (!hm || hm.length < 5) return 480;
+      const h = parseInt(hm.slice(0, 2), 10) || 0;
+      const m = parseInt(hm.slice(3, 5), 10) || 0;
+      return h * 60 + m;
+    }}
+
+    function _buildKrInvChartSvg(chartId, marketKey, venueKey, ser, heightPx = 330) {{
+      const times = (ser && ser.t) ? ser.t : [];
+      if (!times.length) {{
+        return `<div style="padding:36px 14px; text-align:center; color:#94a3b8; font-size:13px;">해당 시장·거래소의 당일 시계열 데이터가 아직 없습니다.</div>`;
+      }}
+      const activeMeta = KR_INV_META.filter(m => currentKrInvLines[m.key]);
+      const useMeta = activeMeta.length ? activeMeta : KR_INV_META.slice(0, 3);
+
+      const W = 920;
+      const H = heightPx;
+      const padL = 62;
+      const padR = (currentKrInvShowIdx && ser.idx && ser.idx.some(v => v !== null)) ? 58 : 22;
+      const padT = 26;
+      const padB = 30;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      // X축 범위: 08:00(480분) ~ 20:00(1200분) 전체축 또는 진행구간 확대
+      const mins = times.map(_hmToMinutes);
+      let minM = 480;
+      let maxM = 1200;
+      if (!currentKrInvFullDay) {{
+        minM = Math.min(...mins);
+        maxM = Math.max(...mins);
+        if (maxM <= minM) maxM = minM + 10;
+      }} else if (venueKey === 'KRX' && marketKey !== 'FUT') {{
+        minM = 480;
+        maxM = 1200;
+      }}
+      const xOfMin = (m) => padL + ((m - minM) / Math.max(1, maxM - minM)) * plotW;
+
+      // Y축 범위 (0억 항상 포함)
+      let yMin = 0, yMax = 0;
+      useMeta.forEach(meta => {{
+        const arr = ser[meta.key] || [];
+        for (let i = 0; i < arr.length; i++) {{
+          const v = Number(arr[i]);
+          if (!Number.isNaN(v)) {{
+            if (v < yMin) yMin = v;
+            if (v > yMax) yMax = v;
+          }}
+        }}
+      }});
+      const rawSpan = Math.max(10, yMax - yMin);
+      const padY = rawSpan * 0.12;
+      yMin -= padY;
+      yMax += padY;
+      if (yMin === yMax) {{ yMin -= 10; yMax += 10; }}
+      const yOfVal = (v) => padT + ((yMax - v) / (yMax - yMin)) * plotH;
+
+      // 지수 오버레이 (우측 Y축)
+      const idxArr = (currentKrInvShowIdx && Array.isArray(ser.idx)) ? ser.idx : null;
+      const idxVals = idxArr ? idxArr.filter(v => v !== null && v !== undefined && !Number.isNaN(Number(v))).map(Number) : [];
+      const hasIdx = idxVals.length >= 2;
+      let iMin = 0, iMax = 1;
+      if (hasIdx) {{
+        iMin = Math.min(...idxVals);
+        iMax = Math.max(...idxVals);
+        const iPad = Math.max(0.5, (iMax - iMin) * 0.14);
+        iMin -= iPad;
+        iMax += iPad;
+      }}
+      const yOfIdx = (v) => padT + ((iMax - v) / Math.max(0.001, iMax - iMin)) * plotH;
+
+      // 세션 음영 밴드 (08:00~09:00 NXT 프리 / 09:00~15:30 KRX 정규장 / 15:30~20:00 NXT 애프터)
+      const clampX = (m) => Math.max(padL, Math.min(padL + plotW, xOfMin(m)));
+      const x08 = clampX(480), x09 = clampX(540), x1530 = clampX(930), x20 = clampX(1200);
+      let bandsHtml = '';
+      if (x09 > x08) {{
+        bandsHtml += `<rect x="${{x08.toFixed(1)}}" y="${{padT}}" width="${{(x09 - x08).toFixed(1)}}" height="${{plotH}}" fill="#fffbeb" opacity="0.85"/>`;
+        if (x09 - x08 >= 36) {{
+          bandsHtml += `<text x="${{((x08 + x09) / 2).toFixed(1)}}" y="${{padT - 8}}" text-anchor="middle" font-size="10" font-weight="700" fill="#b45309">NXT 프리</text>`;
+        }}
+      }}
+      if (x1530 > x09) {{
+        bandsHtml += `<rect x="${{x09.toFixed(1)}}" y="${{padT}}" width="${{(x1530 - x09).toFixed(1)}}" height="${{plotH}}" fill="#ffffff"/>`;
+        if (x1530 - x09 >= 60) {{
+          bandsHtml += `<text x="${{((x09 + x1530) / 2).toFixed(1)}}" y="${{padT - 8}}" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">KRX 정규장 (09:00~15:30)</text>`;
+        }}
+      }}
+      if (x20 > x1530) {{
+        bandsHtml += `<rect x="${{x1530.toFixed(1)}}" y="${{padT}}" width="${{(x20 - x1530).toFixed(1)}}" height="${{plotH}}" fill="#eef2ff" opacity="0.72"/>`;
+        if (x20 - x1530 >= 50) {{
+          bandsHtml += `<text x="${{((x1530 + x20) / 2).toFixed(1)}}" y="${{padT - 8}}" text-anchor="middle" font-size="10" font-weight="700" fill="#4338ca">NXT 애프터 (15:30~20:00)</text>`;
+        }}
+      }}
+      // 세션 경계 점선
+      if (x09 > padL && x09 < padL + plotW) {{
+        bandsHtml += `<line x1="${{x09.toFixed(1)}}" y1="${{padT}}" x2="${{x09.toFixed(1)}}" y2="${{(padT + plotH).toFixed(1)}}" stroke="#f59e0b" stroke-width="1" stroke-dasharray="3 3" opacity="0.7"/>`;
+      }}
+      if (x1530 > padL && x1530 < padL + plotW) {{
+        bandsHtml += `<line x1="${{x1530.toFixed(1)}}" y1="${{padT}}" x2="${{x1530.toFixed(1)}}" y2="${{(padT + plotH).toFixed(1)}}" stroke="#6366f1" stroke-width="1" stroke-dasharray="3 3" opacity="0.7"/>`;
+      }}
+
+      // 가로 눈금 + 0억 기준선
+      let yGridHtml = '';
+      const ticks = 5;
+      for (let i = 0; i <= ticks; i++) {{
+        const val = yMin + (yMax - yMin) * (i / ticks);
+        const y = yOfVal(val);
+        yGridHtml += `<line x1="${{padL}}" y1="${{y.toFixed(1)}}" x2="${{(padL + plotW).toFixed(1)}}" y2="${{y.toFixed(1)}}" stroke="#e2e8f0" stroke-width="1"/>`;
+        const lbl = Math.abs(val) >= 1000 ? `${{(val / 1000).toFixed(1)}}천` : `${{Math.round(val)}}`;
+        yGridHtml += `<text x="${{padL - 7}}" y="${{(y + 3.5).toFixed(1)}}" text-anchor="end" font-size="10.5" fill="#64748b">${{lbl}}억</text>`;
+      }}
+      const yZero = yOfVal(0);
+      if (yZero >= padT && yZero <= padT + plotH) {{
+        yGridHtml += `<line x1="${{padL}}" y1="${{yZero.toFixed(1)}}" x2="${{(padL + plotW).toFixed(1)}}" y2="${{yZero.toFixed(1)}}" stroke="#475569" stroke-width="1.3" stroke-dasharray="4 3"/>`;
+      }}
+
+      // X축 시간 눈금
+      let xTickHtml = '';
+      const tickMins = currentKrInvFullDay
+        ? [480, 540, 600, 660, 720, 780, 840, 900, 930, 1020, 1080, 1140, 1200]
+        : [minM, Math.round(minM + (maxM - minM) * 0.25), Math.round(minM + (maxM - minM) * 0.5), Math.round(minM + (maxM - minM) * 0.75), maxM];
+      tickMins.forEach(m => {{
+        if (m < minM || m > maxM) return;
+        const x = xOfMin(m);
+        const hh = String(Math.floor(m / 60)).padStart(2, '0');
+        const mm = String(m % 60).padStart(2, '0');
+        xTickHtml += `<line x1="${{x.toFixed(1)}}" y1="${{(padT + plotH).toFixed(1)}}" x2="${{x.toFixed(1)}}" y2="${{(padT + plotH + 4).toFixed(1)}}" stroke="#94a3b8" stroke-width="1"/>`;
+        xTickHtml += `<text x="${{x.toFixed(1)}}" y="${{(padT + plotH + 17).toFixed(1)}}" text-anchor="middle" font-size="10.5" fill="#475569">${{hh}}:${{mm}}</text>`;
+      }});
+
+      // 지수 곡선 (우측 축, 점선)
+      let idxPathHtml = '';
+      if (hasIdx) {{
+        let dStr = '';
+        for (let i = 0; i < times.length; i++) {{
+          const iv = idxArr[i];
+          if (iv === null || iv === undefined || Number.isNaN(Number(iv))) continue;
+          const x = xOfMin(mins[i]);
+          const y = yOfIdx(Number(iv));
+          dStr += (dStr ? ' L ' : 'M ') + `${{x.toFixed(1)}} ${{y.toFixed(1)}}`;
+        }}
+        if (dStr) {{
+          idxPathHtml += `<path d="${{dStr}}" fill="none" stroke="#64748b" stroke-width="1.5" stroke-dasharray="4 3" opacity="0.78"/>`;
+        }}
+        // 우측 지수 눈금 (최고/중간/최저)
+        [iMax, (iMax + iMin) / 2, iMin].forEach(iv => {{
+          const y = yOfIdx(iv);
+          idxPathHtml += `<text x="${{(padL + plotW + 6).toFixed(1)}}" y="${{(y + 3.5).toFixed(1)}}" text-anchor="start" font-size="10" fill="#64748b">${{iv.toFixed(0)}}</text>`;
+        }});
+      }}
+
+      // 투자자별 라인 + 끝점 라벨
+      let linesHtml = '';
+      const lastX = xOfMin(mins[mins.length - 1]);
+      useMeta.forEach(meta => {{
+        const arr = ser[meta.key] || [];
+        let dStr = '';
+        for (let i = 0; i < times.length; i++) {{
+          const v = Number(arr[i] ?? 0);
+          const x = xOfMin(mins[i]);
+          const y = yOfVal(v);
+          dStr += (i === 0 ? 'M ' : ' L ') + `${{x.toFixed(1)}} ${{y.toFixed(1)}}`;
+        }}
+        const lastV = Number(arr[arr.length - 1] ?? 0);
+        const lastY = yOfVal(lastV);
+        linesHtml += `<path d="${{dStr}}" fill="none" stroke="${{meta.color}}" stroke-width="${{meta.width}}" stroke-linejoin="round" stroke-linecap="round"/>`;
+        linesHtml += `<circle cx="${{lastX.toFixed(1)}}" cy="${{lastY.toFixed(1)}}" r="3.4" fill="${{meta.color}}" stroke="#ffffff" stroke-width="1.2"/>`;
+      }});
+
+      // 현재 최신 시각 수직 가이드선
+      const nowLineHtml = (currentKrInvFullDay && lastX < padL + plotW - 4)
+        ? `<line x1="${{lastX.toFixed(1)}}" y1="${{padT}}" x2="${{lastX.toFixed(1)}}" y2="${{(padT + plotH).toFixed(1)}}" stroke="#0f172a" stroke-width="1" stroke-dasharray="2 3" opacity="0.35"/>`
+        : '';
+
+      // 호버 크로스헤어 레이어 (JS 마우스/터치 이벤트로 제어)
+      const hoverLayer = `
+        <line id="${{chartId}}_vline" x1="0" y1="${{padT}}" x2="0" y2="${{(padT + plotH).toFixed(1)}}" stroke="#0f172a" stroke-width="1.2" stroke-dasharray="3 2" style="display:none; pointer-events:none;"/>
+        <g id="${{chartId}}_dots" style="display:none; pointer-events:none;"></g>
+        <rect x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{plotH}}" fill="transparent" style="cursor:crosshair;"
+          onmousemove="_onKrInvChartHover(event, '${{chartId}}')"
+          ontouchmove="_onKrInvChartHover(event, '${{chartId}}')"
+          onmouseleave="_onKrInvChartLeave('${{chartId}}')"/>
+      `;
+
+      // 차트 메타데이터 저장 (호버 인터랙션용)
+      window._krInvChartMeta = window._krInvChartMeta || {{}};
+      window._krInvChartMeta[chartId] = {{
+        W, H, padL, padR, padT, padB, plotW, plotH, minM, maxM, yMin, yMax,
+        times, mins, ser, useMeta, hasIdx, iMin, iMax, marketKey,
+      }};
+
+      return `
+        <svg id="${{chartId}}_svg" viewBox="0 0 ${{W}} ${{H}}" style="width:100%; height:auto; display:block; user-select:none; touch-action:pan-y;">
+          ${{bandsHtml}}
+          <rect x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{plotH}}" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+          ${{yGridHtml}}
+          ${{xTickHtml}}
+          ${{idxPathHtml}}
+          ${{nowLineHtml}}
+          ${{linesHtml}}
+          ${{hoverLayer}}
+        </svg>
+      `;
+    }}
+
+    function _renderKrInvHoverBarHtml(meta, idx) {{
+      const tm = meta.times[idx] || '-';
+      const m = meta.mins[idx] || 480;
+      const sessTag = m < 540
+        ? '<span style="background:#fef3c7;color:#92400e;padding:1px 6px;border-radius:4px;font-weight:800;">NXT 프리</span>'
+        : (m <= 930
+          ? '<span style="background:#e0f2fe;color:#075985;padding:1px 6px;border-radius:4px;font-weight:800;">KRX 정규장</span>'
+          : '<span style="background:#e0e7ff;color:#3730a3;padding:1px 6px;border-radius:4px;font-weight:800;">NXT 애프터</span>');
+      let idxHtml = '';
+      if (meta.hasIdx && meta.ser.idx && meta.ser.idx[idx] !== null && meta.ser.idx[idx] !== undefined) {{
+        const iv = Number(meta.ser.idx[idx]);
+        const lc = Number(meta.ser.lastClose || 0);
+        const pct = lc > 0 ? ((iv / lc - 1) * 100) : null;
+        const pctTxt = pct !== null ? ` (${{pct >= 0 ? '+' : ''}}${{pct.toFixed(2)}}%)` : '';
+        idxHtml = `<span style="color:#475569; font-weight:700;">지수 ${{iv.toLocaleString('ko-KR', {{ minimumFractionDigits: 2, maximumFractionDigits: 2 }})}}${{pctTxt}}</span>`;
+      }}
+      const itemsHtml = KR_INV_META.filter(x => currentKrInvLines[x.key] || x.key === 'frg' || x.key === 'inst' || x.key === 'ind').map(x => {{
+        const v = Number((meta.ser[x.key] || [])[idx] ?? 0);
+        return `<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:8px;height:8px;border-radius:50%;background:${{x.color}};display:inline-block;"></span><b style="color:#334155;">${{x.label}}</b> <span class="${{_krInvCls(v)}}" style="font-weight:800;">${{_krInvFmtEok(v)}}억</span></span>`;
+      }}).join('');
+      return `<span style="font-weight:800; color:#0f172a;">🕒 ${{tm}}</span>${{sessTag}}${{idxHtml}}${{itemsHtml}}`;
+    }}
+
+    function _onKrInvChartHover(ev, chartId) {{
+      const meta = (window._krInvChartMeta || {{}})[chartId];
+      const svg = document.getElementById(chartId + '_svg');
+      if (!meta || !svg || !meta.times.length) return;
+      const clientX = (ev.touches && ev.touches[0]) ? ev.touches[0].clientX : ev.clientX;
+      const rect = svg.getBoundingClientRect();
+      if (!rect.width) return;
+      const svgX = ((clientX - rect.left) / rect.width) * meta.W;
+      const ratio = Math.max(0, Math.min(1, (svgX - meta.padL) / Math.max(1, meta.plotW)));
+      const targetMin = meta.minM + ratio * (meta.maxM - meta.minM);
+      // 가장 가까운 데이터 포인트 탐색
+      let bestIdx = 0, bestDiff = Infinity;
+      for (let i = 0; i < meta.mins.length; i++) {{
+        const diff = Math.abs(meta.mins[i] - targetMin);
+        if (diff < bestDiff) {{ bestDiff = diff; bestIdx = i; }}
+      }}
+      const x = meta.padL + ((meta.mins[bestIdx] - meta.minM) / Math.max(1, meta.maxM - meta.minM)) * meta.plotW;
+      const vline = document.getElementById(chartId + '_vline');
+      if (vline) {{
+        vline.setAttribute('x1', x.toFixed(1));
+        vline.setAttribute('x2', x.toFixed(1));
+        vline.style.display = '';
+      }}
+      const dotsG = document.getElementById(chartId + '_dots');
+      if (dotsG) {{
+        dotsG.innerHTML = meta.useMeta.map(m => {{
+          const v = Number((meta.ser[m.key] || [])[bestIdx] ?? 0);
+          const y = meta.padT + ((meta.yMax - v) / Math.max(0.001, meta.yMax - meta.yMin)) * meta.plotH;
+          return `<circle cx="${{x.toFixed(1)}}" cy="${{y.toFixed(1)}}" r="4.5" fill="${{m.color}}" stroke="#ffffff" stroke-width="1.6"/>`;
+        }}).join('');
+        dotsG.style.display = '';
+      }}
+      const bar = document.getElementById(chartId + '_bar');
+      if (bar) bar.innerHTML = _renderKrInvHoverBarHtml(meta, bestIdx);
+    }}
+
+    function _onKrInvChartLeave(chartId) {{
+      const meta = (window._krInvChartMeta || {{}})[chartId];
+      const vline = document.getElementById(chartId + '_vline');
+      const dotsG = document.getElementById(chartId + '_dots');
+      if (vline) vline.style.display = 'none';
+      if (dotsG) dotsG.style.display = 'none';
+      const bar = document.getElementById(chartId + '_bar');
+      if (bar && meta && meta.times.length) {{
+        bar.innerHTML = _renderKrInvHoverBarHtml(meta, meta.times.length - 1);
+      }}
+    }}
+
+    function renderKrInvestorFlowView(kd, wrap) {{
+      const inv = kd.intradayInvestor || {{}};
+      const sumAll = inv.summary || {{}};
+      const serAll = inv.series || {{}};
+
+      document.getElementById('pageTitle').textContent = '📈 당일 투자자별 매매동향 (08:00 ~ 20:00)';
+      document.getElementById('pageSubtitle').textContent = '아침 08:00 NXT 프리마켓 → 09:00~15:30 KRX 정규장 → 20:00 NXT 애프터마켓까지 코스피·코스닥·코스피200 선물 투자자 수급 실시간 추이 (단위: 억원)';
+      document.getElementById('metaBadges').innerHTML = `
+        <span class="meta-pill">📅 기준일: ${{escapeHtml(inv.bizdate || kd.tradeDate || '-')}}</span>
+        <span class="meta-pill" style="background:#eff6ff; color:#1d4ed8; border-color:#bfdbfe;">🕒 최신 수급: ${{escapeHtml(inv.latestTime || '-')}} KST</span>
+        ${{inv.futLatestTime ? `<span class="meta-pill">📊 선물 기준: ${{escapeHtml(inv.futLatestTime)}}</span>` : ''}}
+        <span class="meta-pill">🔄 10분 자동 갱신 · 자동 새로고침</span>
+      `;
+
+      if (!inv.summary || !inv.series) {{
+        wrap.innerHTML = `<div class="flow-empty-guide"><h3>📈 당일 투자자 매매동향 데이터가 아직 수집되지 않았습니다</h3><p><code>python kr_market.py</code> 실행 시 08:00~20:00 코스피·코스닥·선물 투자자별 시계열이 자동 반영됩니다.</p></div>`;
+        return;
+      }}
+
+      const venue = (currentKrInvVenue === 'NXT' && currentKrInvMarket === 'FUT') ? 'COMBINED' : currentKrInvVenue;
+      const vSum = sumAll[venue] || sumAll.COMBINED || {{}};
+      const vSer = serAll[venue] || serAll.COMBINED || {{}};
+      const kpSum = vSum.KOSPI || {{}};
+      const kqSum = vSum.KOSDAQ || {{}};
+      const futSum = (sumAll.COMBINED || {{}}).FUT || {{}};
+      const futQty = (sumAll.COMBINED || {{}}).FUT_QTY || {{}};
+      const venueLabel = venue === 'COMBINED' ? '통합 (KRX+NXT · 08~20시)' : (venue === 'KRX' ? 'KRX 정규장 (09:00~15:30)' : 'NXT 대체거래소 (08:00~20:00)');
+
+      // 1) 상단 컨트롤 툴바
+      const toolbarHtml = `
+        <div class="krinv-toolbar">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+            <div class="krinv-btn-group">
+              <button class="krinv-btn ${{currentKrInvMarket === 'KOSPI' ? 'active' : ''}}" onclick="setKrInvMarket('KOSPI')">코스피</button>
+              <button class="krinv-btn ${{currentKrInvMarket === 'KOSDAQ' ? 'active' : ''}}" onclick="setKrInvMarket('KOSDAQ')">코스닥</button>
+              <button class="krinv-btn ${{currentKrInvMarket === 'FUT' ? 'active' : ''}}" onclick="setKrInvMarket('FUT')">코스피200 선물</button>
+              <button class="krinv-btn ${{currentKrInvMarket === 'ALL' ? 'active' : ''}}" onclick="setKrInvMarket('ALL')">3대 시장 한눈에</button>
+            </div>
+            <div class="krinv-btn-group">
+              <button class="krinv-btn ${{currentKrInvVenue === 'COMBINED' ? 'active' : ''}}" onclick="setKrInvVenue('COMBINED')">🔗 통합 (KRX+NXT)</button>
+              <button class="krinv-btn ${{currentKrInvVenue === 'KRX' ? 'active' : ''}}" onclick="setKrInvVenue('KRX')">🏛️ KRX 정규장</button>
+              <button class="krinv-btn ${{currentKrInvVenue === 'NXT' ? 'active' : ''}}" onclick="setKrInvVenue('NXT')">⚡ NXT 전용</button>
+            </div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+            <div class="krinv-btn-group">
+              <button class="krinv-btn ${{currentKrInvFullDay ? 'active' : ''}}" onclick="setKrInvFullDay(true)">08~20시 전체축</button>
+              <button class="krinv-btn ${{!currentKrInvFullDay ? 'active' : ''}}" onclick="setKrInvFullDay(false)">진행구간 확대</button>
+            </div>
+            <button class="krinv-chip ${{currentKrInvShowIdx ? '' : 'off'}}" onclick="toggleKrInvShowIdx()" style="padding:5px 10px;">
+              📈 지수 오버레이
+            </button>
+          </div>
+        </div>
+      `;
+
+      // 2) 키움 HTS 스타일 당일 투자자매매동향 요약 매트릭스 + 기관 세부 막대 차트
+      const rowsSpec = [
+        {{ key: 'ind', label: '개인', cls: 'row-ind' }},
+        {{ key: 'frg', label: '외국인', cls: 'row-frg' }},
+        {{ key: 'inst', label: '기관계', cls: 'row-inst' }},
+        {{ key: 'fin', label: '금융투자', cls: 'row-sub' }},
+        {{ key: 'trust', label: '투신', cls: 'row-sub' }},
+        {{ key: 'priv', label: '사모펀드', cls: 'row-sub' }},
+        {{ key: 'pension', label: '연기금등', cls: 'row-sub' }},
+        {{ key: 'ins', label: '보험', cls: 'row-sub' }},
+        {{ key: 'bank', label: '은행', cls: 'row-sub' }},
+        {{ key: 'etcCorp', label: '기타법인', cls: 'row-sub' }},
+      ];
+      const htsRowsHtml = rowsSpec.map(r => {{
+        const kv = kpSum[r.key];
+        const qv = kqSum[r.key];
+        const fv = futSum[r.key];
+        const fq = futQty[r.key];
+        return `
+          <tr class="${{r.cls}}">
+            <td class="lbl">${{r.label}}</td>
+            <td class="${{_krInvCls(kv)}}">${{_krInvFmtEok(kv)}}</td>
+            <td class="${{_krInvCls(qv)}}">${{_krInvFmtEok(qv)}}</td>
+            <td class="${{_krInvCls(fv)}}">${{_krInvFmtEok(fv)}}</td>
+            <td class="${{_krInvCls(fq)}}">${{fq !== undefined && fq !== null ? _krInvFmtEok(fq) : '-'}}</td>
+          </tr>
+        `;
+      }}).join('');
+
+      const activeMktForBars = (currentKrInvMarket === 'KOSDAQ') ? 'KOSDAQ' : (currentKrInvMarket === 'FUT' ? 'FUT' : 'KOSPI');
+      const barSrc = activeMktForBars === 'FUT' ? futSum : (vSum[activeMktForBars] || kpSum);
+      const barTitle = activeMktForBars === 'KOSDAQ' ? '코스닥' : (activeMktForBars === 'FUT' ? '선물' : '코스피');
+      const barItems = [
+        {{ label: '외국인', val: Number(barSrc.frg || 0) }},
+        {{ label: '기관계', val: Number(barSrc.inst || 0) }},
+        {{ label: '개인', val: Number(barSrc.ind || 0) }},
+        {{ label: '금융투자', val: Number(barSrc.fin || 0) }},
+        {{ label: '투신', val: Number(barSrc.trust || 0) }},
+        {{ label: '사모펀드', val: Number(barSrc.priv || 0) }},
+        {{ label: '연기금등', val: Number(barSrc.pension || 0) }},
+        {{ label: '보험', val: Number(barSrc.ins || 0) }},
+        {{ label: '기타법인', val: Number(barSrc.etcCorp || 0) }},
+      ];
+      const maxAbsBar = Math.max(10, ...barItems.map(x => Math.abs(x.val)));
+      const barsHtml = barItems.map(it => {{
+        const pct = Math.min(48, (Math.abs(it.val) / maxAbsBar) * 48);
+        const isPos = it.val >= 0;
+        const leftPct = isPos ? 50 : (50 - pct);
+        const bg = isPos ? '#ef4444' : '#3b82f6';
+        return `
+          <div class="krinv-bar-row">
+            <span style="font-weight:700; color:#334155;">${{it.label}}</span>
+            <div class="krinv-bar-track">
+              <div class="krinv-bar-zero"></div>
+              <div class="krinv-bar-fill" style="left:${{leftPct.toFixed(1)}}%; width:${{Math.max(1.2, pct).toFixed(1)}}%; background:${{bg}};"></div>
+            </div>
+            <span class="${{_krInvCls(it.val)}}" style="text-align:right; font-weight:800;">${{_krInvFmtEok(it.val)}}억</span>
+          </div>
+        `;
+      }}).join('');
+
+      const topGridHtml = `
+        <div class="krinv-top-grid">
+          <div class="krinv-card">
+            <div class="krinv-card-head">
+              <div class="krinv-card-title">📋 투자자매매동향 <span style="font-size:12px; font-weight:700; color:#475569;">(${{venueLabel}})</span></div>
+              <div class="krinv-sub-note">금액(억원) · 선물(억원/계약) · ${{escapeHtml(inv.latestTime || '-')}} 기준</div>
+            </div>
+            <div class="flow-tbl-scroll">
+              <table class="krinv-hts-tbl">
+                <thead>
+                  <tr>
+                    <th rowspan="2" style="width:94px;">투자자</th>
+                    <th>코스피</th>
+                    <th>코스닥</th>
+                    <th colspan="2">코스피200 선물</th>
+                  </tr>
+                  <tr>
+                    <th>순매수(억)</th>
+                    <th>순매수(억)</th>
+                    <th>순매수(억)</th>
+                    <th>계약수</th>
+                  </tr>
+                </thead>
+                <tbody>${{htsRowsHtml}}</tbody>
+              </table>
+            </div>
+          </div>
+          <div class="krinv-card">
+            <div class="krinv-card-head">
+              <div class="krinv-card-title">📊 ${{barTitle}} 주체별 순매수 강도</div>
+              <div class="krinv-sub-note">단위: 억원 · 빨강 순매수 / 파랑 순매도</div>
+            </div>
+            <div class="krinv-bar-list">${{barsHtml}}</div>
+          </div>
+        </div>
+      `;
+
+      // 3) 투자자 선 토글 + 프리셋 바
+      const curSerForChips = (currentKrInvMarket === 'FUT')
+        ? ((serAll.COMBINED || {{}}).FUT || {{}})
+        : (vSer[currentKrInvMarket === 'ALL' ? 'KOSPI' : currentKrInvMarket] || {{}});
+      const legChipsHtml = `
+        <div class="krinv-leg-bar">
+          <div class="krinv-btn-group" style="margin-right:4px;">
+            <button class="krinv-btn ${{currentKrInvPreset === 'MAIN3' ? 'active' : ''}}" onclick="setKrInvPreset('MAIN3')">주요 3주체</button>
+            <button class="krinv-btn ${{currentKrInvPreset === 'INST' ? 'active' : ''}}" onclick="setKrInvPreset('INST')">기관 세부</button>
+            <button class="krinv-btn ${{currentKrInvPreset === 'ALL' ? 'active' : ''}}" onclick="setKrInvPreset('ALL')">전체 선</button>
+          </div>
+          ${{KR_INV_META.map(m => {{
+            const on = !!currentKrInvLines[m.key];
+            const arr = (curSerForChips && curSerForChips[m.key]) || [];
+            const lastV = arr.length ? arr[arr.length - 1] : null;
+            return `
+              <button class="krinv-chip ${{on ? '' : 'off'}}" onclick="toggleKrInvLine('${{m.key}}')">
+                <span class="krinv-dot" style="background:${{m.color}};"></span>
+                <span>${{m.label}}</span>
+                ${{lastV !== null ? `<span class="${{_krInvCls(lastV)}}">${{_krInvFmtEok(lastV)}}억</span>` : ''}}
+              </button>
+            `;
+          }}).join('')}}
+        </div>
+      `;
+
+      // 4) 메인 시계열 차트 (단일 시장 또는 3대 시장 멀티뷰)
+      const renderChartCard = (mktCode, titleText, subText, serObj, hPx) => {{
+        const cid = `krInvChart_${{mktCode}}`;
+        const svgHtml = _buildKrInvChartSvg(cid, mktCode, venue, serObj, hPx);
+        const meta = (window._krInvChartMeta || {{}})[cid];
+        const initBar = (meta && meta.times.length)
+          ? _renderKrInvHoverBarHtml(meta, meta.times.length - 1)
+          : '<span style="color:#94a3b8;">차트 위에 마우스를 올리면 분 단위 투자자별 순매수를 확인할 수 있습니다.</span>';
+        return `
+          <div class="krinv-card">
+            <div class="krinv-card-head" style="margin-bottom:6px;">
+              <div class="krinv-card-title">${{titleText}}</div>
+              <div class="krinv-sub-note">${{subText}}</div>
+            </div>
+            <div class="krinv-hover-bar" id="${{cid}}_bar">${{initBar}}</div>
+            <div class="krinv-chart-wrap">${{svgHtml}}</div>
+          </div>
+        `;
+      }};
+
+      let chartsHtml = '';
+      if (currentKrInvMarket === 'ALL') {{
+        chartsHtml = `
+          <div class="krinv-card" style="margin-bottom:12px;">${{legChipsHtml}}</div>
+          <div class="krinv-multi-grid">
+            ${{renderChartCard('KOSPI', '📈 코스피 당일 투자자 추이 (08:00~20:00)', `${{venueLabel}} · 단위: 억원`, vSer.KOSPI, 280)}}
+            ${{renderChartCard('KOSDAQ', '📈 코스닥 당일 투자자 추이 (08:00~20:00)', `${{venueLabel}} · 단위: 억원`, vSer.KOSDAQ, 280)}}
+            ${{renderChartCard('FUT', '📊 코스피200 선물 당일 투자자 추이 (08:45~15:45)', 'KRX 파생시장 · 단위: 억원', (serAll.COMBINED || {{}}).FUT, 260)}}
+          </div>
+        `;
+      }} else if (currentKrInvMarket === 'FUT') {{
+        chartsHtml = `
+          <div class="krinv-card">
+            ${{legChipsHtml}}
+            <div class="krinv-card-head" style="margin-bottom:6px;">
+              <div class="krinv-card-title">📊 코스피200 선물 당일 투자자 매매동향 추이</div>
+              <div class="krinv-sub-note">KRX 파생시장 (08:45~15:45) · 단위: 억원 · 차트 위 마우스/터치로 분별 조회</div>
+            </div>
+            <div class="krinv-hover-bar" id="krInvChart_FUT_bar"></div>
+            <div class="krinv-chart-wrap">${{_buildKrInvChartSvg('krInvChart_FUT', 'FUT', 'KRX', (serAll.COMBINED || {{}}).FUT, 360)}}</div>
+          </div>
+        `;
+      }} else {{
+        const mLabel = currentKrInvMarket === 'KOSDAQ' ? '코스닥' : '코스피';
+        const cid = `krInvChart_${{currentKrInvMarket}}`;
+        const svgHtml = _buildKrInvChartSvg(cid, currentKrInvMarket, venue, vSer[currentKrInvMarket], 360);
+        chartsHtml = `
+          <div class="krinv-card">
+            ${{legChipsHtml}}
+            <div class="krinv-card-head" style="margin-bottom:6px;">
+              <div class="krinv-card-title">📈 ${{mLabel}} 당일 투자자 매매동향 추이 (08:00 ~ 20:00)</div>
+              <div class="krinv-sub-note">${{venueLabel}} · 단위: 억원 · 차트 위 마우스/터치로 분별 조회</div>
+            </div>
+            <div class="krinv-hover-bar" id="${{cid}}_bar"></div>
+            <div class="krinv-chart-wrap">${{svgHtml}}</div>
+          </div>
+        `;
+      }}
+
+      wrap.innerHTML = toolbarHtml + chartsHtml + '<div style="height:12px;"></div>' + topGridHtml;
+
+      // 단일 차트 초기 호버 바 채우기
+      if (currentKrInvMarket !== 'ALL') {{
+        const cid = `krInvChart_${{currentKrInvMarket}}`;
+        const meta = (window._krInvChartMeta || {{}})[cid];
+        const bar = document.getElementById(cid + '_bar');
+        if (bar && meta && meta.times.length) {{
+          bar.innerHTML = _renderKrInvHoverBarHtml(meta, meta.times.length - 1);
+        }}
+      }}
+    }}
+
     function renderKrMarketView() {{
       const wrap = document.getElementById('krMarketBodyWrap');
       if (!wrap) return;
-      const kd = KR_DATA || {{ indices: [], bullets: [], krxTopVal: [], krxTopUp: [], nxtTopVal: [], nxtTopUp: [], krxThemeFlow: [], nxtThemeFlow: [], intradaySnapshots: [], sectorStrength: [], news: [] }};
+      const kd = KR_DATA || {{ indices: [], bullets: [], krxTopVal: [], krxTopUp: [], nxtTopVal: [], nxtTopUp: [], krxThemeFlow: [], nxtThemeFlow: [], intradaySnapshots: [], intradayInvestor: {{}}, sectorStrength: [], news: [] }};
       updateKrControlButtons();
       if (currentKrTab === 'THEMEMAP') {{
         renderKrThemeMapView(kd, wrap);
+        return;
+      }}
+      if (currentKrTab === 'INVESTOR') {{
+        renderKrInvestorFlowView(kd, wrap);
         return;
       }}
       const isNxt = (currentKrMarketMode === 'NXT');
