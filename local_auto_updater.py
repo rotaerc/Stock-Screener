@@ -34,6 +34,7 @@ SYNC_STATE_PATH = os.path.join(HERE, "pc_sync_state.json")
 # Git 커밋 대상 데이터/웹 결과물 (개인 .env 나 미완성 코드 파일은 절대 건드리지 않음)
 PUBLISH_FILES = [
     "index.html",
+    "version.json",
     "pc_sync_state.json",
     "hankyung_reports.json",
     "industry_reports.json",
