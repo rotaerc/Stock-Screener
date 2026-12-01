@@ -256,28 +256,102 @@ def _summarize_naver_html(raw_html, title=""):
     return out
 
 
+BROKER_NOISE_PAT = re.compile(
+    r"(?:현대차|삼성|한화투자|키움|신한투자|대신|하나|유진투자|유안타|KB|NH투자|한국투자|미래에셋|메리츠|교보|iM|SK|LS|DB금융|DS투자|BNK투자|IBK투자|다올투자|상상인|한양|부국|케이프투자|흥국|이베스트투자|하이투자|현대차|신영|유화|리딩투자|카카오페이|토스)\s*(?:증권|투자증권|금융투자|리서치)",
+    re.I,
+)
+
+# 애널리스트 리포트에서 자주 쓰이는 국내 기업 약칭 → 정식 종목명 매핑
+KR_STOCK_ALIASES = {
+    "삼전": "삼성전자",
+    "하이닉스": "SK하이닉스",
+    "삼바": "삼성바이오로직스",
+    "현차": "현대차",
+    "현대자동차": "현대차",
+    "기아차": "기아",
+    "기아자동차": "기아",
+    "LG엔솔": "LG에너지솔루션",
+    "LG에너지": "LG에너지솔루션",
+    "한화에어로": "한화에어로스페이스",
+    "두산에너": "두산에너빌리티",
+    "HD현중": "HD현대중공업",
+    "HD현대일렉": "HD현대일렉트릭",
+    "효성중공": "효성중공업",
+    "LS일렉트릭": "LS ELECTRIC",
+    "LS일렉": "LS ELECTRIC",
+    "포스코홀딩스": "POSCO홀딩스",
+    "네이버": "NAVER",
+    "에코프로BM": "에코프로비엠",
+    "LIG넥스원": "LIG디펜스앤에어로스페이스",
+    "LIG D&A": "LIG디펜스앤에어로스페이스",
+    "LIG디펜스": "LIG디펜스앤에어로스페이스",
+    "아모레": "아모레퍼시픽",
+    "한미약": "한미약품",
+    "셀트리온제약": "셀트리온제약",
+    "레인보우로보": "레인보우로보틱스",
+    "에이비엘": "에이비엘바이오",
+    "알테오젠": "알테오젠",
+    "리가켐": "리가켐바이오",
+    "파마리서치": "파마리서치",
+    "클래시스": "클래시스",
+    "에이피알": "에이피알",
+    "루닛": "루닛",
+    "뷰노": "뷰노",
+    "삼양식품": "삼양식품",
+    "대한항공": "대한항공",
+    "삼성중공": "삼성중공업",
+    "한화오션": "한화오션",
+    "현대로템": "현대로템",
+    "한국항공우주": "한국항공우주",
+    "KAI": "한국항공우주",
+}
+
+TOP_PICK_PATTERNS = [
+    (r"(?:top\s*[-·]?\s*pick(?:s)?|탑\s*픽|톱\s*픽)", "Top Pick", 10),
+    (r"(?:최선호\s*(?:종목|주|기업)?)", "최선호주", 9),
+    (r"(?:차선호\s*(?:종목|주|기업)?)", "차선호주", 8),
+    (r"(?:선호\s*(?:종목|주|기업))", "선호주", 7),
+    (r"(?:추천\s*(?:종목|주|기업)|매수\s*추천)", "추천주", 6),
+    (r"(?:관심\s*(?:종목|주|기업)|유망\s*(?:종목|주|기업)|주목할\s*(?:종목|기업|회사))", "관심종목", 5),
+    (r"(?:(?:핵심|최대|대표|직접)\s*수혜\s*(?:주|종목|기업)?|수혜\s*종목|수혜주)", "수혜주", 4),
+]
+
+
 def _load_kr_stock_dict(here):
-    """국내 주요 종목명 -> 6자리 코드 사전을 로드합니다 (리포트 내 언급 종목 태그용)."""
+    """국내 주요 상장사 종목명 <-> 6자리 코드 사전을 프로젝트 전체 데이터에서 로드합니다."""
     name_to_code = {}
-    # 1) kr_market.json
+    code_to_name = {}
+
+    def _add(nm, cd):
+        nm = str(nm or "").strip()
+        cd = str(cd or "").strip().zfill(6)
+        if not nm or not re.match(r"^\d{6}$", cd):
+            return
+        # 우선주/스팩/ETF 제외
+        if nm.endswith(("우", "우B", "우C")) or any(w in nm.upper() for w in ("ETF", "ETN", "스팩", "SPAC")):
+            return
+        name_to_code.setdefault(nm, cd)
+        code_to_name.setdefault(cd, nm)
+
+    # 1) kr_market.json (marketMap 350종목 + sectorStrength 520종목 + TOP 리스트)
     kr_p = os.path.join(here, "kr_market.json")
     if os.path.isfile(kr_p):
         try:
             with open(kr_p, "r", encoding="utf-8") as f:
                 kd = json.load(f)
-            for s in (kd.get("allStocks") or kd.get("stocks") or []):
-                nm = str(s.get("name") or "").strip()
-                cd = str(s.get("code") or "").strip().zfill(6)
-                if len(nm) >= 2 and re.match(r"^\d{6}$", cd):
-                    name_to_code[nm] = cd
-            for th in (kd.get("themes") or []):
+            mm = kd.get("marketMap") or {}
+            for key in ("KOSPI200", "KOSDAQ150"):
+                for s in (mm.get(key) or []):
+                    _add(s.get("n"), s.get("c"))
+            for th in (kd.get("sectorStrength") or []):
                 for s in (th.get("stocks") or []):
-                    nm = str(s.get("name") or "").strip()
-                    cd = str(s.get("code") or "").strip().zfill(6)
-                    if len(nm) >= 2 and re.match(r"^\d{6}$", cd):
-                        name_to_code[nm] = cd
+                    _add(s.get("name"), s.get("code"))
+            for key in ("krxTopVal", "krxTopUp", "nxtTopVal", "nxtTopUp"):
+                for s in (kd.get(key) or []):
+                    _add(s.get("name"), s.get("code"))
         except Exception:
             pass
+
     # 2) hankyung_reports.json
     hk_p = os.path.join(here, "hankyung_reports.json")
     if os.path.isfile(hk_p):
@@ -288,33 +362,237 @@ def _load_kr_stock_dict(here):
                 if not isinstance(lst, list):
                     continue
                 for r in lst:
-                    nm = str(r.get("stock_name") or "").strip()
-                    cd = str(r.get("stock_code") or "").strip().zfill(6)
-                    if len(nm) >= 2 and re.match(r"^\d{6}$", cd):
-                        name_to_code[nm] = cd
+                    _add(r.get("stock_name"), r.get("stock_code"))
         except Exception:
             pass
-    # 일반 단어와 겹쳐 오탐이 잦은 짧은 종목명 제외
-    ambiguous = {"대상", "세방", "웅진", "영원", "한화", "대한", "현대", "삼성", "한국", "미래", "신한", "우리", "하나", "동원", "제일", "중앙", "유니", "비츠", "다날", "선진", "대성", "유진"}
-    return {nm: cd for nm, cd in name_to_code.items() if len(nm) >= 3 or (len(nm) == 2 and nm not in ambiguous and nm.isupper())}
+
+    # 3) investor_flow.json (외국인/연기금/사모 수급 등장 종목)
+    fl_p = os.path.join(here, "investor_flow.json")
+    if os.path.isfile(fl_p):
+        try:
+            with open(fl_p, "r", encoding="utf-8") as f:
+                fd = json.load(f)
+            for sec_k in ("byDate", "byWeek"):
+                for snap in (fd.get(sec_k) or {}).values():
+                    for iv in (snap.get("investors") or {}).values():
+                        for r in (iv.get("buy") or []) + (iv.get("sell") or []):
+                            _add(r.get("name"), r.get("code"))
+        except Exception:
+            pass
+
+    # 일반 단어·증권사명과 겹쳐 오탐이 잦은 짧은 종목명 제외
+    ambiguous = {
+        "대상", "세방", "웅진", "영원", "한화", "대한", "현대", "삼성", "한국", "미래",
+        "신한", "우리", "하나", "동원", "제일", "중앙", "유니", "비츠", "다날", "선진",
+        "대성", "유진", "대신", "키움", "교보", "신영", "부국", "한양", "다올", "동양",
+        "금호", "태광", "동국", "성광", "삼천", "코오", "삼영", "국도", "경동", "동아",
+        "일진", "대우", "성신", "한일", "조선", "대한", "동화", "한성", "상신", "세아",
+        "SK", "LG", "GS", "LS", "CJ", "DL", "HL", "DB", "KT", "KB", "NH",
+    }
+    # 2글자라도 고유명사성이 높은 핵심 상장사만 명시 허용
+    safe_2char = {
+        "기아", "농심", "한샘", "삼현", "두산", "효성", "풍산", "루닛", "뷰노", "씨젠",
+        "심텍", "태성", "우진", "테스", "티씨", "원익", "비에이치", "S-Oil", "HMM", "KCC", "F&F", "ISC", "BGF", "HPSP",
+    }
+
+    clean_n2c = {}
+    for nm, cd in name_to_code.items():
+        if nm in ambiguous:
+            continue
+        if len(nm) >= 3 or nm in safe_2char:
+            clean_n2c[nm] = cd
+
+    alias_to_canon = {}
+    for al, canon in KR_STOCK_ALIASES.items():
+        if canon in name_to_code:
+            alias_to_canon[al] = (canon, name_to_code[canon])
+        elif al in ("LIG넥스원", "LIG D&A", "LIG디펜스"):
+            # 코드 079550 직접 매핑
+            alias_to_canon[al] = (code_to_name.get("079550", "LIG디펜스앤에어로스페이스"), "079550")
+    return clean_n2c, code_to_name, alias_to_canon
 
 
-def _extract_mentioned_stocks(text, stock_dict):
-    """제목+요약 텍스트에서 언급된 국내 주요 상장 종목 최대 5개를 추출합니다."""
-    if not text or not stock_dict:
+def _clean_text_for_stock_match(text, broker=""):
+    """증권사 발행명·면책문구 등 오탐 소스가 되는 텍스트를 제거합니다."""
+    if not text:
+        return ""
+    s = BROKER_NOISE_PAT.sub(" ", text)
+    if broker:
+        nb = str(broker).strip()
+        if nb:
+            s = s.replace(nb, " ")
+    return s
+
+
+def _match_stocks_in_snippet(snippet, name_to_code, code_to_name, alias_to_canon, limit=6):
+    """문장/구간 안에서 국내 상장 종목을 정밀 추출합니다 (6자리 코드 + 정식명 + 약칭)."""
+    if not snippet:
         return []
     found = []
     seen_cd = set()
-    # 긴 종목명 우선 매칭 (예: '삼성전자우'보다 '삼성전자'가 먼저 매칭되는 경우 방지 위해 길이순)
-    for nm, cd in sorted(stock_dict.items(), key=lambda x: -len(x[0])):
+
+    # 1) 6자리 종목코드 우선 추출 (예: 삼성전자(005930), 000660.KS)
+    for m in re.finditer(r"(?<!\d)(\d{6})(?!\d)", snippet):
+        cd = m.group(1)
+        if cd in code_to_name and cd not in seen_cd:
+            found.append({"name": code_to_name[cd], "code": cd, "_pos": m.start()})
+            seen_cd.add(cd)
+
+    # 2) 정식 종목명 매칭 (긴 이름 우선 + 매칭 구간 마스킹으로 '두산에너빌리티→두산', '에이치브이엠→브이엠' 중복 오탐 원천 방지)
+    work_snip = snippet
+    for nm, cd in sorted(name_to_code.items(), key=lambda x: -len(x[0])):
         if cd in seen_cd:
             continue
-        if nm in text:
-            found.append({"name": nm, "code": cd})
-            seen_cd.add(cd)
-            if len(found) >= 5:
-                break
-    return found
+        pos = work_snip.find(nm)
+        if pos < 0:
+            continue
+        # 영문 약자(예: KAI, ISC, HMM)는 영문 단어 경계 확인
+        if re.fullmatch(r"[A-Za-z0-9&\-]+", nm):
+            m = re.search(rf"(?<![A-Za-z0-9]){re.escape(nm)}(?![A-Za-z0-9])", work_snip)
+            if not m:
+                continue
+            pos = m.start()
+        else:
+            # 바로 뒤에 '증권'/'투자'/'금융'이 붙으면 증권사 오탐 방지
+            after = work_snip[pos + len(nm): pos + len(nm) + 3]
+            if after.startswith(("증권", "투자증", "금융투")):
+                continue
+        found.append({"name": nm, "code": cd, "_pos": pos})
+        seen_cd.add(cd)
+        work_snip = work_snip[:pos] + (" " * len(nm)) + work_snip[pos + len(nm):]
+
+    # 3) 애널리스트 약칭 매칭
+    for al, (canon, cd) in sorted(alias_to_canon.items(), key=lambda x: -len(x[0])):
+        if cd in seen_cd:
+            continue
+        if re.fullmatch(r"[A-Za-z0-9&\s]+", al):
+            m = re.search(rf"(?<![A-Za-z0-9]){re.escape(al)}(?![A-Za-z0-9])", work_snip, re.I)
+            if not m:
+                continue
+            pos = m.start()
+        else:
+            pos = work_snip.find(al)
+            if pos < 0:
+                continue
+        found.append({"name": canon, "code": cd, "_pos": pos})
+        seen_cd.add(cd)
+        work_snip = work_snip[:pos] + (" " * len(al)) + work_snip[pos + len(al):]
+
+    found.sort(key=lambda x: x["_pos"])
+    return [{"name": x["name"], "code": x["code"]} for x in found[:limit]]
+
+
+def _extract_top_picks(full_text, title, name_to_code, code_to_name, alias_to_canon, broker="", page_count=0):
+    """
+    산업 리포트 원문(PDF 최대 14p + 네이버 본문 + 제목)에서
+    Top Pick / 탑픽 / 최선호주 / 선호주 / 추천주 / 관심종목 / 수혜주 등
+    명시적으로 제시된 국내 기업과 1줄 추천 근거를 추출합니다.
+    """
+    raw_all = f"{title or ''}\n{full_text or ''}"
+    if not raw_all.strip():
+        return [], ""
+
+    cleaned = _clean_text_for_stock_match(raw_all, broker=broker)
+    # 줄바꿈 유지 버전 + 공백 정규화
+    lines = [re.sub(r"[ \t]+", " ", ln).strip() for ln in cleaned.splitlines()]
+    lines = [ln for ln in lines if ln]
+    joined = "\n".join(lines)
+
+    picks_by_code = {}  # code -> {name, code, role, prio, pos}
+    best_note = ""
+    best_note_prio = -1
+
+    skip_note_words = ("Compliance", "본 조사분석자료", "무단 복제", "투자판단의 최종", "법적 책임")
+
+    # Pass 1: Top Pick / 탑픽 / 최선호주 / 선호주 / 추천주 / 관심종목 / 수혜주 키워드 주변 스캔
+    for pat, role_label, prio in TOP_PICK_PATTERNS:
+        for m in re.finditer(pat, joined, re.I):
+            start_i = max(0, m.start() - 75)
+            end_i = min(len(joined), m.end() + 230)
+            window = joined[start_i:end_i]
+            # 면책 문구 이후 잘라내기
+            for sk in skip_note_words:
+                sp = window.find(sk)
+                if sp >= 0:
+                    window = window[:sp]
+            matched = _match_stocks_in_snippet(window, name_to_code, code_to_name, alias_to_canon, limit=6)
+            if not matched:
+                continue
+
+            for st in matched:
+                cd = st["code"]
+                prev = picks_by_code.get(cd)
+                if prev is None or prio > prev["prio"]:
+                    picks_by_code[cd] = {
+                        "name": st["name"],
+                        "code": cd,
+                        "role": role_label,
+                        "prio": prio,
+                        "pos": m.start(),
+                    }
+
+            # 가장 우선순위 높은 Top Pick 문장(1줄 근거) 추출
+            if prio > best_note_prio:
+                # 매칭 위치가 포함된 문장/줄 블록 추출
+                line_start = joined.rfind("\n", 0, m.start()) + 1
+                line_end = joined.find("\n", m.end())
+                if line_end < 0:
+                    line_end = len(joined)
+                cand_line = joined[line_start:line_end].strip()
+                # 한 줄이 너무 짧으면 다음 줄 1개 이어붙이기
+                if len(cand_line) < 42 and line_end + 1 < len(joined):
+                    next_end = joined.find("\n", line_end + 1)
+                    if next_end < 0:
+                        next_end = len(joined)
+                    nxt = joined[line_end + 1:next_end].strip()
+                    if nxt and not any(sk in nxt for sk in skip_note_words):
+                        cand_line = f"{cand_line} {nxt}".strip()
+                cand_line = re.sub(r"^[■•●◆▶▷▪▫\-–\*\d\.\)]+\s*", "", cand_line)
+                cand_line = re.sub(r"\s+", " ", cand_line).strip()
+                if len(cand_line) >= 14 and not any(sk in cand_line for sk in skip_note_words):
+                    if len(cand_line) > 175:
+                        cand_line = cand_line[:172].rstrip() + "..."
+                    best_note = cand_line
+                    best_note_prio = prio
+
+    # Pass 2: 심층/전망 리포트의 커버리지·목표주가 추천 표 보완 (예: '삼성전자 (005930) Buy / 매수')
+    if len(picks_by_code) < 2 and (page_count >= 6 or len(joined) >= 1800):
+        for m in re.finditer(r"(?<!\d)(\d{6})(?!\d)", joined):
+            cd = m.group(1)
+            if cd not in code_to_name or cd in picks_by_code:
+                continue
+            ctx = joined[max(0, m.start() - 60): min(len(joined), m.end() + 90)]
+            if re.search(r"(?:\bBuy\b|매수|목표주가|목표가|적정주가|Outperform|Overweight)", ctx, re.I):
+                picks_by_code[cd] = {
+                    "name": code_to_name[cd],
+                    "code": cd,
+                    "role": "추천주",
+                    "prio": 3,
+                    "pos": m.start(),
+                }
+                if len(picks_by_code) >= 6:
+                    break
+
+    ordered = sorted(picks_by_code.values(), key=lambda x: (-x["prio"], x["pos"]))[:6]
+    top_picks = [{"name": x["name"], "code": x["code"], "role": x["role"]} for x in ordered]
+    return top_picks, best_note
+
+
+def _extract_mentioned_stocks(text, name_to_code, code_to_name=None, alias_to_canon=None, broker="", exclude_codes=None):
+    """제목+본문 텍스트에서 언급된 국내 주요 상장 종목 최대 5개를 추출합니다 (탑픽 중복 제외)."""
+    if not text or not name_to_code:
+        return []
+    cleaned = _clean_text_for_stock_match(text, broker=broker)
+    matched = _match_stocks_in_snippet(
+        cleaned,
+        name_to_code,
+        code_to_name or {},
+        alias_to_canon or {},
+        limit=12,
+    )
+    excl = set(exclude_codes or [])
+    out = [s for s in matched if s["code"] not in excl]
+    return out[:5]
 
 
 def _score_and_rank_day(day_items):
@@ -405,13 +683,17 @@ def _score_and_rank_day(day_items):
             score += min(10, 4 + sc)
             reasons.append(f"오늘 {sc}건 집중")
 
-        # H) 요약 내용 충실도 (수치·종목 포함)
+        # H) 요약 내용 충실도 (수치·종목·Top Pick 포함)
         if len(r.get("summary") or []) >= 3:
             score += 3
         if re.search(r"\d+(?:\.\d+)?\s*(?:%|조원|억원|GW|MW|달러|\$)", summary_str):
             score += 3
         if len(r.get("mentionedStocks") or []) >= 2:
             score += 3
+        tp_cnt = len(r.get("topPicks") or [])
+        if tp_cnt >= 1:
+            score += 4
+            reasons.insert(0, f"🎯 탑픽 {tp_cnt}")
 
         score = max(10, min(99, int(round(score))))
         if score >= 74:
@@ -490,26 +772,34 @@ def _parse_hk_industry_page(url, hdr):
 
 
 def _fetch_pdf_summary_and_pages(pdf_url, referer, title, hdr):
-    """메모리(BytesIO)에서 PDF 1~3페이지를 읽어 (summary_list, page_count, raw_head_text) 반환"""
+    """메모리(BytesIO)에서 PDF 앞부분(요약 1~4p / 탑픽 탐색 최대 14p)을 읽어 (summary_list, page_count, scan_text) 반환"""
     if not pdf_url or PdfReader is None:
         return [], 0, ""
     try:
         req_hdr = {**hdr}
         if referer:
             req_hdr["Referer"] = referer
-        rp = requests.get(pdf_url, headers=req_hdr, timeout=18)
+        rp = requests.get(pdf_url, headers=req_hdr, timeout=22)
         if rp.status_code == 200 and rp.content.startswith(b"%PDF"):
             reader = PdfReader(io.BytesIO(rp.content))
             n_pages = len(reader.pages)
-            head_txt = "\n".join((p.extract_text() or "") for p in reader.pages[:3])
+            max_scan = min(n_pages, 14 if n_pages >= 15 else 8)
+            page_texts = []
+            for p in reader.pages[:max_scan]:
+                try:
+                    page_texts.append(p.extract_text() or "")
+                except Exception:
+                    page_texts.append("")
+            head_txt = "\n".join(page_texts[:4])
+            scan_txt = "\n".join(page_texts)
             summary = _summarize_pdf_text(head_txt, title)
-            return summary, n_pages, head_txt
+            return summary, n_pages, scan_txt
     except Exception:
         pass
     return [], 0, ""
 
 
-def fetch_industry_reports(here, lookback_days=0):
+def fetch_industry_reports(here, lookback_days=0, refresh_dates=None):
     """
     한경 컨센서스 + 네이버 금융 산업 리포트를 통합 수집·요약·중요도 랭킹하여
     industry_reports.json 에 최근 30일 이력(byDate)으로 저장합니다.
@@ -545,10 +835,11 @@ def fetch_industry_reports(here, lookback_days=0):
         start_str = (now_kst - timedelta(days=3)).strftime("%Y-%m-%d")
 
     hdr = {"User-Agent": UA}
-    stock_dict = _load_kr_stock_dict(here)
+    name_to_code, code_to_name, alias_to_canon = _load_kr_stock_dict(here)
+    refresh_set = set(refresh_dates or [])
 
     print(f"\n{'='*80}")
-    print(f" ▶ 한경 컨센서스 + 네이버 금융 산업 리포트 통합 수집 ({start_str} ~ {today_str})")
+    print(f" ▶ 한경 컨센서스 + 네이버 금융 산업 리포트 통합 수집 ({start_str} ~ {today_str} · 국내종목사전 {len(name_to_code)}개)")
     print(f"{'='*80}")
 
     # ------------------------------------------------------------------
@@ -580,32 +871,50 @@ def fetch_industry_reports(here, lookback_days=0):
     except Exception as e_hk:
         print(f"  [경고] 한경 산업 리포트 일시 장애({e_hk}) → 네이버 수집 계속 진행")
 
-    # 한경 PDF 병렬 요약 (신규 항목만)
+    # 한경 PDF 병렬 요약 (신규 항목 + 강제 재추출 대상 날짜)
     hk_to_fetch = []
     hk_processed = []
     for it in hk_raw:
         idx = str(it.get("report_idx") or "")
         cached = existing_by_idx.get(idx)
-        if cached and cached.get("summary") and len(cached.get("summary")) >= 1:
+        force_re = (it.get("date") in refresh_set) or (cached is not None and "topPicks" not in cached and it.get("date") == today_str)
+        if cached and cached.get("summary") and len(cached.get("summary")) >= 1 and not force_re:
             hk_processed.append(cached)
         else:
             hk_to_fetch.append(it)
 
     if hk_to_fetch:
-        print(f"  [한경] 신규 PDF 핵심 요약 추출 중 ({len(hk_to_fetch)}건 병렬 처리)...")
+        print(f"  [한경] PDF 핵심 요약 · Top Pick 국내기업 추출 중 ({len(hk_to_fetch)}건 병렬 처리)...")
 
         def _work_hk(item):
-            summary, n_pages, head_txt = _fetch_pdf_summary_and_pages(
+            summary, n_pages, scan_txt = _fetch_pdf_summary_and_pages(
                 item.get("pdf_url"), HK_INDUSTRY_URL, item.get("title", ""), hdr
             )
             if not summary:
                 summary = [item.get("title", "")]
-            sec = _classify_sector(item.get("title", ""), "", head_txt or " ".join(summary))
+            full_for_extract = f"{item.get('title', '')}\n{' '.join(summary)}\n{scan_txt}"
+            sec = _classify_sector(item.get("title", ""), "", scan_txt[:2500] or " ".join(summary))
+            top_picks, top_pick_note = _extract_top_picks(
+                scan_txt or " ".join(summary),
+                item.get("title", ""),
+                name_to_code,
+                code_to_name,
+                alias_to_canon,
+                broker=item.get("broker", ""),
+                page_count=n_pages,
+            )
             item["sector"] = sec
             item["summary"] = summary
             item["pageCount"] = n_pages
+            item["topPicks"] = top_picks
+            item["topPickNote"] = top_pick_note
             item["mentionedStocks"] = _extract_mentioned_stocks(
-                f"{item.get('title', '')} {' '.join(summary)}", stock_dict
+                full_for_extract[:5000],
+                name_to_code,
+                code_to_name,
+                alias_to_canon,
+                broker=item.get("broker", ""),
+                exclude_codes=[p["code"] for p in top_picks],
             )
             item["source"] = "한경"
             item["bothSources"] = False
@@ -659,14 +968,16 @@ def fetch_industry_reports(here, lookback_days=0):
         nv_idx = f"nv_ind_{rid}"
         cached = existing_by_idx.get(nv_idx)
         rc_cnt = int(re.sub(r"[^\d]", "", str(item.get("readCount") or "0")) or 0)
-        if cached and cached.get("summary"):
+        wdt = str(item.get("writeDate") or "").strip()
+        force_re = (wdt in refresh_set) or (cached is not None and "topPicks" not in cached and wdt == today_str)
+        if cached and cached.get("summary") and not force_re:
             cached["readCount"] = max(int(cached.get("readCount") or 0), rc_cnt)
             nv_processed.append(cached)
         else:
             nv_to_fetch.append(item)
 
     if nv_to_fetch:
-        print(f"  [네이버] 신규 상세/PDF 요약 추출 중 ({len(nv_to_fetch)}건 병렬 처리)...")
+        print(f"  [네이버] 상세/PDF 요약 · Top Pick 국내기업 추출 중 ({len(nv_to_fetch)}건 병렬 처리)...")
         nv_hdr = {**hdr, "Referer": "https://stock.naver.com/research/industry"}
 
         def _work_nv(nv):
@@ -686,18 +997,32 @@ def fetch_industry_reports(here, lookback_days=0):
 
             attach_url = str(rc_obj.get("attachUrl") or "").strip()
             raw_html = str(rc_obj.get("content") or "")
+            plain_html = html_lib.unescape(re.sub(r"<[^>]+>", "\n", re.sub(r"(?i)<br\s*/?>", "\n", raw_html)))
             summary = _summarize_naver_html(raw_html, title)
             n_pages = 0
-            head_txt = ""
-            # 요약이 부족하거나 심층 리포트 분량 확인용 PDF 1회 조회
-            if attach_url.lower().endswith(".pdf") and (len(summary) < 2 or not re.search(r"(?:daily|weekly|데일리|위클리)", title, re.I)):
-                pdf_sum, n_pages, head_txt = _fetch_pdf_summary_and_pages(attach_url, "https://stock.naver.com/research/industry", title, hdr)
+            scan_txt = ""
+            # 요약 보완 또는 Top Pick 추출용 PDF 조회
+            if attach_url.lower().endswith(".pdf") and (
+                len(summary) < 2
+                or not re.search(r"(?:daily|weekly|데일리|위클리)", title, re.I)
+            ):
+                pdf_sum, n_pages, scan_txt = _fetch_pdf_summary_and_pages(attach_url, "https://stock.naver.com/research/industry", title, hdr)
                 if len(summary) < 2 and pdf_sum:
                     summary = pdf_sum
             if not summary:
                 summary = [title]
 
-            sec = _classify_sector(title, cat, head_txt or " ".join(summary))
+            combined_txt = f"{plain_html}\n{scan_txt}".strip()
+            sec = _classify_sector(title, cat, (scan_txt[:2500] or plain_html[:1500] or " ".join(summary)))
+            top_picks, top_pick_note = _extract_top_picks(
+                combined_txt or " ".join(summary),
+                title,
+                name_to_code,
+                code_to_name,
+                alias_to_canon,
+                broker=broker,
+                page_count=n_pages,
+            )
             obj = {
                 "date": dt,
                 "title": title,
@@ -711,7 +1036,16 @@ def fetch_industry_reports(here, lookback_days=0):
                 "readCount": rc_cnt,
                 "pageCount": n_pages,
                 "summary": summary,
-                "mentionedStocks": _extract_mentioned_stocks(f"{title} {' '.join(summary)}", stock_dict),
+                "topPicks": top_picks,
+                "topPickNote": top_pick_note,
+                "mentionedStocks": _extract_mentioned_stocks(
+                    f"{title}\n{' '.join(summary)}\n{combined_txt[:4000]}",
+                    name_to_code,
+                    code_to_name,
+                    alias_to_canon,
+                    broker=broker,
+                    exclude_codes=[p["code"] for p in top_picks],
+                ),
                 "source": "네이버",
                 "bothSources": False,
             }
@@ -744,7 +1078,11 @@ def fetch_industry_reports(here, lookback_days=0):
     for dt_k in touched_dates:
         if dt_k < cutoff_30 and len(merged_by_date) >= 15:
             continue
-        pool = list(by_date.get(dt_k, [])) + list(all_new_by_dt.get(dt_k, []))
+        # 강제 재추출 날짜는 새 추출 결과를 우선 배치 (기존 구형 캐시 덮어쓰기)
+        if dt_k in refresh_set and all_new_by_dt.get(dt_k):
+            pool = list(all_new_by_dt.get(dt_k, [])) + list(by_date.get(dt_k, []))
+        else:
+            pool = list(by_date.get(dt_k, [])) + list(all_new_by_dt.get(dt_k, []))
         deduped = []
         for cand in pool:
             if not isinstance(cand, dict) or not cand.get("title"):
@@ -788,10 +1126,22 @@ def fetch_industry_reports(here, lookback_days=0):
                 sum_b = cand.get("summary") or []
                 if len(" ".join(sum_b)) > len(" ".join(sum_a)) + 30:
                     matched["summary"] = sum_b
-                # 언급 종목 합치기
-                ms_map = {s["code"]: s for s in (matched.get("mentionedStocks") or []) if isinstance(s, dict) and s.get("code")}
+                # Top Pick 국내기업 합치기 (중복 제거, 상위 역할 우선)
+                tp_map = {}
+                for p in (matched.get("topPicks") or []) + (cand.get("topPicks") or []):
+                    if isinstance(p, dict) and p.get("code") and p["code"] not in tp_map:
+                        tp_map[p["code"]] = p
+                matched["topPicks"] = list(tp_map.values())[:6]
+                if (not matched.get("topPickNote")) and cand.get("topPickNote"):
+                    matched["topPickNote"] = cand["topPickNote"]
+                # 언급 종목 합치기 (Top Pick 중복 제외)
+                tp_codes = set(tp_map.keys())
+                ms_map = {
+                    s["code"]: s for s in (matched.get("mentionedStocks") or [])
+                    if isinstance(s, dict) and s.get("code") and s["code"] not in tp_codes
+                }
                 for s in (cand.get("mentionedStocks") or []):
-                    if isinstance(s, dict) and s.get("code") and s["code"] not in ms_map:
+                    if isinstance(s, dict) and s.get("code") and s["code"] not in ms_map and s["code"] not in tp_codes:
                         ms_map[s["code"]] = s
                 matched["mentionedStocks"] = list(ms_map.values())[:5]
 
@@ -845,13 +1195,18 @@ if __name__ == "__main__":
     here_dir = os.path.dirname(os.path.abspath(__file__))
     no_push = "--no-push" in sys.argv
     lb = 0
+    refresh_dates = []
     for arg in sys.argv[1:]:
         if arg.startswith("--days="):
             try:
                 lb = int(arg.split("=", 1)[1])
             except ValueError:
                 pass
-    fetch_industry_reports(here_dir, lookback_days=lb)
+        elif arg == "--refresh-today":
+            refresh_dates.append(datetime.now().strftime("%Y-%m-%d"))
+        elif arg.startswith("--refresh-date="):
+            refresh_dates.append(arg.split("=", 1)[1].strip())
+    fetch_industry_reports(here_dir, lookback_days=lb, refresh_dates=refresh_dates)
     if "--build" in sys.argv or not no_push:
         try:
             import kospi200_yoy as k

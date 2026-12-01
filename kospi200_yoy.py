@@ -6363,6 +6363,87 @@ def build_web_dashboard(here):
     .ind-grade-badge.core {{ background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }}
     .ind-grade-badge.notable {{ background: #dbeafe; color: #1d4ed8; border: 1px solid #93c5fd; }}
     .ind-grade-badge.normal {{ background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }}
+    /* 산업 리포트 Top Pick 국내기업 강조 박스 */
+    .ind-tp-box {{
+      margin: 8px 0 9px;
+      padding: 9px 12px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #fffbeb 0%, #fef2f2 100%);
+      border: 1px solid #fecaca;
+    }}
+    .ind-tp-head {{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }}
+    .ind-tp-label {{
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 11.5px;
+      font-weight: 900;
+      color: #b91c1c;
+      margin-right: 2px;
+    }}
+    .ind-tp-chip {{
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #ffffff;
+      border: 1.2px solid #f87171;
+      color: #991b1b;
+      font-size: 11.5px;
+      font-weight: 800;
+      text-decoration: none;
+      transition: all 0.14s ease;
+    }}
+    .ind-tp-chip:hover {{
+      background: #dc2626;
+      border-color: #dc2626;
+      color: #ffffff;
+    }}
+    .ind-tp-chip .ind-tp-role {{
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: #fee2e2;
+      color: #b91c1c;
+    }}
+    .ind-tp-chip:hover .ind-tp-role {{
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }}
+    .ind-tp-note {{
+      margin-top: 6px;
+      font-size: 11.8px;
+      line-height: 1.45;
+      color: #7f1d1d;
+      font-weight: 600;
+      word-break: keep-all;
+    }}
+    .ind-top-tp-chip {{
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(254, 243, 199, 0.16);
+      border: 1px solid rgba(253, 224, 71, 0.45);
+      color: #fef08a;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      text-decoration: none;
+      transition: background 0.14s ease;
+    }}
+    .ind-top-tp-chip:hover {{
+      background: rgba(254, 243, 199, 0.28);
+      color: #ffffff;
+    }}
     .ind-sector-pill {{
       background: #eff6ff;
       color: #1e40af;
@@ -7218,6 +7299,7 @@ def build_web_dashboard(here):
             <button class="flow-mode-btn active" id="btnIndGrAll" onclick="setIndGradeFilter('ALL')">전체</button>
             <button class="flow-mode-btn" id="btnIndGrCore" onclick="setIndGradeFilter('CORE')">🔥 핵심만</button>
             <button class="flow-mode-btn" id="btnIndGrNotable" onclick="setIndGradeFilter('TOP')">⭐ 핵심+주목</button>
+            <button class="flow-mode-btn" id="btnIndOnlyTopPick" onclick="toggleIndOnlyTopPick()" title="Top Pick·최선호주·추천 국내기업을 제시한 리포트만 보기">🎯 탑픽 제시만</button>
             <button class="flow-mode-btn" id="btnIndHideRoutine" onclick="toggleIndHideRoutine()" title="단순 Daily/Weekly/스냅샷 숨김">🧹 정기체크 숨김</button>
           </div>
           <a class="rep-btn" href="https://consensus.hankyung.com/analysis/list?skinType=industry" target="_blank">🌐 한경 산업분석</a>
@@ -7444,6 +7526,7 @@ def build_web_dashboard(here):
     let currentIndDate = IND_DATES[0] || (INDUSTRY_REPORTS_DATA && INDUSTRY_REPORTS_DATA.latestDate) || '';
     let currentIndGrade = 'ALL'; // 'ALL' | 'CORE' | 'TOP'
     let currentIndHideRoutine = false;
+    let currentIndOnlyTopPick = false;
     const OP_HIST_STOCKS = (OP_HIST && OP_HIST.stocks) ? OP_HIST.stocks : {{}};
     const marketKeys = Object.keys(DB);
     let currentViewMode = 'SCREENER'; // 'SCREENER' | 'REPORTS'
@@ -14383,6 +14466,20 @@ def build_web_dashboard(here):
       renderIndustryReportsView();
     }}
 
+    function toggleIndOnlyTopPick(forceVal = null) {{
+      currentIndOnlyTopPick = (forceVal === null) ? !currentIndOnlyTopPick : !!forceVal;
+      const b = document.getElementById('btnIndOnlyTopPick');
+      if (b) b.classList.toggle('active', currentIndOnlyTopPick);
+      renderIndustryReportsView();
+    }}
+
+    function filterIndByStockQuery(stockName) {{
+      const inp = document.getElementById('indSearchInput');
+      if (!inp) return;
+      inp.value = (inp.value.trim() === stockName) ? '' : stockName;
+      renderIndustryReportsView();
+    }}
+
     function filterIndBySector(sec) {{
       const sel = document.getElementById('indSectorSelect');
       if (!sel) return;
@@ -14415,17 +14512,19 @@ def build_web_dashboard(here):
       const allDay = IND_BY_DATE[currentIndDate] || [];
       const coreCnt = allDay.filter(r => r.importanceGrade === 'CORE').length;
       const notableCnt = allDay.filter(r => r.importanceGrade === 'NOTABLE').length;
+      const tpRepCnt = allDay.filter(r => (r.topPicks || []).length > 0).length;
       const bothCnt = allDay.filter(r => r.bothSources || r.source === '한경+네이버').length;
       const hkCnt = allDay.filter(r => String(r.source || '').includes('한경')).length;
       const nvCnt = allDay.filter(r => String(r.source || '').includes('네이버')).length;
       const updAt = (INDUSTRY_REPORTS_DATA && INDUSTRY_REPORTS_DATA.updatedAt) ? INDUSTRY_REPORTS_DATA.updatedAt : '-';
 
-      document.getElementById('pageTitle').textContent = '🏭 산업 리포트 (중요도순 정리)';
-      document.getElementById('pageSubtitle').textContent = `한경 컨센서스 · 네이버 금융 통합 수집 · 심층/전망·업황모멘텀·분량·집중도 기반 중요도 자동 정렬 · 매일 2회(09:15 · 16:03) 자동 업데이트`;
+      document.getElementById('pageTitle').textContent = '🏭 산업 리포트 (중요도순 · Top Pick 정리)';
+      document.getElementById('pageSubtitle').textContent = `한경 컨센서스 · 네이버 금융 통합 수집 · 리포트 내 Top Pick·최선호주 국내기업 자동 추출 · 매일 2회(09:15 · 16:03) 자동 업데이트`;
       document.getElementById('metaBadges').innerHTML = `
         <span class="meta-pill">📅 ${{currentIndDate || '-'}} 기준</span>
         <span class="meta-pill">🕒 업데이트: ${{updAt}}</span>
         <span class="meta-pill up clickable" onclick="setIndGradeFilter('CORE')">🔥 핵심 ${{coreCnt}}건</span>
+        <span class="meta-pill clickable" style="background:#fef3c7; color:#b45309; border-color:#fcd34d;" onclick="toggleIndOnlyTopPick()">🎯 탑픽 제시 ${{tpRepCnt}}건</span>
         <span class="meta-pill clickable" style="background:#dbeafe; color:#1d4ed8; border-color:#93c5fd;" onclick="setIndGradeFilter('TOP')">⭐ 주목 ${{notableCnt}}건</span>
         <span class="meta-pill">🌐 한경 ${{hkCnt}} · 💚 네이버 ${{nvCnt}}${{bothCnt ? ` (동시 ${{bothCnt}})` : ''}}</span>
       `;
@@ -14435,17 +14534,19 @@ def build_web_dashboard(here):
       const srcF = document.getElementById('indSourceSelect')?.value || '';
       const sortBy = document.getElementById('indSortSelect')?.value || 'importance';
 
+      const _indMatchText = (r) => `${{r.title || ''}} ${{r.sector || ''}} ${{r.broker || ''}} ${{r.analyst || ''}} ${{(r.summary || []).join(' ')}} ${{r.topPickNote || ''}} ${{(r.topPicks || []).map(p => p.name).join(' ')}} ${{(r.mentionedStocks || []).map(s => s.name).join(' ')}}`.toLowerCase();
+
       let items = allDay.slice();
       if (q) {{
         // 검색어가 있으면 현재 날짜 우선, 없으면 전체 보관 기간 검색
-        const inDay = items.filter(r => `${{r.title || ''}} ${{r.sector || ''}} ${{r.broker || ''}} ${{r.analyst || ''}} ${{(r.summary || []).join(' ')}}`.toLowerCase().includes(q));
+        const inDay = items.filter(r => _indMatchText(r).includes(q));
         if (inDay.length > 0) {{
           items = inDay;
         }} else {{
           const across = [];
           IND_DATES.forEach(dt => {{
             (IND_BY_DATE[dt] || []).forEach(r => {{
-              if (`${{r.title || ''}} ${{r.sector || ''}} ${{r.broker || ''}} ${{r.analyst || ''}} ${{(r.summary || []).join(' ')}}`.toLowerCase().includes(q)) {{
+              if (_indMatchText(r).includes(q)) {{
                 across.push(r);
               }}
             }});
@@ -14459,6 +14560,7 @@ def build_web_dashboard(here):
       else if (srcF === 'NV') items = items.filter(r => String(r.source || '').includes('네이버'));
       if (currentIndGrade === 'CORE') items = items.filter(r => r.importanceGrade === 'CORE');
       else if (currentIndGrade === 'TOP') items = items.filter(r => r.importanceGrade === 'CORE' || r.importanceGrade === 'NOTABLE');
+      if (currentIndOnlyTopPick) items = items.filter(r => (r.topPicks || []).length > 0);
       if (currentIndHideRoutine) items = items.filter(r => !r.isRoutine);
 
       if (sortBy === 'pages') {{
@@ -14474,38 +14576,51 @@ def build_web_dashboard(here):
       const cntLbl = document.getElementById('indCountLabel');
       if (cntLbl) cntLbl.textContent = `표시: ${{items.length}} / ${{allDay.length}}건`;
 
-      // 상단 핵심 산업 브리핑 TOP 요약 박스
+      // 상단 핵심 산업 브리핑 TOP 요약 박스 + 오늘의 Top Pick 국내기업 종합
       const topBox = document.getElementById('indTopBriefing');
       if (topBox) {{
         if (!allDay.length) {{
           topBox.innerHTML = '';
         }} else {{
           const secMap = {{}};
+          const tpAgg = {{}};
           allDay.forEach(r => {{
+            (r.topPicks || []).forEach(p => {{
+              if (!p || !p.code) return;
+              if (!tpAgg[p.code]) tpAgg[p.code] = {{ name: p.name, code: p.code, cnt: 0, role: p.role || 'Top Pick' }};
+              tpAgg[p.code].cnt += 1;
+            }});
             if (r.isRoutine) return;
             const s = r.sector || '기타 산업';
             secMap[s] = (secMap[s] || 0) + 1;
           }});
           const topSecs = Object.entries(secMap).sort((a, b) => b[1] - a[1]).slice(0, 6);
           const secChips = topSecs.map(([s, c]) => `<button type="button" class="ind-focus-chip" onclick="filterIndBySector('${{escapeHtml(s)}}')">${{escapeHtml(s)}} · ${{c}}건${{secF === s ? ' ✓' : ''}}</button>`).join('');
+          const topPicksDay = Object.values(tpAgg).sort((a, b) => b.cnt - a.cnt).slice(0, 14);
+          const tpDayChips = topPicksDay.map(p =>
+            `<button type="button" class="ind-top-tp-chip" data-live-code="${{p.code}}" data-live-name="${{escapeHtml(p.name)}}" onclick="filterIndByStockQuery('${{escapeHtml(p.name)}}')" title="클릭하면 ${{escapeHtml(p.name)}} 추천 산업 리포트만 모아보기">${{escapeHtml(p.name)}}${{p.cnt > 1 ? ` ×${{p.cnt}}` : ''}}</button>`
+          ).join('');
           const top3 = allDay.slice(0, 3);
           const top3Html = top3.map((r, i) => {{
-            const firstLine = ((r.summary && r.summary[0]) || r.title || '').slice(0, 72);
+            const firstLine = ((r.summary && r.summary[0]) || r.title || '').slice(0, 68);
+            const t3Picks = (r.topPicks || []).slice(0, 3).map(p => p.name).join(' · ');
             return `<div class="ind-top3-item" onclick="scrollToIndCard('ind-card-idx-${{i}}')">
               <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:4px; font-size:11px; color:#bfdbfe; font-weight:800;">
                 <span>🏆 핵심 TOP ${{i + 1}} · ${{escapeHtml(r.sector || '산업')}}</span>
                 <span style="color:#fde68a;">${{r.importanceScore || 0}}점${{r.pageCount ? ` · ${{r.pageCount}}p` : ''}}</span>
               </div>
               <div style="font-size:12.8px; font-weight:900; color:#fff; line-height:1.35; margin-bottom:3px; word-break:keep-all;">${{escapeHtml(r.title || '-')}}</div>
-              <div style="font-size:11px; color:#cbd5e1; line-height:1.35;">${{escapeHtml(r.broker || '')}} · ${{escapeHtml(firstLine)}}${{firstLine.length >= 72 ? '...' : ''}}</div>
+              ${{t3Picks ? `<div style="font-size:11px; color:#fde047; font-weight:800; margin-bottom:2px;">🎯 Top Pick: ${{escapeHtml(t3Picks)}}</div>` : ''}}
+              <div style="font-size:11px; color:#cbd5e1; line-height:1.35;">${{escapeHtml(r.broker || '')}} · ${{escapeHtml(firstLine)}}${{firstLine.length >= 68 ? '...' : ''}}</div>
             </div>`;
           }}).join('');
           topBox.innerHTML = `<div class="ind-top-card">
             <div class="ind-top-head">
-              <div class="ind-top-title">🏆 ${{currentIndDate}} 핵심 산업 리포트 브리핑 (중요도 우선 배치)</div>
+              <div class="ind-top-title">🏆 ${{currentIndDate}} 핵심 산업 리포트 브리핑 (중요도 · Top Pick 우선 정리)</div>
               <span style="font-size:11.5px; color:#bfdbfe; font-weight:700;">매일 2회(09:15 · 16:03) 한경+네이버 자동 수집·요약</span>
             </div>
             ${{secChips ? `<div class="ind-focus-strip"><span style="font-size:11.5px; color:#cbd5e1; font-weight:800; align-self:center; margin-right:2px;">오늘 집중 산업:</span>${{secChips}}</div>` : ''}}
+            ${{tpDayChips ? `<div class="ind-focus-strip" style="margin-top:4px;"><span style="font-size:11.5px; color:#fde047; font-weight:800; align-self:center; margin-right:2px;">🎯 오늘 Top Pick 국내기업:</span>${{tpDayChips}}</div>` : ''}}
             <div class="ind-top3-list">${{top3Html}}</div>
           </div>`;
         }}
@@ -14535,6 +14650,29 @@ def build_web_dashboard(here):
         const reasonsHtml = (r.importanceReasons || []).map(rs => `<span class="ind-reason-pill">${{escapeHtml(rs)}}</span>`).join('');
         const bullets = (r.summary && r.summary.length) ? r.summary : [r.title || '요약 없음'];
         const bulletsHtml = bullets.map(b => `<li>${{escapeHtml(b)}}</li>`).join('');
+
+        // Top Pick / 추천 국내기업 전용 하이라이트 박스
+        const topPicks = r.topPicks || [];
+        let topPickBoxHtml = '';
+        if (topPicks.length > 0) {{
+          const tpChipsHtml = topPicks.map(p => {{
+            const info = (typeof STOCK_LOOKUP !== 'undefined') ? STOCK_LOOKUP[p.code] : null;
+            const scrMini = info
+              ? `<button type="button" class="rep-scr-mini" style="margin-left:2px;" onclick="jumpToStockInScreener('${{p.code}}', '${{info.market}}')" title="${{info.market}} 스크리너 표에서 보기">표</button>`
+              : '';
+            return `<span style="display:inline-flex; align-items:center;"><a class="ind-tp-chip" href="https://stock.naver.com/domestic/stock/${{p.code}}/price" target="_blank" data-live-code="${{p.code}}" data-live-name="${{escapeHtml(p.name)}}">${{escapeHtml(p.name)}} <span class="ind-tp-role">${{escapeHtml(p.role || 'Top Pick')}}</span></a>${{scrMini}}</span>`;
+          }}).join('');
+          const rawNote = String(r.topPickNote || '').trim();
+          const showNote = rawNote && !/^Top\\s*Picks?\\s*및\\s*관심종목\\s*\\*CP/i.test(rawNote);
+          topPickBoxHtml = `<div class="ind-tp-box">
+            <div class="ind-tp-head">
+              <span class="ind-tp-label">🎯 제시 국내기업 (Top Pick · 추천주):</span>
+              ${{tpChipsHtml}}
+            </div>
+            ${{showNote ? `<div class="ind-tp-note">“${{escapeHtml(rawNote)}}”</div>` : ''}}
+          </div>`;
+        }}
+
         const stocksHtml = (r.mentionedStocks || []).map(s =>
           `<a class="ind-stock-chip" href="https://stock.naver.com/domestic/stock/${{s.code}}/price" target="_blank" data-live-code="${{s.code}}" data-live-name="${{escapeHtml(s.name)}}">${{escapeHtml(s.name)}} ↗</a>`
         ).join('');
@@ -14566,9 +14704,10 @@ def build_web_dashboard(here):
             ${{readTxt}}
           </div>
           <ul class="ind-rep-bullets">${{bulletsHtml}}</ul>
+          ${{topPickBoxHtml}}
           <div class="ind-rep-foot">
             <div class="ind-stocks-row">
-              ${{stocksHtml ? `<span style="font-size:11px; color:#64748b; font-weight:700;">언급 종목:</span>${{stocksHtml}}` : '<span style="font-size:11px; color:#94a3b8;">산업 전반 분석 리포트</span>'}}
+              ${{stocksHtml ? `<span style="font-size:11px; color:#64748b; font-weight:700;">함께 언급된 종목:</span>${{stocksHtml}}` : (topPicks.length ? '<span style="font-size:11px; color:#b91c1c; font-weight:700;">🎯 상단 Top Pick 국내기업 참고</span>' : '<span style="font-size:11px; color:#94a3b8;">산업 전반 분석 리포트</span>')}}
             </div>
             <div class="ind-actions-row">
               ${{pdfBtn}}
@@ -14578,6 +14717,7 @@ def build_web_dashboard(here):
         </article>`;
       }}).join('');
       bindTooltips();
+      if (typeof bindLiveQuotes === 'function') bindLiveQuotes();
     }}
 
     function selectReportsView(focusCode = '', filterChange = null, viewMode = null) {{
