@@ -9832,6 +9832,7 @@ def build_web_dashboard(here):
     let currentKrMmSector = ''; // '' = 전체 업종, 특정 업종명 = 해당 업종 확대
     let currentKrNqMode = 'PREV'; // 'PREV' (전일 종가 대비 %) | 'OPEN09' (09:00 개장 기준 0%) | 'OPEN08' (08:00/시초 기준 0%)
     let currentKrNqFullDay = true; // true: 08:00~20:00 전체축, false: 진행구간 확대
+    let currentKrNqDualAxis = true; // true: 왼쪽 나스닥선물 / 오른쪽 코스피 이중축, false: 단일축
     let currentKrNqLines = {{ nq: true, kp: true, kq: false, es: false }};
 
     function updateKrControlButtons() {{
@@ -9856,6 +9857,7 @@ def build_web_dashboard(here):
 
     function setKrNqMode(m) {{ currentKrNqMode = m || 'PREV'; renderKrMarketView(); pushNavHistory(); }}
     function setKrNqFullDay(flag) {{ currentKrNqFullDay = !!flag; renderKrMarketView(); }}
+    function setKrNqDualAxis(flag) {{ currentKrNqDualAxis = !!flag; renderKrMarketView(); }}
     function toggleKrNqLine(k) {{
       if (!Object.prototype.hasOwnProperty.call(currentKrNqLines, k)) return;
       currentKrNqLines[k] = !currentKrNqLines[k];
@@ -11528,10 +11530,10 @@ def build_web_dashboard(here):
 
     // ================= 나스닥 100 선물 vs 코스피 장중(08:00~20:00) 오버레이 =================
     const KR_NQ_META = [
-      {{ key: 'nq', pField: 'nqP', mField: 'nq', label: '나스닥100 선물', short: '나스닥선물', color: '#7c3aed', width: 2.7, dash: '' }},
-      {{ key: 'kp', pField: 'kpP', mField: 'kospi', label: '코스피', short: '코스피', color: '#dc2626', width: 2.7, dash: '' }},
-      {{ key: 'kq', pField: 'kqP', mField: 'kosdaq', label: '코스닥', short: '코스닥', color: '#2563eb', width: 2.1, dash: '' }},
-      {{ key: 'es', pField: 'esP', mField: 'es', label: 'S&P500 선물', short: 'S&P선물', color: '#0d9488', width: 1.9, dash: '5 3' }},
+      {{ key: 'nq', pField: 'nqP', mField: 'nq', axis: 'L', label: '나스닥100 선물', short: '나스닥선물', color: '#7c3aed', width: 2.7, dash: '' }},
+      {{ key: 'kp', pField: 'kpP', mField: 'kospi', axis: 'R', label: '코스피', short: '코스피', color: '#dc2626', width: 2.7, dash: '' }},
+      {{ key: 'kq', pField: 'kqP', mField: 'kosdaq', axis: 'R', label: '코스닥', short: '코스닥', color: '#2563eb', width: 2.1, dash: '' }},
+      {{ key: 'es', pField: 'esP', mField: 'es', axis: 'L', label: 'S&P500 선물', short: 'S&P선물', color: '#0d9488', width: 1.9, dash: '5 3' }},
     ];
 
     function _krNqBaseOf(metaObj, mode) {{
@@ -11630,7 +11632,9 @@ def build_web_dashboard(here):
         dg.innerHTML = ctx.useMeta.map(meta => {{
           const v = (ctx.pctMap[meta.key] || [])[bestIdx];
           if (v === null || v === undefined || Number.isNaN(v)) return '';
-          const y = ctx.padT + ((ctx.yMax - v) / Math.max(0.001, ctx.yMax - ctx.yMin)) * ctx.plotH;
+          const yMinA = (ctx.dualAxis && meta.axis === 'R') ? ctx.yMinR : ctx.yMinL;
+          const yMaxA = (ctx.dualAxis && meta.axis === 'R') ? ctx.yMaxR : ctx.yMaxL;
+          const y = ctx.padT + ((yMaxA - v) / Math.max(0.001, yMaxA - yMinA)) * ctx.plotH;
           return `<circle cx="${{x.toFixed(1)}}" cy="${{y.toFixed(1)}}" r="4.6" fill="${{meta.color}}" stroke="#ffffff" stroke-width="1.6"/>`;
         }}).join('');
         dg.style.display = '';
@@ -11761,20 +11765,26 @@ def build_web_dashboard(here):
               }}).join('')}}
             </div>
           </div>
-          <div class="krinv-btn-group">
-            <button class="krinv-btn ${{currentKrNqFullDay ? 'active' : ''}}" onclick="setKrNqFullDay(true)">08~20시 전체축</button>
-            <button class="krinv-btn ${{!currentKrNqFullDay ? 'active' : ''}}" onclick="setKrNqFullDay(false)">진행구간 확대</button>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+            <div class="krinv-btn-group">
+              <button class="krinv-btn ${{currentKrNqDualAxis ? 'active' : ''}}" onclick="setKrNqDualAxis(true)">이중축 (좌 나스닥 · 우 코스피)</button>
+              <button class="krinv-btn ${{!currentKrNqDualAxis ? 'active' : ''}}" onclick="setKrNqDualAxis(false)">단일축</button>
+            </div>
+            <div class="krinv-btn-group">
+              <button class="krinv-btn ${{currentKrNqFullDay ? 'active' : ''}}" onclick="setKrNqFullDay(true)">08~20시 전체축</button>
+              <button class="krinv-btn ${{!currentKrNqFullDay ? 'active' : ''}}" onclick="setKrNqFullDay(false)">진행구간 확대</button>
+            </div>
           </div>
         </div>
       `;
 
-      // 3) 오버레이 SVG 차트 빌드
+      // 3) 오버레이 SVG 차트 빌드 (이중 Y축: 좌측 나스닥선물 % · 우측 코스피 %)
       const isMob = (window.innerWidth <= 640);
       const W = isMob ? 640 : 1200;
       const H = isMob ? 270 : 295;
-      const padL = 54;
-      const padR = 24;
-      const padT = 22;
+      const padL = isMob ? 50 : 60;
+      const padR = currentKrNqDualAxis ? (isMob ? 50 : 60) : 24;
+      const padT = 24;
       const padB = 26;
       const plotW = W - padL - padR;
       const plotH = H - padT - padB;
@@ -11788,22 +11798,38 @@ def build_web_dashboard(here):
       }}
       const xOfMin = (m) => padL + ((m - minM) / Math.max(1, maxM - minM)) * plotW;
 
-      let yMin = 0, yMax = 0;
-      useMeta.forEach(meta => {{
-        const arr = pctMap[meta.key] || [];
-        for (let i = 0; i < arr.length; i++) {{
-          const v = arr[i];
-          if (v !== null && v !== undefined && !Number.isNaN(v)) {{
-            if (v < yMin) yMin = v;
-            if (v > yMax) yMax = v;
+      const computeRange = (metas, minSpan = 0.25) => {{
+        let mn = Infinity, mx = -Infinity;
+        metas.forEach(meta => {{
+          const arr = pctMap[meta.key] || [];
+          for (let i = 0; i < arr.length; i++) {{
+            const v = arr[i];
+            if (v !== null && v !== undefined && !Number.isNaN(v)) {{
+              if (v < mn) mn = v;
+              if (v > mx) mx = v;
+            }}
           }}
-        }}
-      }});
-      const rawSpan = Math.max(0.6, yMax - yMin);
-      const yPad = rawSpan * 0.14;
-      yMin -= yPad;
-      yMax += yPad;
-      const yOfVal = (v) => padT + ((yMax - v) / Math.max(0.001, yMax - yMin)) * plotH;
+        }});
+        if (!Number.isFinite(mn) || !Number.isFinite(mx)) return [-0.5, 0.5];
+        const sp = Math.max(minSpan, mx - mn);
+        const pad = sp * 0.14;
+        return [mn - pad, mx + pad];
+      }};
+
+      const leftMetas = currentKrNqDualAxis ? useMeta.filter(m => m.axis === 'L') : useMeta;
+      const rightMetas = currentKrNqDualAxis ? useMeta.filter(m => m.axis === 'R') : useMeta;
+      const [yMinL, yMaxL] = computeRange(leftMetas.length ? leftMetas : useMeta, 0.2);
+      const [yMinR, yMaxR] = currentKrNqDualAxis
+        ? computeRange(rightMetas.length ? rightMetas : useMeta, 0.3)
+        : [yMinL, yMaxL];
+
+      const yOfMeta = (meta, v) => {{
+        const mn = (currentKrNqDualAxis && meta.axis === 'R') ? yMinR : yMinL;
+        const mx = (currentKrNqDualAxis && meta.axis === 'R') ? yMaxR : yMaxL;
+        return padT + ((mx - v) / Math.max(0.001, mx - mn)) * plotH;
+      }};
+      const yOfL = (v) => padT + ((yMaxL - v) / Math.max(0.001, yMaxL - yMinL)) * plotH;
+      const yOfR = (v) => padT + ((yMaxR - v) / Math.max(0.001, yMaxR - yMinR)) * plotH;
 
       // 세션 밴드
       const clampX = (m) => Math.max(padL, Math.min(padL + plotW, xOfMin(m)));
@@ -11811,30 +11837,53 @@ def build_web_dashboard(here):
       let bandsHtml = '';
       if (x09 > x08) {{
         bandsHtml += `<rect x="${{x08.toFixed(1)}}" y="${{padT}}" width="${{(x09 - x08).toFixed(1)}}" height="${{plotH}}" fill="#fffbeb" opacity="0.85"/>`;
-        if (x09 - x08 >= 36) bandsHtml += `<text x="${{((x08 + x09) / 2).toFixed(1)}}" y="${{padT - 7}}" text-anchor="middle" font-size="10" font-weight="700" fill="#b45309">NXT 프리 (선물 단독)</text>`;
+        if (x09 - x08 >= 36) bandsHtml += `<text x="${{((x08 + x09) / 2).toFixed(1)}}" y="${{padT - 8}}" text-anchor="middle" font-size="10" font-weight="700" fill="#b45309">NXT 프리 (선물 단독)</text>`;
       }}
       if (x1530 > x09) {{
         bandsHtml += `<rect x="${{x09.toFixed(1)}}" y="${{padT}}" width="${{(x1530 - x09).toFixed(1)}}" height="${{plotH}}" fill="#ffffff"/>`;
-        if (x1530 - x09 >= 70) bandsHtml += `<text x="${{((x09 + x1530) / 2).toFixed(1)}}" y="${{padT - 7}}" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">KRX 정규장 (09:00~15:30 · 동시 비교)</text>`;
+        if (x1530 - x09 >= 70) bandsHtml += `<text x="${{((x09 + x1530) / 2).toFixed(1)}}" y="${{padT - 8}}" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">KRX 정규장 (09:00~15:30 · 동시 비교)</text>`;
       }}
       if (x20 > x1530) {{
         bandsHtml += `<rect x="${{x1530.toFixed(1)}}" y="${{padT}}" width="${{(x20 - x1530).toFixed(1)}}" height="${{plotH}}" fill="#eef2ff" opacity="0.72"/>`;
-        if (x20 - x1530 >= 55) bandsHtml += `<text x="${{((x1530 + x20) / 2).toFixed(1)}}" y="${{padT - 7}}" text-anchor="middle" font-size="10" font-weight="700" fill="#4338ca">NXT 애프터 (15:30~20:00 · 선물 지속)</text>`;
+        if (x20 - x1530 >= 55) bandsHtml += `<text x="${{((x1530 + x20) / 2).toFixed(1)}}" y="${{padT - 8}}" text-anchor="middle" font-size="10" font-weight="700" fill="#4338ca">NXT 애프터 (15:30~20:00 · 선물 지속)</text>`;
       }}
       if (x09 > padL && x09 < padL + plotW) bandsHtml += `<line x1="${{x09.toFixed(1)}}" y1="${{padT}}" x2="${{x09.toFixed(1)}}" y2="${{(padT + plotH).toFixed(1)}}" stroke="#f59e0b" stroke-width="1" stroke-dasharray="3 3" opacity="0.75"/>`;
       if (x1530 > padL && x1530 < padL + plotW) bandsHtml += `<line x1="${{x1530.toFixed(1)}}" y1="${{padT}}" x2="${{x1530.toFixed(1)}}" y2="${{(padT + plotH).toFixed(1)}}" stroke="#6366f1" stroke-width="1" stroke-dasharray="3 3" opacity="0.75"/>`;
 
-      // 가로 눈금 + 0% 기준선
+      // 가로 눈금 + 좌측(나스닥선물 %) · 우측(코스피 %) 이중축 라벨
       let yGridHtml = '';
-      for (let i = 0; i <= 5; i++) {{
-        const val = yMin + (yMax - yMin) * (i / 5);
-        const y = yOfVal(val);
-        yGridHtml += `<line x1="${{padL}}" y1="${{y.toFixed(1)}}" x2="${{(padL + plotW).toFixed(1)}}" y2="${{y.toFixed(1)}}" stroke="#e2e8f0" stroke-width="1"/>`;
-        yGridHtml += `<text x="${{padL - 7}}" y="${{(y + 3.5).toFixed(1)}}" text-anchor="end" font-size="10.5" fill="#64748b">${{val >= 0 ? '+' : ''}}${{val.toFixed(1)}}%</text>`;
+      const fmtAxisPct = (val, span) => `${{val >= 0 ? '+' : ''}}${{val.toFixed(span < 1.2 ? 2 : 1)}}%`;
+      const spanL = yMaxL - yMinL;
+      const spanR = yMaxR - yMinR;
+      if (currentKrNqDualAxis) {{
+        yGridHtml += `<text x="${{(padL - 6).toFixed(1)}}" y="${{(padT - 8).toFixed(1)}}" text-anchor="end" font-size="9.5" font-weight="800" fill="#7c3aed">나스닥선물</text>`;
+        yGridHtml += `<text x="${{(padL + plotW + 6).toFixed(1)}}" y="${{(padT - 8).toFixed(1)}}" text-anchor="start" font-size="9.5" font-weight="800" fill="#dc2626">코스피</text>`;
       }}
-      const yZero = yOfVal(0);
-      if (yZero >= padT && yZero <= padT + plotH) {{
-        yGridHtml += `<line x1="${{padL}}" y1="${{yZero.toFixed(1)}}" x2="${{(padL + plotW).toFixed(1)}}" y2="${{yZero.toFixed(1)}}" stroke="#475569" stroke-width="1.35" stroke-dasharray="4 3"/>`;
+      for (let i = 0; i <= 5; i++) {{
+        const frac = i / 5;
+        const valL = yMinL + spanL * frac;
+        const y = yOfL(valL);
+        yGridHtml += `<line x1="${{padL}}" y1="${{y.toFixed(1)}}" x2="${{(padL + plotW).toFixed(1)}}" y2="${{y.toFixed(1)}}" stroke="#e2e8f0" stroke-width="1"/>`;
+        yGridHtml += `<text x="${{(padL - 7).toFixed(1)}}" y="${{(y + 3.5).toFixed(1)}}" text-anchor="end" font-size="10.2" font-weight="700" fill="${{currentKrNqDualAxis ? '#7c3aed' : '#64748b'}}">${{fmtAxisPct(valL, spanL)}}</text>`;
+        if (currentKrNqDualAxis) {{
+          const valR = yMinR + spanR * frac;
+          yGridHtml += `<text x="${{(padL + plotW + 7).toFixed(1)}}" y="${{(y + 3.5).toFixed(1)}}" text-anchor="start" font-size="10.2" font-weight="700" fill="#dc2626">${{fmtAxisPct(valR, spanR)}}</text>`;
+        }}
+      }}
+      if (!currentKrNqDualAxis) {{
+        const yZero = yOfL(0);
+        if (yZero >= padT && yZero <= padT + plotH) {{
+          yGridHtml += `<line x1="${{padL}}" y1="${{yZero.toFixed(1)}}" x2="${{(padL + plotW).toFixed(1)}}" y2="${{yZero.toFixed(1)}}" stroke="#475569" stroke-width="1.35" stroke-dasharray="4 3"/>`;
+        }}
+      }} else {{
+        const yZeroL = yOfL(0);
+        if (yZeroL >= padT && yZeroL <= padT + plotH) {{
+          yGridHtml += `<line x1="${{padL}}" y1="${{yZeroL.toFixed(1)}}" x2="${{(padL + plotW).toFixed(1)}}" y2="${{yZeroL.toFixed(1)}}" stroke="#7c3aed" stroke-width="1" stroke-dasharray="3 3" opacity="0.45"/>`;
+        }}
+        const yZeroR = yOfR(0);
+        if (yZeroR >= padT && yZeroR <= padT + plotH) {{
+          yGridHtml += `<line x1="${{padL}}" y1="${{yZeroR.toFixed(1)}}" x2="${{(padL + plotW).toFixed(1)}}" y2="${{yZeroR.toFixed(1)}}" stroke="#dc2626" stroke-width="1" stroke-dasharray="3 3" opacity="0.45"/>`;
+        }}
       }}
 
       // X축 눈금
@@ -11862,14 +11911,14 @@ def build_web_dashboard(here):
           const v = arr[i];
           if (v === null || v === undefined || Number.isNaN(v)) continue;
           const x = xOfMin(mins[i]);
-          const y = yOfVal(v);
+          const y = yOfMeta(meta, v);
           dStr += (dStr ? ' L ' : 'M ') + `${{x.toFixed(1)}} ${{y.toFixed(1)}}`;
           lastIdx = i;
         }}
         if (!dStr || lastIdx < 0) return;
         const lx = xOfMin(mins[lastIdx]);
         const lv = arr[lastIdx];
-        const ly = yOfVal(lv);
+        const ly = yOfMeta(meta, lv);
         const dashAttr = meta.dash ? `stroke-dasharray="${{meta.dash}}"` : '';
         linesHtml += `<path d="${{dStr}}" fill="none" stroke="${{meta.color}}" stroke-width="${{meta.width}}" ${{dashAttr}} stroke-linejoin="round" stroke-linecap="round"/>`;
         linesHtml += `<circle cx="${{lx.toFixed(1)}}" cy="${{ly.toFixed(1)}}" r="3.6" fill="${{meta.color}}" stroke="#ffffff" stroke-width="1.3"/>`;
@@ -11921,7 +11970,7 @@ def build_web_dashboard(here):
         </svg>
       `;
 
-      window._krNqChartCtx = {{ W, H, padL, padR, padT, padB, plotW, plotH, minM, maxM, yMin, yMax, times, mins, nk, pctMap, useMeta }};
+      window._krNqChartCtx = {{ W, H, padL, padR, padT, padB, plotW, plotH, minM, maxM, yMinL, yMaxL, yMinR, yMaxR, dualAxis: currentKrNqDualAxis, times, mins, nk, pctMap, useMeta }};
 
       wrap.innerHTML = `
         ${{kpiHtml}}
