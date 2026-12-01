@@ -6464,11 +6464,126 @@ def build_web_dashboard(here):
       .krm-leg-list {{ max-height: none; overflow-y: visible; padding-right: 0; }}
     }}
     @media (max-width: 640px) {{
-      #krSubTabs {{ display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); width: 100%; gap: 4px; }}
+      #krSubTabs {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; gap: 4px; }}
       #krSubTabs .flow-mode-btn {{ text-align: center; justify-content: center; padding: 7px 4px; font-size: 11.5px; letter-spacing: -0.02em; }}
       .krm-leg-top {{ flex-wrap: wrap; gap: 4px; }}
       .krm-leg-desc {{ padding-left: 10px; }}
       .krm-tm-head {{ gap: 6px; }}
+    }}
+    /* 한국 마켓맵 (코스피200 · 코스닥150 업종별 시총 트리맵) */
+    .krmm-card {{
+      background: #0f172a;
+      border: 1px solid #1e293b;
+      border-radius: 13px;
+      padding: 8px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.14);
+      overflow: hidden;
+    }}
+    .krmm-canvas {{
+      position: relative;
+      width: 100%;
+      height: clamp(420px, calc(100vh - 275px), 610px);
+      background: #1e293b;
+      border-radius: 7px;
+      overflow: hidden;
+      user-select: none;
+    }}
+    .krmm-sec-box {{
+      position: absolute;
+      box-sizing: border-box;
+      border: 1.5px solid #0f172a;
+      background: #1e293b;
+      overflow: hidden;
+    }}
+    .krmm-sec-head {{
+      position: absolute;
+      left: 0;
+      right: 0;
+      top: 0;
+      height: 19px;
+      line-height: 19px;
+      padding: 0 5px;
+      background: #1e293b;
+      color: #f1f5f9;
+      font-size: 11px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      cursor: pointer;
+      z-index: 2;
+    }}
+    .krmm-sec-head:hover {{
+      background: #334155;
+      color: #ffffff;
+    }}
+    .krmm-sec-name {{
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }}
+    .krmm-tile {{
+      position: absolute;
+      box-sizing: border-box;
+      border: 0.75px solid rgba(15, 23, 42, 0.55);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      text-decoration: none;
+      color: #ffffff;
+      overflow: hidden;
+      padding: 1px 2px;
+      line-height: 1.15;
+      transition: filter 0.1s ease, box-shadow 0.1s ease;
+    }}
+    .krmm-tile:hover {{
+      filter: brightness(1.1);
+      box-shadow: inset 0 0 0 2px #ffffff;
+      z-index: 5;
+    }}
+    .krmm-t-name {{
+      font-weight: 800;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.35);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 96%;
+    }}
+    .krmm-t-pct {{
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.32);
+      white-space: nowrap;
+    }}
+    .krmm-t-price {{
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      opacity: 0.88;
+      white-space: nowrap;
+    }}
+    .krmm-legend {{
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+    }}
+    .krmm-leg-sw {{
+      width: 14px;
+      height: 11px;
+      border-radius: 2px;
+      display: inline-block;
+    }}
+    @media (max-width: 640px) {{
+      .krmm-card {{ padding: 5px; }}
+      .krmm-canvas {{ height: 470px; }}
+      .krmm-sec-head {{ height: 17px; line-height: 17px; font-size: 10px; }}
     }}
     /* 당일(08:00~20:00) 투자자 매매동향 차트 & HTS 요약표 */
     .krinv-top-grid {{
@@ -7191,6 +7306,7 @@ def build_web_dashboard(here):
         <div class="filter-left">
           <div class="flow-mode-group" id="krSubTabs">
             <button class="flow-mode-btn active" id="btnKrTabThemeMap" onclick="setKrTab('THEMEMAP')">🫧 테마맵</button>
+            <button class="flow-mode-btn" id="btnKrTabMarketMap" onclick="setKrTab('MARKETMAP')">🗺️ 마켓맵</button>
             <button class="flow-mode-btn" id="btnKrTabBriefing" onclick="setKrTab('BRIEFING')">🇰🇷 브리핑·섹터</button>
             <button class="flow-mode-btn" id="btnKrTabInvestor" onclick="setKrTab('INVESTOR')">📈 투자자 동향</button>
           </div>
@@ -7678,6 +7794,9 @@ def build_web_dashboard(here):
         krInvMkt: currentKrInvMarket,
         krInvVenue: currentKrInvVenue,
         krInvPreset: currentKrInvPreset,
+        krMmMkt: currentKrMmMarket,
+        krMmSize: currentKrMmSizeBy,
+        krMmSec: currentKrMmSector,
         search: document.getElementById('searchInput') ? document.getElementById('searchInput').value : '',
       }};
     }}
@@ -7749,6 +7868,9 @@ def build_web_dashboard(here):
         if (st.krInvMkt) currentKrInvMarket = st.krInvMkt;
         if (st.krInvVenue) currentKrInvVenue = st.krInvVenue;
         if (st.krInvPreset) currentKrInvPreset = st.krInvPreset;
+        if (st.krMmMkt) currentKrMmMarket = st.krMmMkt;
+        if (st.krMmSize) currentKrMmSizeBy = st.krMmSize;
+        if (st.krMmSec !== undefined) currentKrMmSector = st.krMmSec || '';
 
         if (st.view === 'HOME') {{
           selectHomeView(st.flowMode || 'DAILY');
@@ -9645,13 +9767,18 @@ def build_web_dashboard(here):
     let currentKrTmFilter = 'ALL'; // 'ALL' | 'UP' | 'DN'
     let currentKrTmSelectedId = ''; // 테마맵 선택된 테마 ID
     let currentKrTmStockSort = 'CHG'; // 'CHG' (오늘 강한 순) | 'MCAP' (시총 큰 순) | 'VAL' (거래대금 큰 순)
+    let currentKrMmMarket = 'KOSPI200'; // 'KOSPI200' | 'KOSDAQ150' | 'ALL'
+    let currentKrMmSizeBy = 'MCAP'; // 'MCAP' (시가총액 비중) | 'VAL' (거래대금 비중)
+    let currentKrMmSector = ''; // '' = 전체 업종, 특정 업종명 = 해당 업종 확대
 
     function updateKrControlButtons() {{
       const bB = document.getElementById('btnKrTabBriefing');
       const bT = document.getElementById('btnKrTabThemeMap');
+      const bM = document.getElementById('btnKrTabMarketMap');
       const bI = document.getElementById('btnKrTabInvestor');
       if (bB) bB.classList.toggle('active', currentKrTab === 'BRIEFING');
       if (bT) bT.classList.toggle('active', currentKrTab === 'THEMEMAP');
+      if (bM) bM.classList.toggle('active', currentKrTab === 'MARKETMAP');
       if (bI) bI.classList.toggle('active', currentKrTab === 'INVESTOR');
       const mK = document.getElementById('btnKrModeKrx');
       const mN = document.getElementById('btnKrModeNxt');
@@ -9660,6 +9787,15 @@ def build_web_dashboard(here):
       if (mK && mK.parentElement) {{
         mK.parentElement.style.display = (currentKrTab === 'INVESTOR') ? 'none' : '';
       }}
+    }}
+
+    function setKrMmMarket(m) {{ currentKrMmMarket = m || 'KOSPI200'; currentKrMmSector = ''; renderKrMarketView(); pushNavHistory(); }}
+    function setKrMmSizeBy(s) {{ currentKrMmSizeBy = s || 'MCAP'; renderKrMarketView(); pushNavHistory(); }}
+    function setKrMmSector(sec, toggle = false) {{
+      const s = sec || '';
+      currentKrMmSector = (toggle && currentKrMmSector === s) ? '' : s;
+      renderKrMarketView();
+      pushNavHistory();
     }}
 
     function setKrInvMarket(m) {{ currentKrInvMarket = m || 'KOSPI'; renderKrMarketView(); pushNavHistory(); }}
@@ -11034,13 +11170,300 @@ def build_web_dashboard(here):
       }}
     }}
 
+    // ================= 한국 마켓맵 (코스피200 · 코스닥150 업종별 시총 Squarified 트리맵) =================
+    function _krMmHeatColor(pct) {{
+      const n = Number(pct) || 0;
+      if (n >= 4.0) return '#b91c1c';
+      if (n >= 2.0) return '#dc2626';
+      if (n >= 0.7) return '#ef4444';
+      if (n > 0) return '#f87171';
+      if (n === 0) return '#64748b';
+      if (n > -0.7) return '#60a5fa';
+      if (n > -2.0) return '#3b82f6';
+      if (n > -4.0) return '#2563eb';
+      return '#1d4ed8';
+    }}
+
+    // Bruls-Huizing-van Wijk Squarified Treemap 배치 알고리즘 (순수 JS, 0 외부 의존성)
+    function _squarifyLayout(items, x, y, w, h) {{
+      if (!items.length || w <= 0 || h <= 0) return [];
+      const sorted = items
+        .map(it => ({{ ...it, _v: Math.max(0.0001, Number(it._val) || 0) }}))
+        .sort((a, b) => b._v - a._v);
+      const total = sorted.reduce((acc, it) => acc + it._v, 0);
+      if (total <= 0) return [];
+      const areaScale = (w * h) / total;
+      const areas = sorted.map(it => ({{ ...it, _a: it._v * areaScale }}));
+
+      const results = [];
+      let rx = x, ry = y, rw = w, rh = h;
+      let idx = 0;
+
+      const worstRatio = (row, side) => {{
+        if (!row.length || side <= 0) return Infinity;
+        let sum = 0, mx = 0, mn = Infinity;
+        for (let i = 0; i < row.length; i++) {{
+          const a = row[i]._a;
+          sum += a;
+          if (a > mx) mx = a;
+          if (a < mn) mn = a;
+        }}
+        if (sum <= 0 || mn <= 0) return Infinity;
+        const s2 = side * side;
+        const sum2 = sum * sum;
+        return Math.max((s2 * mx) / sum2, sum2 / (s2 * mn));
+      }};
+
+      const commitRow = (row) => {{
+        let sum = 0;
+        for (let i = 0; i < row.length; i++) sum += row[i]._a;
+        if (rw >= rh) {{
+          // 세로 스트립(왼쪽에 쌓고 rx 이동)
+          const stripW = rh > 0 ? (sum / rh) : 0;
+          let cy = ry;
+          for (let i = 0; i < row.length; i++) {{
+            const bh = stripW > 0 ? (row[i]._a / stripW) : 0;
+            results.push({{ item: row[i], x: rx, y: cy, w: stripW, h: bh }});
+            cy += bh;
+          }}
+          rx += stripW;
+          rw = Math.max(0, rw - stripW);
+        }} else {{
+          // 가로 스트립(위쪽에 쌓고 ry 이동)
+          const stripH = rw > 0 ? (sum / rw) : 0;
+          let cx = rx;
+          for (let i = 0; i < row.length; i++) {{
+            const bw = stripH > 0 ? (row[i]._a / stripH) : 0;
+            results.push({{ item: row[i], x: cx, y: ry, w: bw, h: stripH }});
+            cx += bw;
+          }}
+          ry += stripH;
+          rh = Math.max(0, rh - stripH);
+        }}
+      }};
+
+      while (idx < areas.length) {{
+        const side = Math.min(rw, rh);
+        if (side <= 0.1) break;
+        const row = [areas[idx++]];
+        let bestW = worstRatio(row, side);
+        while (idx < areas.length) {{
+          row.push(areas[idx]);
+          const nextW = worstRatio(row, side);
+          if (nextW <= bestW) {{
+            bestW = nextW;
+            idx++;
+          }} else {{
+            row.pop();
+            break;
+          }}
+        }}
+        commitRow(row);
+      }}
+      return results;
+    }}
+
+    let _krMmResizeTimer = null;
+    function _getKrMmActiveList(kd) {{
+      const mm = (kd && kd.marketMap) ? kd.marketMap : {{}};
+      const kp = mm.KOSPI200 || [];
+      const kq = mm.KOSDAQ150 || [];
+      if (currentKrMmMarket === 'KOSDAQ150') return kq;
+      if (currentKrMmMarket === 'ALL') return [...kp, ...kq];
+      return kp;
+    }}
+
+    function drawKrMarketMapCanvas() {{
+      const host = document.getElementById('krmmCanvas');
+      if (!host) return;
+      const kd = KR_DATA || {{}};
+      const rawList = _getKrMmActiveList(kd);
+      if (!rawList.length) {{
+        host.innerHTML = `<div style="padding:48px 16px; text-align:center; color:#94a3b8; font-size:13px;">마켓맵 데이터가 아직 수집되지 않았습니다.</div>`;
+        return;
+      }}
+      const W = host.clientWidth || 1000;
+      const H = host.clientHeight || 560;
+      const isNxt = (currentKrMarketMode === 'NXT');
+      const isMob = (window.innerWidth <= 640);
+      const secHeadH = isMob ? 17 : 19;
+
+      const getChg = (s) => (isNxt && s.nr !== null && s.nr !== undefined) ? Number(s.nr) : Number(s.r || 0);
+      const getPrice = (s) => (isNxt && s.np) ? Number(s.np) : Number(s.p || 0);
+      const getWeight = (s) => {{
+        if (currentKrMmSizeBy === 'VAL') {{
+          const v = isNxt ? (Number(s.nv) || Number(s.v) || 0) : (Number(s.v) || 0);
+          return Math.max(0.5, v);
+        }}
+        return Math.max(1, Number(s.m) || 1);
+      }};
+
+      // 업종별 그룹핑
+      const bySec = {{}};
+      rawList.forEach(s => {{
+        const sec = s.s || '기타';
+        if (currentKrMmSector && sec !== currentKrMmSector) return;
+        if (!bySec[sec]) bySec[sec] = {{ sec, stocks: [], totalW: 0, wChgSum: 0 }};
+        const w = getWeight(s);
+        const chg = getChg(s);
+        bySec[sec].stocks.push({{ ...s, _val: w, _chg: chg, _price: getPrice(s) }});
+        bySec[sec].totalW += w;
+        bySec[sec].wChgSum += w * chg;
+      }});
+
+      const secNodes = Object.values(bySec).map(g => ({{
+        ...g,
+        _val: g.totalW,
+        avgChg: g.totalW > 0 ? (g.wChgSum / g.totalW) : 0,
+      }}));
+
+      const secBoxes = _squarifyLayout(secNodes, 0, 0, W, H);
+      const fmtMcap = (eok) => eok >= 10000 ? `${{(eok / 10000).toFixed(1)}}조` : `${{Math.round(eok).toLocaleString('ko-KR')}}억`;
+
+      let html = '';
+      for (let i = 0; i < secBoxes.length; i++) {{
+        const sb = secBoxes[i];
+        const g = sb.item;
+        if (sb.w < 4 || sb.h < 4) continue;
+        const showHead = (sb.w >= 34 && sb.h >= secHeadH + 10);
+        const innerTop = showHead ? secHeadH : 0;
+        const innerH = Math.max(0, sb.h - innerTop);
+        const innerW = Math.max(0, sb.w - 3);
+        const stockBoxes = _squarifyLayout(g.stocks, 0, 0, innerW, Math.max(0, innerH - 3));
+
+        const secAvgTxt = `${{g.avgChg > 0 ? '+' : ''}}${{g.avgChg.toFixed(1)}}%`;
+        const secAvgCol = g.avgChg > 0 ? '#fca5a5' : (g.avgChg < 0 ? '#93c5fd' : '#cbd5e1');
+        const headHtml = showHead
+          ? `<div class="krmm-sec-head" onclick="setKrMmSector('${{escapeHtml(g.sec).replace(/'/g, "\\\\'")}}', true)" title="${{escapeHtml(g.sec)}} (${{g.stocks.length}}종목 · 시총가중 ${{secAvgTxt}}) — 클릭 시 업종 확대/복귀">
+               <span class="krmm-sec-name">${{escapeHtml(g.sec)}}</span>
+               ${{sb.w >= 105 ? `<span style="color:${{secAvgCol}}; font-size:10px; font-weight:800; flex-shrink:0;">${{secAvgTxt}}</span>` : ''}}
+             </div>`
+          : '';
+
+        let tilesHtml = '';
+        for (let j = 0; j < stockBoxes.length; j++) {{
+          const tb = stockBoxes[j];
+          const s = tb.item;
+          if (tb.w < 2 || tb.h < 2) continue;
+          const bg = _krMmHeatColor(s._chg);
+          const pctTxt = `${{s._chg > 0 ? '+' : ''}}${{s._chg.toFixed(2)}}%`;
+          const showName = (tb.w >= 30 && tb.h >= 16);
+          const showPct = (tb.w >= 36 && tb.h >= 29);
+          const showPrice = (tb.w >= 115 && tb.h >= 78 && s._price > 0);
+          const nLen = Math.max(2, String(s.n || '').length);
+          const nameFs = Math.max(8.5, Math.min(20, (tb.w * 0.82) / nLen, tb.h * (showPct ? 0.28 : 0.45)));
+          const pctFs = Math.max(8, Math.min(16, nameFs * 0.85, tb.w / 5.4));
+          const priceFs = Math.max(9.5, Math.min(12.5, pctFs * 0.85));
+
+          const tipStr = `[${{g.sec}}] ${{s.n}} (${{s.c}}) · ${{s._price ? s._price.toLocaleString('ko-KR') + '원' : '-'}} (${{pctTxt}}) · 시총 ${{fmtMcap(s.m)}}`;
+          tilesHtml += `<a class="krmm-tile" href="https://stock.naver.com/domestic/stock/${{s.c}}/price" target="_blank" rel="noopener noreferrer"
+            data-live-code="${{s.c}}" data-live-name="${{escapeHtml(s.n)}}" title="${{escapeHtml(tipStr)}}"
+            style="left:${{tb.x.toFixed(1)}}px; top:${{(innerTop + tb.y).toFixed(1)}}px; width:${{tb.w.toFixed(1)}}px; height:${{tb.h.toFixed(1)}}px; background:${{bg}};">
+            ${{showName ? `<span class="krmm-t-name" style="font-size:${{nameFs.toFixed(1)}}px;">${{escapeHtml(s.n)}}</span>` : ''}}
+            ${{showPct ? `<span class="krmm-t-pct" style="font-size:${{pctFs.toFixed(1)}}px;">${{pctTxt}}</span>` : ''}}
+            ${{showPrice ? `<span class="krmm-t-price" style="font-size:${{priceFs.toFixed(1)}}px;">${{s._price.toLocaleString('ko-KR')}}원</span>` : ''}}
+          </a>`;
+        }}
+
+        html += `<div class="krmm-sec-box" style="left:${{sb.x.toFixed(1)}}px; top:${{sb.y.toFixed(1)}}px; width:${{sb.w.toFixed(1)}}px; height:${{sb.h.toFixed(1)}}px;">
+          ${{headHtml}}${{tilesHtml}}
+        </div>`;
+      }}
+
+      host.innerHTML = html;
+      if (typeof bindLiveQuotes === 'function') bindLiveQuotes();
+    }}
+
+    window.addEventListener('resize', () => {{
+      if (currentViewMode === 'KR' && currentKrTab === 'MARKETMAP') {{
+        clearTimeout(_krMmResizeTimer);
+        _krMmResizeTimer = setTimeout(drawKrMarketMapCanvas, 120);
+      }}
+    }});
+
+    function renderKrMarketMapView(kd, wrap) {{
+      const mm = kd.marketMap || {{}};
+      const kpCnt = (mm.KOSPI200 || []).length;
+      const kqCnt = (mm.KOSDAQ150 || []).length;
+      const isNxt = (currentKrMarketMode === 'NXT');
+      const list = _getKrMmActiveList(kd);
+      const getChg = (s) => (isNxt && s.nr !== null && s.nr !== undefined) ? Number(s.nr) : Number(s.r || 0);
+      const upCnt = list.filter(s => getChg(s) > 0).length;
+      const flatCnt = list.filter(s => getChg(s) === 0).length;
+      const dnCnt = list.filter(s => getChg(s) < 0).length;
+
+      const mktName = currentKrMmMarket === 'KOSDAQ150' ? '코스닥 150' : (currentKrMmMarket === 'ALL' ? '코스피200 + 코스닥150' : '코스피 200');
+      document.getElementById('pageTitle').textContent = `🗺️ 한국 마켓맵 · ${{mktName}}`;
+      document.getElementById('pageSubtitle').textContent = 'WICS 업종별 시가총액·거래대금 비중 히트맵 · 업종 제목 클릭 시 해당 업종 확대 · 종목 호버 시 실시간 주가/차트';
+      document.getElementById('metaBadges').innerHTML = `
+        <span class="meta-pill">📅 기준일: ${{kd.tradeDate || '-'}}</span>
+        <span class="meta-pill" style="background:#fef2f2; color:#dc2626; border-color:#fecaca;">▲ 상승 ${{upCnt}}</span>
+        <span class="meta-pill">━ 보합 ${{flatCnt}}</span>
+        <span class="meta-pill" style="background:#eff6ff; color:#2563eb; border-color:#bfdbfe;">▼ 하락 ${{dnCnt}}</span>
+        <span class="meta-pill">🕒 ${{kd.updatedAt || '-'}} · 10분 자동 갱신</span>
+      `;
+
+      if (!kpCnt && !kqCnt) {{
+        wrap.innerHTML = `<div class="flow-empty-guide"><h3>🗺️ 한국 마켓맵 데이터가 아직 수집되지 않았습니다</h3><p><code>python kr_market.py</code> 실행 시 코스피 200 · 코스닥 150 업종별 마켓맵이 자동 반영됩니다.</p></div>`;
+        return;
+      }}
+
+      const secList = [...new Set(list.map(s => s.s || '기타'))].sort();
+      const secOpts = [`<option value="">전체 업종 (${{secList.length}}개)</option>`]
+        .concat(secList.map(sec => `<option value="${{escapeHtml(sec)}}" ${{currentKrMmSector === sec ? 'selected' : ''}}>${{escapeHtml(sec)}}</option>`))
+        .join('');
+
+      const toolbarHtml = `
+        <div class="krinv-toolbar" style="margin-bottom:8px;">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:7px;">
+            <div class="krinv-btn-group">
+              <button class="krinv-btn ${{currentKrMmMarket === 'KOSPI200' ? 'active' : ''}}" onclick="setKrMmMarket('KOSPI200')">코스피 200 (${{kpCnt}})</button>
+              <button class="krinv-btn ${{currentKrMmMarket === 'KOSDAQ150' ? 'active' : ''}}" onclick="setKrMmMarket('KOSDAQ150')">코스닥 150 (${{kqCnt}})</button>
+              <button class="krinv-btn ${{currentKrMmMarket === 'ALL' ? 'active' : ''}}" onclick="setKrMmMarket('ALL')">통합 (${{kpCnt + kqCnt}})</button>
+            </div>
+            <div class="krinv-btn-group">
+              <button class="krinv-btn ${{currentKrMmSizeBy === 'MCAP' ? 'active' : ''}}" onclick="setKrMmSizeBy('MCAP')">시가총액 크기</button>
+              <button class="krinv-btn ${{currentKrMmSizeBy === 'VAL' ? 'active' : ''}}" onclick="setKrMmSizeBy('VAL')">거래대금 크기</button>
+            </div>
+            <select class="select-box" style="height:30px; font-size:12px; font-weight:700;" onchange="setKrMmSector(this.value)">${{secOpts}}</select>
+            ${{currentKrMmSector ? `<button class="usm-link-btn" onclick="setKrMmSector('')">← 전체 업종 보기</button>` : ''}}
+          </div>
+          <div class="krmm-legend">
+            <span>-4%↓</span>
+            <span class="krmm-leg-sw" style="background:#1d4ed8;"></span>
+            <span class="krmm-leg-sw" style="background:#2563eb;"></span>
+            <span class="krmm-leg-sw" style="background:#3b82f6;"></span>
+            <span class="krmm-leg-sw" style="background:#60a5fa;"></span>
+            <span class="krmm-leg-sw" style="background:#64748b;"></span>
+            <span class="krmm-leg-sw" style="background:#f87171;"></span>
+            <span class="krmm-leg-sw" style="background:#ef4444;"></span>
+            <span class="krmm-leg-sw" style="background:#dc2626;"></span>
+            <span class="krmm-leg-sw" style="background:#b91c1c;"></span>
+            <span>+4%↑</span>
+          </div>
+        </div>
+      `;
+
+      wrap.innerHTML = `
+        ${{toolbarHtml}}
+        <div class="krmm-card">
+          <div class="krmm-canvas" id="krmmCanvas"></div>
+        </div>
+      `;
+      drawKrMarketMapCanvas();
+    }}
+
     function renderKrMarketView() {{
       const wrap = document.getElementById('krMarketBodyWrap');
       if (!wrap) return;
-      const kd = KR_DATA || {{ indices: [], bullets: [], krxTopVal: [], krxTopUp: [], nxtTopVal: [], nxtTopUp: [], krxThemeFlow: [], nxtThemeFlow: [], intradaySnapshots: [], intradayInvestor: {{}}, sectorStrength: [], news: [] }};
+      const kd = KR_DATA || {{ indices: [], bullets: [], krxTopVal: [], krxTopUp: [], nxtTopVal: [], nxtTopUp: [], krxThemeFlow: [], nxtThemeFlow: [], intradaySnapshots: [], intradayInvestor: {{}}, marketMap: {{}}, sectorStrength: [], news: [] }};
       updateKrControlButtons();
       if (currentKrTab === 'THEMEMAP') {{
         renderKrThemeMapView(kd, wrap);
+        return;
+      }}
+      if (currentKrTab === 'MARKETMAP') {{
+        renderKrMarketMapView(kd, wrap);
         return;
       }}
       if (currentKrTab === 'INVESTOR') {{

@@ -1074,6 +1074,115 @@ def fetch_intraday_investor_flow(trade_date=None):
     }
 
 
+def load_or_fetch_kr_sector_map(here, max_age_days=7):
+    """네이버 공식 WICS 업종(79개) → 종목코드 매핑을 로드하거나 주 1회 자동 갱신합니다."""
+    cache_path = os.path.join(here, "kr_sector_map.json")
+    now_ts = int(datetime.now(KST).timestamp())
+    if os.path.isfile(cache_path):
+        try:
+            with open(cache_path, "r", encoding="utf-8") as f:
+                cached = json.load(f)
+            if isinstance(cached, dict) and cached.get("map") and (now_ts - int(cached.get("ts") or 0)) < max_age_days * 86400:
+                return cached["map"]
+        except Exception:
+            pass
+
+    sector_map = {}
+    try:
+        r = requests.get("https://m.stock.naver.com/api/stocks/industry?page=1&pageSize=100", headers=NAVER_HDR, timeout=10)
+        groups = (r.json() or {}).get("groups") or [] if r.status_code == 200 else []
+    except Exception:
+        groups = []
+
+    def _norm_sec(nm):
+        s = str(nm or "").strip()
+        if s in ("제약", "생물공학"):
+            return "제약·바이오"
+        return s or "기타"
+
+    def _fetch_one(g):
+        no = g.get("no")
+        sec = _norm_sec(g.get("name"))
+        rows = []
+        for pg in range(1, 4):
+            try:
+                resp = requests.get(
+                    f"https://m.stock.naver.com/api/stocks/industry/{no}?page={pg}&pageSize=100",
+                    headers=NAVER_HDR,
+                    timeout=9,
+                )
+                if resp.status_code != 200:
+                    break
+                stks = (resp.json() or {}).get("stocks") or []
+                for s in stks:
+                    cd = str(s.get("itemCode") or "").strip().zfill(6)
+                    if cd:
+                        rows.append((cd, sec))
+                if len(stks) < 100:
+                    break
+            except Exception:
+                break
+        return rows
+
+    if groups:
+        with ThreadPoolExecutor(max_workers=14) as ex:
+            for res in ex.map(_fetch_one, groups):
+                for cd, sec in res:
+                    sector_map[cd] = sec
+
+    if sector_map:
+        try:
+            with open(cache_path, "w", encoding="utf-8") as f:
+                json.dump({"ts": now_ts, "updatedAt": datetime.now(KST).strftime("%Y-%m-%d"), "map": sector_map}, f, ensure_ascii=False, separators=(",", ":"))
+        except Exception:
+            pass
+    elif os.path.isfile(cache_path):
+        try:
+            return (json.load(open(cache_path, "r", encoding="utf-8")) or {}).get("map") or {}
+        except Exception:
+            pass
+    return sector_map
+
+
+def build_kr_market_map(uni, rt_map, sector_map):
+    """코스피 200 · 코스닥 150 한국 마켓맵(업종별 시총 트리맵) 데이터 생성"""
+    out = {"KOSPI200": [], "KOSDAQ150": []}
+    for mkt, key, limit in (("KOSPI", "KOSPI200", 200), ("KOSDAQ", "KOSDAQ150", 150)):
+        cands = [u for u in uni.values() if u.get("market") == mkt]
+        # 실시간 시총이 있으면 반영해 정렬
+        enriched = []
+        for u in cands:
+            cd = u["code"]
+            rt = rt_map.get(cd) or {}
+            mcap = rt.get("mcapEok") or u.get("mcapEok") or 0
+            if not mcap or mcap <= 0:
+                continue
+            krx_p = rt.get("krxPrice")
+            krx_chg = rt.get("krxChg")
+            if krx_p is None and krx_chg is None:
+                continue
+            nxt_chg = rt.get("nxtChg") if rt.get("hasNxt") else None
+            nxt_p = rt.get("nxtPrice") if rt.get("hasNxt") else None
+            krx_v = rt.get("krxValEok") or 0
+            nxt_v = rt.get("nxtValEok") or 0
+            sec = sector_map.get(cd) or "기타"
+            enriched.append({
+                "c": cd,
+                "n": rt.get("name") or u.get("name") or cd,
+                "s": sec,
+                "m": round(float(mcap), 1),
+                "p": int(round(krx_p)) if krx_p else 0,
+                "r": round(float(krx_chg or 0.0), 2),
+                "np": int(round(nxt_p)) if nxt_p else None,
+                "nr": round(float(nxt_chg), 2) if nxt_chg is not None else None,
+                "v": round(float(krx_v), 1),
+                "nv": round(float(nxt_v), 1),
+            })
+        enriched.sort(key=lambda x: x["m"], reverse=True)
+        out[key] = enriched[:limit]
+    return out
+
+
 def fetch_google_kr_news(query, limit=3, days=3):
     """Google News KR RSS에서 국내 시장/테마 최신 뉴스 수집"""
     try:
@@ -1505,7 +1614,18 @@ def collect_kr_market(here=HERE):
     total_nxt_val_eok = round(sum(x.get("nxtValEok") or 0 for x in nxt_stocks), 1)
     total_krx_val_eok = round(sum(x.get("krxValEok") or 0 for x in all_krx_stocks), 1)
 
-    print("[3.5/4] 당일(08:00~20:00) 투자자별 매매동향(코스피·코스닥·선물 · KRX/NXT) 시계열 수집 중...")
+    print("[3.5/4] 당일(08:00~20:00) 투자자별 매매동향 + 코스피200/코스닥150 마켓맵 생성 중...")
+    try:
+        sector_map = load_or_fetch_kr_sector_map(here)
+        market_map = build_kr_market_map(uni, rt_map, sector_map)
+        print(
+            f"  - 한국 마켓맵 생성 완료: 코스피200 {len(market_map.get('KOSPI200') or [])}종목 · "
+            f"코스닥150 {len(market_map.get('KOSDAQ150') or [])}종목 (WICS 업종 {len(set(sector_map.values()))}개)"
+        )
+    except Exception as _me:
+        print(f"  [경고] 마켓맵 생성 오류(무시하고 계속): {_me}")
+        market_map = {"KOSPI200": [], "KOSDAQ150": []}
+
     try:
         intraday_investor = fetch_intraday_investor_flow(trade_date)
         _kp_pts = len((((intraday_investor.get("series") or {}).get("COMBINED") or {}).get("KOSPI") or {}).get("t") or [])
@@ -1534,6 +1654,7 @@ def collect_kr_market(here=HERE):
         "prevSnapLabel": prev_snap_label,
         "intradaySnapshots": snapshots,
         "intradayInvestor": intraday_investor,
+        "marketMap": market_map,
         "daily60Dates": daily60_dates,
         "daily60Curves": daily60_curves,
         "indices": indices,
