@@ -113,7 +113,9 @@ def _release_lock():
 def _run_cmd(cmd, timeout=1200):
     env = os.environ.copy()
     env["PYTHONIOENCODING"] = "utf-8"
-    env["TZ"] = "Asia/Seoul"
+    # Windows C-runtime은 POSIX TZ('Asia/Seoul')를 인식 못해 UTC로 폴백하므로 Linux/macOS에서만 설정
+    if os.name != "nt":
+        env["TZ"] = "Asia/Seoul"
     creationflags = 0x08000000 if os.name == "nt" else 0  # CREATE_NO_WINDOW
     res = subprocess.run(
         cmd,
@@ -416,6 +418,9 @@ def run_update(mode, force=False, dry_run=False):
             if rf.returncode != 0:
                 _log(f"[오류] kiwoom_flow.py 실패(code={rf.returncode}): {rf.stderr.strip()[-240:]}")
                 return rf.returncode
+            for _ln in (rf.stdout or "").splitlines():
+                if any(k in _ln for k in ("저장 완료", "아직 없습니다", "최신일:")):
+                    _log("  " + _ln.strip())
             updated_modes.append("flow")
             notify_mode = "flow"
 
