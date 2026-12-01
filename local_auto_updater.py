@@ -335,6 +335,24 @@ def run_update(mode, force=False, dry_run=False):
     mode = str(mode or "").strip().lower()
     now = _now_kst()
 
+    # kr_tick: 10분 하트비트/로그온 트리거용 — 평일(월~금) 08:00~20:05 KST에만 동작하며, 직전 8분 이내 중복 실행 방지
+    if mode == "kr_tick":
+        if not force:
+            hm_min = now.hour * 60 + now.minute
+            if now.weekday() >= 5 or hm_min < 8 * 60 or hm_min > 20 * 60 + 5:
+                return 0
+            # 직전 8분(480초) 이내 이미 PC에서 kr을 갱신했다면 중복 실행 건너뜀
+            if os.path.isfile(SYNC_STATE_PATH):
+                try:
+                    with open(SYNC_STATE_PATH, "r", encoding="utf-8") as f:
+                        st = json.load(f)
+                    last_ts = float(((st.get("modes") or {}).get("kr") or {}).get("ts") or 0)
+                    if (time.time() - last_ts) < 480:
+                        return 0
+                except Exception:
+                    pass
+        mode = "kr"
+
     # 미국 모닝 브리핑은 서머타임(EDT: 05시대) / 표준시(EST: 06시대) 자동 판별
     if mode == "us" and not force:
         is_edt = _is_ny_dst_now()

@@ -4,6 +4,7 @@ $vbs = Join-Path $dir "run_hidden.vbs"
 $cfg = New-ScheduledTaskSettingsSet `
     -AllowStartIfOnBatteries `
     -DontStopIfGoingOnBatteries `
+    -StartWhenAvailable `
     -ExecutionTimeLimit (New-TimeSpan -Minutes 40) `
     -MultipleInstances Queue
 
@@ -34,17 +35,22 @@ $trKrPre = @(
 Register-ScheduledTask -TaskName "StockScreener_KR_Pre" -Action $actKr -Trigger $trKrPre -Settings $cfg `
     -Description "PC-First KR NXT Pre-Market every 10 min (08:00-08:49 KST)" -Force | Out-Null
 
-# 3. 국내 정규장 + NXT 애프터마켓 10분 단위 (평일 월~금 09:00~20:00 매 10분) + 정규장 마감(15:37) + 애프터마켓 마감(20:02)
-$trKrIntraday = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday,Tuesday,Wednesday,Thursday,Friday -At "09:00"
-$repTemplate = New-ScheduledTaskTrigger -Once -At "09:00" -RepetitionInterval (New-TimeSpan -Minutes 10) -RepetitionDuration (New-TimeSpan -Hours 11)
-$trKrIntraday.Repetition = $repTemplate.Repetition
+# 3. 국내 테마맵 · 브리핑·섹터 · 당일 투자자 동향 10분 단위 (평일 08:00~20:05 상시 + PC 부팅/로그온 즉시 캐치업 + 15:37 마감 + 20:02 최종)
+$actKrTick = New-ScheduledTaskAction -Execute "wscript.exe" -Argument "`"$vbs`" kr_tick" -WorkingDirectory $dir
+$trKrLoop = New-ScheduledTaskTrigger -Daily -At "00:00"
+$repTemplate = New-ScheduledTaskTrigger -Once -At "00:00" -RepetitionInterval (New-TimeSpan -Minutes 10) -RepetitionDuration (New-TimeSpan -Hours 23 -Minutes 59)
+$trKrLoop.Repetition = $repTemplate.Repetition
+$trKrLogon = New-ScheduledTaskTrigger -AtLogOn
+$repLogon = New-ScheduledTaskTrigger -Once -At "00:00" -RepetitionInterval (New-TimeSpan -Minutes 10) -RepetitionDuration (New-TimeSpan -Hours 23 -Minutes 59)
+$trKrLogon.Repetition = $repLogon.Repetition
 $trKrDay = @(
-    $trKrIntraday,
+    $trKrLoop,
+    $trKrLogon,
     (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday,Tuesday,Wednesday,Thursday,Friday -At "15:37"),
     (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday,Tuesday,Wednesday,Thursday,Friday -At "20:02")
 )
-Register-ScheduledTask -TaskName "StockScreener_KR_Day" -Action $actKr -Trigger $trKrDay -Settings $cfg `
-    -Description "PC-First KR Regular + NXT After-Market every 10 min (09:00-20:00) + Close (15:37) + Final (20:02)" -Force | Out-Null
+Register-ScheduledTask -TaskName "StockScreener_KR_Day" -Action $actKrTick -Trigger $trKrDay -Settings $cfg `
+    -Description "PC-First KR ThemeMap/Briefing/InvestorFlow every 10 min (08:00-20:05 KST + AtLogOn + StartWhenAvailable)" -Force | Out-Null
 
 # 4. 기업 리포트 + 산업 리포트 (매일 08:01 / 09:12[+산업] / 13:02 / 16:00[+산업])
 $actRep = New-ScheduledTaskAction -Execute "wscript.exe" -Argument "`"$vbs`" reports" -WorkingDirectory $dir
@@ -72,18 +78,22 @@ $trSemi = New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday,Tuesday,Wednesday,
 Register-ScheduledTask -TaskName "StockScreener_Semicon" -Action $actSemi -Trigger $trSemi -Settings $cfg `
     -Description "PC-First KOSIS Semiconductor Inventory Cycle (Weekdays 08:10 KST after 08:00 release)" -Force | Out-Null
 
-# 7. 웹 '즉시 업데이트 -> 수급 브리핑(키움)' 원격 실행 브리지 (1분 간격 초경량 폴링)
+# 7. 웹 '즉시 업데이트 -> 수급 브리핑(키움)' 원격 실행 브리지 (1분 간격 초경량 폴링 + 로그온 즉시 시작)
 $cfgBridge = New-ScheduledTaskSettingsSet `
     -AllowStartIfOnBatteries `
     -DontStopIfGoingOnBatteries `
+    -StartWhenAvailable `
     -ExecutionTimeLimit (New-TimeSpan -Minutes 15) `
     -MultipleInstances IgnoreNew
 $actBridge = New-ScheduledTaskAction -Execute "wscript.exe" -Argument "`"$vbs`" poll_remote" -WorkingDirectory $dir
 $trBridge = New-ScheduledTaskTrigger -Daily -At "00:00"
 $repBridge = New-ScheduledTaskTrigger -Once -At "00:00" -RepetitionInterval (New-TimeSpan -Minutes 1) -RepetitionDuration (New-TimeSpan -Hours 23 -Minutes 59)
 $trBridge.Repetition = $repBridge.Repetition
-Register-ScheduledTask -TaskName "StockScreener_RemoteBridge" -Action $actBridge -Trigger $trBridge -Settings $cfgBridge `
-    -Description "Web Remote Trigger Bridge for PC-only Kiwoom Flow (polls GitHub every 1 min)" -Force | Out-Null
+$trBridgeLogon = New-ScheduledTaskTrigger -AtLogOn
+$repBridgeLogon = New-ScheduledTaskTrigger -Once -At "00:00" -RepetitionInterval (New-TimeSpan -Minutes 1) -RepetitionDuration (New-TimeSpan -Hours 23 -Minutes 59)
+$trBridgeLogon.Repetition = $repBridgeLogon.Repetition
+Register-ScheduledTask -TaskName "StockScreener_RemoteBridge" -Action $actBridge -Trigger @($trBridge, $trBridgeLogon) -Settings $cfgBridge `
+    -Description "Web Remote Trigger Bridge for PC-only Kiwoom Flow (polls GitHub every 1 min + AtLogOn)" -Force | Out-Null
 
 Write-Host "[OK] 7 PC-First Scheduled Tasks registered successfully!"
 Get-ScheduledTask -TaskName "StockScreener_*", "KiwoomInvestorFlow_*" | ForEach-Object {
