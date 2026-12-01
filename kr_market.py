@@ -1074,6 +1074,129 @@ def fetch_intraday_investor_flow(trade_date=None):
     }
 
 
+def _fetch_yahoo_future_intraday_kst(symbol, trade_date_str):
+    """Yahoo Finance에서 미국 선물(NQ=F, ES=F) KST 08:00~20:05 2분봉 수집"""
+    for rng, itv in (("2d", "2m"), ("5d", "5m")):
+        try:
+            url = f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(symbol)}?interval={itv}&range={rng}"
+            r = requests.get(url, headers={"User-Agent": UA}, timeout=10)
+            if r.status_code != 200:
+                continue
+            res_list = ((r.json() or {}).get("chart") or {}).get("result") or []
+            if not res_list:
+                continue
+            j = res_list[0]
+            meta = j.get("meta") or {}
+            prev_close = _num(meta.get("previousClose")) or _num(meta.get("chartPreviousClose"))
+            ts_list = j.get("timestamp") or []
+            closes = (((j.get("indicators") or {}).get("quote") or [{}])[0].get("close")) or []
+
+            by_date = {}
+            for t, c in zip(ts_list, closes):
+                if c is None:
+                    continue
+                dt = datetime.fromtimestamp(t, KST)
+                d_str = dt.strftime("%Y-%m-%d")
+                hm = dt.strftime("%H:%M")
+                if "08:00" <= hm <= "20:05":
+                    by_date.setdefault(d_str, {})[hm] = round(float(c), 2)
+
+            pts = by_date.get(trade_date_str) or {}
+            if not pts and by_date:
+                # 개장 전(08:00 이전) 또는 휴일에는 가장 최근 거래일 데이터 사용
+                latest_d = max(by_date.keys())
+                pts = by_date[latest_d]
+            if pts:
+                return prev_close, pts
+        except Exception:
+            continue
+    return None, {}
+
+
+def fetch_nasdaq_kospi_intraday(trade_date=None):
+    """당일(08:00~20:00 KST) 나스닥100 선물(NQ=F) · S&P500 선물(ES=F) · 코스피 · 코스닥 장중 흐름 결합"""
+    td = str(trade_date or datetime.now(KST).strftime("%Y-%m-%d"))
+    tasks = {
+        "NQ": lambda: _fetch_yahoo_future_intraday_kst("NQ=F", td),
+        "ES": lambda: _fetch_yahoo_future_intraday_kst("ES=F", td),
+        "KP": lambda: _fetch_naver_index_intraday("KOSPI"),
+        "KQ": lambda: _fetch_naver_index_intraday("KOSDAQ"),
+    }
+    res = {}
+    with ThreadPoolExecutor(max_workers=4) as ex:
+        futs = {ex.submit(fn): k for k, fn in tasks.items()}
+        for f in as_completed(futs):
+            k = futs[f]
+            try:
+                res[k] = f.result()
+            except Exception:
+                res[k] = (None, {})
+
+    nq_prev, nq_pts = res.get("NQ", (None, {}))
+    es_prev, es_pts = res.get("ES", (None, {}))
+    kp_prev, kp_pts = res.get("KP", (None, {}))
+    kq_prev, kq_pts = res.get("KQ", (None, {}))
+
+    # 08:00~20:05 통합 시각 그리드 (2분 단위 다운샘플링, 시작/종료/09:00/15:30 보존)
+    all_hms = sorted(set(nq_pts.keys()) | set(kp_pts.keys()) | set(kq_pts.keys()))
+    all_hms = [hm for hm in all_hms if "08:00" <= hm <= "20:05"]
+    sampled = _downsample_hm_keys(all_hms, step_min=2)
+
+    def _align_series(pts_map, stop_after_last=True):
+        if not pts_map:
+            return [None] * len(sampled)
+        keys = sorted(pts_map.keys())
+        first_k, last_k = keys[0], keys[-1]
+        arr = []
+        last_v = None
+        ptr = 0
+        for hm in sampled:
+            if hm < first_k:
+                arr.append(None)
+                continue
+            if stop_after_last and hm > last_k:
+                arr.append(None)
+                continue
+            while ptr < len(keys) and keys[ptr] <= hm:
+                last_v = pts_map[keys[ptr]]
+                ptr += 1
+            arr.append(last_v)
+        return arr
+
+    def _meta_box(prev_c, pts_map):
+        if not pts_map:
+            return {"price": None, "prevClose": prev_c, "chgPct": None, "base08": None, "base09": None, "latestTime": ""}
+        keys = sorted(pts_map.keys())
+        latest_k = keys[-1]
+        latest_p = pts_map[latest_k]
+        chg_pct = round((latest_p / prev_c - 1.0) * 100.0, 2) if (prev_c and prev_c > 0) else None
+        b08 = pts_map[keys[0]]
+        k09 = [k for k in keys if k >= "09:00"]
+        b09 = pts_map[k09[0]] if k09 else b08
+        return {
+            "price": latest_p,
+            "prevClose": round(float(prev_c), 2) if prev_c else None,
+            "chgPct": chg_pct,
+            "base08": b08,
+            "base09": b09,
+            "latestTime": latest_k,
+        }
+
+    return {
+        "tradeDate": td,
+        "latestTime": sampled[-1] if sampled else "",
+        "nq": _meta_box(nq_prev, nq_pts),
+        "es": _meta_box(es_prev, es_pts),
+        "kospi": _meta_box(kp_prev, kp_pts),
+        "kosdaq": _meta_box(kq_prev, kq_pts),
+        "t": sampled,
+        "nqP": _align_series(nq_pts, stop_after_last=True),
+        "esP": _align_series(es_pts, stop_after_last=True),
+        "kpP": _align_series(kp_pts, stop_after_last=True),
+        "kqP": _align_series(kq_pts, stop_after_last=True),
+    }
+
+
 def load_or_fetch_kr_sector_map(here, max_age_days=7):
     """네이버 공식 WICS 업종(79개) → 종목코드 매핑을 로드하거나 주 1회 자동 갱신합니다."""
     cache_path = os.path.join(here, "kr_sector_map.json")
@@ -1637,6 +1760,16 @@ def collect_kr_market(here=HERE):
         print(f"  [경고] 투자자 동향 수집 오류(무시하고 계속): {_ie}")
         intraday_investor = {}
 
+    try:
+        nasdaq_kospi = fetch_nasdaq_kospi_intraday(trade_date)
+        print(
+            f"  - 나스닥100선물·코스피 추이 완료: 시계열 {len(nasdaq_kospi.get('t') or [])}포인트 "
+            f"(NQ {(nasdaq_kospi.get('nq') or {}).get('latestTime') or '-'} / KOSPI {(nasdaq_kospi.get('kospi') or {}).get('latestTime') or '-'})"
+        )
+    except Exception as _ne:
+        print(f"  [경고] 나스닥선물·코스피 수집 오류(무시하고 계속): {_ne}")
+        nasdaq_kospi = {}
+
     payload = {
         "updatedAt": now_kst_dt.strftime("%Y-%m-%d %H:%M"),
         "tradeDate": trade_date,
@@ -1654,6 +1787,7 @@ def collect_kr_market(here=HERE):
         "prevSnapLabel": prev_snap_label,
         "intradaySnapshots": snapshots,
         "intradayInvestor": intraday_investor,
+        "nasdaqKospi": nasdaq_kospi,
         "marketMap": market_map,
         "daily60Dates": daily60_dates,
         "daily60Curves": daily60_curves,
