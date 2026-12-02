@@ -13189,8 +13189,8 @@ def build_web_dashboard(here):
       document.getElementById('pageSubtitle').textContent = '넷스케이프 상장일(1995-08-09)과 챗GPT 출시일(2022-11-30)을 기점(0년)으로 S&P 500과 코스피의 8년 궤적을 1:1 중첩 비교합니다';
       document.getElementById('metaBadges').innerHTML = `
         <span class="meta-pill" style="background:#eff6ff; color:#1d4ed8; border-color:#bfdbfe;">🔵 넷스케이프 S&amp;P500 (1995-08-09 ~ 2003-08)</span>
-        <span class="meta-pill" style="background:#fef2f2; color:#b91c1c; border-color:#fecaca;">🔴 챗GPT S&amp;P500 (${{cg && cg.last ? `2022-11-30 ~ ${{cg.last.date}}` : '2022-11-30 ~ 현재'}})</span>
-        ${{kp && kp.last ? `<span class="meta-pill" style="background:#f0fdf4; color:#15803d; border-color:#bbf7d0;">🟢 챗GPT 코스피 (2022-11-30 ~ ${{kp.last.date}})</span>` : ''}}
+        <span class="meta-pill" style="background:#fef2f2; color:#b91c1c; border-color:#fecaca;">🔴 AI S&amp;P500 (${{cg && cg.last ? `2022-11-30 ~ ${{cg.last.date}}` : '2022-11-30 ~ 현재'}})</span>
+        ${{kp && kp.last ? `<span class="meta-pill" style="background:#f0fdf4; color:#15803d; border-color:#bbf7d0;">🟢 AI 코스피 (2022-11-30 ~ ${{kp.last.date}})</span>` : ''}}
         <span class="meta-pill">🕒 업데이트: ${{escapeHtml(era.updatedAt || sd.updatedAt || '-')}}</span>
       `;
 
@@ -13256,10 +13256,10 @@ def build_web_dashboard(here):
 
       const chips = [
         {{ key: 'ns', label: '넷스케이프 S&P500', color: '#2563eb', val: nsSamePct }},
-        {{ key: 'cg', label: '챗GPT S&P500', color: '#dc2626', val: cgCurPct }},
+        {{ key: 'cg', label: 'AI S&P500', color: '#dc2626', val: cgCurPct }},
       ];
       if (kp && kp.pts && kp.pts.length) {{
-        chips.push({{ key: 'kp', label: '챗GPT 코스피', color: '#16a34a', val: kpCurPct }});
+        chips.push({{ key: 'kp', label: 'AI 코스피', color: '#16a34a', val: kpCurPct }});
       }}
 
       return `
@@ -13278,7 +13278,7 @@ def build_web_dashboard(here):
 
           <div class="era-kpi" style="background:#fff; border-top:3px solid #dc2626;">
             <div class="era-kpi-top">
-              <span style="color:#b91c1c;">🔴 챗GPT S&amp;P500 (현재)</span>
+              <span style="color:#b91c1c;">🔴 AI S&amp;P500 (현재)</span>
               <span style="color:#64748b; font-weight:700;">${{cg.last ? cg.last.date : '-'}}</span>
             </div>
             <div class="era-kpi-val">
@@ -13290,7 +13290,7 @@ def build_web_dashboard(here):
 
           <div class="era-kpi" style="background:#fff; border-top:3px solid #16a34a;">
             <div class="era-kpi-top">
-              <span style="color:#15803d;">🟢 챗GPT 코스피 (현재)</span>
+              <span style="color:#15803d;">🟢 AI 코스피 (현재)</span>
               <span style="color:#64748b; font-weight:700;">${{kp && kp.last ? kp.last.date : '-'}}</span>
             </div>
             <div class="era-kpi-val">
@@ -13313,7 +13313,7 @@ def build_web_dashboard(here):
         <div class="semi-chart-card" id="sp500EraCard" style="border-top:3px solid #2563eb;">
           <div class="semi-chart-head">
             <div class="semi-chart-title">
-              <span>📈 넷스케이프(1995) vs 챗GPT(2022) · S&amp;P 500 · 코스피 8년 중첩 추이</span>
+              <span>📈 넷스케이프(1995) vs AI(2022) · S&amp;P 500 · 코스피 8년 중첩 추이</span>
             </div>
             <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
               <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
@@ -13366,10 +13366,10 @@ def build_web_dashboard(here):
           if (pt) {{
             cgPct = (pt[2] / ctx.cgBase - 1) * 100;
             const v = _eraVal(pt[2], ctx.cgBase, sc);
-            parts.push(`<span style="display:inline-flex;align-items:center;gap:4px;"><span class="semi-leg-dot" style="background:#dc2626;margin-right:0;"></span><b style="color:#b91c1c;">챗GPT S&amp;P</b> <span style="color:#64748b;">(${{pt[1]}})</span> <b>${{fmtP(pt[2])}}</b> <span class="${{_usPctCls(cgPct)}}" style="font-weight:800;">(${{_eraFmtVal(v, sc)}})</span></span>`);
+            parts.push(`<span style="display:inline-flex;align-items:center;gap:4px;"><span class="semi-leg-dot" style="background:#dc2626;margin-right:0;"></span><b style="color:#b91c1c;">AI S&amp;P</b> <span style="color:#64748b;">(${{pt[1]}})</span> <b>${{fmtP(pt[2])}}</b> <span class="${{_usPctCls(cgPct)}}" style="font-weight:800;">(${{_eraFmtVal(v, sc)}})</span></span>`);
           }}
         }} else {{
-          parts.push(`<span style="display:inline-flex;align-items:center;gap:4px; color:#94a3b8;"><span class="semi-leg-dot" style="background:#dc2626;opacity:0.4;margin-right:0;"></span><b>챗GPT 구간</b> <span>미래 (대응일 ${{projDate}})</span></span>`);
+          parts.push(`<span style="display:inline-flex;align-items:center;gap:4px; color:#94a3b8;"><span class="semi-leg-dot" style="background:#dc2626;opacity:0.4;margin-right:0;"></span><b>AI 구간</b> <span>미래 (대응일 ${{projDate}})</span></span>`);
         }}
       }}
       if (ctx.showKp && ctx.kpPts.length && targetDay <= ctx.kpLastDay + 20) {{
@@ -13377,7 +13377,7 @@ def build_web_dashboard(here):
         if (pt) {{
           kpPct = (pt[2] / ctx.kpBase - 1) * 100;
           const v = _eraVal(pt[2], ctx.kpBase, sc);
-          parts.push(`<span style="display:inline-flex;align-items:center;gap:4px;"><span class="semi-leg-dot" style="background:#16a34a;margin-right:0;"></span><b style="color:#15803d;">챗GPT 코스피</b> <span style="color:#64748b;">(${{pt[1]}})</span> <b>${{fmtP(pt[2])}}</b> <span class="${{_usPctCls(kpPct)}}" style="font-weight:800;">(${{_eraFmtVal(v, sc)}})</span></span>`);
+          parts.push(`<span style="display:inline-flex;align-items:center;gap:4px;"><span class="semi-leg-dot" style="background:#16a34a;margin-right:0;"></span><b style="color:#15803d;">AI 코스피</b> <span style="color:#64748b;">(${{pt[1]}})</span> <b>${{fmtP(pt[2])}}</b> <span class="${{_usPctCls(kpPct)}}" style="font-weight:800;">(${{_eraFmtVal(v, sc)}})</span></span>`);
         }}
       }}
       if (nsPct !== null && cgPct !== null) {{
@@ -13406,7 +13406,7 @@ def build_web_dashboard(here):
       const W = isMob ? 640 : 1140;
       const H = isMob ? 320 : 420;
       const padL = isMob ? 48 : 60;
-      const padR = isMob ? 22 : 108;
+      const padR = isMob ? 22 : 124;
       const padT = 28;
       const padB = 44;
       const plotW = W - padL - padR;
@@ -13516,17 +13516,17 @@ def build_web_dashboard(here):
         `;
       }}
 
-      // 현재 시점 끝점 라벨 (챗GPT S&P500 · 챗GPT 코스피 겹침 방지)
+      // 현재 시점 끝점 라벨 (AI S&P500 · AI 코스피 겹침 방지)
       const nowLabels = [];
       if (showCg) {{
         const x = xOfDay(cgLastPt[0]), y = yOfV(cgLastV);
         markersHtml += `<circle cx="${{x.toFixed(1)}}" cy="${{y.toFixed(1)}}" r="8" fill="rgba(220,38,38,0.16)"/><circle cx="${{x.toFixed(1)}}" cy="${{y.toFixed(1)}}" r="4.4" fill="#dc2626" stroke="#ffffff" stroke-width="1.7"/>`;
-        nowLabels.push({{ x, rawY: y, y, color: '#dc2626', txt: isMob ? `S&P ${{_eraFmtVal(cgLastV, sc)}}` : `챗GPT S&P ${{_eraFmtVal(cgLastV, sc)}}` }});
+        nowLabels.push({{ x, rawY: y, y, color: '#dc2626', txt: isMob ? `AI S&P ${{_eraFmtVal(cgLastV, sc)}}` : `AI S&P ${{_eraFmtVal(cgLastV, sc)}}` }});
       }}
       if (showKp && kpLastPt) {{
         const x = xOfDay(kpLastPt[0]), y = yOfV(kpLastV);
         markersHtml += `<circle cx="${{x.toFixed(1)}}" cy="${{y.toFixed(1)}}" r="8" fill="rgba(22,163,74,0.16)"/><circle cx="${{x.toFixed(1)}}" cy="${{y.toFixed(1)}}" r="4.4" fill="#16a34a" stroke="#ffffff" stroke-width="1.7"/>`;
-        nowLabels.push({{ x, rawY: y, y, color: '#15803d', txt: isMob ? `코스피 ${{_eraFmtVal(kpLastV, sc)}}` : `챗GPT 코스피 ${{_eraFmtVal(kpLastV, sc)}}` }});
+        nowLabels.push({{ x, rawY: y, y, color: '#15803d', txt: isMob ? `AI 코스피 ${{_eraFmtVal(kpLastV, sc)}}` : `AI 코스피 ${{_eraFmtVal(kpLastV, sc)}}` }});
       }}
       nowLabels.sort((a, b) => a.rawY - b.rawY);
       const minGap = isMob ? 15 : 18;
