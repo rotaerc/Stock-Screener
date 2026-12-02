@@ -5179,6 +5179,113 @@ def build_web_dashboard(here):
       background: #0f172a;
       color: #ffffff;
     }}
+    .era-ev-strip {{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 5px;
+      padding: 8px 10px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+    }}
+    .era-ev-strip-title {{
+      font-size: 11px;
+      font-weight: 800;
+      color: #334155;
+      margin-right: 4px;
+    }}
+    .era-ev-pill {{
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 8px;
+      border-radius: 999px;
+      border: 1px solid #fde68a;
+      background: #fffbeb;
+      color: #92400e;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }}
+    .era-ev-pill:hover, .era-ev-pill.active {{
+      background: #f59e0b;
+      border-color: #d97706;
+      color: #ffffff;
+      transform: translateY(-1px);
+    }}
+    .era-ev-pill.peak {{
+      border-color: #bfdbfe;
+      background: #eff6ff;
+      color: #1d4ed8;
+    }}
+    .era-ev-pill.peak:hover, .era-ev-pill.peak.active {{
+      background: #2563eb;
+      border-color: #1d4ed8;
+      color: #ffffff;
+    }}
+    .era-ev-pill.post {{
+      border-color: #cbd5e1;
+      background: #f1f5f9;
+      color: #475569;
+    }}
+    .era-ev-pill.post:hover, .era-ev-pill.post.active {{
+      background: #475569;
+      border-color: #334155;
+      color: #ffffff;
+    }}
+    .era-ev-tip {{
+      position: fixed;
+      z-index: 9999;
+      pointer-events: none;
+      width: 330px;
+      max-width: calc(100vw - 24px);
+      background: #ffffff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 11px 13px;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.22);
+      display: none;
+      color: #0f172a;
+      line-height: 1.48;
+    }}
+    .era-ev-tip-head {{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 5px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #e2e8f0;
+    }}
+    .era-ev-tip-title {{
+      font-size: 12.5px;
+      font-weight: 900;
+      color: #0f172a;
+    }}
+    .era-ev-tip-dd {{
+      font-size: 10.5px;
+      font-weight: 800;
+      padding: 1px 6px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }}
+    .era-ev-tip-meta {{
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748b;
+      margin-bottom: 7px;
+    }}
+    .era-ev-tip-row {{
+      font-size: 11.5px;
+      color: #334155;
+      margin-top: 5px;
+    }}
+    .era-ev-tip-row b {{
+      display: inline-block;
+      margin-right: 4px;
+    }}
     .pe-top50-card {{
       background: #fff;
       border: 1px solid var(--border-light);
@@ -13334,9 +13441,10 @@ def build_web_dashboard(here):
 
           <div class="era-hover-bar" id="sp500EraHoverBar"></div>
           <div class="semi-svg-wrap" id="sp500EraChartBox"></div>
+          <div class="era-ev-strip" id="sp500EraEvStrip"></div>
           <div style="font-size:11px; color:#64748b; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
             <span>※ 기점 종가 기준 1:1 중첩 비교 — 넷스케이프 IPO 1995-08-09 (S&amp;P500 ${{fmtIdx(ns.basePrice)}}) · 챗GPT 출시 2022-11-30 (S&amp;P500 ${{fmtIdx(cg.basePrice)}}${{kp ? ` · 코스피 ${{fmtIdx(kp.basePrice)}}` : ''}})</span>
-            <span>차트 위 마우스/터치로 8년 구간별 비교 · 상단 칩 클릭으로 개별 선 표시/숨김</span>
+            <span>차트 위 변곡점(①~⑧·★) 또는 아래 칩에 마우스를 올리면 하락·반등 이슈가 표시됩니다</span>
           </div>
         </div>
       `;
@@ -13487,14 +13595,120 @@ def build_web_dashboard(here):
         <text x="${{cxNow.toFixed(1)}}" y="${{(padT - 9).toFixed(1)}}" text-anchor="middle" font-size="10.2" font-weight="800" fill="#334155">▼ 현재 (+${{(nowDay / 365.25).toFixed(1)}}년)</text>
       `;
 
-      // 주요 변곡점 마커
+      // 주요 변곡점 마커 & 닷컴 고점까지 하락·반등 이슈 포인트
+      const DOTCOM_ERA_EVENTS = [
+        {{
+          num: '1', kind: 'dip', day: 341, short: "'96.07 금리·IT실적",
+          title: '① 1996 여름 금리 우려 · IT 실적 쇼크',
+          dd: '고점比 -6.8%', recover: '약 2개월 만에 신고가',
+          downLabel: '📉 하락 원인',
+          down: '美 고용 과열로 연준(Fed) 금리인상 우려가 커진 데다 모토로라·HP 등 주요 기술주 실적 부진이 겹치며 기술주 중심 급락.',
+          upLabel: '📈 반등 계기',
+          up: '연준이 금리를 동결(5.25%)하고 물가 안정이 확인되자 IT 실적 회복과 함께 2개월 만에 전고점을 돌파.',
+        }},
+        {{
+          num: '2', kind: 'dip', day: 615, short: "'97.04 연준 인상",
+          title: '② 연준 깜짝 금리인상 & 비이성적 과열 경계',
+          dd: '고점比 -7.2%', recover: '약 3주 만에 급반등',
+          downLabel: '📉 하락 원인',
+          down: "그린스펀 의장의 '비이성적 과열' 경고 이후 연준이 2년 만에 기준금리를 +25bp 인상(5.25→5.50%)하며 긴축 공포 확산.",
+          upLabel: '📈 반등 계기',
+          up: '추가 인상이 없다는 안도감과 저물가·고성장(골디락스) 지표가 확인되며 불과 3주 만에 신고가 랠리 재개.',
+        }},
+        {{
+          num: '3', kind: 'dip', day: 814, short: "'97.10 아시아 외환위기",
+          title: '③ 아시아 외환위기(IMF) · 홍콩 미니 크래시',
+          dd: '고점比 -5.4% (일중 -10%)', recover: '약 1개월 만에 회복',
+          downLabel: '📉 하락 원인',
+          down: '태국·한국 등 아시아 외환위기와 홍콩 증시 폭락 여파로 1997년 10월 27일 뉴욕증시 서킷브레이커가 발동되며 급락.',
+          upLabel: '📈 반등 계기',
+          up: '신흥국에서 빠져나온 글로벌 자금이 안전자산이자 성장처인 미국 증시·기술주로 역유입되며 1개월 만에 전고점 돌파.',
+        }},
+        {{
+          num: '4', kind: 'dip', day: 1156, short: "'98.10 러시아·LTCM",
+          title: '④ 러시아 디폴트 & LTCM 헤지펀드 파산 위기',
+          dd: '고점比 -18.3% (최대 조정)', recover: '1.5개월 만에 V자 반등',
+          downLabel: '📉 하락 원인',
+          down: '러시아 채무불이행(모라토리엄)과 초대형 헤지펀드 LTCM 파산 위기로 글로벌 신용경색·금융시스템 붕괴 공포 확산.',
+          upLabel: '📈 반등 계기',
+          up: '연준이 LTCM 구제금융을 중재하고 3연속 긴급 금리인하(5.50→4.75%)로 유동성을 풀자 V자 급반등 → 닷컴 최종 가속 구간 돌입!',
+        }},
+        {{
+          num: '5', kind: 'dip', day: 1512, short: "'99.09 금리인상·Y2K",
+          title: '⑤ 연준 금리인상 재개 & Y2K 불확실성 조정',
+          dd: '고점比 -9.0%', recover: '약 1.5개월 만에 돌파',
+          downLabel: '📉 하락 원인',
+          down: '경기 과열 억제를 위해 연준이 다시 금리인상(6·8월 연속)에 나서고 밀레니엄 버그(Y2K) 경계감까지 겹치며 3개월 조정.',
+          upLabel: '📈 반등 계기',
+          up: '연준이 Y2K 대비 대규모 단기 유동성을 공급하고 닷컴·통신·반도체 IPO 열풍이 폭발하며 연말 초강세 랠리.',
+        }},
+        {{
+          num: '6', kind: 'dip', day: 1658, short: "'00.02 긴축·순환매",
+          title: '⑥ 연준 추가 긴축 & 구경제·신경제 순환매 흔들기',
+          dd: '고점比 -8.0%', recover: '1개월 만에 최종 고점',
+          downLabel: '📉 하락 원인',
+          down: '연준의 연속 금리인상(5.75%)과 유가·인플레 부담으로 전통주(구경제)가 급락하며 S&P 500 전체가 8% 출렁임.',
+          upLabel: '📈 반등 계기',
+          up: 'Y2K 우려 해소 이후 나스닥·기술주 막판 쏠림 매수세가 정점에 달하며 1개월 만에 역사적 최고점(1,527.46) 도달.',
+        }},
+        {{
+          num: '★', kind: 'peak', day: 1689, short: "'00.03 닷컴 최종 고점",
+          title: '★ 닷컴 버블 최종 고점 (S&P 500 1,527.46)',
+          dd: '기점比 +172.9%', recover: '하락 추세 전환점',
+          downLabel: '💥 고점·붕괴 원인',
+          down: '연준 최종 금리 6.50%까지 6연속 인상 + 마이크로소프트 반독점 판결 + 적자 닷컴 기업 현금 고갈이 맞물리며 버블 붕괴 시작.',
+          upLabel: '🧭 이후 전개',
+          up: '2000년 9월 쌍봉(1,520) 반등 이후 경기침체·실적 붕괴가 본격화되며 2년 반 동안 장기 하락 국면 진입.',
+        }},
+        {{
+          num: '7', kind: 'post', day: 2234, short: "'01.09 9·11 테러",
+          title: '⑦ 9·11 테러 충격 & 연준 공격적 금리인하',
+          dd: '고점比 -35.5%', recover: '단기 기술적 반등 후 재하락',
+          downLabel: '📉 하락 원인',
+          down: '닷컴 경기침체 진행 중 9·11 테러로 뉴욕증시 4거래일 휴장, 재개장 직후 패닉 셀링 발생.',
+          upLabel: '📈 반등 계기',
+          up: '연준의 초저금리 인하(1.75%)와 긴급 유동성 공급으로 연말까지 +20% 기술적 반등에 성공했으나 실적 부진으로 2002년 재하락.',
+        }},
+        {{
+          num: '8', kind: 'post', day: 2618, short: "'02.10 최종 저점",
+          title: '⑧ 닷컴 최종 바닥 (엔론·월드컴 회계부정 정점)',
+          dd: '고점比 -49.1%', recover: '장기 강세장 바닥 확인',
+          downLabel: '📉 하락 원인',
+          down: '엔론·월드컴 대규모 회계부정 파산과 이라크전 긴장이 겹치며 투자심리가 극단적 공포에 도달(776.76).',
+          upLabel: '📈 반등 계기',
+          up: '사베인스-옥슬리 회계개혁법·저금리(1%)·기업 이익 턴어라운드·이라크전 불확실성 해소로 2003년부터 본격 대세 반등.',
+        }},
+      ];
+
+      const evNodes = [];
+      let evSvgHtml = '';
+      if (showNs) {{
+        DOTCOM_ERA_EVENTS.forEach((evObj, idx) => {{
+          const pt = _eraFindNearest(nsPts, evObj.day);
+          if (!pt) return;
+          const ex = xOfDay(pt[0]);
+          const ey = yOfV(_eraVal(pt[2], ns.basePrice, sc));
+          const pctFromBase = ((pt[2] / ns.basePrice - 1) * 100);
+          evNodes.push({{ ...evObj, idx, pt, x: ex, y: ey, pctFromBase }});
+          const fill = evObj.kind === 'peak' ? '#2563eb' : (evObj.kind === 'post' ? '#64748b' : '#f59e0b');
+          const rVis = isMob ? 7.2 : (evObj.kind === 'peak' ? 9.5 : 8.4);
+          evSvgHtml += `
+            <g class="era-ev-marker" data-ev-idx="${{idx}}" style="cursor:pointer;">
+              <circle class="era-ev-ring" cx="${{ex.toFixed(1)}}" cy="${{ey.toFixed(1)}}" r="${{(rVis + 5).toFixed(1)}}" fill="${{fill}}" opacity="0" style="transition:opacity 0.14s;"/>
+              <circle cx="${{ex.toFixed(1)}}" cy="${{ey.toFixed(1)}}" r="${{rVis.toFixed(1)}}" fill="${{fill}}" stroke="#ffffff" stroke-width="1.7"/>
+              <text x="${{ex.toFixed(1)}}" y="${{(ey + (isMob ? 3.1 : 3.5)).toFixed(1)}}" text-anchor="middle" font-size="${{isMob ? 8.5 : (evObj.kind === 'peak' ? 10 : 9.4)}}" font-weight="900" fill="#ffffff" style="pointer-events:none;">${{evObj.num}}</text>
+              <circle cx="${{ex.toFixed(1)}}" cy="${{ey.toFixed(1)}}" r="15" fill="transparent"/>
+            </g>
+          `;
+        }});
+      }}
+
       if (showNs && ns.peak) {{
         const px = xOfDay(ns.peak.day);
         const py = yOfV(_eraVal(ns.peak.price, ns.basePrice, sc));
         const pTxt = `닷컴 고점 ${{_eraFmtVal(_eraVal(ns.peak.price, ns.basePrice, sc), sc)}} ('${{ns.peak.date.slice(2, 7)}})`;
         markersHtml += `
-          <circle cx="${{px.toFixed(1)}}" cy="${{py.toFixed(1)}}" r="4.2" fill="#2563eb" stroke="#ffffff" stroke-width="1.6"/>
-          <text x="${{px.toFixed(1)}}" y="${{Math.max(padT + 12, py - 9).toFixed(1)}}" text-anchor="middle" font-size="${{isMob ? 9.5 : 10.5}}" font-weight="800" fill="#1d4ed8" paint-order="stroke" stroke="#ffffff" stroke-width="3.6" stroke-linejoin="round">${{pTxt}}</text>
+          <text x="${{px.toFixed(1)}}" y="${{Math.max(padT + 12, py - 14).toFixed(1)}}" text-anchor="middle" font-size="${{isMob ? 9.5 : 10.5}}" font-weight="800" fill="#1d4ed8" paint-order="stroke" stroke="#ffffff" stroke-width="3.6" stroke-linejoin="round">${{pTxt}}</text>
         `;
       }}
       if (showNs && ns.troughAfterPeak) {{
@@ -13502,8 +13716,7 @@ def build_web_dashboard(here):
         const ty = yOfV(_eraVal(ns.troughAfterPeak.price, ns.basePrice, sc));
         const tTxt = `닷컴 저점 ${{_eraFmtVal(_eraVal(ns.troughAfterPeak.price, ns.basePrice, sc), sc)}} ('${{ns.troughAfterPeak.date.slice(2, 7)}})`;
         markersHtml += `
-          <circle cx="${{tx.toFixed(1)}}" cy="${{ty.toFixed(1)}}" r="3.8" fill="#64748b" stroke="#ffffff" stroke-width="1.5"/>
-          <text x="${{tx.toFixed(1)}}" y="${{Math.min(padT + plotH - 5, ty + 15).toFixed(1)}}" text-anchor="middle" font-size="${{isMob ? 9 : 10}}" font-weight="700" fill="#475569" paint-order="stroke" stroke="#ffffff" stroke-width="3.6" stroke-linejoin="round">${{tTxt}}</text>
+          <text x="${{tx.toFixed(1)}}" y="${{Math.min(padT + plotH - 5, ty + 20).toFixed(1)}}" text-anchor="middle" font-size="${{isMob ? 9 : 10}}" font-weight="700" fill="#475569" paint-order="stroke" stroke="#ffffff" stroke-width="3.6" stroke-linejoin="round">${{tTxt}}</text>
         `;
       }}
       if (showKp && kp && kp.peak) {{
@@ -13564,6 +13777,7 @@ def build_web_dashboard(here):
           <circle id="sp500EraDotCg" cx="0" cy="0" r="4.8" fill="#dc2626" stroke="#ffffff" stroke-width="1.7" style="display:none; pointer-events:none;"/>
           <circle id="sp500EraDotKp" cx="0" cy="0" r="4.8" fill="#16a34a" stroke="#ffffff" stroke-width="1.7" style="display:none; pointer-events:none;"/>
           <rect id="sp500EraHit" x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{plotH}}" fill="transparent" style="cursor:crosshair;"/>
+          ${{evSvgHtml}}
         </svg>
       `;
 
@@ -13573,9 +13787,18 @@ def build_web_dashboard(here):
         nsBase: ns.basePrice, cgBase: cg.basePrice, kpBase: kp ? kp.basePrice : null,
         cgAnchor: cg.anchorDate,
         cgLastDay: cgLastPt[0], kpLastDay: kpLastPt ? kpLastPt[0] : 0,
-        maxDays, W, padL, plotW, xOfDay, yOfV,
+        maxDays, W, H, padL, plotW, xOfDay, yOfV,
       }};
       _renderSp500EraBar(ctx, nowDay);
+
+      // 플로팅 변곡점 상세 툴팁 준비
+      let evTip = document.getElementById('sp500EraEventTip');
+      if (!evTip) {{
+        evTip = document.createElement('div');
+        evTip.id = 'sp500EraEventTip';
+        evTip.className = 'era-ev-tip';
+        document.body.appendChild(evTip);
+      }}
 
       const svg = container.querySelector('#sp500EraSvg');
       const hit = container.querySelector('#sp500EraHit');
@@ -13583,14 +13806,56 @@ def build_web_dashboard(here):
       const dotNs = container.querySelector('#sp500EraDotNs');
       const dotCg = container.querySelector('#sp500EraDotCg');
       const dotKp = container.querySelector('#sp500EraDotKp');
+      const evStrip = document.getElementById('sp500EraEvStrip');
 
-      const onMove = (ev) => {{
-        const clientX = (ev.touches && ev.touches[0]) ? ev.touches[0].clientX : ev.clientX;
-        const rect = svg.getBoundingClientRect();
-        if (!rect.width) return;
-        const svgX = ((clientX - rect.left) / rect.width) * W;
-        const ratio = Math.max(0, Math.min(1, (svgX - padL) / Math.max(1, plotW)));
-        const targetDay = Math.round(ratio * maxDays);
+      const setHighlightEv = (activeIdx) => {{
+        svg.querySelectorAll('.era-ev-marker').forEach(g => {{
+          const isAct = (Number(g.getAttribute('data-ev-idx')) === activeIdx);
+          const ring = g.querySelector('.era-ev-ring');
+          if (ring) ring.setAttribute('opacity', isAct ? '0.28' : '0');
+        }});
+        if (evStrip) {{
+          evStrip.querySelectorAll('.era-ev-pill').forEach(btn => {{
+            btn.classList.toggle('active', Number(btn.getAttribute('data-ev-idx')) === activeIdx);
+          }});
+        }}
+      }};
+
+      const showEvTip = (evNode, clientX, clientY) => {{
+        if (!evNode) return;
+        const ddBg = evNode.kind === 'peak' ? '#dbeafe' : (evNode.kind === 'post' ? '#e2e8f0' : '#fef3c7');
+        const ddFg = evNode.kind === 'peak' ? '#1d4ed8' : (evNode.kind === 'post' ? '#334155' : '#b45309');
+        const prStr = Number(evNode.pt[2]).toLocaleString('ko-KR', {{ minimumFractionDigits: 2, maximumFractionDigits: 2 }});
+        const pctStr = `${{evNode.pctFromBase >= 0 ? '+' : ''}}${{evNode.pctFromBase.toFixed(1)}}%`;
+        evTip.innerHTML = `
+          <div class="era-ev-tip-head">
+            <span class="era-ev-tip-title">${{escapeHtml(evNode.title)}}</span>
+            <span class="era-ev-tip-dd" style="background:${{ddBg}}; color:${{ddFg}};">${{escapeHtml(evNode.dd)}}</span>
+          </div>
+          <div class="era-ev-tip-meta">📅 ${{evNode.pt[1]}} (${{_eraDayToYM(evNode.pt[0])}}) · S&amp;P 500 ${{prStr}} (기점比 ${{pctStr}}) · ${{escapeHtml(evNode.recover)}}</div>
+          <div class="era-ev-tip-row"><b style="color:#dc2626;">${{evNode.downLabel}}:</b>${{escapeHtml(evNode.down)}}</div>
+          <div class="era-ev-tip-row"><b style="color:#15803d;">${{evNode.upLabel}}:</b>${{escapeHtml(evNode.up)}}</div>
+        `;
+        evTip.style.display = 'block';
+        const tw = evTip.offsetWidth || 330;
+        const th = evTip.offsetHeight || 165;
+        let left = clientX + 16;
+        if (left + tw > window.innerWidth - 12) left = clientX - tw - 16;
+        left = Math.max(12, Math.min(window.innerWidth - tw - 12, left));
+        let top = clientY - th - 14;
+        if (top < 12) top = clientY + 18;
+        top = Math.max(12, Math.min(window.innerHeight - th - 12, top));
+        evTip.style.left = `${{Math.round(left)}}px`;
+        evTip.style.top = `${{Math.round(top)}}px`;
+        setHighlightEv(evNode.idx);
+      }};
+
+      const hideEvTip = () => {{
+        evTip.style.display = 'none';
+        setHighlightEv(-1);
+      }};
+
+      const syncDayVisual = (targetDay) => {{
         const cx = xOfDay(targetDay);
         cross.setAttribute('x1', cx.toFixed(1));
         cross.setAttribute('x2', cx.toFixed(1));
@@ -13625,14 +13890,87 @@ def build_web_dashboard(here):
 
         _renderSp500EraBar(ctx, targetDay);
       }};
-      hit.onmousemove = onMove;
-      hit.ontouchmove = onMove;
-      hit.onmouseleave = () => {{
+
+      const resetCrosshair = () => {{
         cross.style.display = 'none';
         dotNs.style.display = 'none';
         dotCg.style.display = 'none';
         dotKp.style.display = 'none';
         _renderSp500EraBar(ctx, nowDay);
+      }};
+
+      // 마커 직접 호버/터치 바인딩
+      svg.querySelectorAll('.era-ev-marker').forEach(g => {{
+        const idx = Number(g.getAttribute('data-ev-idx'));
+        const evNode = evNodes.find(n => n.idx === idx);
+        if (!evNode) return;
+        const onEvHover = (e) => {{
+          const cx = (e.touches && e.touches[0]) ? e.touches[0].clientX : e.clientX;
+          const cy = (e.touches && e.touches[0]) ? e.touches[0].clientY : e.clientY;
+          syncDayVisual(evNode.pt[0]);
+          showEvTip(evNode, cx, cy);
+        }};
+        g.onmouseenter = onEvHover;
+        g.onmousemove = onEvHover;
+        g.ontouchstart = (e) => {{ e.stopPropagation(); onEvHover(e); }};
+        g.onmouseleave = () => {{ hideEvTip(); }};
+      }});
+
+      // 하단 변곡점 칩 스트립 렌더링 & 차트 연동
+      if (evStrip) {{
+        if (!showNs || !evNodes.length) {{
+          evStrip.style.display = 'none';
+        }} else {{
+          evStrip.style.display = 'flex';
+          evStrip.innerHTML = `<span class="era-ev-strip-title">📍 닷컴 변곡점 이슈:</span>` + evNodes.map(n => {{
+            const cls = n.kind === 'peak' ? 'peak' : (n.kind === 'post' ? 'post' : '');
+            const numMark = n.kind === 'peak' ? '★' : ['①','②','③','④','⑤','⑥','⑦','⑧'][Number(n.num) - 1] || n.num;
+            return `<button type="button" class="era-ev-pill ${{cls}}" data-ev-idx="${{n.idx}}">${{numMark}} ${{escapeHtml(n.short)}}</button>`;
+          }}).join('');
+
+          evStrip.querySelectorAll('.era-ev-pill').forEach(btn => {{
+            const idx = Number(btn.getAttribute('data-ev-idx'));
+            const evNode = evNodes.find(n => n.idx === idx);
+            if (!evNode) return;
+            const showAtNode = () => {{
+              const sRect = svg.getBoundingClientRect();
+              const screenX = sRect.left + (evNode.x / W) * sRect.width;
+              const screenY = sRect.top + (evNode.y / H) * sRect.height;
+              syncDayVisual(evNode.pt[0]);
+              showEvTip(evNode, screenX, screenY);
+            }};
+            btn.onmouseenter = showAtNode;
+            btn.onclick = showAtNode;
+            btn.onmouseleave = () => {{ hideEvTip(); resetCrosshair(); }};
+          }});
+        }}
+      }}
+
+      const onMove = (ev) => {{
+        const clientX = (ev.touches && ev.touches[0]) ? ev.touches[0].clientX : ev.clientX;
+        const clientY = (ev.touches && ev.touches[0]) ? ev.touches[0].clientY : ev.clientY;
+        const rect = svg.getBoundingClientRect();
+        if (!rect.width) return;
+        const svgX = ((clientX - rect.left) / rect.width) * W;
+        const svgY = ((clientY - rect.top) / rect.height) * H;
+        const ratio = Math.max(0, Math.min(1, (svgX - padL) / Math.max(1, plotW)));
+        const targetDay = Math.round(ratio * maxDays);
+        syncDayVisual(targetDay);
+
+        // 차트 위를 지나갈 때도 변곡점 근처(반경 24px)면 자동으로 이슈 툴팁 표시
+        let nearEv = null, nearDist = 24;
+        for (let i = 0; i < evNodes.length; i++) {{
+          const d = Math.hypot(svgX - evNodes[i].x, svgY - evNodes[i].y);
+          if (d < nearDist) {{ nearDist = d; nearEv = evNodes[i]; }}
+        }}
+        if (nearEv) showEvTip(nearEv, clientX, clientY);
+        else hideEvTip();
+      }};
+      hit.onmousemove = onMove;
+      hit.ontouchmove = onMove;
+      hit.onmouseleave = () => {{
+        hideEvTip();
+        resetCrosshair();
       }};
     }}
 
@@ -16640,6 +16978,8 @@ def build_web_dashboard(here):
       if (tipBox) tipBox.style.display = 'none';
       const lqBox = document.getElementById('liveQuoteBox');
       if (lqBox) lqBox.style.display = 'none';
+      const eraTip = document.getElementById('sp500EraEventTip');
+      if (eraTip) eraTip.style.display = 'none';
       ['usmD60Cross', 'krmIntraCross'].forEach(cid => {{
         const c = document.getElementById(cid);
         if (c) c.style.display = 'none';
