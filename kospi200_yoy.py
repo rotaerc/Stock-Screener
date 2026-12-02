@@ -13444,7 +13444,7 @@ def build_web_dashboard(here):
           <div class="era-ev-strip" id="sp500EraEvStrip"></div>
           <div style="font-size:11px; color:#64748b; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
             <span>※ 기점 종가 기준 1:1 중첩 비교 — 넷스케이프 IPO 1995-08-09 (S&amp;P500 ${{fmtIdx(ns.basePrice)}}) · 챗GPT 출시 2022-11-30 (S&amp;P500 ${{fmtIdx(cg.basePrice)}}${{kp ? ` · 코스피 ${{fmtIdx(kp.basePrice)}}` : ''}})</span>
-            <span>차트 위 변곡점(①~⑧·★) 또는 아래 칩에 마우스를 올리면 하락·반등 이슈가 표시됩니다</span>
+            <span>차트 위 작은 점(변곡점) 또는 아래 칩에 마우스를 올리면 하락·반등 이슈가 표시됩니다</span>
           </div>
         </div>
       `;
@@ -13691,13 +13691,12 @@ def build_web_dashboard(here):
           const pctFromBase = ((pt[2] / ns.basePrice - 1) * 100);
           evNodes.push({{ ...evObj, idx, pt, x: ex, y: ey, pctFromBase }});
           const fill = evObj.kind === 'peak' ? '#2563eb' : (evObj.kind === 'post' ? '#64748b' : '#f59e0b');
-          const rVis = isMob ? 7.2 : (evObj.kind === 'peak' ? 9.5 : 8.4);
+          const rVis = isMob ? 3.5 : (evObj.kind === 'peak' ? 4.8 : 4.0);
           evSvgHtml += `
             <g class="era-ev-marker" data-ev-idx="${{idx}}" style="cursor:pointer;">
-              <circle class="era-ev-ring" cx="${{ex.toFixed(1)}}" cy="${{ey.toFixed(1)}}" r="${{(rVis + 5).toFixed(1)}}" fill="${{fill}}" opacity="0" style="transition:opacity 0.14s;"/>
-              <circle cx="${{ex.toFixed(1)}}" cy="${{ey.toFixed(1)}}" r="${{rVis.toFixed(1)}}" fill="${{fill}}" stroke="#ffffff" stroke-width="1.7"/>
-              <text x="${{ex.toFixed(1)}}" y="${{(ey + (isMob ? 3.1 : 3.5)).toFixed(1)}}" text-anchor="middle" font-size="${{isMob ? 8.5 : (evObj.kind === 'peak' ? 10 : 9.4)}}" font-weight="900" fill="#ffffff" style="pointer-events:none;">${{evObj.num}}</text>
-              <circle cx="${{ex.toFixed(1)}}" cy="${{ey.toFixed(1)}}" r="15" fill="transparent"/>
+              <circle class="era-ev-ring" cx="${{ex.toFixed(1)}}" cy="${{ey.toFixed(1)}}" r="${{(rVis + 5.5).toFixed(1)}}" fill="${{fill}}" opacity="0" style="transition:opacity 0.14s;"/>
+              <circle cx="${{ex.toFixed(1)}}" cy="${{ey.toFixed(1)}}" r="${{rVis.toFixed(1)}}" fill="${{fill}}" stroke="#ffffff" stroke-width="1.4"/>
+              <circle cx="${{ex.toFixed(1)}}" cy="${{ey.toFixed(1)}}" r="14" fill="transparent"/>
             </g>
           `;
         }});
@@ -13708,7 +13707,7 @@ def build_web_dashboard(here):
         const py = yOfV(_eraVal(ns.peak.price, ns.basePrice, sc));
         const pTxt = `닷컴 고점 ${{_eraFmtVal(_eraVal(ns.peak.price, ns.basePrice, sc), sc)}} ('${{ns.peak.date.slice(2, 7)}})`;
         markersHtml += `
-          <text x="${{px.toFixed(1)}}" y="${{Math.max(padT + 12, py - 14).toFixed(1)}}" text-anchor="middle" font-size="${{isMob ? 9.5 : 10.5}}" font-weight="800" fill="#1d4ed8" paint-order="stroke" stroke="#ffffff" stroke-width="3.6" stroke-linejoin="round">${{pTxt}}</text>
+          <text x="${{px.toFixed(1)}}" y="${{Math.max(padT + 12, py - 10).toFixed(1)}}" text-anchor="middle" font-size="${{isMob ? 9.5 : 10.5}}" font-weight="800" fill="#1d4ed8" paint-order="stroke" stroke="#ffffff" stroke-width="3.6" stroke-linejoin="round">${{pTxt}}</text>
         `;
       }}
       if (showNs && ns.troughAfterPeak) {{
@@ -13716,7 +13715,7 @@ def build_web_dashboard(here):
         const ty = yOfV(_eraVal(ns.troughAfterPeak.price, ns.basePrice, sc));
         const tTxt = `닷컴 저점 ${{_eraFmtVal(_eraVal(ns.troughAfterPeak.price, ns.basePrice, sc), sc)}} ('${{ns.troughAfterPeak.date.slice(2, 7)}})`;
         markersHtml += `
-          <text x="${{tx.toFixed(1)}}" y="${{Math.min(padT + plotH - 5, ty + 20).toFixed(1)}}" text-anchor="middle" font-size="${{isMob ? 9 : 10}}" font-weight="700" fill="#475569" paint-order="stroke" stroke="#ffffff" stroke-width="3.6" stroke-linejoin="round">${{tTxt}}</text>
+          <text x="${{tx.toFixed(1)}}" y="${{Math.min(padT + plotH - 5, ty + 15).toFixed(1)}}" text-anchor="middle" font-size="${{isMob ? 9 : 10}}" font-weight="700" fill="#475569" paint-order="stroke" stroke="#ffffff" stroke-width="3.6" stroke-linejoin="round">${{tTxt}}</text>
         `;
       }}
       if (showKp && kp && kp.peak) {{
