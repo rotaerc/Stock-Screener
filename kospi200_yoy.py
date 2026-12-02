@@ -8607,23 +8607,9 @@ def build_web_dashboard(here):
       const mktItems = marketKeys.map(m => {{
         const icon = m === 'KOSPI' ? '📊' : '🚀';
         const label = m === 'KOSPI' ? '코스피' : (m === 'KOSDAQ' ? '코스닥' : m);
-        const active = (isScr && currentMarket === m && curSheetName === '1_전체') ? 'active' : '';
+        const active = (isScr && currentMarket === m) ? 'active' : '';
         return `<button class="nav-item ${{active}}" onclick="selectMarketAndSheet('${{m}}', '1_전체')">
           <span class="nav-item-left"><span>${{icon}}</span><span>${{label}}</span></span>
-        </button>`;
-      }}).join('');
-
-      const quickSheets = [
-        {{ name: '2_통과', icon: '⭐', label: '메인 통과' }},
-        {{ name: '6_연속이익성장(E3및E2)', icon: '💎', label: '연속이익성장' }},
-        {{ name: '7_예상이익상향', icon: '🔺', label: '예상이익 상향', bCls: 'up' }},
-        {{ name: '8_예상이익하향', icon: '🔻', label: '예상이익 하향', bCls: 'down' }},
-        {{ name: '4_30퍼하락', icon: '📉', label: '고점대비 30%↓' }},
-      ].map(q => {{
-        const active = (isScr && curSheetName === q.name) ? 'active' : '';
-        return `<button class="nav-item ${{active}}" onclick="selectMarketAndSheet(currentMarket, '${{q.name}}')">
-          <span class="nav-item-left"><span>${{q.icon}}</span><span>${{q.label}}</span></span>
-          <span class="nav-badge ${{q.bCls || ''}}">${{sheetCountOf(q.name)}}</span>
         </button>`;
       }}).join('');
 
@@ -8660,14 +8646,8 @@ def build_web_dashboard(here):
           <button class="nav-item ${{currentViewMode === 'HOME' ? 'active' : ''}}" onclick="selectHomeView(currentFlowMode)">
             <span class="nav-item-left"><span>🧠</span><span>수급 브리핑</span></span>
           </button>
-          <button class="nav-item ${{currentViewMode === 'FLOW' && currentFlowMode === 'DAILY' && currentFlowSubTab !== 'PRIVATE_TOP50' ? 'active' : ''}}" onclick="selectFlowView('DAILY', 'ALL')">
-            <span class="nav-item-left"><span>🏦</span><span>일간 수급</span></span>
-          </button>
-          <button class="nav-item ${{currentViewMode === 'FLOW' && currentFlowMode === 'WEEKLY' ? 'active' : ''}}" onclick="selectFlowView('WEEKLY', 'ALL')">
-            <span class="nav-item-left"><span>📆</span><span>주간 수급</span></span>
-          </button>
-          <button class="nav-item ${{currentViewMode === 'FLOW' && currentFlowMode === 'DAILY' && currentFlowSubTab === 'PRIVATE_TOP50' ? 'active' : ''}}" onclick="selectFlowView('DAILY', 'PRIVATE_TOP50')">
-            <span class="nav-item-left"><span>💼</span><span>사모 시총대비 수급</span></span>
+          <button class="nav-item ${{currentViewMode === 'FLOW' ? 'active' : ''}}" onclick="selectFlowView(currentFlowMode || 'DAILY', currentFlowSubTab || 'ALL')">
+            <span class="nav-item-left"><span>🏦</span><span>일간·주간·사모 수급</span></span>
           </button>
         </div>
         <div class="nav-divider"></div>
@@ -8705,11 +8685,6 @@ def build_web_dashboard(here):
         </div>
         <div class="nav-divider"></div>
         <div class="nav-section">
-          <div class="nav-section-title">${{currentMarket}} 빠른 필터</div>
-          ${{quickSheets}}
-        </div>
-        <div class="nav-divider"></div>
-        <div class="nav-section">
           <div class="nav-section-title">반도체 · 매크로 사이클</div>
           <button class="nav-item ${{currentViewMode === 'SEMICON' ? 'active' : ''}}" onclick="selectSemiconView()">
             <span class="nav-item-left"><span>🔄</span><span>반도체 재고순환</span></span>
@@ -8731,7 +8706,6 @@ def build_web_dashboard(here):
           <a class="nav-item" href="https://stock.naver.com/research/company" target="_blank">
             <span class="nav-item-left"><span>💚</span><span>네이버 리서치</span></span>
           </a>
-          <div class="sidebar-visitor-box" id="sidebarVisitorBox" style="display:none;"></div>
         </div>
       `;
       _renderVisitorStats();
