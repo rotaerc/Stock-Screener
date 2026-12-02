@@ -3228,18 +3228,35 @@ def build_web_dashboard(here):
     industry_reports_payload = json.dumps(industry_reports_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     _now_kst = datetime.now(timezone(timedelta(hours=9)))
     page_build_id = _now_kst.strftime("%Y%m%d_%H%M%S")
+    import hashlib as _hashlib
+
+    def _md5_short(s, n=10):
+        return _hashlib.md5(s.encode("utf-8")).hexdigest()[:n]
+
+    try:
+        with open(os.path.abspath(__file__), "rb") as _sf:
+            _ui_hash = _hashlib.md5(_sf.read()).hexdigest()[:12]
+    except Exception:
+        _ui_hash = page_build_id
+
+    page_versions = {
+        "buildId": page_build_id,
+        "updatedAt": _now_kst.strftime("%Y-%m-%d %H:%M:%S"),
+        "uiHash": _ui_hash,
+        "screenerHash": _md5_short(json_payload + op_hist_payload),
+        "krHash": _md5_short(kr_payload),
+        "usHash": _md5_short(us_payload),
+        "flowHash": _md5_short(flow_payload),
+        "semiconHash": _md5_short(semicon_payload),
+        "repHash": _md5_short(reports_payload),
+        "indHash": _md5_short(industry_reports_payload),
+        "krAt": kr_data.get("updatedAt") or "",
+        "usAt": us_data.get("updatedAt") or "",
+    }
+    page_versions_json = json.dumps(page_versions, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     try:
         with open(os.path.join(here, "version.json"), "w", encoding="utf-8") as _vf:
-            json.dump(
-                {
-                    "buildId": page_build_id,
-                    "updatedAt": _now_kst.strftime("%Y-%m-%d %H:%M:%S"),
-                    "krAt": kr_data.get("updatedAt") or "",
-                    "usAt": us_data.get("updatedAt") or "",
-                },
-                _vf,
-                ensure_ascii=False,
-            )
+            json.dump(page_versions, _vf, ensure_ascii=False)
     except Exception:
         pass
 
@@ -7698,16 +7715,18 @@ def build_web_dashboard(here):
 
   <script>
     const PAGE_BUILD_ID = "{page_build_id}";
+    let _activeBuildId = PAGE_BUILD_ID;
+    const PAGE_VERSIONS = {page_versions_json};
     const DB = {json_payload};
-    const REPORTS_DATA = {reports_payload};
+    let REPORTS_DATA = {reports_payload};
     const OP_HIST = {op_hist_payload};
-    const FLOW_DATA = {flow_payload};
-    const SEMICON_DATA = {semicon_payload};
-    const US_DATA = {us_payload};
-    const KR_DATA = {kr_payload};
-    const INDUSTRY_REPORTS_DATA = {industry_reports_payload};
-    const IND_BY_DATE = (INDUSTRY_REPORTS_DATA && INDUSTRY_REPORTS_DATA.byDate) ? INDUSTRY_REPORTS_DATA.byDate : {{}};
-    const IND_DATES = Object.keys(IND_BY_DATE).sort().reverse();
+    let FLOW_DATA = {flow_payload};
+    let SEMICON_DATA = {semicon_payload};
+    let US_DATA = {us_payload};
+    let KR_DATA = {kr_payload};
+    let INDUSTRY_REPORTS_DATA = {industry_reports_payload};
+    let IND_BY_DATE = (INDUSTRY_REPORTS_DATA && INDUSTRY_REPORTS_DATA.byDate) ? INDUSTRY_REPORTS_DATA.byDate : {{}};
+    let IND_DATES = Object.keys(IND_BY_DATE).sort().reverse();
     let currentIndDate = IND_DATES[0] || (INDUSTRY_REPORTS_DATA && INDUSTRY_REPORTS_DATA.latestDate) || '';
     let currentIndGrade = 'ALL'; // 'ALL' | 'CORE' | 'TOP'
     let currentIndHideRoutine = false;
@@ -7727,22 +7746,44 @@ def build_web_dashboard(here):
     let totalPages = 1;
     let highlightReportCode = '';
 
-    const REPORTS_BY_DATE = (REPORTS_DATA.byDate && Object.keys(REPORTS_DATA.byDate).length > 0)
-      ? REPORTS_DATA.byDate
-      : (REPORTS_DATA.date ? {{ [REPORTS_DATA.date]: (REPORTS_DATA.reports || []) }} : {{}});
-    const REPORT_DATES = Object.keys(REPORTS_BY_DATE).sort().reverse();
-    let currentReportDate = REPORT_DATES[0] || REPORTS_DATA.date || '';
-
+    let REPORTS_BY_DATE = {{}};
+    let REPORT_DATES = [];
+    let currentReportDate = '';
     const REPORTS_BY_CODE = {{}};
-    REPORT_DATES.forEach(dt => {{
-      (REPORTS_BY_DATE[dt] || []).forEach(rep => {{
-        if (rep.stock_code) {{
-          const cd6 = String(rep.stock_code).trim().padStart(6, '0');
-          if (!REPORTS_BY_CODE[cd6]) REPORTS_BY_CODE[cd6] = [];
-          REPORTS_BY_CODE[cd6].push({{ ...rep, _bucketDate: dt }});
-        }}
+
+    function _rebuildReportsIndex(keepSelection = false) {{
+      const prevLatest = REPORT_DATES[0] || '';
+      const wasLatest = (!currentReportDate || currentReportDate === prevLatest);
+      REPORTS_BY_DATE = (REPORTS_DATA && REPORTS_DATA.byDate && Object.keys(REPORTS_DATA.byDate).length > 0)
+        ? REPORTS_DATA.byDate
+        : (REPORTS_DATA && REPORTS_DATA.date ? {{ [REPORTS_DATA.date]: (REPORTS_DATA.reports || []) }} : {{}});
+      REPORT_DATES = Object.keys(REPORTS_BY_DATE).sort().reverse();
+      if (!keepSelection || wasLatest || (currentReportDate !== 'ALL' && !REPORT_DATES.includes(currentReportDate))) {{
+        currentReportDate = REPORT_DATES[0] || (REPORTS_DATA && REPORTS_DATA.date) || '';
+      }}
+      Object.keys(REPORTS_BY_CODE).forEach(k => delete REPORTS_BY_CODE[k]);
+      REPORT_DATES.forEach(dt => {{
+        (REPORTS_BY_DATE[dt] || []).forEach(rep => {{
+          if (rep.stock_code) {{
+            const cd6 = String(rep.stock_code).trim().padStart(6, '0');
+            if (!REPORTS_BY_CODE[cd6]) REPORTS_BY_CODE[cd6] = [];
+            REPORTS_BY_CODE[cd6].push({{ ...rep, _bucketDate: dt }});
+          }}
+        }});
       }});
-    }});
+    }}
+
+    function _rebuildIndustryReportsIndex(keepSelection = false) {{
+      const prevLatest = IND_DATES[0] || '';
+      const wasLatest = (!currentIndDate || currentIndDate === prevLatest);
+      IND_BY_DATE = (INDUSTRY_REPORTS_DATA && INDUSTRY_REPORTS_DATA.byDate) ? INDUSTRY_REPORTS_DATA.byDate : {{}};
+      IND_DATES = Object.keys(IND_BY_DATE).sort().reverse();
+      if (!keepSelection || wasLatest || (currentIndDate !== 'ALL' && !IND_DATES.includes(currentIndDate))) {{
+        currentIndDate = IND_DATES[0] || (INDUSTRY_REPORTS_DATA && INDUSTRY_REPORTS_DATA.latestDate) || '';
+      }}
+    }}
+
+    _rebuildReportsIndex(false);
 
     const STOCK_LOOKUP = {{}};
     marketKeys.forEach(mkt => {{
@@ -7883,11 +7924,18 @@ def build_web_dashboard(here):
     let _lastVersionCheckTs = 0;
     let _lastUserInputTs = 0;
     let _autoReloadInFlight = false;
+    let _hotSwapInFlight = false;
+    let _pendingVersionObj = null;
+
     function _isUserBusyForReload() {{
       if (document.querySelector('.wl-modal-backdrop.open')) return true;
       const ae = document.activeElement;
       if (ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA') && (Date.now() - _lastUserInputTs) < 20000) return true;
       return false;
+    }}
+    function _isUserTyping() {{
+      const ae = document.activeElement;
+      return !!(ae && (ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA') && (Date.now() - _lastUserInputTs) < 8000);
     }}
     function _readReloadGuard() {{
       try {{
@@ -7902,7 +7950,6 @@ def build_web_dashboard(here):
       const prev = _readReloadGuard();
       let tries = 1;
       if (prev && prev.buildId === newBuildId) {{
-        // CDN 전파 지연으로 동일 buildId가 재감지된 경우: 최소 15초 대기, 최대 2회까지만 재시도 (무한 루프 방지)
         if ((now - (prev.ts || 0)) < 15000) return;
         if ((prev.tries || 0) >= 2) return;
         tries = (prev.tries || 0) + 1;
@@ -7920,7 +7967,7 @@ def build_web_dashboard(here):
         }}));
       }} catch (e) {{}}
       if (typeof showWlToast === 'function') {{
-        showWlToast('✨ 최신 데이터 업데이트 감지 — 자동 새로고침 중...');
+        showWlToast('✨ 새 화면 버전 반영 — 자동 새로고침 중...');
       }}
       setTimeout(() => {{
         try {{
@@ -7932,39 +7979,198 @@ def build_web_dashboard(here):
         }}
       }}, 850);
     }}
+
+    function _captureViewScrolls() {{
+      const ids = ['krMarketBodyWrap', 'usMarketBodyWrap', 'homeBodyWrap', 'flowBodyWrap', 'semiconBodyWrap', 'sp500EraBodyWrap', 'reportsGrid', 'indBodyWrap'];
+      const map = {{ _winY: window.scrollY || 0 }};
+      ids.forEach(id => {{
+        const el = document.getElementById(id);
+        if (el) map[id] = el.scrollTop || 0;
+      }});
+      return map;
+    }}
+    function _restoreViewScrolls(map) {{
+      if (!map) return;
+      Object.keys(map).forEach(k => {{
+        if (k === '_winY') return;
+        const el = document.getElementById(k);
+        if (el) el.scrollTop = map[k];
+      }});
+      if (typeof map._winY === 'number' && Math.abs((window.scrollY || 0) - map._winY) > 2) {{
+        window.scrollTo(0, map._winY);
+      }}
+    }}
+
+    async function _hotSwapUpdatedData(v) {{
+      if (_hotSwapInFlight || _autoReloadInFlight) return;
+      const tasks = [];
+      const q = encodeURIComponent(v.buildId || String(Date.now()));
+      const addTask = (key, hashField, file, label) => {{
+        if (v[hashField] && v[hashField] !== PAGE_VERSIONS[hashField]) {{
+          tasks.push({{ key, hashField, file, label, newHash: v[hashField] }});
+        }}
+      }};
+      addTask('kr', 'krHash', 'kr_market.json', '국내장');
+      addTask('us', 'usHash', 'us_market.json', '미국장');
+      addTask('flow', 'flowHash', 'investor_flow.json', '수급');
+      addTask('semicon', 'semiconHash', 'semicon_cycle.json', '반도체·닷컴AI');
+      addTask('rep', 'repHash', 'hankyung_reports.json', '기업리포트');
+      addTask('ind', 'indHash', 'industry_reports.json', '산업리포트');
+
+      if (!tasks.length) {{
+        _activeBuildId = v.buildId;
+        return;
+      }}
+
+      _hotSwapInFlight = true;
+      try {{
+        const results = await Promise.all(tasks.map(t =>
+          fetch(`${{t.file}}?v=${{q}}`, {{ cache: 'no-store' }})
+            .then(r => (r.ok ? r.json() : null))
+            .catch(() => null)
+        ));
+
+        const updatedKeys = new Set();
+        const updatedLabels = [];
+        let allOk = true;
+
+        tasks.forEach((t, idx) => {{
+          const data = results[idx];
+          if (!data || typeof data !== 'object') {{
+            allOk = false;
+            return;
+          }}
+          if (t.key === 'kr') {{
+            KR_DATA = data;
+          }} else if (t.key === 'us') {{
+            US_DATA = data;
+          }} else if (t.key === 'flow') {{
+            const prevD0 = (FLOW_DATA && FLOW_DATA.dates && FLOW_DATA.dates[0]) || '';
+            const prevW0 = (FLOW_DATA && FLOW_DATA.weeks && FLOW_DATA.weeks[0]) || '';
+            const wasLatestD = (!currentFlowKeyByMode.DAILY || currentFlowKeyByMode.DAILY === prevD0);
+            const wasLatestW = (!currentFlowKeyByMode.WEEKLY || currentFlowKeyByMode.WEEKLY === prevW0);
+            data.byDate = data.byDate || {{}};
+            data.byWeek = data.byWeek || {{}};
+            data.dates = Object.keys(data.byDate).sort().reverse();
+            data.weeks = Object.keys(data.byWeek).sort().reverse();
+            FLOW_DATA = data;
+            fullFlowArchiveLoaded = true;
+            _privateAnnualCacheMap = {{}};
+            if (wasLatestD && data.dates.length) currentFlowKeyByMode.DAILY = data.dates[0];
+            if (wasLatestW && data.weeks.length) currentFlowKeyByMode.WEEKLY = data.weeks[0];
+            currentFlowKey = currentFlowKeyByMode[currentFlowMode] || '';
+            if (typeof refreshFlowPeriodSelect === 'function') refreshFlowPeriodSelect();
+          }} else if (t.key === 'semicon') {{
+            SEMICON_DATA = data;
+          }} else if (t.key === 'rep') {{
+            REPORTS_DATA = data;
+            _rebuildReportsIndex(true);
+            if (typeof initReportsFilters === 'function') initReportsFilters();
+          }} else if (t.key === 'ind') {{
+            INDUSTRY_REPORTS_DATA = data;
+            _rebuildIndustryReportsIndex(true);
+          }}
+          PAGE_VERSIONS[t.hashField] = t.newHash;
+          updatedKeys.add(t.key);
+          updatedLabels.push(t.label);
+        }});
+
+        if (allOk) {{
+          _activeBuildId = v.buildId;
+          PAGE_VERSIONS.buildId = v.buildId;
+          PAGE_VERSIONS.updatedAt = v.updatedAt || PAGE_VERSIONS.updatedAt;
+        }}
+
+        if (updatedKeys.size > 0) {{
+          const savedScrolls = _captureViewScrolls();
+          const vm = currentViewMode;
+          const shouldReRender =
+            (vm === 'KR' && updatedKeys.has('kr')) ||
+            (vm === 'US' && updatedKeys.has('us')) ||
+            (vm === 'FLOW' && updatedKeys.has('flow')) ||
+            ((vm === 'SEMICON' || vm === 'ERA') && updatedKeys.has('semicon')) ||
+            (vm === 'REPORTS' && updatedKeys.has('rep')) ||
+            (vm === 'IND_REPORTS' && updatedKeys.has('ind')) ||
+            (vm === 'HOME' && (updatedKeys.has('kr') || updatedKeys.has('us') || updatedKeys.has('flow') || updatedKeys.has('rep') || updatedKeys.has('ind')));
+
+          if (shouldReRender) {{
+            if (vm === 'KR') renderKrMarketView();
+            else if (vm === 'US') renderUsMarketView();
+            else if (vm === 'FLOW') renderFlowView();
+            else if (vm === 'SEMICON') renderSemiconView();
+            else if (vm === 'ERA') renderSp500EraView();
+            else if (vm === 'REPORTS') {{
+              if (typeof updateReportsHeaderAndBadges === 'function') updateReportsHeaderAndBadges();
+              renderReportsGrid();
+            }} else if (vm === 'IND_REPORTS') renderIndustryReportsView();
+            else if (vm === 'HOME') renderHomeView();
+            _restoreViewScrolls(savedScrolls);
+          }}
+          if (typeof renderSidebar === 'function') renderSidebar();
+
+          if (typeof showWlToast === 'function') {{
+            const tm = (v.krAt && updatedKeys.has('kr')) ? ` · ${{String(v.krAt).slice(-5)}}` : '';
+            showWlToast(`✨ 최신 ${{updatedLabels.join('·')}} 반영됨${{tm}}`);
+          }}
+        }}
+      }} catch (e) {{
+        // 네트워크 일시 오류 시 다음 60초 주기에 자동 재시도
+      }} finally {{
+        _hotSwapInFlight = false;
+      }}
+    }}
+
+    function _processVersionUpdate(v) {{
+      if (!v || !v.buildId || !_activeBuildId || v.buildId === _activeBuildId) return;
+      const uiChanged = Boolean(v.uiHash && PAGE_VERSIONS.uiHash && v.uiHash !== PAGE_VERSIONS.uiHash);
+      const scrChanged = Boolean(v.screenerHash && PAGE_VERSIONS.screenerHash && v.screenerHash !== PAGE_VERSIONS.screenerHash);
+      const needsFullReload = uiChanged || scrChanged;
+
+      if (needsFullReload) {{
+        if (_isUserBusyForReload()) {{
+          _autoRefreshPendingId = v.buildId;
+          _pendingVersionObj = v;
+          if (typeof showWlToast === 'function') {{
+            showWlToast('🔄 새 버전 도착 — 입력/창을 닫으면 자동 반영됩니다');
+          }}
+        }} else {{
+          _executeAutoReload(v.buildId);
+        }}
+        return;
+      }}
+
+      // 데이터(JSON)만 갱신된 경우: 페이지 전체 새로고침 없이 백그라운드 무깜박 교체!
+      if (_isUserTyping()) {{
+        _pendingVersionObj = v;
+        return;
+      }}
+      _hotSwapUpdatedData(v);
+    }}
+
     function checkNewContentVersion(force = false) {{
       if (window.location.protocol !== 'http:' && window.location.protocol !== 'https:') return;
-      if (_autoReloadInFlight) return;
+      if (_autoReloadInFlight || _hotSwapInFlight) return;
       if (!force && document.hidden) return;
       const now = Date.now();
       if (!force && (now - _lastVersionCheckTs) < 20000) return;
       _lastVersionCheckTs = now;
-      if (_autoRefreshPendingId) {{
-        if (!_isUserBusyForReload()) {{
-          const bid = _autoRefreshPendingId;
+      if (_pendingVersionObj) {{
+        const pv = _pendingVersionObj;
+        const uiOrScr = Boolean((pv.uiHash && pv.uiHash !== PAGE_VERSIONS.uiHash) || (pv.screenerHash && pv.screenerHash !== PAGE_VERSIONS.screenerHash));
+        if (uiOrScr ? !_isUserBusyForReload() : !_isUserTyping()) {{
+          _pendingVersionObj = null;
           _autoRefreshPendingId = '';
-          _executeAutoReload(bid);
+          _processVersionUpdate(pv);
+          return;
         }}
-        return;
       }}
       fetch(`version.json?t=${{now}}`, {{ cache: 'no-store' }})
         .then(r => (r.ok ? r.json() : null))
-        .then(v => {{
-          if (!v || !v.buildId || !PAGE_BUILD_ID || v.buildId === PAGE_BUILD_ID) return;
-          if (_isUserBusyForReload()) {{
-            _autoRefreshPendingId = v.buildId;
-            if (typeof showWlToast === 'function') {{
-              showWlToast('🔄 새 데이터 도착 — 입력/창을 닫으면 자동 새로고침됩니다');
-            }}
-          }} else {{
-            _executeAutoReload(v.buildId);
-          }}
-        }})
+        .then(v => _processVersionUpdate(v))
         .catch(() => {{}});
     }}
     function initAutoRefreshWatcher() {{
       if (window.location.protocol !== 'http:' && window.location.protocol !== 'https:') return;
-      // 자동 새로고침용 ?_v=... 파라미터가 주소창에 남아 있으면 깔끔하게 정리
       try {{
         const curU = new URL(window.location.href);
         if (curU.searchParams.has('_v')) {{
@@ -7972,21 +8178,24 @@ def build_web_dashboard(here):
           window.history.replaceState(window.history.state, '', curU.pathname + curU.search + curU.hash);
         }}
       }} catch (e) {{}}
-      // 최근 타이핑 시각 추적 (검색창에 커서만 둔 상태로 자동 새로고침이 영구 보류되는 현상 방지)
       document.addEventListener('input', () => {{ _lastUserInputTs = Date.now(); }}, true);
-      // 브라우저 캐시(max-age=600)로 이전 페이지가 열렸을 경우 4초 뒤 즉시 최신 여부 확인
       setTimeout(() => checkNewContentVersion(true), 4000);
-      // 60초마다 가벼운 version.json(약 110B) 확인
       setInterval(() => checkNewContentVersion(false), 60000);
-      // 모달/입력 대기 중인 새 버전이 있으면 5초마다 종료 여부 체크
       setInterval(() => {{
-        if (_autoRefreshPendingId && !_isUserBusyForReload()) {{
+        if (_pendingVersionObj) {{
+          const pv = _pendingVersionObj;
+          const uiOrScr = Boolean((pv.uiHash && pv.uiHash !== PAGE_VERSIONS.uiHash) || (pv.screenerHash && pv.screenerHash !== PAGE_VERSIONS.screenerHash));
+          if (uiOrScr ? !_isUserBusyForReload() : !_isUserTyping()) {{
+            _pendingVersionObj = null;
+            _autoRefreshPendingId = '';
+            _processVersionUpdate(pv);
+          }}
+        }} else if (_autoRefreshPendingId && !_isUserBusyForReload()) {{
           const bid = _autoRefreshPendingId;
           _autoRefreshPendingId = '';
           _executeAutoReload(bid);
         }}
       }}, 5000);
-      // 다른 앱/탭/bfcache에서 돌아오면 즉시 최신 버전 확인
       document.addEventListener('visibilitychange', () => {{
         if (!document.hidden) checkNewContentVersion(false);
       }});
