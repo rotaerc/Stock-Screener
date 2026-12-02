@@ -21,7 +21,7 @@ import os
 import re
 import sys
 import time
-from datetime import datetime
+from datetime import datetime, timedelta, timezone
 
 import pandas as pd
 import requests
@@ -435,6 +435,132 @@ def _prev_ym(ym):
     return f"{y - 1:04d}-12" if m == 1 else f"{y:04d}-{m - 1:02d}"
 
 
+def _fetch_yahoo_sp500_daily(start_date, end_date):
+    """Yahoo Finance에서 S&P 500(^GSPC) 일봉 종가를 수집합니다."""
+    us_est = timezone(timedelta(hours=-5))
+    p1 = int(datetime.strptime(start_date, "%Y-%m-%d").replace(tzinfo=timezone.utc).timestamp())
+    p2 = int(datetime.strptime(end_date, "%Y-%m-%d").replace(tzinfo=timezone.utc).timestamp()) + 86400
+    for host in ("query1.finance.yahoo.com", "query2.finance.yahoo.com"):
+        url = f"https://{host}/v8/finance/chart/%5EGSPC?period1={p1}&period2={p2}&interval=1d"
+        try:
+            r = requests.get(url, headers={"User-Agent": UA}, timeout=15)
+            if r.status_code != 200:
+                continue
+            res = ((r.json().get("chart") or {}).get("result") or [None])[0]
+            if not res:
+                continue
+            ts = res.get("timestamp") or []
+            cl = (((res.get("indicators") or {}).get("quote") or [{}])[0]).get("close") or []
+            by_date = {}
+            for t, c in zip(ts, cl):
+                if c is None:
+                    continue
+                d_str = datetime.fromtimestamp(int(t), tz=us_est).strftime("%Y-%m-%d")
+                by_date[d_str] = round(float(c), 2)
+            if by_date:
+                return sorted(by_date.items())
+        except Exception:
+            continue
+    return []
+
+
+def _pack_sp500_era(raw_pts, anchor_date, label, horizon_days=2922, step_idx=4, keep_tail=10):
+    """기준일(day 0)부터 최대 8년(2,922일) 구간의 S&P 500 시계열을 핵심 변곡점 보존 압축합니다."""
+    anchor_dt = datetime.strptime(anchor_date, "%Y-%m-%d").date()
+    rows = []
+    for d_str, price in raw_pts:
+        dt = datetime.strptime(d_str, "%Y-%m-%d").date()
+        day_off = (dt - anchor_dt).days
+        if 0 <= day_off <= horizon_days:
+            rows.append((day_off, d_str, price))
+    if not rows:
+        return None
+
+    base_price = rows[0][2]
+    if not base_price or base_price <= 0:
+        return None
+
+    peak_i = max(range(len(rows)), key=lambda i: rows[i][2])
+    trough_i = None
+    if peak_i < len(rows) - 1:
+        trough_i = min(range(peak_i + 1, len(rows)), key=lambda i: rows[i][2])
+
+    keep = {0, len(rows) - 1, peak_i}
+    if trough_i is not None:
+        keep.add(trough_i)
+    for i in range(max(0, len(rows) - keep_tail), len(rows)):
+        keep.add(i)
+    for yr in range(1, 9):
+        target_d = int(round(yr * 365.25))
+        if rows[-1][0] >= target_d - 10:
+            best_i = min(range(len(rows)), key=lambda i: abs(rows[i][0] - target_d))
+            keep.add(best_i)
+    for i in range(0, len(rows), max(1, step_idx)):
+        keep.add(i)
+
+    pts = [[rows[i][0], rows[i][1], rows[i][2]] for i in sorted(keep)]
+
+    def _stat(idx):
+        d_off, d_str, pr = rows[idx]
+        return {
+            "day": d_off,
+            "date": d_str,
+            "price": pr,
+            "pct": round((pr / base_price - 1.0) * 100.0, 2),
+        }
+
+    return {
+        "label": label,
+        "anchorDate": rows[0][1],
+        "endDate": rows[-1][1],
+        "basePrice": base_price,
+        "peak": _stat(peak_i),
+        "troughAfterPeak": _stat(trough_i) if trough_i is not None else None,
+        "last": _stat(len(rows) - 1),
+        "pts": pts,
+    }
+
+
+def fetch_sp500_era_compare(fallback=None):
+    """넷스케이프 상장일(1995-08-09) vs 챗GPT 출시일(2022-11-30) 기점 S&P 500 8년 비교 데이터 생성"""
+    try:
+        ns_raw = _fetch_yahoo_sp500_daily("1995-08-07", "2003-08-15")
+        today_str = (datetime.now() + timedelta(days=2)).strftime("%Y-%m-%d")
+        cg_raw = _fetch_yahoo_sp500_daily("2022-11-28", min(today_str, "2030-12-05"))
+
+        ns_box = _pack_sp500_era(ns_raw, "1995-08-09", "넷스케이프 상장 (1995-08-09)", step_idx=5, keep_tail=5)
+        cg_box = _pack_sp500_era(cg_raw, "2022-11-30", "챗GPT 출시 (2022-11-30)", step_idx=4, keep_tail=12)
+
+        if ns_box and cg_box:
+            return {
+                "updatedAt": datetime.now().strftime("%Y-%m-%d %H:%M"),
+                "symbol": "^GSPC",
+                "name": "S&P 500",
+                "horizonYears": 8,
+                "horizonDays": 2922,
+                "netscape": ns_box,
+                "chatgpt": cg_box,
+            }
+    except Exception as e:
+        print(f"  [경고] S&P 500 8년 사이클 비교 수집 오류: {e}")
+
+    if isinstance(fallback, dict) and fallback.get("netscape") and fallback.get("chatgpt"):
+        return fallback
+    return {}
+
+
+def _load_existing_sp500_era():
+    if os.path.isfile(SEMICON_JSON_PATH):
+        try:
+            with open(SEMICON_JSON_PATH, "r", encoding="utf-8") as f:
+                old = json.load(f)
+            if isinstance(old, dict) and isinstance(old.get("sp500EraCompare"), dict):
+                return old["sp500EraCompare"]
+        except Exception:
+            pass
+    return None
+
+
 def build_semicon_payload(monthly_kosis, monthly_prices, meta_info):
     """월별 지수 + 주가를 결합해 YoY, 재고순환지표, 재고율, 4국면을 계산하고 다음달까지 10년 월평균 예측치를 산출합니다."""
     actual_kosis_yms = sorted(
@@ -531,6 +657,8 @@ def build_semicon_payload(monthly_kosis, monthly_prices, meta_info):
     valid_actual_months = [s["ym"] for s in series if s["cycle"] is not None and not s.get("isForecast")]
     latest_kosis_ym = valid_actual_months[-1] if valid_actual_months else ""
 
+    sp500_era = fetch_sp500_era_compare(fallback=_load_existing_sp500_era())
+
     return {
         "updatedAt": datetime.now().strftime("%Y-%m-%d %H:%M"),
         "hasKosisData": bool(has_kosis and valid_actual_months),
@@ -547,6 +675,7 @@ def build_semicon_payload(monthly_kosis, monthly_prices, meta_info):
             "prodLabel": meta_info.get("prodLabel", "생산지수"),
         },
         "series": series,
+        "sp500EraCompare": sp500_era,
     }
 
 

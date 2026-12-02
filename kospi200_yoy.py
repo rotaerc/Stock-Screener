@@ -5107,6 +5107,78 @@ def build_web_dashboard(here):
       font-weight: 600;
     }}
     .semi-tbl tbody tr:hover td {{ background: #f8fafc; }}
+    .era-kpi-grid {{
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }}
+    .era-kpi {{
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 8px 11px;
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }}
+    .era-kpi-top {{
+      font-size: 11px;
+      font-weight: 800;
+      color: #475569;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }}
+    .era-kpi-val {{
+      font-size: 17px;
+      font-weight: 900;
+      color: #0f172a;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: baseline;
+      gap: 6px;
+      flex-wrap: wrap;
+    }}
+    .era-kpi-sub {{
+      font-size: 10.8px;
+      color: #64748b;
+      font-weight: 600;
+      line-height: 1.35;
+    }}
+    .era-hover-bar {{
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      padding: 6px 10px;
+      border-radius: 7px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      font-size: 11.5px;
+      color: #334155;
+      min-height: 30px;
+    }}
+    .era-mode-group {{
+      display: inline-flex;
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      overflow: hidden;
+      background: #f8fafc;
+    }}
+    .era-mode-btn {{
+      border: none;
+      background: transparent;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 800;
+      color: #475569;
+      cursor: pointer;
+    }}
+    .era-mode-btn.active {{
+      background: #0f172a;
+      color: #ffffff;
+    }}
     .pe-top50-card {{
       background: #fff;
       border: 1px solid var(--border-light);
@@ -7053,9 +7125,11 @@ def build_web_dashboard(here):
     @media (max-width: 1080px) {{
       .semi-kpi-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }}
       .semi-split-grid {{ grid-template-columns: minmax(0, 1fr); }}
+      .era-kpi-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }}
     }}
     @media (max-width: 600px) {{
       .semi-kpi-grid {{ grid-template-columns: minmax(0, 1fr); }}
+      .era-kpi-grid {{ grid-template-columns: minmax(0, 1fr); }}
       .topbar-center {{ display: none; }}
     }}
     @media (max-width: 1180px) {{
@@ -7398,6 +7472,7 @@ def build_web_dashboard(here):
           </div>
         </div>
         <div class="group-right">
+          <button type="button" class="rep-btn" style="cursor:pointer; background:#eff6ff; color:#1d4ed8; border-color:#bfdbfe;" onclick="document.getElementById('sp500EraCard')?.scrollIntoView({{behavior:'smooth', block:'start'}})">📈 S&amp;P500 8년 비교 ↓</button>
           <a class="rep-btn" href="https://kosis.kr/statHtml/statHtml.do?orgId=101&tblId=DT_1F02001&conn_path=I2" target="_blank">🏛️ 통계청 KOSIS 원문</a>
           <a class="rep-btn" href="https://finance.naver.com/item/main.naver?code=005930" target="_blank" data-live-code="005930">삼성전자</a>
           <a class="rep-btn" href="https://finance.naver.com/item/main.naver?code=000660" target="_blank" data-live-code="000660">SK하이닉스</a>
@@ -12395,6 +12470,19 @@ def build_web_dashboard(here):
 
     let currentSemiconRange = 60; // 최근 60개월(5년), 0=전체
     let currentSemiconOverlay = 'SAMSUNG'; // 'SAMSUNG' | 'HYNIX' | 'BOTH' | 'NONE'
+    let currentSp500EraScale = 'PCT'; // 'PCT' (누적 수익률 %) | 'IDX' (기점=100 지수)
+
+    function setSp500EraScale(sc) {{
+      currentSp500EraScale = (sc === 'IDX') ? 'IDX' : 'PCT';
+      const card = document.getElementById('sp500EraCard');
+      if (card) {{
+        renderSemiconView();
+        setTimeout(() => {{
+          const c2 = document.getElementById('sp500EraCard');
+          if (c2) c2.scrollIntoView({{ behavior: 'auto', block: 'nearest' }});
+        }}, 0);
+      }}
+    }}
 
     function selectSemiconView() {{
       closeMobileNav();
@@ -12641,7 +12729,9 @@ def build_web_dashboard(here):
         </div>
       `;
 
-      wrap.innerHTML = setupHtml + kpiHtml + heroCard + splitCards + tableCard;
+      const eraCard = buildSp500EraCardHtml(sd.sp500EraCompare);
+
+      wrap.innerHTML = setupHtml + kpiHtml + heroCard + splitCards + tableCard + eraCard;
 
       if (activeRows.length >= 2) {{
         drawSemiHeroChart(document.getElementById('semiHeroChartBox'), activeRows, hasKosis, currentSemiconOverlay);
@@ -12649,6 +12739,9 @@ def build_web_dashboard(here):
           drawSemiShipInvChart(document.getElementById('semiShipInvChartBox'), activeRows);
           drawSemiClockChart(document.getElementById('semiClockChartBox'), kosisRows.slice(-24));
         }}
+      }}
+      if (sd.sp500EraCompare && sd.sp500EraCompare.netscape && sd.sp500EraCompare.chatgpt) {{
+        drawSp500EraChart(document.getElementById('sp500EraChartBox'), sd.sp500EraCompare);
       }}
       bindLiveQuotes();
       bindWatchlistStars();
@@ -13024,6 +13117,372 @@ def build_web_dashboard(here):
         </svg>
       `;
       bindTooltips();
+    }}
+
+    function _eraFindNearest(pts, targetDay) {{
+      if (!Array.isArray(pts) || !pts.length) return null;
+      let best = pts[0], bestDiff = Math.abs(pts[0][0] - targetDay);
+      for (let i = 1; i < pts.length; i++) {{
+        const d = Math.abs(pts[i][0] - targetDay);
+        if (d < bestDiff) {{ bestDiff = d; best = pts[i]; }}
+      }}
+      return best;
+    }}
+
+    function _eraDayToYM(day) {{
+      const d = Math.max(0, Math.round(Number(day) || 0));
+      if (d === 0) return '기점 (D+0일)';
+      const yrs = Math.floor(d / 365.25);
+      const mos = Math.floor((d - yrs * 365.25) / 30.4375);
+      const ymStr = yrs > 0 ? `+${{yrs}}년 ${{mos}}개월` : `+${{mos}}개월`;
+      return `${{ymStr}} (D+${{d.toLocaleString('ko-KR')}}일)`;
+    }}
+
+    function _eraAddDays(isoDate, days) {{
+      if (!isoDate) return '-';
+      const dt = new Date(`${{isoDate}}T00:00:00Z`);
+      if (Number.isNaN(dt.getTime())) return '-';
+      dt.setUTCDate(dt.getUTCDate() + Math.round(days));
+      return dt.toISOString().slice(0, 10);
+    }}
+
+    function _eraVal(price, basePrice, scale) {{
+      if (!price || !basePrice) return null;
+      return scale === 'IDX' ? (price / basePrice) * 100 : (price / basePrice - 1) * 100;
+    }}
+
+    function _eraFmtVal(v, scale) {{
+      if (v === null || v === undefined || Number.isNaN(Number(v))) return '-';
+      const n = Number(v);
+      return scale === 'IDX' ? n.toFixed(1) : `${{n >= 0 ? '+' : ''}}${{n.toFixed(1)}}%`;
+    }}
+
+    function buildSp500EraCardHtml(era) {{
+      if (!era || !era.netscape || !era.chatgpt) {{
+        return `
+          <div class="semi-chart-card" id="sp500EraCard">
+            <div class="semi-chart-head">
+              <div class="semi-chart-title">📈 넷스케이프 상장(1995) vs 챗GPT 출시(2022) · S&amp;P 500 8년 사이클 비교</div>
+            </div>
+            <div style="padding:18px; text-align:center; color:#64748b; font-size:12px;">
+              S&amp;P 500 8년 비교 데이터를 수집 대기 중입니다. (<code>python kosis_semicon.py --prices-only</code> 실행 시 자동 반영)
+            </div>
+          </div>
+        `;
+      }}
+
+      const ns = era.netscape;
+      const cg = era.chatgpt;
+      const sc = currentSp500EraScale;
+      const curDay = cg.last ? cg.last.day : 0;
+      const curYrs = (curDay / 365.25).toFixed(1);
+      const nsSamePt = _eraFindNearest(ns.pts, curDay);
+      const nsSamePct = nsSamePt ? ((nsSamePt[2] / ns.basePrice - 1) * 100) : null;
+      const cgCurPct = cg.last ? cg.last.pct : null;
+      const spreadPp = (cgCurPct !== null && nsSamePct !== null) ? (cgCurPct - nsSamePct) : null;
+
+      const nsPeak = ns.peak || {{}};
+      const nsTrough = ns.troughAfterPeak || {{}};
+      const cgPeak = cg.peak || {{}};
+      const horizonDays = era.horizonDays || 2922;
+      const progPct = Math.min(100, (curDay / horizonDays) * 100);
+
+      const daysToNsPeak = (nsPeak.day !== undefined && nsPeak.day !== null) ? (nsPeak.day - curDay) : null;
+      let peakGuideVal = '-';
+      let peakGuideSub = '';
+      if (daysToNsPeak !== null) {{
+        const projDate = _eraAddDays(cg.anchorDate, nsPeak.day);
+        if (daysToNsPeak > 0) {{
+          const remMo = Math.max(1, Math.round(daysToNsPeak / 30.4375));
+          peakGuideVal = `약 ${{remMo}}개월 남음`;
+          peakGuideSub = `넷스케이프 고점(+${{(nsPeak.day / 365.25).toFixed(1)}}년) 대입 시 ≈ ${{projDate.slice(0, 7)}}`;
+        }} else {{
+          const pastMo = Math.round(Math.abs(daysToNsPeak) / 30.4375);
+          peakGuideVal = `고점 시점 +${{pastMo}}개월 경과`;
+          peakGuideSub = `넷스케이프 고점(+${{(nsPeak.day / 365.25).toFixed(1)}}년) 구간 통과 (${{projDate.slice(0, 7)}})`;
+        }}
+      }}
+
+      const fmtIdx = (v) => (v !== null && v !== undefined) ? Number(v).toLocaleString('ko-KR', {{ minimumFractionDigits: 1, maximumFractionDigits: 1 }}) : '-';
+      const fmtPct = (v) => (v !== null && v !== undefined) ? `${{v >= 0 ? '+' : ''}}${{Number(v).toFixed(1)}}%` : '-';
+
+      return `
+        <div class="semi-chart-card" id="sp500EraCard" style="border-top:3px solid #2563eb;">
+          <div class="semi-chart-head">
+            <div class="semi-chart-title">
+              <span>📈 넷스케이프 상장(1995) vs 챗GPT 출시(2022) · S&amp;P 500 8년 사이클 비교</span>
+            </div>
+            <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+              <div class="semi-legend">
+                <span><span class="semi-leg-dot" style="background:#2563eb;"></span>넷스케이프 상장 (1995-08-09 ~ 2003-08)</span>
+                <span><span class="semi-leg-dot" style="background:#dc2626;"></span>챗GPT 출시 (2022-11-30 ~ 현재)</span>
+              </div>
+              <div class="era-mode-group">
+                <button type="button" class="era-mode-btn ${{sc === 'PCT' ? 'active' : ''}}" onclick="setSp500EraScale('PCT')">누적 수익률 (%)</button>
+                <button type="button" class="era-mode-btn ${{sc === 'IDX' ? 'active' : ''}}" onclick="setSp500EraScale('IDX')">기점=100 지수</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="era-kpi-grid">
+            <div class="era-kpi" style="border-top:2.5px solid #2563eb;">
+              <div class="era-kpi-top">
+                <span style="color:#1d4ed8;">🔵 넷스케이프 (+${{curYrs}}년 시점)</span>
+                <span style="color:#64748b; font-weight:700;">${{nsSamePt ? nsSamePt[1] : '-'}}</span>
+              </div>
+              <div class="era-kpi-val">
+                <span class="${{_usPctCls(nsSamePct)}}">${{fmtPct(nsSamePct)}}</span>
+                <span style="font-size:12px; color:#475569; font-weight:700;">(${{nsSamePt ? fmtIdx(nsSamePt[2]) : '-'}})</span>
+              </div>
+              <div class="era-kpi-sub">8년 고점 <b>${{fmtPct(nsPeak.pct)}}</b> (${{nsPeak.date ? nsPeak.date.slice(0, 7) : '-'}}) · 이후 저점 ${{fmtPct(nsTrough.pct)}}</div>
+            </div>
+
+            <div class="era-kpi" style="border-top:2.5px solid #dc2626;">
+              <div class="era-kpi-top">
+                <span style="color:#b91c1c;">🔴 챗GPT 현재 (+${{curYrs}}년)</span>
+                <span style="color:#64748b; font-weight:700;">${{cg.last ? cg.last.date : '-'}}</span>
+              </div>
+              <div class="era-kpi-val">
+                <span class="${{_usPctCls(cgCurPct)}}">${{fmtPct(cgCurPct)}}</span>
+                <span style="font-size:12px; color:#475569; font-weight:700;">(${{cg.last ? fmtIdx(cg.last.price) : '-'}})</span>
+              </div>
+              <div class="era-kpi-sub">최고점 <b>${{fmtPct(cgPeak.pct)}}</b> (${{cgPeak.date ? cgPeak.date.slice(0, 7) : '-'}}) · 8년 중 ${{progPct.toFixed(0)}}% 진행</div>
+            </div>
+
+            <div class="era-kpi" style="border-top:2.5px solid #0f172a;">
+              <div class="era-kpi-top">
+                <span>⚖️ 동일 시점 수익률 격차</span>
+                <span style="color:#64748b; font-weight:700;">챗GPT − 넷스케이프</span>
+              </div>
+              <div class="era-kpi-val">
+                <span class="${{_usPctCls(spreadPp)}}">${{spreadPp !== null ? `${{spreadPp >= 0 ? '+' : ''}}${{spreadPp.toFixed(1)}}%p` : '-'}}</span>
+              </div>
+              <div class="era-kpi-sub">기점 대비 S&amp;P 500: 1995년 ${{fmtIdx(ns.basePrice)}} vs 2022년 ${{fmtIdx(cg.basePrice)}}</div>
+            </div>
+
+            <div class="era-kpi" style="border-top:2.5px solid #d97706;">
+              <div class="era-kpi-top">
+                <span style="color:#b45309;">🔭 닷컴 고점 시점 대입</span>
+                <span style="color:#64748b; font-weight:700;">참고 지표</span>
+              </div>
+              <div class="era-kpi-val" style="font-size:15.5px; color:#92400e;">${{peakGuideVal}}</div>
+              <div class="era-kpi-sub">${{peakGuideSub}}</div>
+            </div>
+          </div>
+
+          <div class="era-hover-bar" id="sp500EraHoverBar"></div>
+          <div class="semi-svg-wrap" id="sp500EraChartBox"></div>
+          <div style="font-size:11px; color:#64748b; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+            <span>※ 기점 종가 기준 1:1 중첩 비교 (넷스케이프 IPO 1995-08-09 · 챗GPT 출시 2022-11-30 · S&amp;P 500 지수 ^GSPC)</span>
+            <span>업데이트: ${{escapeHtml(era.updatedAt || '-')}} · 차트 위 마우스/터치로 8년 구간별 비교</span>
+          </div>
+        </div>
+      `;
+    }}
+
+    function _renderSp500EraBar(ctx, targetDay) {{
+      const bar = document.getElementById('sp500EraHoverBar');
+      if (!bar || !ctx) return;
+      const sc = ctx.scale;
+      const nsPt = _eraFindNearest(ctx.nsPts, targetDay);
+      const cgMaxDay = ctx.cgLastDay;
+      const hasCg = (targetDay <= cgMaxDay + 20 && ctx.cgPts.length);
+      const cgPt = hasCg ? _eraFindNearest(ctx.cgPts, targetDay) : null;
+
+      const nsVal = nsPt ? _eraVal(nsPt[2], ctx.nsBase, sc) : null;
+      const cgVal = cgPt ? _eraVal(cgPt[2], ctx.cgBase, sc) : null;
+      const nsPct = nsPt ? ((nsPt[2] / ctx.nsBase - 1) * 100) : null;
+      const cgPct = cgPt ? ((cgPt[2] / ctx.cgBase - 1) * 100) : null;
+
+      const fmtP = (v) => Number(v).toLocaleString('ko-KR', {{ minimumFractionDigits: 2, maximumFractionDigits: 2 }});
+      const nsHtml = nsPt
+        ? `<span style="display:inline-flex;align-items:center;gap:4px;"><span class="semi-leg-dot" style="background:#2563eb;margin-right:0;"></span><b style="color:#1d4ed8;">넷스케이프</b> <span style="color:#64748b;">(${{nsPt[1]}})</span> <b>${{fmtP(nsPt[2])}}</b> <span class="${{_usPctCls(nsPct)}}" style="font-weight:800;">(${{_eraFmtVal(nsVal, sc)}})</span></span>`
+        : '';
+      const projDate = _eraAddDays(ctx.cgAnchor, targetDay);
+      const cgHtml = cgPt
+        ? `<span style="display:inline-flex;align-items:center;gap:4px;"><span class="semi-leg-dot" style="background:#dc2626;margin-right:0;"></span><b style="color:#b91c1c;">챗GPT</b> <span style="color:#64748b;">(${{cgPt[1]}})</span> <b>${{fmtP(cgPt[2])}}</b> <span class="${{_usPctCls(cgPct)}}" style="font-weight:800;">(${{_eraFmtVal(cgVal, sc)}})</span></span>`
+        : `<span style="display:inline-flex;align-items:center;gap:4px; color:#94a3b8;"><span class="semi-leg-dot" style="background:#dc2626;opacity:0.4;margin-right:0;"></span><b>챗GPT</b> <span>미래 구간 (대응일 ${{projDate}})</span></span>`;
+
+      let spHtml = '';
+      if (nsPct !== null && cgPct !== null) {{
+        const diff = cgPct - nsPct;
+        spHtml = `<span style="margin-left:auto; font-weight:800; color:#334155;">격차 <span class="${{_usPctCls(diff)}}">${{diff >= 0 ? '+' : ''}}${{diff.toFixed(1)}}%p</span></span>`;
+      }}
+      bar.innerHTML = `<span style="font-weight:800; color:#0f172a;">🕒 ${{_eraDayToYM(targetDay)}}</span>${{nsHtml}}${{cgHtml}}${{spHtml}}`;
+    }}
+
+    function drawSp500EraChart(container, era) {{
+      if (!container || !era || !era.netscape || !era.chatgpt) return;
+      const ns = era.netscape;
+      const cg = era.chatgpt;
+      const nsPts = Array.isArray(ns.pts) ? ns.pts : [];
+      const cgPts = Array.isArray(cg.pts) ? cg.pts : [];
+      if (nsPts.length < 2 || cgPts.length < 2) return;
+
+      const sc = currentSp500EraScale;
+      const isMob = (window.innerWidth <= 640);
+      const W = isMob ? 640 : 1040;
+      const H = isMob ? 295 : 340;
+      const padL = isMob ? 48 : 58;
+      const padR = isMob ? 22 : 96;
+      const padT = 26;
+      const padB = 42;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const maxDays = era.horizonDays || 2922;
+
+      const nsVals = nsPts.map(p => _eraVal(p[2], ns.basePrice, sc));
+      const cgVals = cgPts.map(p => _eraVal(p[2], cg.basePrice, sc));
+      const allV = nsVals.concat(cgVals).filter(v => v !== null && !Number.isNaN(v));
+      const baseLineV = (sc === 'IDX') ? 100 : 0;
+      let yMin = Math.min(baseLineV, ...allV);
+      let yMax = Math.max(baseLineV, ...allV);
+      const vSpan = Math.max(20, yMax - yMin);
+      yMin = Math.floor((yMin - vSpan * 0.08) / 10) * 10;
+      yMax = Math.ceil((yMax + vSpan * 0.12) / 10) * 10;
+
+      const xOfDay = (d) => padL + (Math.max(0, Math.min(maxDays, d)) / maxDays) * plotW;
+      const yOfV = (v) => padT + ((yMax - v) / Math.max(1, yMax - yMin)) * plotH;
+      const yBase = yOfV(baseLineV);
+
+      let gridHtml = '';
+      for (let i = 0; i <= 5; i++) {{
+        const frac = i / 5;
+        const val = yMax - frac * (yMax - yMin);
+        const y = padT + frac * plotH;
+        gridHtml += `<line x1="${{padL}}" y1="${{y.toFixed(1)}}" x2="${{(padL + plotW).toFixed(1)}}" y2="${{y.toFixed(1)}}" stroke="#e2e8f0" stroke-width="1"/>`;
+        const lbl = sc === 'IDX' ? val.toFixed(0) : `${{val > 0 ? '+' : ''}}${{val.toFixed(0)}}%`;
+        gridHtml += `<text x="${{(padL - 8).toFixed(1)}}" y="${{(y + 3.8).toFixed(1)}}" text-anchor="end" font-size="10.5" font-weight="700" fill="#64748b">${{lbl}}</text>`;
+      }}
+      gridHtml += `<line x1="${{padL}}" y1="${{yBase.toFixed(1)}}" x2="${{(padL + plotW).toFixed(1)}}" y2="${{yBase.toFixed(1)}}" stroke="#475569" stroke-width="1.35" stroke-dasharray="4 3"/>`;
+
+      let xTickHtml = '';
+      for (let yr = 0; yr <= 8; yr++) {{
+        const d = Math.round(yr * 365.25);
+        const x = xOfDay(d);
+        if (yr > 0 && yr < 8) {{
+          xTickHtml += `<line x1="${{x.toFixed(1)}}" y1="${{padT}}" x2="${{x.toFixed(1)}}" y2="${{(padT + plotH).toFixed(1)}}" stroke="#f1f5f9" stroke-width="1"/>`;
+        }}
+        xTickHtml += `<line x1="${{x.toFixed(1)}}" y1="${{(padT + plotH).toFixed(1)}}" x2="${{x.toFixed(1)}}" y2="${{(padT + plotH + 4).toFixed(1)}}" stroke="#94a3b8" stroke-width="1"/>`;
+        const mainLbl = yr === 0 ? '기점(0년)' : `+${{yr}}년`;
+        const subLbl = `'${{String((1995 + yr) % 100).padStart(2, '0')}} / '${{String((2022 + yr) % 100).padStart(2, '0')}}`;
+        xTickHtml += `<text x="${{x.toFixed(1)}}" y="${{(padT + plotH + 17).toFixed(1)}}" text-anchor="middle" font-size="${{isMob ? 9.5 : 10.5}}" font-weight="800" fill="#334155">${{mainLbl}}</text>`;
+        xTickHtml += `<text x="${{x.toFixed(1)}}" y="${{(padT + plotH + 30).toFixed(1)}}" text-anchor="middle" font-size="${{isMob ? 8.5 : 9.5}}" font-weight="600" fill="#94a3b8">${{subLbl}}</text>`;
+      }}
+
+      const nsPath = nsPts.map((p, i) => `${{i === 0 ? 'M' : 'L'}}${{xOfDay(p[0]).toFixed(1)}},${{yOfV(nsVals[i]).toFixed(1)}}`).join(' ');
+      const nsArea = `${{nsPath}} L${{xOfDay(nsPts[nsPts.length - 1][0]).toFixed(1)}},${{yBase.toFixed(1)}} L${{xOfDay(nsPts[0][0]).toFixed(1)}},${{yBase.toFixed(1)}} Z`;
+      const cgPath = cgPts.map((p, i) => `${{i === 0 ? 'M' : 'L'}}${{xOfDay(p[0]).toFixed(1)}},${{yOfV(cgVals[i]).toFixed(1)}}`).join(' ');
+
+      const cgLastPt = cgPts[cgPts.length - 1];
+      const cgLastV = cgVals[cgVals.length - 1];
+      const cxNow = xOfDay(cgLastPt[0]);
+      const cyNow = yOfV(cgLastV);
+
+      let markersHtml = `
+        <line x1="${{cxNow.toFixed(1)}}" y1="${{padT}}" x2="${{cxNow.toFixed(1)}}" y2="${{(padT + plotH).toFixed(1)}}" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.5"/>
+        <text x="${{cxNow.toFixed(1)}}" y="${{(padT - 8).toFixed(1)}}" text-anchor="middle" font-size="10" font-weight="800" fill="#dc2626">▼ 현재 (+${{(cgLastPt[0] / 365.25).toFixed(1)}}년)</text>
+      `;
+
+      if (ns.peak) {{
+        const px = xOfDay(ns.peak.day);
+        const py = yOfV(_eraVal(ns.peak.price, ns.basePrice, sc));
+        const pTxt = `닷컴 고점 ${{_eraFmtVal(_eraVal(ns.peak.price, ns.basePrice, sc), sc)}} ('${{ns.peak.date.slice(2, 7)}})`;
+        markersHtml += `
+          <circle cx="${{px.toFixed(1)}}" cy="${{py.toFixed(1)}}" r="4.2" fill="#2563eb" stroke="#ffffff" stroke-width="1.6"/>
+          <text x="${{px.toFixed(1)}}" y="${{Math.max(padT + 11, py - 9).toFixed(1)}}" text-anchor="middle" font-size="${{isMob ? 9.5 : 10.5}}" font-weight="800" fill="#1d4ed8" paint-order="stroke" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round">${{pTxt}}</text>
+        `;
+      }}
+      if (ns.troughAfterPeak) {{
+        const tx = xOfDay(ns.troughAfterPeak.day);
+        const ty = yOfV(_eraVal(ns.troughAfterPeak.price, ns.basePrice, sc));
+        const tTxt = `닷컴 저점 ${{_eraFmtVal(_eraVal(ns.troughAfterPeak.price, ns.basePrice, sc), sc)}} ('${{ns.troughAfterPeak.date.slice(2, 7)}})`;
+        markersHtml += `
+          <circle cx="${{tx.toFixed(1)}}" cy="${{ty.toFixed(1)}}" r="3.8" fill="#64748b" stroke="#ffffff" stroke-width="1.5"/>
+          <text x="${{tx.toFixed(1)}}" y="${{Math.min(padT + plotH - 5, ty + 15).toFixed(1)}}" text-anchor="middle" font-size="${{isMob ? 9 : 10}}" font-weight="700" fill="#475569" paint-order="stroke" stroke="#ffffff" stroke-width="3.5" stroke-linejoin="round">${{tTxt}}</text>
+        `;
+      }}
+
+      const nsLastPt = nsPts[nsPts.length - 1];
+      const nsLastV = nsVals[nsVals.length - 1];
+      const nxEnd = xOfDay(nsLastPt[0]);
+      const nyEnd = yOfV(nsLastV);
+      markersHtml += `
+        <circle cx="${{cxNow.toFixed(1)}}" cy="${{cyNow.toFixed(1)}}" r="8.5" fill="rgba(220,38,38,0.18)"/>
+        <circle cx="${{cxNow.toFixed(1)}}" cy="${{cyNow.toFixed(1)}}" r="4.5" fill="#dc2626" stroke="#ffffff" stroke-width="1.8"/>
+        <text x="${{(cxNow + 9).toFixed(1)}}" y="${{(cyNow + 4).toFixed(1)}}" text-anchor="start" font-size="${{isMob ? 10 : 11.5}}" font-weight="900" fill="#dc2626" paint-order="stroke" stroke="#ffffff" stroke-width="3.8" stroke-linejoin="round">챗GPT ${{_eraFmtVal(cgLastV, sc)}}</text>
+        <circle cx="${{nxEnd.toFixed(1)}}" cy="${{nyEnd.toFixed(1)}}" r="3.8" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"/>
+        ${{!isMob ? `<text x="${{(nxEnd + 7).toFixed(1)}}" y="${{(nyEnd + 3.8).toFixed(1)}}" text-anchor="start" font-size="10.8" font-weight="800" fill="#1d4ed8">넷스케이프 ${{_eraFmtVal(nsLastV, sc)}}</text>` : ''}}
+      `;
+
+      container.innerHTML = `
+        <svg id="sp500EraSvg" viewBox="0 0 ${{W}} ${{H}}" style="width:100%; height:auto; display:block; user-select:none; touch-action:pan-y;">
+          ${{gridHtml}}
+          ${{xTickHtml}}
+          <rect x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{plotH}}" fill="none" stroke="#cbd5e1" stroke-width="1"/>
+          <path d="${{nsArea}}" fill="rgba(37,99,235,0.07)"/>
+          <path d="${{nsPath}}" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+          <path d="${{cgPath}}" fill="none" stroke="#dc2626" stroke-width="2.9" stroke-linejoin="round" stroke-linecap="round"/>
+          ${{markersHtml}}
+          <line id="sp500EraCross" x1="0" y1="${{padT}}" x2="0" y2="${{(padT + plotH).toFixed(1)}}" stroke="#0f172a" stroke-width="1.2" stroke-dasharray="3 2" style="display:none; pointer-events:none;"/>
+          <circle id="sp500EraDotNs" cx="0" cy="0" r="4.6" fill="#2563eb" stroke="#ffffff" stroke-width="1.7" style="display:none; pointer-events:none;"/>
+          <circle id="sp500EraDotCg" cx="0" cy="0" r="4.8" fill="#dc2626" stroke="#ffffff" stroke-width="1.7" style="display:none; pointer-events:none;"/>
+          <rect id="sp500EraHit" x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{plotH}}" fill="transparent" style="cursor:crosshair;"/>
+        </svg>
+      `;
+
+      const ctx = {{
+        scale: sc, nsPts, cgPts, nsBase: ns.basePrice, cgBase: cg.basePrice,
+        cgAnchor: cg.anchorDate, cgLastDay: cgLastPt[0], maxDays,
+        W, padL, plotW, xOfDay, yOfV,
+      }};
+      _renderSp500EraBar(ctx, cgLastPt[0]);
+
+      const svg = container.querySelector('#sp500EraSvg');
+      const hit = container.querySelector('#sp500EraHit');
+      const cross = container.querySelector('#sp500EraCross');
+      const dotNs = container.querySelector('#sp500EraDotNs');
+      const dotCg = container.querySelector('#sp500EraDotCg');
+
+      const onMove = (ev) => {{
+        const clientX = (ev.touches && ev.touches[0]) ? ev.touches[0].clientX : ev.clientX;
+        const rect = svg.getBoundingClientRect();
+        if (!rect.width) return;
+        const svgX = ((clientX - rect.left) / rect.width) * W;
+        const ratio = Math.max(0, Math.min(1, (svgX - padL) / Math.max(1, plotW)));
+        const targetDay = Math.round(ratio * maxDays);
+        const cx = xOfDay(targetDay);
+        cross.setAttribute('x1', cx.toFixed(1));
+        cross.setAttribute('x2', cx.toFixed(1));
+        cross.style.display = '';
+
+        const nsPt = _eraFindNearest(nsPts, targetDay);
+        if (nsPt) {{
+          dotNs.setAttribute('cx', xOfDay(nsPt[0]).toFixed(1));
+          dotNs.setAttribute('cy', yOfV(_eraVal(nsPt[2], ns.basePrice, sc)).toFixed(1));
+          dotNs.style.display = '';
+        }} else dotNs.style.display = 'none';
+
+        if (targetDay <= cgLastPt[0] + 20) {{
+          const cgPt = _eraFindNearest(cgPts, targetDay);
+          if (cgPt) {{
+            dotCg.setAttribute('cx', xOfDay(cgPt[0]).toFixed(1));
+            dotCg.setAttribute('cy', yOfV(_eraVal(cgPt[2], cg.basePrice, sc)).toFixed(1));
+            dotCg.style.display = '';
+          }} else dotCg.style.display = 'none';
+        }} else {{
+          dotCg.style.display = 'none';
+        }}
+        _renderSp500EraBar(ctx, targetDay);
+      }};
+      hit.onmousemove = onMove;
+      hit.ontouchmove = onMove;
+      hit.onmouseleave = () => {{
+        cross.style.display = 'none';
+        dotNs.style.display = 'none';
+        dotCg.style.display = 'none';
+        _renderSp500EraBar(ctx, cgLastPt[0]);
+      }};
     }}
 
     let currentFlowMode = 'DAILY';
