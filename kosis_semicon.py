@@ -521,28 +521,78 @@ def _pack_sp500_era(raw_pts, anchor_date, label, horizon_days=2922, step_idx=4, 
     }
 
 
+def _fetch_naver_kospi_daily(start_date="2022-11-28"):
+    """네이버 금융 공식 fchart에서 코스피 일봉 종가를 수집합니다 (실패 시 Yahoo ^KS11 폴백)."""
+    try:
+        url = "https://fchart.stock.naver.com/sise.nhn?symbol=KOSPI&timeframe=day&count=1500&requestType=0"
+        r = requests.get(url, headers={"User-Agent": UA}, timeout=15)
+        if r.status_code == 200 and r.text:
+            items = re.findall(r'data="(\d{8})\|[^|]*\|[^|]*\|[^|]*\|([\d.]+)\|', r.text)
+            by_date = {}
+            for d_raw, c_raw in items:
+                d_str = f"{d_raw[:4]}-{d_raw[4:6]}-{d_raw[6:8]}"
+                if d_str >= start_date:
+                    by_date[d_str] = round(float(c_raw), 2)
+            if by_date:
+                return sorted(by_date.items())
+    except Exception:
+        pass
+    # Yahoo ^KS11 폴백
+    kst = timezone(timedelta(hours=9))
+    p1 = int(datetime.strptime(start_date, "%Y-%m-%d").replace(tzinfo=timezone.utc).timestamp())
+    p2 = int((datetime.now(timezone.utc) + timedelta(days=2)).timestamp())
+    for host in ("query1.finance.yahoo.com", "query2.finance.yahoo.com"):
+        url = f"https://{host}/v8/finance/chart/%5EKS11?period1={p1}&period2={p2}&interval=1d"
+        try:
+            r = requests.get(url, headers={"User-Agent": UA}, timeout=15)
+            if r.status_code != 200:
+                continue
+            res = ((r.json().get("chart") or {}).get("result") or [None])[0]
+            if not res:
+                continue
+            ts = res.get("timestamp") or []
+            cl = (((res.get("indicators") or {}).get("quote") or [{}])[0]).get("close") or []
+            by_date = {}
+            for t, c in zip(ts, cl):
+                if c is None:
+                    continue
+                d_str = datetime.fromtimestamp(int(t), tz=kst).strftime("%Y-%m-%d")
+                if d_str >= start_date:
+                    by_date[d_str] = round(float(c), 2)
+            if by_date:
+                return sorted(by_date.items())
+        except Exception:
+            continue
+    return []
+
+
 def fetch_sp500_era_compare(fallback=None):
-    """넷스케이프 상장일(1995-08-09) vs 챗GPT 출시일(2022-11-30) 기점 S&P 500 8년 비교 데이터 생성"""
+    """넷스케이프 상장일(1995-08-09) vs 챗GPT 출시일(2022-11-30) 기점 S&P 500 · 코스피 8년 비교 데이터 생성"""
     try:
         ns_raw = _fetch_yahoo_sp500_daily("1995-08-07", "2003-08-15")
         today_str = (datetime.now() + timedelta(days=2)).strftime("%Y-%m-%d")
         cg_raw = _fetch_yahoo_sp500_daily("2022-11-28", min(today_str, "2030-12-05"))
+        kp_raw = _fetch_naver_kospi_daily("2022-11-28")
 
-        ns_box = _pack_sp500_era(ns_raw, "1995-08-09", "넷스케이프 상장 (1995-08-09)", step_idx=5, keep_tail=5)
-        cg_box = _pack_sp500_era(cg_raw, "2022-11-30", "챗GPT 출시 (2022-11-30)", step_idx=4, keep_tail=12)
+        ns_box = _pack_sp500_era(ns_raw, "1995-08-09", "넷스케이프 상장 · S&P 500 (1995-08-09)", step_idx=5, keep_tail=5)
+        cg_box = _pack_sp500_era(cg_raw, "2022-11-30", "챗GPT 출시 · S&P 500 (2022-11-30)", step_idx=4, keep_tail=12)
+        kp_box = _pack_sp500_era(kp_raw, "2022-11-30", "챗GPT 출시 · 코스피 (2022-11-30)", step_idx=4, keep_tail=12) if kp_raw else None
+        if not kp_box and isinstance(fallback, dict):
+            kp_box = fallback.get("kospi")
 
         if ns_box and cg_box:
             return {
                 "updatedAt": datetime.now().strftime("%Y-%m-%d %H:%M"),
                 "symbol": "^GSPC",
-                "name": "S&P 500",
+                "name": "S&P 500 · KOSPI",
                 "horizonYears": 8,
                 "horizonDays": 2922,
                 "netscape": ns_box,
                 "chatgpt": cg_box,
+                "kospi": kp_box,
             }
     except Exception as e:
-        print(f"  [경고] S&P 500 8년 사이클 비교 수집 오류: {e}")
+        print(f"  [경고] S&P 500 · 코스피 8년 사이클 비교 수집 오류: {e}")
 
     if isinstance(fallback, dict) and fallback.get("netscape") and fallback.get("chatgpt"):
         return fallback
