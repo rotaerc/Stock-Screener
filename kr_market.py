@@ -1113,17 +1113,40 @@ def _fetch_yahoo_future_intraday_kst(symbol, trade_date_str):
     return None, {}
 
 
+def _fetch_naver_item_intraday(code):
+    """네이버 증권 개별 종목/ETF 당일 1분봉 추이 수집 (실시간 0분 지연, 09:00~15:30)"""
+    url = f"https://api.stock.naver.com/chart/domestic/item/{code}?periodType=day"
+    try:
+        r = requests.get(url, headers=NAVER_HDR, timeout=9)
+        if r.status_code != 200:
+            return None, {}
+        d = r.json()
+        last_close = _num(d.get("lastClosePrice"))
+        pts = {}
+        for p in (d.get("priceInfos") or []):
+            ldt = str(p.get("localDateTime") or "")
+            if len(ldt) >= 12:
+                hm = f"{ldt[8:10]}:{ldt[10:12]}"
+                cp = _num(p.get("currentPrice"))
+                if cp is not None:
+                    pts[hm] = round(cp, 2)
+        return last_close, pts
+    except Exception:
+        return None, {}
+
+
 def fetch_nasdaq_kospi_intraday(trade_date=None):
-    """당일(08:00~20:00 KST) 나스닥100 선물(NQ=F) · S&P500 선물(ES=F) · 코스피 · 코스닥 장중 흐름 결합"""
+    """당일(08:00~20:00 KST) 나스닥100 선물(NQ=F, CME 10분지연) · 나스닥100(H) ETF(449190, 0초 실시간) · S&P500 선물 · 코스피 · 코스닥 장중 흐름 결합"""
     td = str(trade_date or datetime.now(KST).strftime("%Y-%m-%d"))
     tasks = {
         "NQ": lambda: _fetch_yahoo_future_intraday_kst("NQ=F", td),
+        "NQ_ETF": lambda: _fetch_naver_item_intraday("449190"),  # KODEX 미국나스닥100(H) 환헤지 실시간
         "ES": lambda: _fetch_yahoo_future_intraday_kst("ES=F", td),
         "KP": lambda: _fetch_naver_index_intraday("KOSPI"),
         "KQ": lambda: _fetch_naver_index_intraday("KOSDAQ"),
     }
     res = {}
-    with ThreadPoolExecutor(max_workers=4) as ex:
+    with ThreadPoolExecutor(max_workers=5) as ex:
         futs = {ex.submit(fn): k for k, fn in tasks.items()}
         for f in as_completed(futs):
             k = futs[f]
@@ -1133,12 +1156,13 @@ def fetch_nasdaq_kospi_intraday(trade_date=None):
                 res[k] = (None, {})
 
     nq_prev, nq_pts = res.get("NQ", (None, {}))
+    etf_prev, etf_pts = res.get("NQ_ETF", (None, {}))
     es_prev, es_pts = res.get("ES", (None, {}))
     kp_prev, kp_pts = res.get("KP", (None, {}))
     kq_prev, kq_pts = res.get("KQ", (None, {}))
 
     # 08:00~20:05 통합 시각 그리드 (2분 단위 다운샘플링, 시작/종료/09:00/15:30 보존)
-    all_hms = sorted(set(nq_pts.keys()) | set(kp_pts.keys()) | set(kq_pts.keys()))
+    all_hms = sorted(set(nq_pts.keys()) | set(etf_pts.keys()) | set(kp_pts.keys()) | set(kq_pts.keys()))
     all_hms = [hm for hm in all_hms if "08:00" <= hm <= "20:05"]
     sampled = _downsample_hm_keys(all_hms, step_min=2)
 
@@ -1182,15 +1206,21 @@ def fetch_nasdaq_kospi_intraday(trade_date=None):
             "latestTime": latest_k,
         }
 
+    etf_meta = _meta_box(etf_prev, etf_pts)
+    etf_meta["code"] = "449190"
+    etf_meta["name"] = "KODEX 미국나스닥100(H)"
+
     return {
         "tradeDate": td,
         "latestTime": sampled[-1] if sampled else "",
         "nq": _meta_box(nq_prev, nq_pts),
+        "nqEtf": etf_meta,
         "es": _meta_box(es_prev, es_pts),
         "kospi": _meta_box(kp_prev, kp_pts),
         "kosdaq": _meta_box(kq_prev, kq_pts),
         "t": sampled,
         "nqP": _align_series(nq_pts, stop_after_last=True),
+        "nqEtfP": _align_series(etf_pts, stop_after_last=True),
         "esP": _align_series(es_pts, stop_after_last=True),
         "kpP": _align_series(kp_pts, stop_after_last=True),
         "kqP": _align_series(kq_pts, stop_after_last=True),

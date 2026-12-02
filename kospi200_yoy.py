@@ -9916,7 +9916,7 @@ def build_web_dashboard(here):
     let currentKrNqMode = 'PREV'; // 'PREV' (전일 종가 대비 %) | 'OPEN09' (09:00 개장 기준 0%) | 'OPEN08' (08:00/시초 기준 0%)
     let currentKrNqFullDay = true; // true: 08:00~20:00 전체축, false: 진행구간 확대
     let currentKrNqDualAxis = true; // true: 왼쪽 나스닥선물 / 오른쪽 코스피 이중축, false: 단일축
-    let currentKrNqLines = {{ nq: true, kp: true, kq: false, es: false }};
+    let currentKrNqLines = {{ nq: true, nqEtf: true, kp: true, kq: false, es: false }};
 
     function updateKrControlButtons() {{
       const bB = document.getElementById('btnKrTabBriefing');
@@ -11613,7 +11613,8 @@ def build_web_dashboard(here):
 
     // ================= 나스닥 100 선물 vs 코스피 장중(08:00~20:00) 오버레이 =================
     const KR_NQ_META = [
-      {{ key: 'nq', pField: 'nqP', mField: 'nq', axis: 'L', label: '나스닥100 선물', short: '나스닥선물', color: '#7c3aed', width: 2.7, dash: '' }},
+      {{ key: 'nq', pField: 'nqP', mField: 'nq', axis: 'L', label: '나스닥100 선물 (10분지연)', short: '나스닥선물', color: '#7c3aed', width: 2.7, dash: '' }},
+      {{ key: 'nqEtf', pField: 'nqEtfP', mField: 'nqEtf', axis: 'L', label: '나스닥(H) 실시간', short: '나스닥(H)', color: '#f59e0b', width: 2.3, dash: '4 2' }},
       {{ key: 'kp', pField: 'kpP', mField: 'kospi', axis: 'R', label: '코스피', short: '코스피', color: '#dc2626', width: 2.7, dash: '' }},
       {{ key: 'kq', pField: 'kqP', mField: 'kosdaq', axis: 'R', label: '코스닥', short: '코스닥', color: '#2563eb', width: 2.1, dash: '' }},
       {{ key: 'es', pField: 'esP', mField: 'es', axis: 'L', label: 'S&P500 선물', short: 'S&P선물', color: '#0d9488', width: 1.9, dash: '5 3' }},
@@ -11677,17 +11678,22 @@ def build_web_dashboard(here):
         if (p === null || p === undefined || pct === null || pct === undefined) {{
           return `<span style="display:inline-flex;align-items:center;gap:4px;opacity:0.5;"><span style="width:8px;height:8px;border-radius:50%;background:${{meta.color}};display:inline-block;"></span><b>${{meta.short}}</b> <span>-</span></span>`;
         }}
-        const pStr = Number(p).toLocaleString('ko-KR', {{ minimumFractionDigits: 2, maximumFractionDigits: 2 }});
+        const pStr = (meta.key === 'nqEtf')
+          ? `${{Math.round(Number(p)).toLocaleString('ko-KR')}}원`
+          : Number(p).toLocaleString('ko-KR', {{ minimumFractionDigits: 2, maximumFractionDigits: 2 }});
         const pctStr = `${{pct >= 0 ? '+' : ''}}${{pct.toFixed(2)}}%`;
         return `<span style="display:inline-flex;align-items:center;gap:4px;"><span style="width:8px;height:8px;border-radius:50%;background:${{meta.color}};display:inline-block;"></span><b style="color:#334155;">${{meta.short}}</b> <span style="color:#475569;font-weight:700;">${{pStr}}</span> <span class="${{_usPctCls(pct)}}" style="font-weight:800;">(${{pctStr}})</span>${{lagNote}}</span>`;
       }}).join('');
 
       const nqV = (ctx.pctMap.nq || [])[idx];
+      const nqEtfV = (ctx.pctMap.nqEtf || [])[idx];
       const kpV = (ctx.pctMap.kp || [])[idx];
       let spHtml = '';
-      if (nqV !== null && nqV !== undefined && kpV !== null && kpV !== undefined) {{
-        const sp = kpV - nqV;
-        spHtml = `<span style="margin-left:auto; font-weight:800; color:#334155;">코스피−나스닥 <span class="${{_usPctCls(sp)}}">${{sp >= 0 ? '+' : ''}}${{sp.toFixed(2)}}%p</span></span>`;
+      const useNqV = (nqV !== null && nqV !== undefined) ? nqV : nqEtfV;
+      const useNqName = (nqV !== null && nqV !== undefined) ? '코스피−나스닥' : '코스피−나스닥(H)';
+      if (useNqV !== null && useNqV !== undefined && kpV !== null && kpV !== undefined) {{
+        const sp = kpV - useNqV;
+        spHtml = `<span style="margin-left:auto; font-weight:800; color:#334155;">${{useNqName}} <span class="${{_usPctCls(sp)}}">${{sp >= 0 ? '+' : ''}}${{sp.toFixed(2)}}%p</span></span>`;
       }}
       return `<span style="font-weight:800; color:#0f172a;">🕒 ${{tm}}</span>${{sessTag}}${{itemsHtml}}${{spHtml}}`;
     }}
@@ -11742,15 +11748,17 @@ def build_web_dashboard(here):
       const nk = kd.nasdaqKospi || {{}};
       const times = nk.t || [];
       const nq = nk.nq || {{}};
+      const nqEtf = nk.nqEtf || {{}};
       const kp = nk.kospi || {{}};
       const kq = nk.kosdaq || {{}};
       const es = nk.es || {{}};
 
       document.getElementById('pageTitle').textContent = '🌐 나스닥 100 선물 · 코스피 장중 동조화 (08:00 ~ 20:00)';
-      document.getElementById('pageSubtitle').textContent = '아침 08:00~저녁 20:00 나스닥 100 선물(NQ=F) 실시간 흐름 위에 09:00~15:30 코스피 지수를 겹쳐 비교합니다';
+      document.getElementById('pageSubtitle').textContent = '아침 08:00~저녁 20:00 나스닥 100 선물(NQ=F·CME 10분지연)과 국내 환헤지 나스닥100(H) 실시간 흐름 위에 09:00~15:30 코스피 지수를 겹쳐 비교합니다';
       document.getElementById('metaBadges').innerHTML = `
         <span class="meta-pill">📅 기준일: ${{escapeHtml(nk.tradeDate || kd.tradeDate || '-')}}</span>
-        <span class="meta-pill" style="background:#f5f3ff; color:#6d28d9; border-color:#ddd6fe;">🟣 나스닥선물 ${{escapeHtml(nq.latestTime || '-')}}</span>
+        <span class="meta-pill" style="background:#f5f3ff; color:#6d28d9; border-color:#ddd6fe;">🟣 나스닥선물(10분지연) ${{escapeHtml(nq.latestTime || '-')}}</span>
+        <span class="meta-pill" style="background:#fffbeb; color:#b45309; border-color:#fde68a;">🟠 나스닥(H) 실시간 ${{escapeHtml(nqEtf.latestTime || '09:00~')}}</span>
         <span class="meta-pill" style="background:#fef2f2; color:#dc2626; border-color:#fecaca;">🔴 코스피 ${{escapeHtml(kp.latestTime || '-')}}</span>
         <span class="meta-pill">🔄 10분 자동 갱신</span>
       `;
@@ -11761,13 +11769,23 @@ def build_web_dashboard(here):
       }}
 
       const pctMap = {{}};
+      const nqBase = _krNqBaseOf(nq, currentKrNqMode);
+      const nqOffset09 = (nq.base09 && nqBase && nqBase > 0 && currentKrNqMode !== 'OPEN09')
+        ? ((Number(nq.base09) / Number(nqBase) - 1) * 100)
+        : 0;
+      const etfBase09 = nqEtf.base09 || nqEtf.base08 || nqEtf.prevClose || null;
       KR_NQ_META.forEach(meta => {{
-        const baseVal = _krNqBaseOf(nk[meta.mField], currentKrNqMode);
-        pctMap[meta.key] = _krNqCalcPctSeries(nk[meta.pField], baseVal);
+        if (meta.key === 'nqEtf') {{
+          const rawArr = _krNqCalcPctSeries(nk[meta.pField], etfBase09);
+          pctMap[meta.key] = rawArr.map(v => (v === null || v === undefined || Number.isNaN(v)) ? null : (nqOffset09 + v));
+        }} else {{
+          const baseVal = _krNqBaseOf(nk[meta.mField], currentKrNqMode);
+          pctMap[meta.key] = _krNqCalcPctSeries(nk[meta.pField], baseVal);
+        }}
       }});
 
       const activeMeta = KR_NQ_META.filter(m => currentKrNqLines[m.key]);
-      const useMeta = activeMeta.length ? activeMeta : KR_NQ_META.slice(0, 2);
+      const useMeta = activeMeta.length ? activeMeta : [KR_NQ_META[0], KR_NQ_META[2]];
 
       // 마지막 유효 값 & 09:00 이후 상관계수 계산
       const lastNonNull = (arr) => {{
@@ -11789,17 +11807,24 @@ def build_web_dashboard(here):
 
       // 1) 상단 4 KPI 카드
       const nqFrom08 = (nq.price && nq.base08) ? ((nq.price / nq.base08 - 1) * 100) : null;
+      const etfFrom09 = (nqEtf.price && etfBase09) ? ((nqEtf.price / etfBase09 - 1) * 100) : null;
       const kpFrom09 = (kp.price && kp.base09) ? ((kp.price / kp.base09 - 1) * 100) : null;
       const kqFrom09 = (kq.price && kq.base09) ? ((kq.price / kq.base09 - 1) * 100) : null;
       const kpiHtml = `
         <div class="krnq-kpi-grid">
           <div class="krnq-kpi" style="border-top:3px solid #7c3aed;">
-            <div class="krnq-kpi-top"><span>🟣 나스닥 100 선물 (NQ=F)</span><span style="font-size:10.5px; color:#64748b;">${{escapeHtml(nq.latestTime || '-')}}</span></div>
+            <div class="krnq-kpi-top">
+              <span>🟣 나스닥 100 선물 (NQ=F) <span style="font-size:10px; background:#f3e8ff; color:#6d28d9; padding:1px 5px; border-radius:4px; font-weight:700;">CME 10분지연</span></span>
+              <span style="font-size:10.5px; color:#64748b;">${{escapeHtml(nq.latestTime || '-')}}</span>
+            </div>
             <div class="krnq-kpi-val">
               <span class="krnq-kpi-price">${{fmtP(nq.price)}}</span>
               <span class="krnq-kpi-chg ${{_usPctCls(nq.chgPct)}}">${{fmtChg(nq.chgPct)}}</span>
             </div>
-            <div class="krnq-kpi-sub">08:00 대비 <b class="${{_usPctCls(nqFrom08)}}">${{fmtChg(nqFrom08)}}</b> · 전일 ${{fmtP(nq.prevClose)}}</div>
+            <div class="krnq-kpi-sub">
+              08:00 대비 <b class="${{_usPctCls(nqFrom08)}}">${{fmtChg(nqFrom08)}}</b> · 전일 ${{fmtP(nq.prevClose)}}
+              ${{nqEtf.price ? `<div style="margin-top:3px; padding-top:3px; border-top:1px dashed #e2e8f0; color:#b45309; font-weight:700;">🟠 실시간 보완 · 나스닥(H) ${{Math.round(nqEtf.price).toLocaleString('ko-KR')}}원 <span class="${{_usPctCls(etfFrom09)}}">(09시比 ${{fmtChg(etfFrom09)}})</span> <span style="font-size:10px; color:#64748b; font-weight:600;">· ${{escapeHtml(nqEtf.latestTime || '')}}</span></div>` : ''}}
+            </div>
           </div>
           <div class="krnq-kpi" style="border-top:3px solid #dc2626;">
             <div class="krnq-kpi-top"><span>🔴 코스피 (KOSPI)</span><span style="font-size:10.5px; color:#64748b;">${{escapeHtml(kp.latestTime || '09:00~')}}</span></div>
@@ -12061,7 +12086,7 @@ def build_web_dashboard(here):
         <div class="krinv-card">
           <div class="krinv-card-head" style="margin-bottom:5px;">
             <div class="krinv-card-title">🌐 나스닥 100 선물 · 코스피 장중 흐름 오버레이 (08:00 ~ 20:00)</div>
-            <div class="krinv-sub-note">${{modeTitle}} · 코스피는 09:00~15:30 표시 · 차트 위 마우스/터치로 분별 비교</div>
+            <div class="krinv-sub-note">${{modeTitle}} · 나스닥선물(CME 10분지연) + 주황점선 KODEX 나스닥100(H) 09:00~15:30 실시간 보완</div>
           </div>
           <div class="krinv-hover-bar" id="krNqChart_bar">${{_renderKrNqHoverBarHtml(window._krNqChartCtx, times.length - 1)}}</div>
           <div class="krinv-chart-wrap">${{svgHtml}}</div>
