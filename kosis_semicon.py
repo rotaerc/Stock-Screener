@@ -566,11 +566,40 @@ def _fetch_naver_kospi_daily(start_date="2022-11-28"):
     return []
 
 
-def fetch_sp500_era_compare(fallback=None):
-    """넷스케이프 상장일(1995-08-09) vs 챗GPT 출시일(2022-11-30) 기점 S&P 500 · 코스피 8년 비교 데이터 생성"""
+def fetch_sp500_era_compare(fallback=None, force=False):
+    """넷스케이프 상장일(1995-08-09) vs 챗GPT 출시일(2022-11-30) 기점 S&P 500 · 코스피 8년 비교 데이터 생성 (1일 1회, 16시 장마감 후 확정 종가 기준)"""
+    kst = timezone(timedelta(hours=9))
+    now_kst = datetime.now(kst)
+    today_kst = now_kst.strftime("%Y-%m-%d")
+
+    has_valid_fb = (
+        isinstance(fallback, dict)
+        and isinstance(fallback.get("netscape"), dict)
+        and isinstance(fallback.get("chatgpt"), dict)
+        and isinstance(fallback.get("kospi"), dict)
+        and bool(fallback["netscape"].get("pts"))
+        and bool(fallback["chatgpt"].get("pts"))
+        and bool(fallback["kospi"].get("pts"))
+    )
+    if not force and has_valid_fb:
+        last_date = str(fallback.get("updatedDate") or str(fallback.get("updatedAt") or "")[:10]).strip()
+        if last_date == today_kst:
+            print(f"  - [닷컴 vs AI] 오늘({today_kst}) 이미 1회 갱신 완료 → 기존 데이터 유지")
+            return fallback
+        # 오전/장중(16시 이전) 실행 시에는 직전 영업일 데이터가 이미 있으면 16시 장마감 후 1회 갱신까지 대기
+        if now_kst.hour < 16 and len(last_date) == 10:
+            try:
+                gap_days = (now_kst.date() - datetime.strptime(last_date, "%Y-%m-%d").date()).days
+                max_ok_gap = 3 if now_kst.weekday() == 0 else (2 if now_kst.weekday() == 6 else 1)
+                if gap_days <= max_ok_gap:
+                    print(f"  - [닷컴 vs AI] 1일 1회(장마감 후 16시) 정책: 직전({last_date}) 데이터 유지")
+                    return fallback
+            except Exception:
+                pass
+
     try:
         ns_raw = _fetch_yahoo_sp500_daily("1995-08-07", "2003-08-15")
-        today_str = (datetime.now() + timedelta(days=2)).strftime("%Y-%m-%d")
+        today_str = (now_kst + timedelta(days=2)).strftime("%Y-%m-%d")
         cg_raw = _fetch_yahoo_sp500_daily("2022-11-28", min(today_str, "2030-12-05"))
         kp_raw = _fetch_naver_kospi_daily("2022-11-28")
 
@@ -581,8 +610,10 @@ def fetch_sp500_era_compare(fallback=None):
             kp_box = fallback.get("kospi")
 
         if ns_box and cg_box:
+            print(f"  - [닷컴 vs AI] 1일 1회 갱신 완료 ({today_kst} · S&P500 {cg_box['last']['date']} / 코스피 {kp_box['last']['date'] if kp_box else '-'})")
             return {
-                "updatedAt": datetime.now().strftime("%Y-%m-%d %H:%M"),
+                "updatedDate": today_kst,
+                "updatedAt": now_kst.strftime("%Y-%m-%d %H:%M"),
                 "symbol": "^GSPC",
                 "name": "S&P 500 · KOSPI",
                 "horizonYears": 8,
@@ -611,7 +642,7 @@ def _load_existing_sp500_era():
     return None
 
 
-def build_semicon_payload(monthly_kosis, monthly_prices, meta_info):
+def build_semicon_payload(monthly_kosis, monthly_prices, meta_info, force_era=False):
     """월별 지수 + 주가를 결합해 YoY, 재고순환지표, 재고율, 4국면을 계산하고 다음달까지 10년 월평균 예측치를 산출합니다."""
     actual_kosis_yms = sorted(
         ym for ym, v in monthly_kosis.items()
@@ -707,7 +738,7 @@ def build_semicon_payload(monthly_kosis, monthly_prices, meta_info):
     valid_actual_months = [s["ym"] for s in series if s["cycle"] is not None and not s.get("isForecast")]
     latest_kosis_ym = valid_actual_months[-1] if valid_actual_months else ""
 
-    sp500_era = fetch_sp500_era_compare(fallback=_load_existing_sp500_era())
+    sp500_era = fetch_sp500_era_compare(fallback=_load_existing_sp500_era(), force=force_era)
 
     return {
         "updatedAt": datetime.now().strftime("%Y-%m-%d %H:%M"),
@@ -833,6 +864,7 @@ def main():
     skip_push = any(a.lower() == "--no-push" for a in raw_args)
     is_test = any(a.lower() == "--test" for a in raw_args)
     prices_only = any(a.lower() == "--prices-only" for a in raw_args)
+    force_era = any(a.lower() == "--force-era" for a in raw_args)
 
     import_path = None
     for i, a in enumerate(raw_args):
@@ -874,7 +906,7 @@ def main():
             except Exception:
                 pass
         monthly_prices = fetch_naver_monthly_prices()
-        payload = build_semicon_payload(existing, monthly_prices, meta_info)
+        payload = build_semicon_payload(existing, monthly_prices, meta_info, force_era=force_era)
         save_and_deploy(payload, skip_push=skip_push)
         return
 
@@ -903,7 +935,7 @@ def main():
                 except Exception:
                     pass
             monthly_prices = fetch_naver_monthly_prices()
-            payload = build_semicon_payload(existing, monthly_prices, meta_info)
+            payload = build_semicon_payload(existing, monthly_prices, meta_info, force_era=force_era)
             save_and_deploy(payload, skip_push=skip_push)
         return
 
@@ -940,6 +972,7 @@ def main():
             "invLabel": src_info["inv"][1],
             "prodLabel": src_info["prod"][1] if src_info.get("prod") else "",
         },
+        force_era=force_era,
     )
     valid = [s for s in payload["series"] if s["cycle"] is not None and not s.get("isForecast")]
     if valid:

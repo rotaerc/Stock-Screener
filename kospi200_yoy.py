@@ -13298,7 +13298,7 @@ def build_web_dashboard(here):
         <span class="meta-pill" style="background:#eff6ff; color:#1d4ed8; border-color:#bfdbfe;">🔵 넷스케이프 S&amp;P500 (1995-08-09 ~ 2003-08)</span>
         <span class="meta-pill" style="background:#fef2f2; color:#b91c1c; border-color:#fecaca;">🔴 AI S&amp;P500 (${{cg && cg.last ? `2022-11-30 ~ ${{cg.last.date}}` : '2022-11-30 ~ 현재'}})</span>
         ${{kp && kp.last ? `<span class="meta-pill" style="background:#f0fdf4; color:#15803d; border-color:#bbf7d0;">🟢 AI 코스피 (2022-11-30 ~ ${{kp.last.date}})</span>` : ''}}
-        <span class="meta-pill">🕒 업데이트: ${{escapeHtml(era.updatedAt || sd.updatedAt || '-')}}</span>
+        <span class="meta-pill">🕒 업데이트: ${{escapeHtml(era.updatedAt || sd.updatedAt || '-')}} · 1일 1회(장마감 후 16시)</span>
       `;
 
       wrap.innerHTML = buildSp500EraCardHtml(era);
