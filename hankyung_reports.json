@@ -1,6 +1,6 @@
 {
   "date": "2026-12-03",
-  "updatedAt": "2026-12-03 09:13",
+  "updatedAt": "2026-12-03 12:42",
   "retentionDays": 60,
   "sourceUrl": "https://consensus.hankyung.com/analysis/list?skinType=business",
   "dates": [
@@ -7913,6 +7913,27 @@
           " Company Update BUY(Maintain) 목표주가: 120,000원 (하향) 주가(12/2): 81,600원 시가총액: 17,597억원 Analyst 박상준, CFA KOSPI (12/2) 5,348.86pt 52주 주가동향 최고가 최저가 최고/최저가 대비 207,000원 72,100원 등락률 -60.6% 13.2% 1M 3.8% 13.7% 6M -33.0% 10.2% 1..."
         ],
         "current_price": 81600.0
+      },
+      {
+        "date": "2026-12-03",
+        "stock_name": "토모큐브",
+        "stock_code": "475960",
+        "title": "오가노이드 볼 땐 토모큐브",
+        "target_price": "0",
+        "target_change": "없음",
+        "opinion": "없음",
+        "analyst": "",
+        "broker": "대신증권",
+        "report_idx": "naver_98629",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/15/20261203_company_371305000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98629",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "빅파마가 약효 평가에 시험 중인 3D 현미경",
+          "토모큐브는 살아 있는 세포와 오가노이드를 염색 없이 3D로 촬영하는 홀로토모그래피(HT) 장비 기업. 오가노이드를 자르지 않아 같은 시료에서 약을 넣기 전후 변화를 관찰할 수 있는 게 강점. 글로벌 제약사 R사는 장 오가노이드를 HT-X1 Max로 촬영해 약물 처리 후 T세포 분포 변화를 확인하는 방법을 시험 중. HT 영상만으로 T세포 아형을 구분해 공간전사체 결과와 대조 중이며 유의..."
+        ],
+        "current_price": 20400.0
       }
     ]
   },
@@ -8062,6 +8083,27 @@
         " Company Update BUY(Maintain) 목표주가: 120,000원 (하향) 주가(12/2): 81,600원 시가총액: 17,597억원 Analyst 박상준, CFA KOSPI (12/2) 5,348.86pt 52주 주가동향 최고가 최저가 최고/최저가 대비 207,000원 72,100원 등락률 -60.6% 13.2% 1M 3.8% 13.7% 6M -33.0% 10.2% 1..."
       ],
       "current_price": 81600.0
+    },
+    {
+      "date": "2026-12-03",
+      "stock_name": "토모큐브",
+      "stock_code": "475960",
+      "title": "오가노이드 볼 땐 토모큐브",
+      "target_price": "0",
+      "target_change": "없음",
+      "opinion": "없음",
+      "analyst": "",
+      "broker": "대신증권",
+      "report_idx": "naver_98629",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/15/20261203_company_371305000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98629",
+      "source": "네이버",
+      "curated": false,
+      "summary": [
+        "빅파마가 약효 평가에 시험 중인 3D 현미경",
+        "토모큐브는 살아 있는 세포와 오가노이드를 염색 없이 3D로 촬영하는 홀로토모그래피(HT) 장비 기업. 오가노이드를 자르지 않아 같은 시료에서 약을 넣기 전후 변화를 관찰할 수 있는 게 강점. 글로벌 제약사 R사는 장 오가노이드를 HT-X1 Max로 촬영해 약물 처리 후 T세포 분포 변화를 확인하는 방법을 시험 중. HT 영상만으로 T세포 아형을 구분해 공간전사체 결과와 대조 중이며 유의..."
+      ],
+      "current_price": 20400.0
     }
   ],
   "reportCounts3m": {
@@ -8321,7 +8363,7 @@
     "459100": 1,
     "460470": 1,
     "461030": 1,
-    "475960": 2,
+    "475960": 3,
     "476060": 3,
     "483650": 8,
     "484590": 2,
@@ -15180,6 +15222,11 @@
       ]
     ],
     "475960": [
+      [
+        "2026-12-03",
+        "대신증권",
+        "오가노이드 볼 땐 토모큐브"
+      ],
       [
         "2026-12-02",
         "미래에셋증권",
