@@ -95,7 +95,16 @@ $trBridgeLogon.Repetition = $repBridgeLogon.Repetition
 Register-ScheduledTask -TaskName "StockScreener_RemoteBridge" -Action $actBridge -Trigger @($trBridge, $trBridgeLogon) -Settings $cfgBridge `
     -Description "Web Remote Trigger Bridge for PC-only Kiwoom Flow (polls GitHub every 1 min + AtLogOn)" -Force | Out-Null
 
-Write-Host "[OK] 7 PC-First Scheduled Tasks registered successfully!"
+# 8. 키움 수급 동향 (외국인·연기금·사모펀드 — 평일 16:20 정규장 마감 확정 + 18:00 최종 확정)
+$actFlow = New-ScheduledTaskAction -Execute "wscript.exe" -Argument "`"$vbs`" flow" -WorkingDirectory $dir
+$trFlow = @(
+    (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday,Tuesday,Wednesday,Thursday,Friday -At "16:20"),
+    (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday,Tuesday,Wednesday,Thursday,Friday -At "18:00")
+)
+Register-ScheduledTask -TaskName "StockScreener_Flow" -Action $actFlow -Trigger $trFlow -Settings $cfg `
+    -Description "PC-First Kiwoom Investor Flow (Weekdays 16:20 & 18:00 KST)" -Force | Out-Null
+
+Write-Host "[OK] 8 PC-First Scheduled Tasks registered successfully!"
 Get-ScheduledTask -TaskName "StockScreener_*", "KiwoomInvestorFlow_*" | ForEach-Object {
     $info = Get-ScheduledTaskInfo -TaskName $_.TaskName
     [PSCustomObject]@{
