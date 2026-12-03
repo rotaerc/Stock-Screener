@@ -10289,8 +10289,8 @@ def build_web_dashboard(here):
     let currentKrMmMarket = 'KOSPI200'; // 'KOSPI200' | 'KOSDAQ150' | 'ALL'
     let currentKrMmSizeBy = 'MCAP'; // 'MCAP' (시가총액 비중) | 'VAL' (거래대금 비중)
     let currentKrMmSector = ''; // '' = 전체 업종, 특정 업종명 = 해당 업종 확대
-    let currentKrNqMode = 'PREV'; // 'PREV' (전일 종가 대비 %) | 'OPEN09' (09:00 개장 기준 0%) | 'OPEN08' (08:00/시초 기준 0%)
-    let currentKrNqFullDay = true; // true: 08:00~20:00 전체축, false: 진행구간 확대
+    let currentKrNqMode = 'PREV'; // 'PREV' (전일 종가 대비 %) | 'OPEN09' (09:00 개장 기준 0%) | 'OPEN08' (세션 출발 기준 0%)
+    let currentKrNqSpan = 'FULL23'; // 'FULL23' (23시간 전체 08~익07 / EDT 07~익06) | 'DAY20' (국내장 ~20시) | 'ZOOM' (진행구간 확대)
     let currentKrNqDualAxis = true; // true: 왼쪽 나스닥선물 / 오른쪽 코스피 이중축, false: 단일축
     let currentKrNqLines = {{ nq: true, nqEtf: true, kp: true, kq: false, es: false }};
 
@@ -10315,7 +10315,7 @@ def build_web_dashboard(here):
     }}
 
     function setKrNqMode(m) {{ currentKrNqMode = m || 'PREV'; renderKrMarketView(); pushNavHistory(); }}
-    function setKrNqFullDay(flag) {{ currentKrNqFullDay = !!flag; renderKrMarketView(); }}
+    function setKrNqSpan(sp) {{ currentKrNqSpan = sp || 'FULL23'; renderKrMarketView(); }}
     function setKrNqDualAxis(flag) {{ currentKrNqDualAxis = !!flag; renderKrMarketView(); }}
     function toggleKrNqLine(k) {{
       if (!Object.prototype.hasOwnProperty.call(currentKrNqLines, k)) return;
@@ -11987,14 +11987,37 @@ def build_web_dashboard(here):
       drawKrMarketMapCanvas();
     }}
 
-    // ================= 나스닥 100 선물 vs 코스피 장중(08:00~20:00) 오버레이 =================
+    // ================= 나스닥 100 선물 vs 코스피 23시간 전체(DST 자동) + 전날 연속성 오버레이 =================
     const KR_NQ_META = [
-      {{ key: 'nq', pField: 'nqP', mField: 'nq', axis: 'L', label: '나스닥100 선물 (10분지연)', short: '나스닥선물', color: '#7c3aed', width: 2.7, dash: '' }},
-      {{ key: 'nqEtf', pField: 'nqEtfP', mField: 'nqEtf', axis: 'L', label: '나스닥(H) 실시간', short: '나스닥(H)', color: '#f59e0b', width: 2.3, dash: '4 2' }},
-      {{ key: 'kp', pField: 'kpP', mField: 'kospi', axis: 'R', label: '코스피', short: '코스피', color: '#dc2626', width: 2.7, dash: '' }},
-      {{ key: 'kq', pField: 'kqP', mField: 'kosdaq', axis: 'R', label: '코스닥', short: '코스닥', color: '#2563eb', width: 2.1, dash: '' }},
-      {{ key: 'es', pField: 'esP', mField: 'es', axis: 'L', label: 'S&P500 선물', short: 'S&P선물', color: '#0d9488', width: 1.9, dash: '5 3' }},
+      {{ key: 'nq', pField: 'nqP', mField: 'nq', axis: 'L', label: '나스닥100 선물 (10분지연)', short: '나스닥선물', color: '#7c3aed', width: 2.6, dash: '' }},
+      {{ key: 'nqEtf', pField: 'nqEtfP', mField: 'nqEtf', axis: 'L', label: '나스닥(H) 실시간', short: '나스닥(H)', color: '#f59e0b', width: 2.2, dash: '4 2' }},
+      {{ key: 'kp', pField: 'kpP', mField: 'kospi', axis: 'R', label: '코스피', short: '코스피', color: '#dc2626', width: 2.6, dash: '' }},
+      {{ key: 'kq', pField: 'kqP', mField: 'kosdaq', axis: 'R', label: '코스닥', short: '코스닥', color: '#2563eb', width: 2.0, dash: '' }},
+      {{ key: 'es', pField: 'esP', mField: 'es', axis: 'L', label: 'S&P500 선물', short: 'S&P선물', color: '#0d9488', width: 1.8, dash: '5 3' }},
     ];
+
+    function _krNqKeyToMin(k) {{
+      const s = String(k || '').trim();
+      const isNext = s.startsWith('+');
+      const raw = isNext ? s.slice(1) : s;
+      const parts = raw.split(':');
+      if (parts.length < 2) return 480;
+      return (isNext ? 1440 : 0) + (parseInt(parts[0], 10) || 0) * 60 + (parseInt(parts[1], 10) || 0);
+    }}
+
+    function _krNqFmtKey(k) {{
+      const s = String(k || '').trim();
+      if (!s) return '-';
+      return s.startsWith('+') ? `익${{s.slice(1)}}` : s;
+    }}
+
+    function _krNqFmtMin(m) {{
+      const isNext = m >= 1440;
+      const mmTot = isNext ? (m - 1440) : m;
+      const hh = String(Math.floor(mmTot / 60)).padStart(2, '0');
+      const mm = String(mmTot % 60).padStart(2, '0');
+      return isNext ? `익${{hh}}:${{mm}}` : `${{hh}}:${{mm}}`;
+    }}
 
     function _krNqBaseOf(metaObj, mode) {{
       if (!metaObj) return null;
@@ -12006,6 +12029,27 @@ def build_web_dashboard(here):
     function _krNqCalcPctSeries(priceArr, baseVal) {{
       if (!Array.isArray(priceArr) || !baseVal || baseVal <= 0) return (priceArr || []).map(() => null);
       return priceArr.map(p => (p === null || p === undefined || Number.isNaN(Number(p))) ? null : ((Number(p) / baseVal - 1) * 100));
+    }}
+
+    function _krNqBuildPctMap(sess, mode) {{
+      const pctMap = {{}};
+      const nq = sess.nq || {{}};
+      const nqEtf = sess.nqEtf || {{}};
+      const nqBase = _krNqBaseOf(nq, mode);
+      const nqOffset09 = (nq.base09 && nqBase && nqBase > 0 && mode !== 'OPEN09')
+        ? ((Number(nq.base09) / Number(nqBase) - 1) * 100)
+        : 0;
+      const etfBase09 = nqEtf.base09 || nqEtf.base08 || nqEtf.prevClose || null;
+      KR_NQ_META.forEach(meta => {{
+        if (meta.key === 'nqEtf') {{
+          const rawArr = _krNqCalcPctSeries(sess[meta.pField], etfBase09);
+          pctMap[meta.key] = rawArr.map(v => (v === null || v === undefined || Number.isNaN(v)) ? null : (nqOffset09 + v));
+        }} else {{
+          const baseVal = _krNqBaseOf(sess[meta.mField], mode);
+          pctMap[meta.key] = _krNqCalcPctSeries(sess[meta.pField], baseVal);
+        }}
+      }});
+      return pctMap;
     }}
 
     function _krNqPearson(a, b) {{
@@ -12029,30 +12073,38 @@ def build_web_dashboard(here):
     }}
 
     function _renderKrNqHoverBarHtml(ctx, idx) {{
-      const tm = ctx.times[idx] || '-';
-      const m = ctx.mins[idx] || 480;
+      const tm = _krNqFmtKey(ctx.times[idx] || '-');
+      const m = ctx.mins[idx] || ctx.startMin || 480;
+      const usOpen = ctx.usOpenMin || 1410;
+      const usClose = ctx.usCloseMin || 1800;
       const sessTag = m < 540
         ? '<span style="background:#fef3c7;color:#92400e;padding:1px 6px;border-radius:4px;font-weight:800;">NXT 프리</span>'
         : (m <= 930
           ? '<span style="background:#e0f2fe;color:#075985;padding:1px 6px;border-radius:4px;font-weight:800;">KRX 정규장</span>'
-          : '<span style="background:#e0e7ff;color:#3730a3;padding:1px 6px;border-radius:4px;font-weight:800;">NXT 애프터</span>');
+          : (m <= 1200
+            ? '<span style="background:#e0e7ff;color:#3730a3;padding:1px 6px;border-radius:4px;font-weight:800;">NXT 애프터</span>'
+            : (m < usOpen
+              ? '<span style="background:#f1f5f9;color:#475569;padding:1px 6px;border-radius:4px;font-weight:800;">🇺🇸 미장 프리</span>'
+              : (m <= usClose
+                ? '<span style="background:#dbeafe;color:#1d4ed8;padding:1px 6px;border-radius:4px;font-weight:800;">🇺🇸 미장 정규장</span>'
+                : '<span style="background:#ede9fe;color:#6d28d9;padding:1px 6px;border-radius:4px;font-weight:800;">🇺🇸 미장 애프터</span>'))));
       const itemsHtml = ctx.useMeta.map(meta => {{
         let p = (ctx.nk[meta.pField] || [])[idx];
         let pct = (ctx.pctMap[meta.key] || [])[idx];
         let lagNote = '';
-        if ((p === null || p === undefined || pct === null || pct === undefined) && idx === ctx.times.length - 1) {{
+        if ((p === null || p === undefined || pct === null || pct === undefined) && idx === ctx.lastVisibleIdx) {{
           const arrP = ctx.nk[meta.pField] || [];
           const arrR = ctx.pctMap[meta.key] || [];
-          for (let j = arrP.length - 1; j >= 0; j--) {{
+          for (let j = Math.min(idx, arrP.length - 1); j >= 0; j--) {{
             if (arrP[j] !== null && arrP[j] !== undefined && arrR[j] !== null && arrR[j] !== undefined) {{
               p = arrP[j]; pct = arrR[j];
-              lagNote = ` <span style="font-size:10px;color:#94a3b8;">(${{ctx.times[j]}})</span>`;
+              lagNote = ` <span style="font-size:10px;color:#94a3b8;">(${{_krNqFmtKey(ctx.times[j])}})</span>`;
               break;
             }}
           }}
         }}
         if (p === null || p === undefined || pct === null || pct === undefined) {{
-          return `<span style="display:inline-flex;align-items:center;gap:4px;opacity:0.5;"><span style="width:8px;height:8px;border-radius:50%;background:${{meta.color}};display:inline-block;"></span><b>${{meta.short}}</b> <span>-</span></span>`;
+          return `<span style="display:inline-flex;align-items:center;gap:4px;opacity:0.45;"><span style="width:8px;height:8px;border-radius:50%;background:${{meta.color}};display:inline-block;"></span><b>${{meta.short}}</b> <span>-</span></span>`;
         }}
         const pStr = (meta.key === 'nqEtf')
           ? `${{Math.round(Number(p)).toLocaleString('ko-KR')}}원`
@@ -12074,9 +12126,9 @@ def build_web_dashboard(here):
       return `<span style="font-weight:800; color:#0f172a;">🕒 ${{tm}}</span>${{sessTag}}${{itemsHtml}}${{spHtml}}`;
     }}
 
-    function _onKrNqChartHover(ev) {{
-      const ctx = window._krNqChartCtx;
-      const svg = document.getElementById('krNqChart_svg');
+    function _onKrNqChartHover(ev, chartId) {{
+      const ctx = (window._krNqChartCtxMap || {{}})[chartId];
+      const svg = document.getElementById(`krNqChart_svg_${{chartId}}`);
       if (!ctx || !svg || !ctx.times.length) return;
       const clientX = (ev.touches && ev.touches[0]) ? ev.touches[0].clientX : ev.clientX;
       const rect = svg.getBoundingClientRect();
@@ -12086,13 +12138,14 @@ def build_web_dashboard(here):
       const targetMin = ctx.minM + ratio * (ctx.maxM - ctx.minM);
       let bestIdx = 0, bestDiff = Infinity;
       for (let i = 0; i < ctx.mins.length; i++) {{
+        if (ctx.mins[i] < ctx.minM || ctx.mins[i] > ctx.maxM) continue;
         const diff = Math.abs(ctx.mins[i] - targetMin);
         if (diff < bestDiff) {{ bestDiff = diff; bestIdx = i; }}
       }}
       const x = ctx.padL + ((ctx.mins[bestIdx] - ctx.minM) / Math.max(1, ctx.maxM - ctx.minM)) * ctx.plotW;
-      const vl = document.getElementById('krNqChart_vline');
+      const vl = document.getElementById(`krNqChart_vline_${{chartId}}`);
       if (vl) {{ vl.setAttribute('x1', x.toFixed(1)); vl.setAttribute('x2', x.toFixed(1)); vl.style.display = ''; }}
-      const dg = document.getElementById('krNqChart_dots');
+      const dg = document.getElementById(`krNqChart_dots_${{chartId}}`);
       if (dg) {{
         dg.innerHTML = ctx.useMeta.map(meta => {{
           const v = (ctx.pctMap[meta.key] || [])[bestIdx];
@@ -12100,186 +12153,61 @@ def build_web_dashboard(here):
           const yMinA = (ctx.dualAxis && meta.axis === 'R') ? ctx.yMinR : ctx.yMinL;
           const yMaxA = (ctx.dualAxis && meta.axis === 'R') ? ctx.yMaxR : ctx.yMaxL;
           const y = ctx.padT + ((yMaxA - v) / Math.max(0.001, yMaxA - yMinA)) * ctx.plotH;
-          return `<circle cx="${{x.toFixed(1)}}" cy="${{y.toFixed(1)}}" r="4.6" fill="${{meta.color}}" stroke="#ffffff" stroke-width="1.6"/>`;
+          return `<circle cx="${{x.toFixed(1)}}" cy="${{y.toFixed(1)}}" r="4.5" fill="${{meta.color}}" stroke="#ffffff" stroke-width="1.6"/>`;
         }}).join('');
         dg.style.display = '';
       }}
-      const bar = document.getElementById('krNqChart_bar');
+      const bar = document.getElementById(`krNqChart_bar_${{chartId}}`);
       if (bar) bar.innerHTML = _renderKrNqHoverBarHtml(ctx, bestIdx);
     }}
 
-    function _onKrNqChartLeave() {{
-      const ctx = window._krNqChartCtx;
-      const vl = document.getElementById('krNqChart_vline');
-      const dg = document.getElementById('krNqChart_dots');
+    function _onKrNqChartLeave(chartId) {{
+      const ctx = (window._krNqChartCtxMap || {{}})[chartId];
+      const vl = document.getElementById(`krNqChart_vline_${{chartId}}`);
+      const dg = document.getElementById(`krNqChart_dots_${{chartId}}`);
       if (vl) vl.style.display = 'none';
       if (dg) dg.style.display = 'none';
-      const bar = document.getElementById('krNqChart_bar');
+      const bar = document.getElementById(`krNqChart_bar_${{chartId}}`);
       if (bar && ctx && ctx.times.length) {{
-        bar.innerHTML = _renderKrNqHoverBarHtml(ctx, ctx.times.length - 1);
+        bar.innerHTML = _renderKrNqHoverBarHtml(ctx, ctx.lastVisibleIdx);
       }}
     }}
 
-    function renderKrNqKospiView(kd, wrap) {{
-      const nk = kd.nasdaqKospi || {{}};
-      const times = nk.t || [];
-      const nq = nk.nq || {{}};
-      const nqEtf = nk.nqEtf || {{}};
-      const kp = nk.kospi || {{}};
-      const kq = nk.kosdaq || {{}};
-      const es = nk.es || {{}};
+    function _buildKrNqSessionCardHtml(sess, chartId, isPrev, useMeta, modeTitle) {{
+      const times = sess.t || [];
+      if (!times.length) return '';
+      const pctMap = _krNqBuildPctMap(sess, currentKrNqMode);
+      const mins = times.map(_krNqKeyToMin);
+      const isDst = Boolean(sess.isDst);
+      const startMin = sess.startMin || (isDst ? 420 : 480);
+      const endMin = sess.endMin || (startMin + 1380);
+      const usOpenMin = sess.usOpenMin || (isDst ? 1350 : 1410);
+      const usCloseMin = sess.usCloseMin || (isDst ? 1740 : 1800);
 
-      document.getElementById('pageTitle').textContent = '🌐 나스닥 100 선물 · 코스피 장중 동조화 (08:00 ~ 20:00)';
-      document.getElementById('pageSubtitle').textContent = '아침 08:00~저녁 20:00 나스닥 100 선물(NQ=F·CME 10분지연)과 국내 환헤지 나스닥100(H) 실시간 흐름 위에 09:00~15:30 코스피 지수를 겹쳐 비교합니다';
-      document.getElementById('metaBadges').innerHTML = `
-        <span class="meta-pill">📅 기준일: ${{escapeHtml(nk.tradeDate || kd.tradeDate || '-')}}</span>
-        <span class="meta-pill" style="background:#f5f3ff; color:#6d28d9; border-color:#ddd6fe;">🟣 나스닥선물(10분지연) ${{escapeHtml(nq.latestTime || '-')}}</span>
-        <span class="meta-pill" style="background:#fffbeb; color:#b45309; border-color:#fde68a;">🟠 나스닥(H) 실시간 ${{escapeHtml(nqEtf.latestTime || '09:00~')}}</span>
-        <span class="meta-pill" style="background:#fef2f2; color:#dc2626; border-color:#fecaca;">🔴 코스피 ${{escapeHtml(kp.latestTime || '-')}}</span>
-        <span class="meta-pill">🔄 5분 자동 갱신</span>
-      `;
-
-      if (!times.length) {{
-        wrap.innerHTML = `<div class="flow-empty-guide"><h3>🌐 나스닥 100 선물 · 코스피 장중 데이터가 아직 수집되지 않았습니다</h3><p><code>python kr_market.py</code> 실행 시 08:00~20:00 시계열이 자동 반영됩니다.</p></div>`;
-        return;
+      let minM = startMin, maxM = endMin;
+      if (currentKrNqSpan === 'DAY20') {{
+        minM = startMin;
+        maxM = 1200; // 20:00
+      }} else if (currentKrNqSpan === 'ZOOM' && !isPrev) {{
+        minM = Math.min(...mins);
+        maxM = Math.max(...mins);
+        if (maxM <= minM) maxM = minM + 10;
       }}
 
-      const pctMap = {{}};
-      const nqBase = _krNqBaseOf(nq, currentKrNqMode);
-      const nqOffset09 = (nq.base09 && nqBase && nqBase > 0 && currentKrNqMode !== 'OPEN09')
-        ? ((Number(nq.base09) / Number(nqBase) - 1) * 100)
-        : 0;
-      const etfBase09 = nqEtf.base09 || nqEtf.base08 || nqEtf.prevClose || null;
-      KR_NQ_META.forEach(meta => {{
-        if (meta.key === 'nqEtf') {{
-          const rawArr = _krNqCalcPctSeries(nk[meta.pField], etfBase09);
-          pctMap[meta.key] = rawArr.map(v => (v === null || v === undefined || Number.isNaN(v)) ? null : (nqOffset09 + v));
-        }} else {{
-          const baseVal = _krNqBaseOf(nk[meta.mField], currentKrNqMode);
-          pctMap[meta.key] = _krNqCalcPctSeries(nk[meta.pField], baseVal);
-        }}
-      }});
+      let lastVisibleIdx = times.length - 1;
+      for (let i = times.length - 1; i >= 0; i--) {{
+        if (mins[i] <= maxM) {{ lastVisibleIdx = i; break; }}
+      }}
 
-      const activeMeta = KR_NQ_META.filter(m => currentKrNqLines[m.key]);
-      const useMeta = activeMeta.length ? activeMeta : [KR_NQ_META[0], KR_NQ_META[2]];
-
-      // 마지막 유효 값 & 09:00 이후 상관계수 계산
-      const lastNonNull = (arr) => {{
-        for (let i = arr.length - 1; i >= 0; i--) {{
-          if (arr[i] !== null && arr[i] !== undefined && !Number.isNaN(arr[i])) return arr[i];
-        }}
-        return null;
-      }};
-      const lastNqPct = lastNonNull(pctMap.nq);
-      const lastKpPct = lastNonNull(pctMap.kp);
-      const lastKqPct = lastNonNull(pctMap.kq);
-      const spread = (lastKpPct !== null && lastNqPct !== null) ? (lastKpPct - lastNqPct) : null;
-      const corr = _krNqPearson(pctMap.nq, pctMap.kp);
-      const corrDesc = corr === null ? '장중 데이터 누적 중' : (corr >= 0.6 ? '강한 양의 동조화' : (corr >= 0.25 ? '완만한 동조화' : (corr <= -0.35 ? '역행(디커플링)' : '독자 흐름')));
-
-      const fmtP = (v) => (v !== null && v !== undefined) ? Number(v).toLocaleString('ko-KR', {{ minimumFractionDigits: 2, maximumFractionDigits: 2 }}) : '-';
-      const fmtChg = (v) => (v !== null && v !== undefined) ? `${{v >= 0 ? '+' : ''}}${{Number(v).toFixed(2)}}%` : '-';
-      const modeTitle = currentKrNqMode === 'OPEN09' ? '09:00 개장 기준' : (currentKrNqMode === 'OPEN08' ? '08:00/시초 기준' : '전일 종가 대비');
-
-      // 1) 상단 4 KPI 카드
-      const nqFrom08 = (nq.price && nq.base08) ? ((nq.price / nq.base08 - 1) * 100) : null;
-      const etfFrom09 = (nqEtf.price && etfBase09) ? ((nqEtf.price / etfBase09 - 1) * 100) : null;
-      const kpFrom09 = (kp.price && kp.base09) ? ((kp.price / kp.base09 - 1) * 100) : null;
-      const kqFrom09 = (kq.price && kq.base09) ? ((kq.price / kq.base09 - 1) * 100) : null;
-      const kpiHtml = `
-        <div class="krnq-kpi-grid">
-          <div class="krnq-kpi" style="border-top:3px solid #7c3aed;">
-            <div class="krnq-kpi-top">
-              <span>🟣 나스닥 100 선물 (NQ=F) <span style="font-size:10px; background:#f3e8ff; color:#6d28d9; padding:1px 5px; border-radius:4px; font-weight:700;">CME 10분지연</span></span>
-              <span style="font-size:10.5px; color:#64748b;">${{escapeHtml(nq.latestTime || '-')}}</span>
-            </div>
-            <div class="krnq-kpi-val">
-              <span class="krnq-kpi-price">${{fmtP(nq.price)}}</span>
-              <span class="krnq-kpi-chg ${{_usPctCls(nq.chgPct)}}">${{fmtChg(nq.chgPct)}}</span>
-            </div>
-            <div class="krnq-kpi-sub">
-              08:00 대비 <b class="${{_usPctCls(nqFrom08)}}">${{fmtChg(nqFrom08)}}</b> · 전일 ${{fmtP(nq.prevClose)}}
-              ${{nqEtf.price ? `<div style="margin-top:3px; padding-top:3px; border-top:1px dashed #e2e8f0; color:#b45309; font-weight:700;">🟠 실시간 보완 · 나스닥(H) ${{Math.round(nqEtf.price).toLocaleString('ko-KR')}}원 <span class="${{_usPctCls(etfFrom09)}}">(09시比 ${{fmtChg(etfFrom09)}})</span> <span style="font-size:10px; color:#64748b; font-weight:600;">· ${{escapeHtml(nqEtf.latestTime || '')}}</span></div>` : ''}}
-            </div>
-          </div>
-          <div class="krnq-kpi" style="border-top:3px solid #dc2626;">
-            <div class="krnq-kpi-top"><span>🔴 코스피 (KOSPI)</span><span style="font-size:10.5px; color:#64748b;">${{escapeHtml(kp.latestTime || '09:00~')}}</span></div>
-            <div class="krnq-kpi-val">
-              <span class="krnq-kpi-price">${{fmtP(kp.price)}}</span>
-              <span class="krnq-kpi-chg ${{_usPctCls(kp.chgPct)}}">${{fmtChg(kp.chgPct)}}</span>
-            </div>
-            <div class="krnq-kpi-sub">09:00 시초 대비 <b class="${{_usPctCls(kpFrom09)}}">${{fmtChg(kpFrom09)}}</b> · 전일 ${{fmtP(kp.prevClose)}}</div>
-          </div>
-          <div class="krnq-kpi" style="border-top:3px solid #2563eb;">
-            <div class="krnq-kpi-top"><span>🔵 코스닥 (KOSDAQ)</span><span style="font-size:10.5px; color:#64748b;">${{escapeHtml(kq.latestTime || '09:00~')}}</span></div>
-            <div class="krnq-kpi-val">
-              <span class="krnq-kpi-price">${{fmtP(kq.price)}}</span>
-              <span class="krnq-kpi-chg ${{_usPctCls(kq.chgPct)}}">${{fmtChg(kq.chgPct)}}</span>
-            </div>
-            <div class="krnq-kpi-sub">09:00 시초 대비 <b class="${{_usPctCls(kqFrom09)}}">${{fmtChg(kqFrom09)}}</b> · 전일 ${{fmtP(kq.prevClose)}}</div>
-          </div>
-          <div class="krnq-kpi" style="border-top:3px solid #0f172a;">
-            <div class="krnq-kpi-top"><span>⚖️ 코스피 − 나스닥선물 괴리</span><span style="font-size:10.5px; color:#64748b;">${{modeTitle}}</span></div>
-            <div class="krnq-kpi-val">
-              <span class="krnq-kpi-price ${{_usPctCls(spread)}}">${{spread !== null ? `${{spread >= 0 ? '+' : ''}}${{spread.toFixed(2)}}%p` : '-'}}</span>
-            </div>
-            <div class="krnq-kpi-sub">장중 상관계수 ${{corr !== null ? `<b>r=${{corr >= 0 ? '+' : ''}}${{corr.toFixed(2)}}</b> (${{corrDesc}})` : corrDesc}}</div>
-          </div>
-        </div>
-      `;
-
-      // 2) 컨트롤 바
-      const toolbarHtml = `
-        <div class="krinv-toolbar">
-          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:7px;">
-            <div class="krinv-btn-group">
-              <button class="krinv-btn ${{currentKrNqMode === 'PREV' ? 'active' : ''}}" onclick="setKrNqMode('PREV')">전일 종가 대비 (%)</button>
-              <button class="krinv-btn ${{currentKrNqMode === 'OPEN09' ? 'active' : ''}}" onclick="setKrNqMode('OPEN09')">09:00 개장 기준 (0% 출발)</button>
-              <button class="krinv-btn ${{currentKrNqMode === 'OPEN08' ? 'active' : ''}}" onclick="setKrNqMode('OPEN08')">08:00 출발 기준</button>
-            </div>
-            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:5px;">
-              ${{KR_NQ_META.map(m => {{
-                const on = !!currentKrNqLines[m.key];
-                const lv = lastNonNull(pctMap[m.key]);
-                return `<button class="krinv-chip ${{on ? '' : 'off'}}" onclick="toggleKrNqLine('${{m.key}}')">
-                  <span class="krinv-dot" style="background:${{m.color}};"></span>
-                  <span>${{m.label}}</span>
-                  ${{lv !== null ? `<span class="${{_usPctCls(lv)}}">${{fmtChg(lv)}}</span>` : ''}}
-                </button>`;
-              }}).join('')}}
-            </div>
-          </div>
-          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
-            <div class="krinv-btn-group">
-              <button class="krinv-btn ${{currentKrNqDualAxis ? 'active' : ''}}" onclick="setKrNqDualAxis(true)">이중축 (좌 나스닥 · 우 코스피)</button>
-              <button class="krinv-btn ${{!currentKrNqDualAxis ? 'active' : ''}}" onclick="setKrNqDualAxis(false)">단일축</button>
-            </div>
-            <div class="krinv-btn-group">
-              <button class="krinv-btn ${{currentKrNqFullDay ? 'active' : ''}}" onclick="setKrNqFullDay(true)">08~20시 전체축</button>
-              <button class="krinv-btn ${{!currentKrNqFullDay ? 'active' : ''}}" onclick="setKrNqFullDay(false)">진행구간 확대</button>
-            </div>
-          </div>
-        </div>
-      `;
-
-      // 3) 오버레이 SVG 차트 빌드 (이중 Y축: 좌측 나스닥선물 % · 우측 코스피 %)
       const isMob = (window.innerWidth <= 640);
       const W = isMob ? 640 : 1200;
-      const H = isMob ? 270 : 295;
+      const H = isMob ? 255 : 268;
       const padL = isMob ? 50 : 60;
       const padR = currentKrNqDualAxis ? (isMob ? 50 : 60) : 24;
       const padT = 24;
       const padB = 26;
       const plotW = W - padL - padR;
       const plotH = H - padT - padB;
-
-      const mins = times.map(_hmToMinutes);
-      let minM = 480, maxM = 1200;
-      if (!currentKrNqFullDay) {{
-        minM = Math.min(...mins);
-        maxM = Math.max(...mins);
-        if (maxM <= minM) maxM = minM + 10;
-      }}
       const xOfMin = (m) => padL + ((m - minM) / Math.max(1, maxM - minM)) * plotW;
 
       const computeRange = (metas, minSpan = 0.25) => {{
@@ -12287,6 +12215,7 @@ def build_web_dashboard(here):
         metas.forEach(meta => {{
           const arr = pctMap[meta.key] || [];
           for (let i = 0; i < arr.length; i++) {{
+            if (mins[i] < minM || mins[i] > maxM) continue;
             const v = arr[i];
             if (v !== null && v !== undefined && !Number.isNaN(v)) {{
               if (v < mn) mn = v;
@@ -12315,26 +12244,38 @@ def build_web_dashboard(here):
       const yOfL = (v) => padT + ((yMaxL - v) / Math.max(0.001, yMaxL - yMinL)) * plotH;
       const yOfR = (v) => padT + ((yMaxR - v) / Math.max(0.001, yMaxR - yMinR)) * plotH;
 
-      // 세션 밴드
+      // 5개 세션 밴드 (NXT 프리 · KRX 정규장 · NXT 애프터 · 미장 프리 · 🇺🇸 미장 정규장 · 애프터)
       const clampX = (m) => Math.max(padL, Math.min(padL + plotW, xOfMin(m)));
-      const x08 = clampX(480), x09 = clampX(540), x1530 = clampX(930), x20 = clampX(1200);
+      const xSt = clampX(startMin), x09 = clampX(540), x1530 = clampX(930), x20 = clampX(1200);
+      const xUsO = clampX(usOpenMin), xUsC = clampX(usCloseMin), xEnd = clampX(endMin);
       let bandsHtml = '';
-      if (x09 > x08) {{
-        bandsHtml += `<rect x="${{x08.toFixed(1)}}" y="${{padT}}" width="${{(x09 - x08).toFixed(1)}}" height="${{plotH}}" fill="#fffbeb" opacity="0.85"/>`;
-        if (x09 - x08 >= 36) bandsHtml += `<text x="${{((x08 + x09) / 2).toFixed(1)}}" y="${{padT - 8}}" text-anchor="middle" font-size="10" font-weight="700" fill="#b45309">NXT 프리 (선물 단독)</text>`;
-      }}
-      if (x1530 > x09) {{
-        bandsHtml += `<rect x="${{x09.toFixed(1)}}" y="${{padT}}" width="${{(x1530 - x09).toFixed(1)}}" height="${{plotH}}" fill="#ffffff"/>`;
-        if (x1530 - x09 >= 70) bandsHtml += `<text x="${{((x09 + x1530) / 2).toFixed(1)}}" y="${{padT - 8}}" text-anchor="middle" font-size="10" font-weight="700" fill="#334155">KRX 정규장 (09:00~15:30 · 동시 비교)</text>`;
-      }}
-      if (x20 > x1530) {{
-        bandsHtml += `<rect x="${{x1530.toFixed(1)}}" y="${{padT}}" width="${{(x20 - x1530).toFixed(1)}}" height="${{plotH}}" fill="#eef2ff" opacity="0.72"/>`;
-        if (x20 - x1530 >= 55) bandsHtml += `<text x="${{((x1530 + x20) / 2).toFixed(1)}}" y="${{padT - 8}}" text-anchor="middle" font-size="10" font-weight="700" fill="#4338ca">NXT 애프터 (15:30~20:00 · 선물 지속)</text>`;
-      }}
-      if (x09 > padL && x09 < padL + plotW) bandsHtml += `<line x1="${{x09.toFixed(1)}}" y1="${{padT}}" x2="${{x09.toFixed(1)}}" y2="${{(padT + plotH).toFixed(1)}}" stroke="#f59e0b" stroke-width="1" stroke-dasharray="3 3" opacity="0.75"/>`;
-      if (x1530 > padL && x1530 < padL + plotW) bandsHtml += `<line x1="${{x1530.toFixed(1)}}" y1="${{padT}}" x2="${{x1530.toFixed(1)}}" y2="${{(padT + plotH).toFixed(1)}}" stroke="#6366f1" stroke-width="1" stroke-dasharray="3 3" opacity="0.75"/>`;
+      const addBand = (xa, xb, fill, op, label, fg, minW) => {{
+        if (xb <= xa) return;
+        bandsHtml += `<rect x="${{xa.toFixed(1)}}" y="${{padT}}" width="${{(xb - xa).toFixed(1)}}" height="${{plotH}}" fill="${{fill}}" opacity="${{op}}"/>`;
+        if (label && (xb - xa) >= minW) {{
+          bandsHtml += `<text x="${{((xa + xb) / 2).toFixed(1)}}" y="${{padT - 8}}" text-anchor="middle" font-size="${{isMob ? 8.8 : 9.8}}" font-weight="700" fill="${{fg}}">${{label}}</text>`;
+        }}
+      }};
+      addBand(xSt, x09, '#fffbeb', '0.88', isMob ? 'NXT프리' : 'NXT 프리', '#b45309', 36);
+      addBand(x09, x1530, '#ffffff', '1', isMob ? 'KRX 정규장' : '🇰🇷 KRX 정규장 (09:00~15:30)', '#334155', 56);
+      addBand(x1530, x20, '#eef2ff', '0.72', isMob ? 'NXT애프터' : 'NXT 애프터', '#4338ca', 44);
+      addBand(x20, xUsO, '#f8fafc', '0.95', isMob ? '미장프리' : '🇺🇸 미장 프리', '#64748b', 44);
+      addBand(xUsO, xUsC, '#eff6ff', '0.88', isMob ? '🇺🇸 미장 정규' : `🇺🇸 미장 정규장 (${{_krNqFmtMin(usOpenMin)}}~${{_krNqFmtMin(usCloseMin)}})`, '#1d4ed8', 64);
+      addBand(xUsC, xEnd, '#f5f3ff', '0.72', '', '#6d28d9', 999);
 
-      // 가로 눈금 + 좌측(나스닥선물 %) · 우측(코스피 %) 이중축 라벨
+      [
+        {{ x: x09, c: '#f59e0b' }},
+        {{ x: x1530, c: '#6366f1' }},
+        {{ x: x20, c: '#94a3b8' }},
+        {{ x: xUsO, c: '#2563eb' }},
+        {{ x: xUsC, c: '#7c3aed' }},
+      ].forEach(dl => {{
+        if (dl.x > padL + 1 && dl.x < padL + plotW - 1) {{
+          bandsHtml += `<line x1="${{dl.x.toFixed(1)}}" y1="${{padT}}" x2="${{dl.x.toFixed(1)}}" y2="${{(padT + plotH).toFixed(1)}}" stroke="${{dl.c}}" stroke-width="1" stroke-dasharray="3 3" opacity="0.65"/>`;
+        }}
+      }});
+
+      // 가로 눈금 + 좌/우 이중축
       let yGridHtml = '';
       const fmtAxisPct = (val, span) => `${{val >= 0 ? '+' : ''}}${{val.toFixed(span < 1.2 ? 2 : 1)}}%`;
       const spanL = yMaxL - yMinL;
@@ -12370,18 +12311,28 @@ def build_web_dashboard(here):
         }}
       }}
 
-      // X축 눈금
+      // X축 눈금 (23시간 DST 자동 / 08~20시 / 진행구간 확대)
       let xTickHtml = '';
-      const tickMins = currentKrNqFullDay
-        ? [480, 540, 600, 660, 720, 780, 840, 900, 930, 1020, 1080, 1140, 1200]
-        : [minM, Math.round(minM + (maxM - minM) * 0.25), Math.round(minM + (maxM - minM) * 0.5), Math.round(minM + (maxM - minM) * 0.75), maxM];
+      let tickMins;
+      if (currentKrNqSpan === 'ZOOM' && !isPrev) {{
+        tickMins = [minM, Math.round(minM + (maxM - minM) * 0.25), Math.round(minM + (maxM - minM) * 0.5), Math.round(minM + (maxM - minM) * 0.75), maxM];
+      }} else if (currentKrNqSpan === 'DAY20') {{
+        tickMins = isDst
+          ? [420, 540, 660, 780, 930, 1080, 1200]
+          : [480, 540, 660, 780, 930, 1080, 1200];
+      }} else {{
+        tickMins = isDst
+          ? (isMob ? [420, 540, 930, 1200, 1350, 1560, 1740, 1800] : [420, 540, 720, 930, 1080, 1200, 1350, 1500, 1620, 1740, 1800])
+          : (isMob ? [480, 540, 930, 1200, 1410, 1620, 1800, 1860] : [480, 540, 720, 930, 1080, 1200, 1410, 1560, 1680, 1800, 1860]);
+      }}
+      let lastTickX = -999;
       tickMins.forEach(m => {{
         if (m < minM || m > maxM) return;
         const x = xOfMin(m);
-        const hh = String(Math.floor(m / 60)).padStart(2, '0');
-        const mm = String(m % 60).padStart(2, '0');
+        if (x - lastTickX < (isMob ? 36 : 40)) return;
+        lastTickX = x;
         xTickHtml += `<line x1="${{x.toFixed(1)}}" y1="${{(padT + plotH).toFixed(1)}}" x2="${{x.toFixed(1)}}" y2="${{(padT + plotH + 4).toFixed(1)}}" stroke="#94a3b8" stroke-width="1"/>`;
-        xTickHtml += `<text x="${{x.toFixed(1)}}" y="${{(padT + plotH + 17).toFixed(1)}}" text-anchor="middle" font-size="10.5" fill="#475569">${{hh}}:${{mm}}</text>`;
+        xTickHtml += `<text x="${{x.toFixed(1)}}" y="${{(padT + plotH + 17).toFixed(1)}}" text-anchor="middle" font-size="${{isMob ? 9.5 : 10.2}}" font-weight="${{(m === 540 || m === 930 || m === usOpenMin) ? '800' : '600'}}" fill="${{m >= 1440 ? '#1d4ed8' : '#475569'}}">${{_krNqFmtMin(m)}}</text>`;
       }});
 
       // 곡선 + 끝점 동색 라벨(겹침 방지)
@@ -12392,6 +12343,7 @@ def build_web_dashboard(here):
         let dStr = '';
         let lastIdx = -1;
         for (let i = 0; i < times.length; i++) {{
+          if (mins[i] < minM || mins[i] > maxM) continue;
           const v = arr[i];
           if (v === null || v === undefined || Number.isNaN(v)) continue;
           const x = xOfMin(mins[i]);
@@ -12405,7 +12357,7 @@ def build_web_dashboard(here):
         const ly = yOfMeta(meta, lv);
         const dashAttr = meta.dash ? `stroke-dasharray="${{meta.dash}}"` : '';
         linesHtml += `<path d="${{dStr}}" fill="none" stroke="${{meta.color}}" stroke-width="${{meta.width}}" ${{dashAttr}} stroke-linejoin="round" stroke-linecap="round"/>`;
-        linesHtml += `<circle cx="${{lx.toFixed(1)}}" cy="${{ly.toFixed(1)}}" r="3.6" fill="${{meta.color}}" stroke="#ffffff" stroke-width="1.3"/>`;
+        linesHtml += `<circle cx="${{lx.toFixed(1)}}" cy="${{ly.toFixed(1)}}" r="3.5" fill="${{meta.color}}" stroke="#ffffff" stroke-width="1.3"/>`;
         endLabels.push({{
           short: meta.short,
           valTxt: `${{lv >= 0 ? '+' : ''}}${{lv.toFixed(2)}}%`,
@@ -12416,7 +12368,6 @@ def build_web_dashboard(here):
         }});
       }});
 
-      // 끝점 라벨 겹침 방지
       const minGap = isMob ? 14 : 16;
       const topLim = padT + 9, botLim = padT + plotH - 6;
       endLabels.sort((a, b) => a.rawY - b.rawY);
@@ -12428,45 +12379,206 @@ def build_web_dashboard(here):
         if (endLabels[i].y < topLim) endLabels[i].y = topLim;
       }}
       endLabels.forEach(lb => {{
-        const placeLeft = (lb.x + (isMob ? 85 : 118) > padL + plotW);
+        const placeLeft = (lb.x + (isMob ? 82 : 118) > padL + plotW);
         const tx = placeLeft ? (lb.x - 8) : (lb.x + 9);
         const anc = placeLeft ? 'end' : 'start';
         if (Math.abs(lb.y - lb.rawY) >= 2.5) {{
           linesHtml += `<line x1="${{(placeLeft ? lb.x - 4 : lb.x + 4).toFixed(1)}}" y1="${{lb.rawY.toFixed(1)}}" x2="${{(placeLeft ? tx + 2 : tx - 2).toFixed(1)}}" y2="${{lb.y.toFixed(1)}}" stroke="${{lb.color}}" stroke-width="1" stroke-opacity="0.55"/>`;
         }}
         const txt = isMob ? lb.short : `${{lb.short}} ${{lb.valTxt}}`;
-        linesHtml += `<text x="${{tx.toFixed(1)}}" y="${{(lb.y + 3.8).toFixed(1)}}" text-anchor="${{anc}}" font-size="${{isMob ? 10 : 11.5}}" font-weight="800" fill="${{lb.color}}" paint-order="stroke" stroke="#ffffff" stroke-width="3.6" stroke-linejoin="round" style="pointer-events:none;">${{txt}}</text>`;
+        linesHtml += `<text x="${{tx.toFixed(1)}}" y="${{(lb.y + 3.8).toFixed(1)}}" text-anchor="${{anc}}" font-size="${{isMob ? 9.8 : 11.2}}" font-weight="800" fill="${{lb.color}}" paint-order="stroke" stroke="#ffffff" stroke-width="3.6" stroke-linejoin="round" style="pointer-events:none;">${{txt}}</text>`;
       }});
 
       const svgHtml = `
-        <svg id="krNqChart_svg" viewBox="0 0 ${{W}} ${{H}}" style="width:100%; height:auto; display:block; user-select:none; touch-action:pan-y;">
+        <svg id="krNqChart_svg_${{chartId}}" viewBox="0 0 ${{W}} ${{H}}" style="width:100%; height:auto; display:block; user-select:none; touch-action:pan-y;">
           ${{bandsHtml}}
           <rect x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{plotH}}" fill="none" stroke="#cbd5e1" stroke-width="1"/>
           ${{yGridHtml}}
           ${{xTickHtml}}
           ${{linesHtml}}
-          <line id="krNqChart_vline" x1="0" y1="${{padT}}" x2="0" y2="${{(padT + plotH).toFixed(1)}}" stroke="#0f172a" stroke-width="1.2" stroke-dasharray="3 2" style="display:none; pointer-events:none;"/>
-          <g id="krNqChart_dots" style="display:none; pointer-events:none;"></g>
+          <line id="krNqChart_vline_${{chartId}}" x1="0" y1="${{padT}}" x2="0" y2="${{(padT + plotH).toFixed(1)}}" stroke="#0f172a" stroke-width="1.2" stroke-dasharray="3 2" style="display:none; pointer-events:none;"/>
+          <g id="krNqChart_dots_${{chartId}}" style="display:none; pointer-events:none;"></g>
           <rect x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{plotH}}" fill="transparent" style="cursor:crosshair;"
-            onmousemove="_onKrNqChartHover(event)"
-            ontouchmove="_onKrNqChartHover(event)"
-            onmouseleave="_onKrNqChartLeave()"/>
+            onmousemove="_onKrNqChartHover(event, '${{chartId}}')"
+            ontouchmove="_onKrNqChartHover(event, '${{chartId}}')"
+            onmouseleave="_onKrNqChartLeave('${{chartId}}')"/>
         </svg>
       `;
 
-      window._krNqChartCtx = {{ W, H, padL, padR, padT, padB, plotW, plotH, minM, maxM, yMinL, yMaxL, yMinR, yMaxR, dualAxis: currentKrNqDualAxis, times, mins, nk, pctMap, useMeta }};
+      window._krNqChartCtxMap = window._krNqChartCtxMap || {{}};
+      const ctx = {{
+        W, H, padL, padR, padT, padB, plotW, plotH,
+        minM, maxM, startMin, usOpenMin, usCloseMin,
+        yMinL, yMaxL, yMinR, yMaxR,
+        dualAxis: currentKrNqDualAxis, times, mins, lastVisibleIdx,
+        nk: sess, pctMap, useMeta,
+      }};
+      window._krNqChartCtxMap[chartId] = ctx;
+
+      const sNq = sess.nq || {{}};
+      const sKp = sess.kospi || {{}};
+      const fmtChg = (v) => (v !== null && v !== undefined) ? `${{v >= 0 ? '+' : ''}}${{Number(v).toFixed(2)}}%` : '-';
+      const cardTitle = isPrev
+        ? `🕰️ 전날 세션 · ${{escapeHtml(sess.tradeDate || '-')}} (${{escapeHtml(sess.sessionLabel || '08:00 ~ 익일 07:00')}}) · 연속성 비교`
+        : `🌐 오늘 세션 · ${{escapeHtml(sess.tradeDate || '-')}} (${{escapeHtml(sess.sessionLabel || '08:00 ~ 익일 07:00')}})`;
+      const cardSub = isPrev
+        ? `전날 코스피 <b class="${{_usPctCls(sKp.chgPct)}}">${{fmtChg(sKp.chgPct)}}</b>(15:30) → 전날 밤 나스닥선물 마감 <b class="${{_usPctCls(sNq.chgPct)}}">${{fmtChg(sNq.chgPct)}}</b>(${{_krNqFmtKey(sNq.latestTime)}}) · 오른쪽 끝이 위 오늘 차트 왼쪽과 이어집니다`
+        : `${{modeTitle}} · 나스닥선물(CME 10분지연) + 주황점선 KODEX 나스닥100(H) 09:00~15:30 실시간 보완`;
+
+      return `
+        <div class="krinv-card" style="${{isPrev ? 'border-top:3px solid #64748b;' : 'border-top:3px solid #7c3aed;'}}">
+          <div class="krinv-card-head" style="margin-bottom:5px;">
+            <div class="krinv-card-title">${{cardTitle}}</div>
+            <div class="krinv-sub-note">${{cardSub}}</div>
+          </div>
+          <div class="krinv-hover-bar" id="krNqChart_bar_${{chartId}}">${{_renderKrNqHoverBarHtml(ctx, lastVisibleIdx)}}</div>
+          <div class="krinv-chart-wrap">${{svgHtml}}</div>
+        </div>
+      `;
+    }}
+
+    function renderKrNqKospiView(kd, wrap) {{
+      const nk = kd.nasdaqKospi || {{}};
+      const times = nk.t || [];
+      const nq = nk.nq || {{}};
+      const nqEtf = nk.nqEtf || {{}};
+      const kp = nk.kospi || {{}};
+      const kq = nk.kosdaq || {{}};
+      const es = nk.es || {{}};
+      const isDst = Boolean(nk.isDst);
+      const sessRangeTxt = isDst ? '07:00 ~ 익일 06:00 · 서머타임' : '08:00 ~ 익일 07:00 · 표준시';
+      const startHmTxt = isDst ? '07:00' : '08:00';
+
+      document.getElementById('pageTitle').textContent = `🌐 나스닥 100 선물 · 코스피 23시간 동조화 (${{sessRangeTxt}})`;
+      document.getElementById('pageSubtitle').textContent = `나스닥 100 선물 전체 세션(${{sessRangeTxt}})과 국내 환헤지 나스닥100(H) 실시간 흐름 위에 코스피를 겹치고, 아래 전날 차트와 연속성을 비교합니다`;
+      document.getElementById('metaBadges').innerHTML = `
+        <span class="meta-pill">📅 오늘: ${{escapeHtml(nk.tradeDate || kd.tradeDate || '-')}}${{nk.prevSession && nk.prevSession.tradeDate ? ` (전날: ${{escapeHtml(nk.prevSession.tradeDate)}})` : ''}}</span>
+        <span class="meta-pill" style="background:#f5f3ff; color:#6d28d9; border-color:#ddd6fe;">🟣 나스닥선물(10분지연) ${{escapeHtml(_krNqFmtKey(nq.latestTime))}}</span>
+        <span class="meta-pill" style="background:#fffbeb; color:#b45309; border-color:#fde68a;">🟠 나스닥(H) 실시간 ${{escapeHtml(_krNqFmtKey(nqEtf.latestTime || '09:00~'))}}</span>
+        <span class="meta-pill" style="background:#fef2f2; color:#dc2626; border-color:#fecaca;">🔴 코스피 ${{escapeHtml(_krNqFmtKey(kp.latestTime))}}</span>
+        <span class="meta-pill">🔄 5분 자동 갱신</span>
+      `;
+
+      if (!times.length) {{
+        wrap.innerHTML = `<div class="flow-empty-guide"><h3>🌐 나스닥 100 선물 · 코스피 장중 데이터가 아직 수집되지 않았습니다</h3><p><code>python kr_market.py</code> 실행 시 23시간 전체 시계열과 전날 세션이 자동 반영됩니다.</p></div>`;
+        return;
+      }}
+
+      const pctMap = _krNqBuildPctMap(nk, currentKrNqMode);
+      const activeMeta = KR_NQ_META.filter(m => currentKrNqLines[m.key]);
+      const useMeta = activeMeta.length ? activeMeta : [KR_NQ_META[0], KR_NQ_META[2]];
+
+      const lastNonNull = (arr) => {{
+        for (let i = arr.length - 1; i >= 0; i--) {{
+          if (arr[i] !== null && arr[i] !== undefined && !Number.isNaN(arr[i])) return arr[i];
+        }}
+        return null;
+      }};
+      const lastNqPct = lastNonNull(pctMap.nq);
+      const lastKpPct = lastNonNull(pctMap.kp);
+      const spread = (lastKpPct !== null && lastNqPct !== null) ? (lastKpPct - lastNqPct) : null;
+      const corr = _krNqPearson(pctMap.nq, pctMap.kp);
+      const corrDesc = corr === null ? '장중 데이터 누적 중' : (corr >= 0.6 ? '강한 양의 동조화' : (corr >= 0.25 ? '완만한 동조화' : (corr <= -0.35 ? '역행(디커플링)' : '독자 흐름')));
+
+      const fmtP = (v) => (v !== null && v !== undefined) ? Number(v).toLocaleString('ko-KR', {{ minimumFractionDigits: 2, maximumFractionDigits: 2 }}) : '-';
+      const fmtChg = (v) => (v !== null && v !== undefined) ? `${{v >= 0 ? '+' : ''}}${{Number(v).toFixed(2)}}%` : '-';
+      const modeTitle = currentKrNqMode === 'OPEN09' ? '09:00 개장 기준' : (currentKrNqMode === 'OPEN08' ? `${{startHmTxt}} 출발 기준` : '전일 종가 대비');
+
+      const etfBase09 = nqEtf.base09 || nqEtf.base08 || nqEtf.prevClose || null;
+      const nqFrom08 = (nq.price && nq.base08) ? ((nq.price / nq.base08 - 1) * 100) : null;
+      const etfFrom09 = (nqEtf.price && etfBase09) ? ((nqEtf.price / etfBase09 - 1) * 100) : null;
+      const kpFrom09 = (kp.price && kp.base09) ? ((kp.price / kp.base09 - 1) * 100) : null;
+      const kqFrom09 = (kq.price && kq.base09) ? ((kq.price / kq.base09 - 1) * 100) : null;
+
+      const kpiHtml = `
+        <div class="krnq-kpi-grid">
+          <div class="krnq-kpi" style="border-top:3px solid #7c3aed;">
+            <div class="krnq-kpi-top">
+              <span>🟣 나스닥 100 선물 (NQ=F) <span style="font-size:10px; background:#f3e8ff; color:#6d28d9; padding:1px 5px; border-radius:4px; font-weight:700;">CME 10분지연</span></span>
+              <span style="font-size:10.5px; color:#64748b;">${{escapeHtml(_krNqFmtKey(nq.latestTime))}}</span>
+            </div>
+            <div class="krnq-kpi-val">
+              <span class="krnq-kpi-price">${{fmtP(nq.price)}}</span>
+              <span class="krnq-kpi-chg ${{_usPctCls(nq.chgPct)}}">${{fmtChg(nq.chgPct)}}</span>
+            </div>
+            <div class="krnq-kpi-sub">
+              ${{startHmTxt}} 대비 <b class="${{_usPctCls(nqFrom08)}}">${{fmtChg(nqFrom08)}}</b> · 전일 ${{fmtP(nq.prevClose)}}
+              ${{nqEtf.price ? `<div style="margin-top:3px; padding-top:3px; border-top:1px dashed #e2e8f0; color:#b45309; font-weight:700;">🟠 실시간 보완 · 나스닥(H) ${{Math.round(nqEtf.price).toLocaleString('ko-KR')}}원 <span class="${{_usPctCls(etfFrom09)}}">(09시比 ${{fmtChg(etfFrom09)}})</span> <span style="font-size:10px; color:#64748b; font-weight:600;">· ${{escapeHtml(_krNqFmtKey(nqEtf.latestTime))}}</span></div>` : ''}}
+            </div>
+          </div>
+          <div class="krnq-kpi" style="border-top:3px solid #dc2626;">
+            <div class="krnq-kpi-top"><span>🔴 코스피 (KOSPI)</span><span style="font-size:10.5px; color:#64748b;">${{escapeHtml(_krNqFmtKey(kp.latestTime || '09:00~'))}}</span></div>
+            <div class="krnq-kpi-val">
+              <span class="krnq-kpi-price">${{fmtP(kp.price)}}</span>
+              <span class="krnq-kpi-chg ${{_usPctCls(kp.chgPct)}}">${{fmtChg(kp.chgPct)}}</span>
+            </div>
+            <div class="krnq-kpi-sub">09:00 시초 대비 <b class="${{_usPctCls(kpFrom09)}}">${{fmtChg(kpFrom09)}}</b> · 전일 ${{fmtP(kp.prevClose)}}</div>
+          </div>
+          <div class="krnq-kpi" style="border-top:3px solid #2563eb;">
+            <div class="krnq-kpi-top"><span>🔵 코스닥 (KOSDAQ)</span><span style="font-size:10.5px; color:#64748b;">${{escapeHtml(_krNqFmtKey(kq.latestTime || '09:00~'))}}</span></div>
+            <div class="krnq-kpi-val">
+              <span class="krnq-kpi-price">${{fmtP(kq.price)}}</span>
+              <span class="krnq-kpi-chg ${{_usPctCls(kq.chgPct)}}">${{fmtChg(kq.chgPct)}}</span>
+            </div>
+            <div class="krnq-kpi-sub">09:00 시초 대비 <b class="${{_usPctCls(kqFrom09)}}">${{fmtChg(kqFrom09)}}</b> · 전일 ${{fmtP(kq.prevClose)}}</div>
+          </div>
+          <div class="krnq-kpi" style="border-top:3px solid #0f172a;">
+            <div class="krnq-kpi-top"><span>⚖️ 코스피 − 나스닥선물 괴리</span><span style="font-size:10.5px; color:#64748b;">${{modeTitle}}</span></div>
+            <div class="krnq-kpi-val">
+              <span class="krnq-kpi-price ${{_usPctCls(spread)}}">${{spread !== null ? `${{spread >= 0 ? '+' : ''}}${{spread.toFixed(2)}}%p` : '-'}}</span>
+            </div>
+            <div class="krnq-kpi-sub">장중 상관계수 ${{corr !== null ? `<b>r=${{corr >= 0 ? '+' : ''}}${{corr.toFixed(2)}}</b> (${{corrDesc}})` : corrDesc}}</div>
+          </div>
+        </div>
+      `;
+
+      const fullBtnTxt = isDst ? '23시간 (07~익06시)' : '23시간 (08~익07시)';
+      const dayBtnTxt = isDst ? '국내장 (07~20시)' : '국내장 (08~20시)';
+      const toolbarHtml = `
+        <div class="krinv-toolbar">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:7px;">
+            <div class="krinv-btn-group">
+              <button class="krinv-btn ${{currentKrNqMode === 'PREV' ? 'active' : ''}}" onclick="setKrNqMode('PREV')">전일 종가 대비 (%)</button>
+              <button class="krinv-btn ${{currentKrNqMode === 'OPEN09' ? 'active' : ''}}" onclick="setKrNqMode('OPEN09')">09:00 개장 기준</button>
+              <button class="krinv-btn ${{currentKrNqMode === 'OPEN08' ? 'active' : ''}}" onclick="setKrNqMode('OPEN08')">${{startHmTxt}} 출발 기준</button>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:5px;">
+              ${{KR_NQ_META.map(m => {{
+                const on = !!currentKrNqLines[m.key];
+                const lv = lastNonNull(pctMap[m.key]);
+                return `<button class="krinv-chip ${{on ? '' : 'off'}}" onclick="toggleKrNqLine('${{m.key}}')">
+                  <span class="krinv-dot" style="background:${{m.color}};"></span>
+                  <span>${{m.label}}</span>
+                  ${{lv !== null ? `<span class="${{_usPctCls(lv)}}">${{fmtChg(lv)}}</span>` : ''}}
+                </button>`;
+              }}).join('')}}
+            </div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:6px;">
+            <div class="krinv-btn-group">
+              <button class="krinv-btn ${{currentKrNqDualAxis ? 'active' : ''}}" onclick="setKrNqDualAxis(true)">이중축</button>
+              <button class="krinv-btn ${{!currentKrNqDualAxis ? 'active' : ''}}" onclick="setKrNqDualAxis(false)">단일축</button>
+            </div>
+            <div class="krinv-btn-group">
+              <button class="krinv-btn ${{currentKrNqSpan === 'FULL23' ? 'active' : ''}}" onclick="setKrNqSpan('FULL23')">${{fullBtnTxt}}</button>
+              <button class="krinv-btn ${{currentKrNqSpan === 'DAY20' ? 'active' : ''}}" onclick="setKrNqSpan('DAY20')">${{dayBtnTxt}}</button>
+              <button class="krinv-btn ${{currentKrNqSpan === 'ZOOM' ? 'active' : ''}}" onclick="setKrNqSpan('ZOOM')">진행구간 확대</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      window._krNqChartCtxMap = {{}};
+      const todayCardHtml = _buildKrNqSessionCardHtml(nk, 'today', false, useMeta, modeTitle);
+      const prevCardHtml = (nk.prevSession && Array.isArray(nk.prevSession.t) && nk.prevSession.t.length)
+        ? _buildKrNqSessionCardHtml(nk.prevSession, 'prev', true, useMeta, modeTitle)
+        : '';
 
       wrap.innerHTML = `
         ${{kpiHtml}}
         ${{toolbarHtml}}
-        <div class="krinv-card">
-          <div class="krinv-card-head" style="margin-bottom:5px;">
-            <div class="krinv-card-title">🌐 나스닥 100 선물 · 코스피 장중 흐름 오버레이 (08:00 ~ 20:00)</div>
-            <div class="krinv-sub-note">${{modeTitle}} · 나스닥선물(CME 10분지연) + 주황점선 KODEX 나스닥100(H) 09:00~15:30 실시간 보완</div>
-          </div>
-          <div class="krinv-hover-bar" id="krNqChart_bar">${{_renderKrNqHoverBarHtml(window._krNqChartCtx, times.length - 1)}}</div>
-          <div class="krinv-chart-wrap">${{svgHtml}}</div>
-        </div>
+        ${{todayCardHtml}}
+        ${{prevCardHtml}}
       `;
     }}
 

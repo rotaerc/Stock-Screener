@@ -1074,12 +1074,66 @@ def fetch_intraday_investor_flow(trade_date=None):
     }
 
 
-def _fetch_yahoo_future_intraday_kst(symbol, trade_date_str):
-    """Yahoo Finance에서 미국 선물(NQ=F, ES=F) KST 08:00~20:05 2분봉 수집"""
-    for rng, itv in (("2d", "2m"), ("5d", "5m")):
+def _is_ny_dst_for_date(date_str):
+    """주어진 YYYY-MM-DD 기준 뉴욕 서머타임(EDT) 여부를 반환합니다 (EDT=07~익06시, EST=08~익07시)."""
+    try:
+        dt_base = datetime.strptime(str(date_str)[:10], "%Y-%m-%d")
+    except Exception:
+        dt_base = datetime.now(KST).replace(tzinfo=None)
+    try:
+        from zoneinfo import ZoneInfo
+        dt_ny = datetime(dt_base.year, dt_base.month, dt_base.day, 12, 0, tzinfo=ZoneInfo("America/New_York"))
+        return bool(dt_ny.dst() and dt_ny.dst().total_seconds() > 0)
+    except Exception:
+        y = dt_base.year
+        mar1 = datetime(y, 3, 1)
+        dst_start = mar1 + timedelta(days=(6 - mar1.weekday()) % 7 + 7)
+        nov1 = datetime(y, 11, 1)
+        dst_end = nov1 + timedelta(days=(6 - nov1.weekday()) % 7)
+        return dst_start <= dt_base < dst_end
+
+
+def _session_key_to_min(key):
+    """세션 시각 키('08:00' 또는 익일 '+00:30')를 시작일 00:00 기준 분(int)으로 변환합니다."""
+    s = str(key or "").strip()
+    is_next = s.startswith("+")
+    if is_next:
+        s = s[1:]
+    try:
+        hh, mm = s.split(":")[:2]
+        return (1440 if is_next else 0) + int(hh) * 60 + int(mm)
+    except Exception:
+        return 0
+
+
+def _downsample_session_keys(keys, step_min=5, keep_mins=()):
+    """세션 시각 키 목록을 정렬하고 step_min 간격으로 다운샘플링합니다 (핵심 경계 시각 보존)."""
+    ordered = sorted(set(keys), key=_session_key_to_min)
+    if len(ordered) <= 2:
+        return ordered
+    keep_set = set(keep_mins)
+    out = [ordered[0]]
+    last_m = _session_key_to_min(ordered[0])
+    for i in range(1, len(ordered) - 1):
+        k = ordered[i]
+        m = _session_key_to_min(k)
+        if (m - last_m) >= step_min or (m in keep_set):
+            out.append(k)
+            last_m = m
+    if out[-1] != ordered[-1]:
+        out.append(ordered[-1])
+    return out
+
+
+def _fetch_yahoo_future_sessions_kst(symbol):
+    """Yahoo Finance에서 미국 선물(NQ=F, ES=F) 최근 5일 전체 23시간 세션(DST 자동 반영) 수집"""
+    sessions = {}
+    meta_prev = None
+    # 5d 5m으로 전날 포함 23시간 전체 수집 후, 2d 2m으로 최근 구간 정밀 보강
+    for rng, itv in (("5d", "5m"), ("2d", "2m")):
         try:
             url = f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(symbol)}?interval={itv}&range={rng}"
-            r = requests.get(url, headers={"User-Agent": UA}, timeout=10)
+            r = requests.get(url, headers={"User-Agent": UA}, timeout=11)
             if r.status_code != 200:
                 continue
             res_list = ((r.json() or {}).get("chart") or {}).get("result") or []
@@ -1087,30 +1141,58 @@ def _fetch_yahoo_future_intraday_kst(symbol, trade_date_str):
                 continue
             j = res_list[0]
             meta = j.get("meta") or {}
-            prev_close = _num(meta.get("previousClose")) or _num(meta.get("chartPreviousClose"))
+            pc = _num(meta.get("previousClose")) or _num(meta.get("chartPreviousClose"))
+            if pc:
+                meta_prev = pc
             ts_list = j.get("timestamp") or []
             closes = (((j.get("indicators") or {}).get("quote") or [{}])[0].get("close")) or []
 
-            by_date = {}
             for t, c in zip(ts_list, closes):
                 if c is None:
                     continue
                 dt = datetime.fromtimestamp(t, KST)
                 d_str = dt.strftime("%Y-%m-%d")
-                hm = dt.strftime("%H:%M")
-                if "08:00" <= hm <= "20:05":
-                    by_date.setdefault(d_str, {})[hm] = round(float(c), 2)
-
-            pts = by_date.get(trade_date_str) or {}
-            if not pts and by_date:
-                # 개장 전(08:00 이전) 또는 휴일에는 가장 최근 거래일 데이터 사용
-                latest_d = max(by_date.keys())
-                pts = by_date[latest_d]
-            if pts:
-                return prev_close, pts
+                start_h = 7 if _is_ny_dst_for_date(d_str) else 8
+                if dt.hour >= start_h:
+                    sess_d = d_str
+                    key = dt.strftime("%H:%M")
+                else:
+                    prev_d = (dt.date() - timedelta(days=1)).strftime("%Y-%m-%d")
+                    prev_end_h = 6 if _is_ny_dst_for_date(prev_d) else 7
+                    if dt.hour > prev_end_h or (dt.hour == prev_end_h and dt.minute > 5):
+                        continue
+                    sess_d = prev_d
+                    key = "+" + dt.strftime("%H:%M")
+                sessions.setdefault(sess_d, {})[key] = round(float(c), 2)
         except Exception:
             continue
-    return None, {}
+    return meta_prev, sessions
+
+
+def _fetch_yahoo_kr_history_5m(symbol):
+    """Yahoo Finance에서 한국 지수/ETF(^KS11, ^KQ11, 449190.KS) 최근 5일 5분봉 수집 (전날 그래프 보완용)"""
+    by_date = {}
+    try:
+        url = f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(symbol)}?interval=5m&range=5d"
+        r = requests.get(url, headers={"User-Agent": UA}, timeout=11)
+        if r.status_code != 200:
+            return by_date
+        res_list = ((r.json() or {}).get("chart") or {}).get("result") or []
+        if not res_list:
+            return by_date
+        j = res_list[0]
+        ts_list = j.get("timestamp") or []
+        closes = (((j.get("indicators") or {}).get("quote") or [{}])[0].get("close")) or []
+        for t, c in zip(ts_list, closes):
+            if c is None:
+                continue
+            dt = datetime.fromtimestamp(t, KST)
+            hm = dt.strftime("%H:%M")
+            if "09:00" <= hm <= "15:35":
+                by_date.setdefault(dt.strftime("%Y-%m-%d"), {})[hm] = round(float(c), 2)
+    except Exception:
+        pass
+    return by_date
 
 
 def _fetch_naver_item_intraday(code):
@@ -1135,67 +1217,52 @@ def _fetch_naver_item_intraday(code):
         return None, {}
 
 
-def fetch_nasdaq_kospi_intraday(trade_date=None):
-    """당일(08:00~20:00 KST) 나스닥100 선물(NQ=F, CME 10분지연) · 나스닥100(H) ETF(449190, 0초 실시간) · S&P500 선물 · 코스피 · 코스닥 장중 흐름 결합"""
-    td = str(trade_date or datetime.now(KST).strftime("%Y-%m-%d"))
-    tasks = {
-        "NQ": lambda: _fetch_yahoo_future_intraday_kst("NQ=F", td),
-        "NQ_ETF": lambda: _fetch_naver_item_intraday("449190"),  # KODEX 미국나스닥100(H) 환헤지 실시간
-        "ES": lambda: _fetch_yahoo_future_intraday_kst("ES=F", td),
-        "KP": lambda: _fetch_naver_index_intraday("KOSPI"),
-        "KQ": lambda: _fetch_naver_index_intraday("KOSDAQ"),
-    }
-    res = {}
-    with ThreadPoolExecutor(max_workers=5) as ex:
-        futs = {ex.submit(fn): k for k, fn in tasks.items()}
-        for f in as_completed(futs):
-            k = futs[f]
-            try:
-                res[k] = f.result()
-            except Exception:
-                res[k] = (None, {})
+def _pack_nq_kospi_session(sess_date, nq_prev, nq_pts, etf_prev, etf_pts, es_prev, es_pts, kp_prev, kp_pts, kq_prev, kq_pts, step_min=5):
+    """단일 거래일(23시간 CME 세션 + KRX 정규장) 시계열을 통합 그리드로 패키징합니다."""
+    is_dst = _is_ny_dst_for_date(sess_date)
+    start_min = 420 if is_dst else 480          # 07:00 (EDT) / 08:00 (EST)
+    end_min = start_min + 1380                  # 익06:00 (EDT) / 익07:00 (EST)
+    us_open_min = 1350 if is_dst else 1410      # 22:30 (EDT) / 23:30 (EST)
+    us_close_min = 1740 if is_dst else 1800     # 익05:00 (EDT) / 익06:00 (EST)
+    session_label = "07:00 ~ 익일 06:00 (서머타임 EDT)" if is_dst else "08:00 ~ 익일 07:00 (표준시 EST)"
 
-    nq_prev, nq_pts = res.get("NQ", (None, {}))
-    etf_prev, etf_pts = res.get("NQ_ETF", (None, {}))
-    es_prev, es_pts = res.get("ES", (None, {}))
-    kp_prev, kp_pts = res.get("KP", (None, {}))
-    kq_prev, kq_pts = res.get("KQ", (None, {}))
-
-    # 08:00~20:05 통합 시각 그리드 (2분 단위 다운샘플링, 시작/종료/09:00/15:30 보존)
-    all_hms = sorted(set(nq_pts.keys()) | set(etf_pts.keys()) | set(kp_pts.keys()) | set(kq_pts.keys()))
-    all_hms = [hm for hm in all_hms if "08:00" <= hm <= "20:05"]
-    sampled = _downsample_hm_keys(all_hms, step_min=2)
+    raw_keys = set(nq_pts.keys()) | set(etf_pts.keys()) | set(kp_pts.keys()) | set(kq_pts.keys()) | set(es_pts.keys())
+    valid_keys = [k for k in raw_keys if start_min <= _session_key_to_min(k) <= end_min]
+    keep_marks = (start_min, 540, 930, 1200, us_open_min, us_close_min, end_min)
+    sampled = _downsample_session_keys(valid_keys, step_min=step_min, keep_mins=keep_marks)
 
     def _align_series(pts_map, stop_after_last=True):
-        if not pts_map:
+        if not pts_map or not sampled:
             return [None] * len(sampled)
-        keys = sorted(pts_map.keys())
-        first_k, last_k = keys[0], keys[-1]
+        ordered = sorted(pts_map.keys(), key=_session_key_to_min)
+        first_m = _session_key_to_min(ordered[0])
+        last_m = _session_key_to_min(ordered[-1])
         arr = []
         last_v = None
         ptr = 0
-        for hm in sampled:
-            if hm < first_k:
+        for k in sampled:
+            km = _session_key_to_min(k)
+            if km < first_m:
                 arr.append(None)
                 continue
-            if stop_after_last and hm > last_k:
+            if stop_after_last and km > last_m:
                 arr.append(None)
                 continue
-            while ptr < len(keys) and keys[ptr] <= hm:
-                last_v = pts_map[keys[ptr]]
+            while ptr < len(ordered) and _session_key_to_min(ordered[ptr]) <= km:
+                last_v = pts_map[ordered[ptr]]
                 ptr += 1
             arr.append(last_v)
         return arr
 
     def _meta_box(prev_c, pts_map):
         if not pts_map:
-            return {"price": None, "prevClose": prev_c, "chgPct": None, "base08": None, "base09": None, "latestTime": ""}
-        keys = sorted(pts_map.keys())
-        latest_k = keys[-1]
+            return {"price": None, "prevClose": round(float(prev_c), 2) if prev_c else None, "chgPct": None, "base08": None, "base09": None, "latestTime": ""}
+        ordered = sorted(pts_map.keys(), key=_session_key_to_min)
+        latest_k = ordered[-1]
         latest_p = pts_map[latest_k]
         chg_pct = round((latest_p / prev_c - 1.0) * 100.0, 2) if (prev_c and prev_c > 0) else None
-        b08 = pts_map[keys[0]]
-        k09 = [k for k in keys if k >= "09:00"]
+        b08 = pts_map[ordered[0]]
+        k09 = [k for k in ordered if _session_key_to_min(k) >= 540]
         b09 = pts_map[k09[0]] if k09 else b08
         return {
             "price": latest_p,
@@ -1211,7 +1278,13 @@ def fetch_nasdaq_kospi_intraday(trade_date=None):
     etf_meta["name"] = "KODEX 미국나스닥100(H)"
 
     return {
-        "tradeDate": td,
+        "tradeDate": sess_date,
+        "isDst": is_dst,
+        "startMin": start_min,
+        "endMin": end_min,
+        "usOpenMin": us_open_min,
+        "usCloseMin": us_close_min,
+        "sessionLabel": session_label,
         "latestTime": sampled[-1] if sampled else "",
         "nq": _meta_box(nq_prev, nq_pts),
         "nqEtf": etf_meta,
@@ -1225,6 +1298,106 @@ def fetch_nasdaq_kospi_intraday(trade_date=None):
         "kpP": _align_series(kp_pts, stop_after_last=True),
         "kqP": _align_series(kq_pts, stop_after_last=True),
     }
+
+
+def fetch_nasdaq_kospi_intraday(trade_date=None):
+    """당일 + 전날 전체 23시간 CME 세션(표준시 08~익07시 / 서머타임 07~익06시) 나스닥100 선물 · 나스닥(H) 실시간 · S&P선물 · 코스피 · 코스닥 결합"""
+    td = str(trade_date or datetime.now(KST).strftime("%Y-%m-%d"))
+    tasks = {
+        "NQ": lambda: _fetch_yahoo_future_sessions_kst("NQ=F"),
+        "ES": lambda: _fetch_yahoo_future_sessions_kst("ES=F"),
+        "NQ_ETF": lambda: _fetch_naver_item_intraday("449190"),
+        "KP": lambda: _fetch_naver_index_intraday("KOSPI"),
+        "KQ": lambda: _fetch_naver_index_intraday("KOSDAQ"),
+        "YH_KP": lambda: _fetch_yahoo_kr_history_5m("^KS11"),
+        "YH_KQ": lambda: _fetch_yahoo_kr_history_5m("^KQ11"),
+        "YH_ETF": lambda: _fetch_yahoo_kr_history_5m("449190.KS"),
+    }
+    res = {}
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        futs = {ex.submit(fn): k for k, fn in tasks.items()}
+        for f in as_completed(futs):
+            k = futs[f]
+            try:
+                res[k] = f.result()
+            except Exception:
+                res[k] = {} if k.startswith("YH_") else (None, {})
+
+    nq_meta_prev, nq_sessions = res.get("NQ", (None, {}))
+    es_meta_prev, es_sessions = res.get("ES", (None, {}))
+    etf_prev, etf_pts = res.get("NQ_ETF", (None, {}))
+    kp_prev, kp_pts = res.get("KP", (None, {}))
+    kq_prev, kq_pts = res.get("KQ", (None, {}))
+    yh_kp = res.get("YH_KP") or {}
+    yh_kq = res.get("YH_KQ") or {}
+    yh_etf = res.get("YH_ETF") or {}
+
+    # 당일/전날 CME 세션 날짜 결정
+    nq_dates = sorted(d for d, m in nq_sessions.items() if m)
+    cur_d = td if (td in nq_sessions and nq_sessions[td]) else (nq_dates[-1] if nq_dates else td)
+    prev_candidates = [d for d in nq_dates if d < cur_d]
+    prev_d = prev_candidates[-1] if prev_candidates else None
+
+    def _session_prev_close(sess_map, target_d, fallback_prev=None):
+        earlier = sorted(d for d in sess_map.keys() if d < target_d and sess_map[d])
+        if earlier:
+            prev_m = sess_map[earlier[-1]]
+            last_k = max(prev_m.keys(), key=_session_key_to_min)
+            return prev_m[last_k]
+        return fallback_prev
+
+    cur_nq_pts = nq_sessions.get(cur_d) or {}
+    cur_es_pts = es_sessions.get(cur_d) or {}
+    cur_nq_prev = _session_prev_close(nq_sessions, cur_d, nq_meta_prev)
+    cur_es_prev = _session_prev_close(es_sessions, cur_d, es_meta_prev)
+
+    today_packed = _pack_nq_kospi_session(
+        cur_d,
+        cur_nq_prev, cur_nq_pts,
+        etf_prev, etf_pts,
+        cur_es_prev, cur_es_pts,
+        kp_prev, kp_pts,
+        kq_prev, kq_pts,
+        step_min=4,
+    )
+
+    # 전날 전체 23시간 세션(전날 08:00/07:00 ~ 오늘 새벽 07:00/06:00) 조립
+    prev_packed = None
+    if prev_d:
+        p_nq_pts = nq_sessions.get(prev_d) or {}
+        p_es_pts = es_sessions.get(prev_d) or {}
+        p_nq_prev = _session_prev_close(nq_sessions, prev_d, None)
+        p_es_prev = _session_prev_close(es_sessions, prev_d, None)
+
+        def _prev_kr_series(yh_map, today_official_prev_close):
+            pts = dict(yh_map.get(prev_d) or {})
+            if today_official_prev_close and pts:
+                pts["15:30"] = round(float(today_official_prev_close), 2)
+            elif today_official_prev_close and not pts:
+                pts = {}
+            earlier_d = sorted(d for d in yh_map.keys() if d < prev_d and yh_map[d])
+            prev_c = None
+            if earlier_d:
+                em = yh_map[earlier_d[-1]]
+                prev_c = em[max(em.keys())]
+            return prev_c, pts
+
+        p_kp_prev, p_kp_pts = _prev_kr_series(yh_kp, kp_prev)
+        p_kq_prev, p_kq_pts = _prev_kr_series(yh_kq, kq_prev)
+        p_etf_prev, p_etf_pts = _prev_kr_series(yh_etf, etf_prev)
+
+        prev_packed = _pack_nq_kospi_session(
+            prev_d,
+            p_nq_prev, p_nq_pts,
+            p_etf_prev, p_etf_pts,
+            p_es_prev, p_es_pts,
+            p_kp_prev, p_kp_pts,
+            p_kq_prev, p_kq_pts,
+            step_min=5,
+        )
+
+    today_packed["prevSession"] = prev_packed
+    return today_packed
 
 
 def load_or_fetch_kr_sector_map(here, max_age_days=7):
