@@ -11463,7 +11463,7 @@ def build_web_dashboard(here):
         <span class="meta-pill">📅 기준일: ${{escapeHtml(inv.bizdate || kd.tradeDate || '-')}}</span>
         <span class="meta-pill" style="background:#eff6ff; color:#1d4ed8; border-color:#bfdbfe;">🕒 최신 수급: ${{escapeHtml(inv.latestTime || '-')}} KST</span>
         ${{inv.futLatestTime ? `<span class="meta-pill">📊 선물 기준: ${{escapeHtml(inv.futLatestTime)}}</span>` : ''}}
-        <span class="meta-pill">🔄 10분 자동 갱신 · 자동 새로고침</span>
+        <span class="meta-pill">🔄 5분 자동 갱신 · 무깜박 반영</span>
       `;
 
       if (!inv.summary || !inv.series) {{
@@ -11934,7 +11934,7 @@ def build_web_dashboard(here):
         <span class="meta-pill" style="background:#fef2f2; color:#dc2626; border-color:#fecaca;">▲ 상승 ${{upCnt}}</span>
         <span class="meta-pill">━ 보합 ${{flatCnt}}</span>
         <span class="meta-pill" style="background:#eff6ff; color:#2563eb; border-color:#bfdbfe;">▼ 하락 ${{dnCnt}}</span>
-        <span class="meta-pill">🕒 ${{kd.updatedAt || '-'}} · 10분 자동 갱신</span>
+        <span class="meta-pill">🕒 ${{kd.updatedAt || '-'}} · 5분 자동 갱신</span>
       `;
 
       if (!kpCnt && !kqCnt) {{
@@ -12136,7 +12136,7 @@ def build_web_dashboard(here):
         <span class="meta-pill" style="background:#f5f3ff; color:#6d28d9; border-color:#ddd6fe;">🟣 나스닥선물(10분지연) ${{escapeHtml(nq.latestTime || '-')}}</span>
         <span class="meta-pill" style="background:#fffbeb; color:#b45309; border-color:#fde68a;">🟠 나스닥(H) 실시간 ${{escapeHtml(nqEtf.latestTime || '09:00~')}}</span>
         <span class="meta-pill" style="background:#fef2f2; color:#dc2626; border-color:#fecaca;">🔴 코스피 ${{escapeHtml(kp.latestTime || '-')}}</span>
-        <span class="meta-pill">🔄 10분 자동 갱신</span>
+        <span class="meta-pill">🔄 5분 자동 갱신</span>
       `;
 
       if (!times.length) {{
@@ -13481,7 +13481,7 @@ def build_web_dashboard(here):
         <span class="meta-pill" style="background:#eff6ff; color:#1d4ed8; border-color:#bfdbfe;">🔵 넷스케이프 S&amp;P500 (1995-08-09 ~ 2003-08)</span>
         <span class="meta-pill" style="background:#fef2f2; color:#b91c1c; border-color:#fecaca;">🔴 AI S&amp;P500 (${{cg && cg.last ? `2022-11-30 ~ ${{cg.last.date}}` : '2022-11-30 ~ 현재'}})</span>
         ${{kp && kp.last ? `<span class="meta-pill" style="background:#f0fdf4; color:#15803d; border-color:#bbf7d0;">🟢 AI 코스피 (2022-11-30 ~ ${{kp.last.date}})</span>` : ''}}
-        <span class="meta-pill">🕒 업데이트: ${{escapeHtml(era.updatedAt || sd.updatedAt || '-')}} · 1일 1회(장마감 후 16시)</span>
+        <span class="meta-pill">🕒 업데이트: ${{escapeHtml(era.updatedAt || sd.updatedAt || '-')}} · 1일 1회(20시 장마감 후)</span>
       `;
 
       wrap.innerHTML = buildSp500EraCardHtml(era);

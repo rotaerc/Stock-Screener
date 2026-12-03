@@ -22,26 +22,21 @@ $trUs = @(
 Register-ScheduledTask -TaskName "StockScreener_US" -Action $actUs -Trigger $trUs -Settings $cfg `
     -Description "PC-First US Morning Briefing (NY DST auto-detect)" -Force | Out-Null
 
-# 2. 국내 NXT 프리마켓 10분 단위 (평일 월~금 08:00~08:49)
+# 2. 국내 NXT 프리마켓 마감 정밀 트리거 (평일 월~금 08:49 · 08:00~08:45 5분 주기는 StockScreener_KR_Day가 담당)
 $actKr = New-ScheduledTaskAction -Execute "wscript.exe" -Argument "`"$vbs`" kr" -WorkingDirectory $dir
 $trKrPre = @(
-    (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday,Tuesday,Wednesday,Thursday,Friday -At "08:00"),
-    (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday,Tuesday,Wednesday,Thursday,Friday -At "08:10"),
-    (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday,Tuesday,Wednesday,Thursday,Friday -At "08:20"),
-    (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday,Tuesday,Wednesday,Thursday,Friday -At "08:30"),
-    (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday,Tuesday,Wednesday,Thursday,Friday -At "08:40"),
     (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday,Tuesday,Wednesday,Thursday,Friday -At "08:49")
 )
 Register-ScheduledTask -TaskName "StockScreener_KR_Pre" -Action $actKr -Trigger $trKrPre -Settings $cfg `
-    -Description "PC-First KR NXT Pre-Market every 10 min (08:00-08:49 KST)" -Force | Out-Null
+    -Description "PC-First KR NXT Pre-Market close trigger (08:49 KST)" -Force | Out-Null
 
-# 3. 국내 테마맵 · 브리핑·섹터 · 당일 투자자 동향 10분 단위 (평일 08:00~20:05 상시 + PC 부팅/로그온 즉시 캐치업 + 15:37 마감 + 20:02 최종)
+# 3. 국내 테마맵 · 마켓맵 · 브리핑·섹터 · 당일 투자자 동향 · 나스닥선물/코스피 5분 단위 (평일 08:00~20:05 상시 + PC 부팅/로그온 즉시 캐치업 + 15:37 마감 + 20:02 최종)
 $actKrTick = New-ScheduledTaskAction -Execute "wscript.exe" -Argument "`"$vbs`" kr_tick" -WorkingDirectory $dir
 $trKrLoop = New-ScheduledTaskTrigger -Daily -At "00:00"
-$repTemplate = New-ScheduledTaskTrigger -Once -At "00:00" -RepetitionInterval (New-TimeSpan -Minutes 10) -RepetitionDuration (New-TimeSpan -Hours 23 -Minutes 59)
+$repTemplate = New-ScheduledTaskTrigger -Once -At "00:00" -RepetitionInterval (New-TimeSpan -Minutes 5) -RepetitionDuration (New-TimeSpan -Hours 23 -Minutes 59)
 $trKrLoop.Repetition = $repTemplate.Repetition
 $trKrLogon = New-ScheduledTaskTrigger -AtLogOn
-$repLogon = New-ScheduledTaskTrigger -Once -At "00:00" -RepetitionInterval (New-TimeSpan -Minutes 10) -RepetitionDuration (New-TimeSpan -Hours 23 -Minutes 59)
+$repLogon = New-ScheduledTaskTrigger -Once -At "00:00" -RepetitionInterval (New-TimeSpan -Minutes 5) -RepetitionDuration (New-TimeSpan -Hours 23 -Minutes 59)
 $trKrLogon.Repetition = $repLogon.Repetition
 $trKrDay = @(
     $trKrLoop,
@@ -50,7 +45,7 @@ $trKrDay = @(
     (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday,Tuesday,Wednesday,Thursday,Friday -At "20:02")
 )
 Register-ScheduledTask -TaskName "StockScreener_KR_Day" -Action $actKrTick -Trigger $trKrDay -Settings $cfg `
-    -Description "PC-First KR ThemeMap/Briefing/InvestorFlow every 10 min (08:00-20:05 KST + AtLogOn + StartWhenAvailable)" -Force | Out-Null
+    -Description "PC-First KR ThemeMap/MarketMap/Briefing/InvestorFlow/NQ-KOSPI every 5 min (08:00-20:05 KST)" -Force | Out-Null
 
 # 4. 기업 리포트 + 산업 리포트 (매일 08:01 / 09:12[+산업] / 13:02 / 16:00[+산업])
 $actRep = New-ScheduledTaskAction -Execute "wscript.exe" -Argument "`"$vbs`" reports" -WorkingDirectory $dir
@@ -63,14 +58,13 @@ $trRep = @(
 Register-ScheduledTask -TaskName "StockScreener_Reports" -Action $actRep -Trigger $trRep -Settings $cfg `
     -Description "PC-First Corporate + Twice-Daily Industry Reports (09:12 & 16:00)" -Force | Out-Null
 
-# 5. 코스피/코스닥 200 스크리너 (평일 07:32 + 매일 16:12[오후 재고순환 2차 확인 포함])
+# 5. 코스피/코스닥 200 스크리너 + 닷컴 vs AI 1일 1회 확정 종가 (매일 20:08 KST 1회 실행)
 $actScr = New-ScheduledTaskAction -Execute "wscript.exe" -Argument "`"$vbs`" screener" -WorkingDirectory $dir
 $trScr = @(
-    (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday,Tuesday,Wednesday,Thursday,Friday -At "07:32"),
-    (New-ScheduledTaskTrigger -Daily -At "16:12")
+    (New-ScheduledTaskTrigger -Daily -At "20:08")
 )
 Register-ScheduledTask -TaskName "StockScreener_Screener" -Action $actScr -Trigger $trScr -Settings $cfg `
-    -Description "PC-First KOSPI/KOSDAQ 200 Screener (07:32 & 16:12 KST)" -Force | Out-Null
+    -Description "PC-First KOSPI/KOSDAQ 200 Screener + Dotcom vs AI (Daily 20:08 KST)" -Force | Out-Null
 
 # 6. 반도체 재고순환 (통계청 매월 말일 08:00 발표 직후 반영 -> 평일 08:10 KST)
 $actSemi = New-ScheduledTaskAction -Execute "wscript.exe" -Argument "`"$vbs`" semicon" -WorkingDirectory $dir

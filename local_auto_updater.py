@@ -33,6 +33,7 @@ SYNC_STATE_PATH = os.path.join(HERE, "pc_sync_state.json")
 REMOTE_STATE_PATH = os.path.join(HERE, "_remote_bridge_state.json")
 WORKER_MODE_PATH = os.path.join(HERE, ".worker_mode")
 WORKER_REQ_HASH_PATH = os.path.join(HERE, "_worker_req_hash.txt")
+WORKER_TASKS_HASH_PATH = os.path.join(HERE, "_worker_tasks_hash.txt")
 
 # Git 커밋 대상 데이터/웹 결과물 (개인 .env 나 미완성 코드 파일은 절대 건드리지 않음)
 PUBLISH_FILES = [
@@ -271,6 +272,37 @@ def _ensure_worker_requirements():
         _log(f"  [경고] requirements 자동 체크 오류: {e}")
 
 
+def _ensure_worker_tasks():
+    """워커 전용 PC에서 register_pc_tasks.ps1 변경 시 작업 스케줄러를 자동 재등록합니다."""
+    if os.name != "nt":
+        return
+    ps1_path = os.path.join(HERE, "register_pc_tasks.ps1")
+    if not os.path.isfile(ps1_path):
+        return
+    try:
+        import hashlib
+        with open(ps1_path, "rb") as f:
+            cur_hash = hashlib.md5(f.read()).hexdigest()
+        prev_hash = ""
+        if os.path.isfile(WORKER_TASKS_HASH_PATH):
+            with open(WORKER_TASKS_HASH_PATH, "r", encoding="utf-8") as f:
+                prev_hash = f.read().strip()
+        if cur_hash != prev_hash:
+            _log("  -> [워커모드] register_pc_tasks.ps1 변경 감지 → 작업 스케줄러 자동 갱신")
+            rp = _run_cmd(
+                ["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", ps1_path],
+                timeout=60,
+            )
+            if rp.returncode == 0:
+                with open(WORKER_TASKS_HASH_PATH, "w", encoding="utf-8") as f:
+                    f.write(cur_hash)
+                _log("  -> [워커모드] 작업 스케줄러 자동 갱신 완료!")
+            else:
+                _log(f"  [경고] 작업 스케줄러 자동 갱신 실패(관리자 권한 필요 시 PC_자동업데이트_등록.bat 1회 실행): {rp.stderr.strip()[-160:]}")
+    except Exception as e:
+        _log(f"  [경고] 작업 스케줄러 자동 체크 오류: {e}")
+
+
 def _sync_from_github():
     _cleanup_stuck_git_state()
     r1 = _run_cmd(["git", "fetch", "origin", "main"], timeout=45)
@@ -288,6 +320,7 @@ def _sync_from_github():
             if hb and ha and hb != ha:
                 _log(f"  -> [워커모드] 최신 소스 자동 반영 완료 ({hb} -> {ha})")
             _ensure_worker_requirements()
+            _ensure_worker_tasks()
             return
         _log(f"[경고] 워커모드 reset 실패 → 일반 pull로 폴백: {r_rst.stderr.strip()[:160]}")
 
@@ -425,19 +458,19 @@ def run_update(mode, force=False, dry_run=False):
     mode = str(mode or "").strip().lower()
     now = _now_kst()
 
-    # kr_tick: 10분 하트비트/로그온 트리거용 — 평일(월~금) 08:00~20:05 KST에만 동작하며, 직전 8분 이내 중복 실행 방지
+    # kr_tick: 5분 하트비트/로그온 트리거용 — 평일(월~금) 08:00~20:05 KST에만 동작하며, 직전 3.5분 이내 중복 실행 방지
     if mode == "kr_tick":
         if not force:
             hm_min = now.hour * 60 + now.minute
             if now.weekday() >= 5 or hm_min < 8 * 60 or hm_min > 20 * 60 + 5:
                 return 0
-            # 직전 8분(480초) 이내 이미 PC에서 kr을 갱신했다면 중복 실행 건너뜀
+            # 직전 3.5분(210초) 이내 이미 PC에서 kr을 갱신했다면 중복 실행 건너뜀
             if os.path.isfile(SYNC_STATE_PATH):
                 try:
                     with open(SYNC_STATE_PATH, "r", encoding="utf-8") as f:
                         st = json.load(f)
                     last_ts = float(((st.get("modes") or {}).get("kr") or {}).get("ts") or 0)
-                    if (time.time() - last_ts) < 480:
+                    if (time.time() - last_ts) < 210:
                         return 0
                 except Exception:
                     pass
@@ -578,7 +611,7 @@ def check_pc_fresh_skip(mode, cron=""):
             d = json.load(f)
         modes = d.get("modes") or {}
         now = time.time()
-        limits = {"kr": 420, "reports": 1500, "us": 1800, "screener": 2400, "semicon": 1500}
+        limits = {"kr": 240, "reports": 1500, "us": 1800, "screener": 2400, "semicon": 1500}
         lim = limits.get(mode, 1500)
         ent = modes.get(mode) or {}
         age = now - float(ent.get("ts") or 0)
