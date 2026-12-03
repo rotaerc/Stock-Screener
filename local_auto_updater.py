@@ -78,14 +78,44 @@ def _trim_log_if_large():
         pass
 
 
+def _is_pid_alive(pid):
+    try:
+        pid = int(pid)
+        if pid <= 0:
+            return False
+        if os.name == "nt":
+            res = subprocess.run(
+                ["tasklist", "/FI", f"PID eq {pid}", "/NH"],
+                capture_output=True, text=True, timeout=10,
+                creationflags=0x08000000,
+            )
+            return str(pid) in (res.stdout or "")
+        os.kill(pid, 0)
+        return True
+    except Exception:
+        return True
+
+
 def _acquire_lock(timeout_sec=600, stale_sec=1500):
     deadline = time.time() + timeout_sec
+    logged_wait = False
     while True:
         if os.path.exists(LOCK_PATH):
             try:
                 age = time.time() - os.path.getmtime(LOCK_PATH)
-                if age > stale_sec:
-                    _log(f"오래된 락 파일({int(age)}초 경과) 정리 후 진행합니다.")
+                dead_pid = False
+                try:
+                    with open(LOCK_PATH, "r", encoding="utf-8") as lf:
+                        txt = lf.read()
+                    for tok in txt.split():
+                        if tok.startswith("pid="):
+                            old_pid = int(tok.split("=", 1)[1])
+                            if old_pid != os.getpid() and not _is_pid_alive(old_pid):
+                                dead_pid = True
+                except Exception:
+                    pass
+                if dead_pid or age > stale_sec:
+                    _log(f"종료/오래된 락 파일({int(age)}초 경과) 자동 정리 후 진행합니다.")
                     os.remove(LOCK_PATH)
             except Exception:
                 pass
@@ -95,6 +125,9 @@ def _acquire_lock(timeout_sec=600, stale_sec=1500):
                 f.write(f"pid={os.getpid()} started={_now_kst().isoformat()}\n")
             return True
         except FileExistsError:
+            if not logged_wait:
+                _log("다른 업데이트 작업이 실행 중이라 완료를 대기합니다...")
+                logged_wait = True
             if time.time() >= deadline:
                 _log("다른 로컬 업데이트 작업이 10분 이상 점유 중이라 이번 실행을 건너뜁니다.")
                 return False
@@ -115,22 +148,31 @@ def _release_lock():
 def _run_cmd(cmd, timeout=1200):
     env = os.environ.copy()
     env["PYTHONIOENCODING"] = "utf-8"
+    env["GIT_TERMINAL_PROMPT"] = "0"
+    env["GCM_INTERACTIVE"] = "never"
     # Windows C-runtime은 POSIX TZ('Asia/Seoul')를 인식 못해 UTC로 폴백하므로 Linux/macOS에서만 설정
     if os.name != "nt":
         env["TZ"] = "Asia/Seoul"
     creationflags = 0x08000000 if os.name == "nt" else 0  # CREATE_NO_WINDOW
-    res = subprocess.run(
-        cmd,
-        cwd=HERE,
-        env=env,
-        capture_output=True,
-        text=True,
-        encoding="utf-8",
-        errors="replace",
-        timeout=timeout,
-        creationflags=creationflags,
-    )
-    return res
+    try:
+        res = subprocess.run(
+            cmd,
+            cwd=HERE,
+            env=env,
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            errors="replace",
+            timeout=timeout,
+            creationflags=creationflags,
+        )
+        return res
+    except subprocess.TimeoutExpired:
+        class _TimeoutRes:
+            returncode = 124
+            stdout = ""
+            stderr = f"명령 시간 초과 ({timeout}초): {' '.join(map(str, cmd[:3]))}"
+        return _TimeoutRes()
 
 
 def _is_ny_dst_now():
@@ -222,6 +264,7 @@ def _ensure_worker_requirements():
             if rp.returncode == 0:
                 with open(WORKER_REQ_HASH_PATH, "w", encoding="utf-8") as f:
                     f.write(cur_hash)
+                _log("  -> [워커모드] 패키지 동기화 완료")
             else:
                 _log(f"  [경고] pip install 실패: {rp.stderr.strip()[-180:]}")
     except Exception as e:
@@ -434,10 +477,12 @@ def run_update(mode, force=False, dry_run=False):
             updated_modes.append("us")
 
         elif mode == "kr":
+            _log("  -> [국내장] kr_market.py 실행 중...")
             r = _run_cmd([py, "kr_market.py", "--no-push"], timeout=300)
             if r.returncode != 0:
                 _log(f"[오류] kr_market.py 실패(code={r.returncode}): {r.stderr.strip()[-240:]}")
                 return r.returncode
+            _log("  -> [국내장] kr_market.py 완료")
             updated_modes.append("kr")
 
         elif mode in ("reports", "reports_ind"):
