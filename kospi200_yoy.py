@@ -10290,7 +10290,7 @@ def build_web_dashboard(here):
     let currentKrMmSizeBy = 'MCAP'; // 'MCAP' (시가총액 비중) | 'VAL' (거래대금 비중)
     let currentKrMmSector = ''; // '' = 전체 업종, 특정 업종명 = 해당 업종 확대
     let currentKrNqMode = 'PREV'; // 'PREV' (전일 종가 대비 %) | 'OPEN09' (09:00 개장 기준 0%) | 'OPEN08' (세션 출발 기준 0%)
-    let currentKrNqSpan = 'FULL23'; // 'FULL23' (23시간 전체 08~익07 / EDT 07~익06) | 'DAY20' (국내장 ~20시) | 'ZOOM' (진행구간 확대)
+    let currentKrNqSpan = 'DAY20'; // 'DAY20' (국내장 08~20시 기본) | 'FULL23' (23시간 전체 08~익07 / EDT 07~익06) | 'ZOOM' (진행구간 확대)
     let currentKrNqDualAxis = true; // true: 왼쪽 나스닥선물 / 오른쪽 코스피 이중축, false: 단일축
     let currentKrNqLines = {{ nq: true, nqEtf: true, kp: true, kq: false, es: false }};
 
@@ -12418,11 +12418,16 @@ def build_web_dashboard(here):
       const sNq = sess.nq || {{}};
       const sKp = sess.kospi || {{}};
       const fmtChg = (v) => (v !== null && v !== undefined) ? `${{v >= 0 ? '+' : ''}}${{Number(v).toFixed(2)}}%` : '-';
+      const spanLbl = (currentKrNqSpan === 'DAY20')
+        ? (isDst ? '07:00 ~ 20:00 · 서머타임' : '08:00 ~ 20:00')
+        : (sess.sessionLabel || '08:00 ~ 익일 07:00');
       const cardTitle = isPrev
-        ? `🕰️ 전날 세션 · ${{escapeHtml(sess.tradeDate || '-')}} (${{escapeHtml(sess.sessionLabel || '08:00 ~ 익일 07:00')}}) · 연속성 비교`
-        : `🌐 오늘 세션 · ${{escapeHtml(sess.tradeDate || '-')}} (${{escapeHtml(sess.sessionLabel || '08:00 ~ 익일 07:00')}})`;
+        ? `🕰️ 전날 세션 · ${{escapeHtml(sess.tradeDate || '-')}} (${{escapeHtml(spanLbl)}}) · 연속성 비교`
+        : `🌐 오늘 세션 · ${{escapeHtml(sess.tradeDate || '-')}} (${{escapeHtml(spanLbl)}})`;
       const cardSub = isPrev
-        ? `전날 코스피 <b class="${{_usPctCls(sKp.chgPct)}}">${{fmtChg(sKp.chgPct)}}</b>(15:30) → 전날 밤 나스닥선물 마감 <b class="${{_usPctCls(sNq.chgPct)}}">${{fmtChg(sNq.chgPct)}}</b>(${{_krNqFmtKey(sNq.latestTime)}}) · 오른쪽 끝이 위 오늘 차트 왼쪽과 이어집니다`
+        ? (currentKrNqSpan === 'DAY20'
+            ? `전날 코스피 <b class="${{_usPctCls(sKp.chgPct)}}">${{fmtChg(sKp.chgPct)}}</b>(15:30) · 전날 밤 나스닥선물 최종 마감 <b class="${{_usPctCls(sNq.chgPct)}}">${{fmtChg(sNq.chgPct)}}</b>(${{_krNqFmtKey(sNq.latestTime)}}) · <b>23시간</b> 선택 시 밤새 연속 흐름 확인`
+            : `전날 코스피 <b class="${{_usPctCls(sKp.chgPct)}}">${{fmtChg(sKp.chgPct)}}</b>(15:30) → 전날 밤 나스닥선물 마감 <b class="${{_usPctCls(sNq.chgPct)}}">${{fmtChg(sNq.chgPct)}}</b>(${{_krNqFmtKey(sNq.latestTime)}}) · 오른쪽 끝이 위 오늘 차트 왼쪽과 이어집니다`)
         : `${{modeTitle}} · 나스닥선물(CME 10분지연) + 주황점선 KODEX 나스닥100(H) 09:00~15:30 실시간 보완`;
 
       return `
@@ -12449,8 +12454,13 @@ def build_web_dashboard(here):
       const sessRangeTxt = isDst ? '07:00 ~ 익일 06:00 · 서머타임' : '08:00 ~ 익일 07:00 · 표준시';
       const startHmTxt = isDst ? '07:00' : '08:00';
 
-      document.getElementById('pageTitle').textContent = `🌐 나스닥 100 선물 · 코스피 23시간 동조화 (${{sessRangeTxt}})`;
-      document.getElementById('pageSubtitle').textContent = `나스닥 100 선물 전체 세션(${{sessRangeTxt}})과 국내 환헤지 나스닥100(H) 실시간 흐름 위에 코스피를 겹치고, 아래 전날 차트와 연속성을 비교합니다`;
+      const activeRangeTxt = (currentKrNqSpan === 'DAY20')
+        ? (isDst ? '07:00 ~ 20:00 · 서머타임' : '08:00 ~ 20:00')
+        : sessRangeTxt;
+      document.getElementById('pageTitle').textContent = `🌐 나스닥 100 선물 · 코스피 동조화 (${{activeRangeTxt}})`;
+      document.getElementById('pageSubtitle').textContent = currentKrNqSpan === 'DAY20'
+        ? `국내장(${{activeRangeTxt}}) 중심으로 나스닥 100 선물·KODEX 나스닥100(H)·코스피를 겹쳐 비교하며, 23시간 버튼으로 밤새 전체 세션(${{sessRangeTxt}})을 확장할 수 있습니다`
+        : `나스닥 100 선물 전체 세션(${{sessRangeTxt}})과 국내 환헤지 나스닥100(H) 실시간 흐름 위에 코스피를 겹치고, 아래 전날 차트와 연속성을 비교합니다`;
       document.getElementById('metaBadges').innerHTML = `
         <span class="meta-pill">📅 오늘: ${{escapeHtml(nk.tradeDate || kd.tradeDate || '-')}}${{nk.prevSession && nk.prevSession.tradeDate ? ` (전날: ${{escapeHtml(nk.prevSession.tradeDate)}})` : ''}}</span>
         <span class="meta-pill" style="background:#f5f3ff; color:#6d28d9; border-color:#ddd6fe;">🟣 나스닥선물(10분지연) ${{escapeHtml(_krNqFmtKey(nq.latestTime))}}</span>
@@ -12560,8 +12570,8 @@ def build_web_dashboard(here):
               <button class="krinv-btn ${{!currentKrNqDualAxis ? 'active' : ''}}" onclick="setKrNqDualAxis(false)">단일축</button>
             </div>
             <div class="krinv-btn-group">
-              <button class="krinv-btn ${{currentKrNqSpan === 'FULL23' ? 'active' : ''}}" onclick="setKrNqSpan('FULL23')">${{fullBtnTxt}}</button>
               <button class="krinv-btn ${{currentKrNqSpan === 'DAY20' ? 'active' : ''}}" onclick="setKrNqSpan('DAY20')">${{dayBtnTxt}}</button>
+              <button class="krinv-btn ${{currentKrNqSpan === 'FULL23' ? 'active' : ''}}" onclick="setKrNqSpan('FULL23')">${{fullBtnTxt}}</button>
               <button class="krinv-btn ${{currentKrNqSpan === 'ZOOM' ? 'active' : ''}}" onclick="setKrNqSpan('ZOOM')">진행구간 확대</button>
             </div>
           </div>
