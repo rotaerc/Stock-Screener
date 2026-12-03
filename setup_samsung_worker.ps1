@@ -1,4 +1,4 @@
-﻿$ErrorActionPreference = "Stop"
+﻿$ErrorActionPreference = "Continue"
 [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
 $dir = Split-Path -Parent $MyInvocation.MyCommand.Path
 Set-Location $dir
@@ -9,29 +9,80 @@ Write-Host "====================================================================
 Write-Host "  작업 폴더: $dir"
 Write-Host ""
 
-# 1. Python 3 확인
+# 1. 실제 Python 3 탐색 (Windows Store 가짜 WindowsApps\python.exe 스텁 자동 제외!)
 Write-Host "[1/7] Python 3 설치 확인 중..." -ForegroundColor Yellow
-$pyCmd = Get-Command python -ErrorAction SilentlyContinue
-if (-not $pyCmd) {
-    $localApp = $env:LOCALAPPDATA
-    foreach ($ver in @("Python313", "Python312", "Python311", "Python310", "Python39")) {
-        $cand = Join-Path $localApp "Programs\Python\$ver\python.exe"
-        if (Test-Path $cand) {
-            $pyExe = $cand
-            break
+
+function Test-RealPython([string]$exePath) {
+    if (-not $exePath -or -not (Test-Path $exePath)) { return $null }
+    if ($exePath -match "WindowsApps") { return $null }
+    try {
+        $out = & $exePath -c "import sys; print(sys.version.split()[0])" 2>$null
+        if ($LASTEXITCODE -eq 0 -and $out -match "^3\.") {
+            return ("Python " + ($out | Select-Object -First 1).ToString().Trim())
         }
-    }
-} else {
-    $pyExe = $pyCmd.Source
+    } catch {}
+    return $null
 }
+
+$pyExe = $null
+$pyVerOut = $null
+$candidates = New-Object System.Collections.Generic.List[string]
+
+# (a) PATH에서 WindowsApps 제외한 모든 python.exe
+Get-Command python -All -ErrorAction SilentlyContinue | ForEach-Object {
+    if ($_.Source -and ($_.Source -notmatch "WindowsApps")) {
+        $candidates.Add($_.Source)
+    }
+}
+# (b) py 런처 (Python 설치 시 기본 포함)
+$pyLauncher = Get-Command py -ErrorAction SilentlyContinue
+if ($pyLauncher) {
+    try {
+        $pFromPy = & py -3 -c "import sys; print(sys.executable)" 2>$null
+        if ($LASTEXITCODE -eq 0 -and $pFromPy) {
+            $candidates.Add(($pFromPy | Select-Object -First 1).ToString().Trim())
+        }
+    } catch {}
+}
+# (c) 표준 설치 폴더 전체 스캔 (사용자 로컬 + Program Files + C:\Python*)
+foreach ($root in @(
+    (Join-Path $env:LOCALAPPDATA "Programs\Python"),
+    "C:\Program Files",
+    "C:\"
+)) {
+    if (Test-Path $root) {
+        Get-ChildItem -Path $root -Directory -Filter "Python3*" -ErrorAction SilentlyContinue |
+            Sort-Object Name -Descending | ForEach-Object {
+                $c = Join-Path $_.FullName "python.exe"
+                if (Test-Path $c) { $candidates.Add($c) }
+            }
+    }
+}
+
+foreach ($c in ($candidates | Select-Object -Unique)) {
+    $v = Test-RealPython $c
+    if ($v) {
+        $pyExe = $c
+        $pyVerOut = $v
+        break
+    }
+}
+
 if (-not $pyExe) {
-    Write-Host "[오류] Python 3가 설치되어 있지 않습니다." -ForegroundColor Red
-    Write-Host "  -> https://www.python.org/downloads/ 에서 Python 3.12+ 설치 시" -ForegroundColor Red
-    Write-Host "     'Add python.exe to PATH' 체크 후 이 스크립트를 다시 실행해 주세요." -ForegroundColor Red
+    Write-Host ""
+    Write-Host "[오류] 실제 Python 3가 아직 설치되어 있지 않습니다!" -ForegroundColor Red
+    Write-Host "  (Windows 기본 가짜 python.exe 링크만 감지되었습니다)" -ForegroundColor DarkYellow
+    Write-Host ""
+    Write-Host "  아래 순서대로 Python을 먼저 설치한 뒤, 이 파일을 다시 더블클릭해 주세요:" -ForegroundColor Yellow
+    Write-Host "  1) https://www.python.org/downloads/ 접속 -> 노란 버튼 [Download Python 3.xx] 클릭" -ForegroundColor White
+    Write-Host "  2) 설치 창 맨 아래 [V] Add python.exe to PATH 꼭 체크 -> [Install Now] 클릭" -ForegroundColor White
+    Write-Host "  3) 설치 완료 후 이 [삼성노트북_24시간서버_설치.bat] 다시 더블클릭!" -ForegroundColor White
     exit 1
 }
-$pyVerOut = & $pyExe --version 2>&1
 Write-Host "  [OK] $pyVerOut ($pyExe)" -ForegroundColor Green
+
+# run_hidden.vbs가 WindowsApps 가짜 링크를 타지 않도록 검증된 실제 경로를 UTF-16으로 저장
+$pyExe | Set-Content -Path (Join-Path $dir "_python_path.txt") -Encoding Unicode
 
 # 2. Git 확인
 Write-Host "[2/7] Git 설치 및 저장소 확인 중..." -ForegroundColor Yellow
@@ -41,17 +92,15 @@ if (-not $gitCmd) {
     Write-Host "  -> https://git-scm.com/download/win 에서 Git 설치 후 다시 실행해 주세요." -ForegroundColor Red
     exit 1
 }
-$gitVerOut = & git --version 2>&1
+$gitVerOut = (& git --version 2>$null | Select-Object -First 1)
 Write-Host "  [OK] $gitVerOut" -ForegroundColor Green
 
 if (-not (Test-Path (Join-Path $dir ".git"))) {
     Write-Host "[오류] 현재 폴더에 .git 저장소가 없습니다." -ForegroundColor Red
-    Write-Host "  -> 아래 명령으로 GitHub에서 먼저 클론한 뒤 해당 폴더에서 실행해 주세요:" -ForegroundColor Yellow
-    Write-Host "     git clone https://github.com/rotaerc/Stock-Screener.git" -ForegroundColor White
+    Write-Host "  -> git clone https://github.com/rotaerc/Stock-Screener.git 후 해당 폴더에서 실행해 주세요." -ForegroundColor Yellow
     exit 1
 }
 
-# Git 사용자명/이메일 기본 설정 (미설정 시 커밋 실패 방지)
 $curName = (& git config user.name 2>$null)
 $curEmail = (& git config user.email 2>$null)
 if (-not $curName) {
@@ -71,7 +120,6 @@ if (Test-Path $envPath) {
 } else {
     Write-Host "  [주의] .env 파일이 아직 없습니다!" -ForegroundColor DarkYellow
     Write-Host "    - 메인 PC의 'C:\Clode Source\kospi200 Croling\.env' 파일을 이 폴더로 복사해 주세요." -ForegroundColor DarkYellow
-    Write-Host "    - (.env 없이도 국내/미국/리포트/스크리너는 동작하지만, 키움 수급·KOSIS·텔레그램은 .env 필요)" -ForegroundColor DarkYellow
 }
 
 # 4. Python 필수 패키지 설치
@@ -92,7 +140,6 @@ $workerFlag = Join-Path $dir ".worker_mode"
 $stamp = (Get-Date).ToString("yyyy-MM-dd HH:mm:ss")
 "worker_enabled=$stamp`r`nhost=$env:COMPUTERNAME`r`n" | Set-Content -Path $workerFlag -Encoding UTF8
 Write-Host "  [OK] .worker_mode 생성 완료" -ForegroundColor Green
-Write-Host "  -> 이제 메인 PC에서 소스를 수정해 GitHub에 푸시하면, 이 노트북이 매 실행 전 자동으로 최신 소스를 받아 실행합니다." -ForegroundColor Gray
 
 # 6. 24시간 전원 옵션 적용 (AC 전원 시 절전 해제 + 화면 5분 후 끄기)
 Write-Host "[6/7] 24시간 가동용 전원 옵션 설정 중 (전원 연결 시 절전 해제)..." -ForegroundColor Yellow
@@ -105,8 +152,8 @@ try {
     Write-Host "  [참고] 전원 옵션 일부 설정 생략 (수동 확인 권장)" -ForegroundColor DarkYellow
 }
 
-# 7. Windows 작업 스케줄러 7종 등록 + GitHub 연결 확인
-Write-Host "[7/7] Windows 작업 스케줄러 등록 및 GitHub 연결 확인 중..." -ForegroundColor Yellow
+# 7. Windows 작업 스케줄러 7종 등록 + GitHub 쓰기(로그인) 확인
+Write-Host "[7/7] Windows 작업 스케줄러 등록 및 GitHub 로그인 확인 중..." -ForegroundColor Yellow
 $regPs1 = Join-Path $dir "register_pc_tasks.ps1"
 if (-not (Test-Path $regPs1)) {
     Write-Host "[오류] register_pc_tasks.ps1 파일을 찾을 수 없습니다." -ForegroundColor Red
@@ -119,12 +166,12 @@ if ($LASTEXITCODE -ne 0) {
 }
 
 Write-Host ""
-Write-Host "  -> GitHub 원격 저장소 연결 테스트 중 (최초 1회 로그인 창이 뜰 수 있습니다)..." -ForegroundColor Cyan
-& git ls-remote origin main 2>&1 | Select-Object -First 2
+Write-Host "  -> GitHub 쓰기(푸시) 권한 확인 중... (로그인 창이 뜨면 GitHub 계정으로 로그인해 주세요!)" -ForegroundColor Cyan
+& git push --dry-run origin main
 if ($LASTEXITCODE -eq 0) {
-    Write-Host "  [OK] GitHub 원격 연결 정상!" -ForegroundColor Green
+    Write-Host "  [OK] GitHub 로그인 및 푸시 권한 정상!" -ForegroundColor Green
 } else {
-    Write-Host "  [주의] GitHub 로그인(자격 증명)이 필요합니다. 'git push' 또는 GitHub 로그인을 1회 완료해 주세요." -ForegroundColor DarkYellow
+    Write-Host "  [주의] GitHub 로그인이 완료되지 않았습니다. 로그인 창에서 'Sign in with your browser'로 로그인해 주세요." -ForegroundColor DarkYellow
 }
 
 Write-Host ""
@@ -141,7 +188,7 @@ Write-Host ""
 $ans = Read-Host "지금 바로 1회 테스트 업데이트(kr)를 실행해 볼까요? (Y/N)"
 if ($ans -match "^[Yy]") {
     Write-Host ""
-    Write-Host "▶ 테스트 실행 중: python local_auto_updater.py kr --force" -ForegroundColor Cyan
+    Write-Host "▶ 테스트 실행 중: local_auto_updater.py kr --force" -ForegroundColor Cyan
     & $pyExe (Join-Path $dir "local_auto_updater.py") kr --force
     if ($LASTEXITCODE -eq 0) {
         Write-Host ""
