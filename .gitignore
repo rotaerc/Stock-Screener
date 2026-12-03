@@ -24,3 +24,5 @@ kosis_semicon.log
 _updater.lock
 local_auto_updater.log
 _remote_bridge_state.json
+.worker_mode
+_worker_req_hash.txt

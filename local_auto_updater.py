@@ -31,6 +31,8 @@ LOCK_PATH = os.path.join(HERE, "_updater.lock")
 LOG_PATH = os.path.join(HERE, "local_auto_updater.log")
 SYNC_STATE_PATH = os.path.join(HERE, "pc_sync_state.json")
 REMOTE_STATE_PATH = os.path.join(HERE, "_remote_bridge_state.json")
+WORKER_MODE_PATH = os.path.join(HERE, ".worker_mode")
+WORKER_REQ_HASH_PATH = os.path.join(HERE, "_worker_req_hash.txt")
 
 # Git 커밋 대상 데이터/웹 결과물 (개인 .env 나 미완성 코드 파일은 절대 건드리지 않음)
 PUBLISH_FILES = [
@@ -197,12 +199,55 @@ def _merge_remote_prefer_local():
     return False
 
 
+def _is_worker_mode():
+    return os.path.isfile(WORKER_MODE_PATH)
+
+
+def _ensure_worker_requirements():
+    """워커 전용 PC에서 requirements.txt 변경 시 패키지를 자동 동기화합니다."""
+    req_path = os.path.join(HERE, "requirements.txt")
+    if not os.path.isfile(req_path):
+        return
+    try:
+        import hashlib
+        with open(req_path, "rb") as f:
+            cur_hash = hashlib.md5(f.read()).hexdigest()
+        prev_hash = ""
+        if os.path.isfile(WORKER_REQ_HASH_PATH):
+            with open(WORKER_REQ_HASH_PATH, "r", encoding="utf-8") as f:
+                prev_hash = f.read().strip()
+        if cur_hash != prev_hash:
+            _log("  -> [워커모드] requirements.txt 변경 감지 → 패키지 자동 설치")
+            rp = _run_cmd([sys.executable, "-m", "pip", "install", "-q", "-r", req_path], timeout=300)
+            if rp.returncode == 0:
+                with open(WORKER_REQ_HASH_PATH, "w", encoding="utf-8") as f:
+                    f.write(cur_hash)
+            else:
+                _log(f"  [경고] pip install 실패: {rp.stderr.strip()[-180:]}")
+    except Exception as e:
+        _log(f"  [경고] requirements 자동 체크 오류: {e}")
+
+
 def _sync_from_github():
     _cleanup_stuck_git_state()
     r1 = _run_cmd(["git", "fetch", "origin", "main"], timeout=45)
     if r1.returncode != 0:
         _log(f"[경고] git fetch 실패: {r1.stderr.strip()[:160]}")
         return
+    if _is_worker_mode():
+        # 24시간 수집 전용 워커 PC: 메인 PC가 GitHub에 올린 최신 소스를 충돌 없이 100% 동기화 (.env 등은 .gitignore로 보존)
+        r_head_before = _run_cmd(["git", "rev-parse", "--short", "HEAD"], timeout=15)
+        r_rst = _run_cmd(["git", "reset", "--hard", "origin/main"], timeout=45)
+        if r_rst.returncode == 0:
+            r_head_after = _run_cmd(["git", "rev-parse", "--short", "HEAD"], timeout=15)
+            hb = (r_head_before.stdout or "").strip()
+            ha = (r_head_after.stdout or "").strip()
+            if hb and ha and hb != ha:
+                _log(f"  -> [워커모드] 최신 소스 자동 반영 완료 ({hb} -> {ha})")
+            _ensure_worker_requirements()
+            return
+        _log(f"[경고] 워커모드 reset 실패 → 일반 pull로 폴백: {r_rst.stderr.strip()[:160]}")
+
     r2 = _run_cmd(["git", "pull", "--rebase", "--autostash", "origin", "main"], timeout=60)
     if r2.returncode != 0:
         _log(f"[경고] git pull --rebase 충돌 → 로컬 우선 자동 병합(merge -X ours)으로 복구 시도")

@@ -11,8 +11,17 @@ Else
   mode = "kr"
 End If
 
-pyExe = "C:\Users\rotae\AppData\Local\Programs\Python\Python312\python.exe"
-If Not fso.FileExists(pyExe) Then
+Dim localApp, pyVer, cand
+localApp = shell.ExpandEnvironmentStrings("%LOCALAPPDATA%")
+pyExe = ""
+For Each pyVer In Array("Python313", "Python312", "Python311", "Python310", "Python39")
+  cand = localApp & "\Programs\Python\" & pyVer & "\python.exe"
+  If fso.FileExists(cand) Then
+    pyExe = cand
+    Exit For
+  End If
+Next
+If pyExe = "" Then
   pyExe = "python"
 End If
 
