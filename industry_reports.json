@@ -1,6 +1,6 @@
 {
   "latestDate": "2026-12-04",
-  "updatedAt": "2026-12-05 09:43",
+  "updatedAt": "2026-12-05 16:54",
   "retentionDays": 30,
   "scheduleInfo": "매일 2회 자동 업데이트 (09:15 · 16:03 KST)",
   "sources": {
@@ -30,7 +30,7 @@
         "report_idx": "nv_ind_47389",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/21/20261204_industry_993282000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47389",
-        "readCount": 1254,
+        "readCount": 1446,
         "pageCount": 19,
         "summary": [
           "선박·함정 전력을 책임져 온 47년, 데이터센터로 무대 확장",
@@ -113,37 +113,6 @@
       },
       {
         "date": "2026-12-04",
-        "title": "엔비디아, 스페이스x와 우주 AI서버랙 공개",
-        "analyst": "정의훈",
-        "broker": "유진투자증권",
-        "report_idx": "654748",
-        "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=654748",
-        "source": "한경+네이버",
-        "sector": "반도체·AI",
-        "summary": [
-          "엔비디아, 스페이스 X 와 우주 AI 서버랙 공개",
-          "엔비디아가 워싱턴 GTC 콘퍼런스에서 스페이스 X 와 공동 설계한 궤도 데이터센터용 컴퓨팅 시스템인 카이버 갤럭시(Kyber Galaxy)를 공개했다. 이는 최신 베라루빈 NVL72 랙을 우주 환경에 맞게 다시 설계한 것으로, 루빈 GPU72 개를 묶은랙을 통째로 스타마인드 위성에 싣는 구조다. FCC가 100만 기 배치를 승인한 지 일주일 만에 위성에 들어갈 핵심 하드웨어가 나온 것이다.",
-          "카이버 갤럭시는 지상용과 같은 컴퓨팅 밀도를 유지하면서 부피를 약 3분의 1로 줄였고, 소비전력도 스타마인드 위성의 발전 용량에 맞춰 설계됐다. 머스크는 기존 랙보다 구조가 단순하고 가벼워 비용이 낮다고 설명했다. 1 세대 위성 AI1 은 높이 약 30m, 날개폭 최대 75m 규모로, 2027년 4분기 첫 발사를 시작해 2028년부터 본격적으로 수를 늘린다는 일정이다. FCC 승인 조건...",
-          "엔비디아는 스타트업 스타클라우드에 투자해 지난해 H100 GPU 의 궤도 가동을 실증했고, 이번 스페이스 X 와의 공동 설계로 지상 데이터센터에 이어 궤도 데이터센터에서도 주요 공급자 지위를 확보하게 됐다. 스페이스 X 역시 엔비디아 제품 외에 구글 TPU 를 탑재하는 설계안을 별도로 준비하고 있다. 지상 설비 투자도 진행 중이다. 스페이스 X 는 텍사스 스타베이스에 240 억 달러 규..."
-        ],
-        "pageCount": 3,
-        "topPicks": [],
-        "topPickNote": "",
-        "mentionedStocks": [],
-        "bothSources": true,
-        "naver_url": "https://stock.naver.com/research/industry/47390",
-        "naverCategory": "기타",
-        "readCount": 1205,
-        "importanceScore": 82,
-        "importanceGrade": "CORE",
-        "importanceReasons": [
-          "한경+네이버",
-          "오늘 4건 집중"
-        ],
-        "isRoutine": false
-      },
-      {
-        "date": "2026-12-04",
         "title": "기대 이상으로 호재가 많네요",
         "sector": "통신·네트워크",
         "naverCategory": "통신",
@@ -152,7 +121,7 @@
         "report_idx": "nv_ind_47401",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261204_industry_792183000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47401",
-        "readCount": 1363,
+        "readCount": 1611,
         "pageCount": 10,
         "summary": [
           "다음주 투자 전략 및 이슈 점검",
@@ -196,12 +165,43 @@
         "mentionedStocks": [],
         "source": "네이버",
         "bothSources": false,
-        "importanceScore": 82,
+        "importanceScore": 85,
         "importanceGrade": "CORE",
         "importanceReasons": [
           "🎯 탑픽 6",
           "이슈점검",
           "정책·실적"
+        ],
+        "isRoutine": false
+      },
+      {
+        "date": "2026-12-04",
+        "title": "엔비디아, 스페이스x와 우주 AI서버랙 공개",
+        "analyst": "정의훈",
+        "broker": "유진투자증권",
+        "report_idx": "654748",
+        "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=654748",
+        "source": "한경+네이버",
+        "sector": "반도체·AI",
+        "summary": [
+          "엔비디아, 스페이스 X 와 우주 AI 서버랙 공개",
+          "엔비디아가 워싱턴 GTC 콘퍼런스에서 스페이스 X 와 공동 설계한 궤도 데이터센터용 컴퓨팅 시스템인 카이버 갤럭시(Kyber Galaxy)를 공개했다. 이는 최신 베라루빈 NVL72 랙을 우주 환경에 맞게 다시 설계한 것으로, 루빈 GPU72 개를 묶은랙을 통째로 스타마인드 위성에 싣는 구조다. FCC가 100만 기 배치를 승인한 지 일주일 만에 위성에 들어갈 핵심 하드웨어가 나온 것이다.",
+          "카이버 갤럭시는 지상용과 같은 컴퓨팅 밀도를 유지하면서 부피를 약 3분의 1로 줄였고, 소비전력도 스타마인드 위성의 발전 용량에 맞춰 설계됐다. 머스크는 기존 랙보다 구조가 단순하고 가벼워 비용이 낮다고 설명했다. 1 세대 위성 AI1 은 높이 약 30m, 날개폭 최대 75m 규모로, 2027년 4분기 첫 발사를 시작해 2028년부터 본격적으로 수를 늘린다는 일정이다. FCC 승인 조건...",
+          "엔비디아는 스타트업 스타클라우드에 투자해 지난해 H100 GPU 의 궤도 가동을 실증했고, 이번 스페이스 X 와의 공동 설계로 지상 데이터센터에 이어 궤도 데이터센터에서도 주요 공급자 지위를 확보하게 됐다. 스페이스 X 역시 엔비디아 제품 외에 구글 TPU 를 탑재하는 설계안을 별도로 준비하고 있다. 지상 설비 투자도 진행 중이다. 스페이스 X 는 텍사스 스타베이스에 240 억 달러 규..."
+        ],
+        "pageCount": 3,
+        "topPicks": [],
+        "topPickNote": "",
+        "mentionedStocks": [],
+        "bothSources": true,
+        "naver_url": "https://stock.naver.com/research/industry/47390",
+        "naverCategory": "기타",
+        "readCount": 1378,
+        "importanceScore": 82,
+        "importanceGrade": "CORE",
+        "importanceReasons": [
+          "한경+네이버",
+          "오늘 4건 집중"
         ],
         "isRoutine": false
       },
@@ -215,7 +215,7 @@
         "report_idx": "nv_ind_47399",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261204_industry_570981000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47399",
-        "readCount": 958,
+        "readCount": 1127,
         "pageCount": 9,
         "summary": [
           "주간 커버리지 합산 수익률은 시장을 9.39% 하회했다. 2일 종가 기준 WTI 89.1달러/배럴(WoW +4.5%), 미국 천연가스 3.5달러/mmbtu(-4.1%), 아시아 LNG 현물 27.5달러/mmbtu(-2.2%), 호주산 유연탄 156.9달러/톤(+6.4%), 원/달러 환율 1,325.6원(-1.4%)을 기록했다. 유가가 11월 4째주 저점 이후 다시 강세를 보이는 중이다....",
@@ -266,7 +266,7 @@
         "report_idx": "nv_ind_47403",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261204_industry_787342000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47403",
-        "readCount": 1543,
+        "readCount": 1818,
         "pageCount": 5,
         "summary": [
           "AI 인프라 투자 지속성 재확인",
@@ -297,7 +297,7 @@
         "importanceGrade": "CORE",
         "importanceReasons": [
           "🎯 탑픽 3",
-          "조회 1,543",
+          "조회 1,818",
           "오늘 4건 집중"
         ],
         "isRoutine": false
@@ -395,7 +395,7 @@
         "report_idx": "nv_ind_47394",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261204_industry_162176000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47394",
-        "readCount": 965,
+        "readCount": 1141,
         "pageCount": 7,
         "summary": [
           "일본 공작기계 수주는 10월 +42% (YoY), 한국은 10월 +60% (YoY)",
@@ -430,7 +430,7 @@
         "report_idx": "nv_ind_47396",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261204_industry_489137000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47396",
-        "readCount": 955,
+        "readCount": 1130,
         "pageCount": 3,
         "summary": [
           "CP 2026년 12월 03일 삼양식품(003230) BUY I TP 1,800,000원 I CP 1,261,000원 CJ제일제당(097950) BUY I TP 370,000원 I CP 188,200원",
@@ -493,7 +493,7 @@
         "report_idx": "nv_ind_47393",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/15/20261204_industry_969874000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47393",
-        "readCount": 1001,
+        "readCount": 1165,
         "pageCount": 3,
         "summary": [
           "27년 국방예산 70조원 시대, 방위력개선비 중심의 투자 확대",
@@ -540,7 +540,7 @@
         "report_idx": "nv_ind_47402",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/16/20261204_industry_784948000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47402",
-        "readCount": 2630,
+        "readCount": 3283,
         "pageCount": 4,
         "summary": [
           "지주회사 NAV 할인율 축소 중",
@@ -563,7 +563,7 @@
         "importanceScore": 67,
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
-          "조회 2,630"
+          "조회 3,283"
         ],
         "isRoutine": false
       },
@@ -577,7 +577,7 @@
         "report_idx": "nv_ind_47392",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/15/20261204_industry_13085000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47392",
-        "readCount": 902,
+        "readCount": 1055,
         "pageCount": 3,
         "summary": [
           "독일 27년 국방예산 1,394억 유로, 연립여당 주도로 하원 통과",
@@ -616,7 +616,7 @@
         "report_idx": "nv_ind_47397",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261204_industry_394710000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47397",
-        "readCount": 977,
+        "readCount": 1148,
         "pageCount": 0,
         "summary": [
           "1) 2026년 12월 제약/바이오 산업 Preview",
@@ -664,7 +664,7 @@
         "report_idx": "nv_ind_47391",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261204_industry_123550000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47391",
-        "readCount": 1024,
+        "readCount": 1200,
         "pageCount": 5,
         "summary": [
           "전기차 산업 경쟁력 강화방안 발표",
@@ -708,7 +708,7 @@
         "report_idx": "nv_ind_47400",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/16/20261204_industry_394393000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47400",
-        "readCount": 2712,
+        "readCount": 3343,
         "pageCount": 7,
         "summary": [
           "비중 0.41%는 주가가 끌어올린 것 코스피 비중, 0.17%에서 0.41%로 한진칼의 코스피 비중은 10/30 0.17%에서 12/1 0.41%로 두 배 넘게 커졌다. 주식 수는 그대로여서 비중을 키운 것은 주가다[그림1]. NAV의 5.12배, 87%는 경영권 프리미엄 시가총액은 보유 자산가치(NAV)의 5.12배다. 당사가 계산한 지주사 평균 할인율 34% 를 적용하면 시가총액의...",
@@ -745,7 +745,7 @@
         "importanceScore": 65,
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
-          "조회 2,712"
+          "조회 3,343"
         ],
         "isRoutine": false
       },
@@ -759,7 +759,7 @@
         "report_idx": "nv_ind_47395",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261204_industry_238880000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47395",
-        "readCount": 1171,
+        "readCount": 1366,
         "pageCount": 3,
         "summary": [
           "미국 수요 부진, 유럽 전동화 지속",
@@ -808,7 +808,7 @@
         "report_idx": "nv_ind_47387",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/21/20261204_industry_322150000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47387",
-        "readCount": 997,
+        "readCount": 1146,
         "pageCount": 6,
         "summary": [
           "샤덴프로이데, 너의 고통은 나의 행복",
@@ -933,12 +933,12 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47386",
         "naverCategory": "게임",
-        "readCount": 2475,
+        "readCount": 3056,
         "importanceScore": 47,
         "importanceGrade": "NORMAL",
         "importanceReasons": [
           "한경+네이버",
-          "조회 2,475"
+          "조회 3,056"
         ],
         "isRoutine": true
       },
@@ -983,12 +983,12 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47388",
         "naverCategory": "기타",
-        "readCount": 2578,
+        "readCount": 3171,
         "importanceScore": 45,
         "importanceGrade": "NORMAL",
         "importanceReasons": [
           "한경+네이버",
-          "조회 2,578"
+          "조회 3,171"
         ],
         "isRoutine": true
       },
@@ -1002,7 +1002,7 @@
         "report_idx": "nv_ind_47398",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/18/20261204_industry_404449000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47398",
-        "readCount": 2384,
+        "readCount": 2994,
         "pageCount": 0,
         "summary": [
           "비트코인 2 년 만의 최저, NSA 와 클라우드플레어 암호 경고가 공포 자극",
@@ -1017,7 +1017,7 @@
         "importanceScore": 41,
         "importanceGrade": "NORMAL",
         "importanceReasons": [
-          "조회 2,384"
+          "조회 2,994"
         ],
         "isRoutine": true
       },
@@ -1061,7 +1061,7 @@
         "report_idx": "nv_ind_47382",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/18/20261203_industry_56578000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47382",
-        "readCount": 4739,
+        "readCount": 5233,
         "pageCount": 23,
         "summary": [
           "4Q26 커버리지 합산 실적 컨센서스 43.8% 하회 전망 4분기 커버리지 증권사 합산 지배주주순이익은 1.3조원으로 컨센서스를 43.8% 하회할 것 으로 전망된다.",
@@ -1098,7 +1098,7 @@
         "report_idx": "nv_ind_47371",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/39/20261203_industry_98425000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47371",
-        "readCount": 3557,
+        "readCount": 3588,
         "pageCount": 45,
         "summary": [
           "데이터센터발 전력기기 수요 우려 점검",
@@ -1142,7 +1142,7 @@
         "importanceReasons": [
           "🎯 탑픽 5",
           "심층 45p",
-          "조회 3,557"
+          "조회 3,588"
         ],
         "isRoutine": false
       },
@@ -1156,7 +1156,7 @@
         "report_idx": "nv_ind_47383",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/21/20261203_industry_835588000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47383",
-        "readCount": 1780,
+        "readCount": 1835,
         "pageCount": 163,
         "summary": [
           "I. Investment Summary",
@@ -1186,7 +1186,7 @@
         "importanceGrade": "CORE",
         "importanceReasons": [
           "심층 163p",
-          "조회 1,780"
+          "조회 1,835"
         ],
         "isRoutine": false
       },
@@ -1228,13 +1228,13 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47376",
         "naverCategory": "자동차",
-        "readCount": 4349,
+        "readCount": 4826,
         "importanceScore": 88,
         "importanceGrade": "CORE",
         "importanceReasons": [
           "🎯 탑픽 2",
           "한경+네이버",
-          "조회 4,349"
+          "조회 4,826"
         ],
         "isRoutine": false
       },
@@ -1248,7 +1248,7 @@
         "report_idx": "nv_ind_47373",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/64/20261203_industry_326846000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47373",
-        "readCount": 1865,
+        "readCount": 1893,
         "pageCount": 9,
         "summary": [
           "BAAJA: 미국 에너지 인프라 인허가 개혁 (1) 법안 개요 및 구성 BAAJA 는 미국 에너지 인프라의 인허가 및 환경심사 절차를 간소화하고 기존 프 로젝트의 사업 안정성을 강화하기 위한 초당적 에너지 인허가 개혁법안이다. 법안은 크게 1) 환경심사 및 인허가 제도 개선(Division A), 2) 전력망 및 에너지 인프라 관 련 제도 개선(Division B), 3) 피해자 배상금...",
@@ -1335,7 +1335,7 @@
         "report_idx": "nv_ind_47385",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/63/20261203_industry_47572000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47385",
-        "readCount": 1700,
+        "readCount": 1771,
         "pageCount": 5,
         "summary": [
           "\" 12/8~11 킨텍스에서 국내 최대 방산 전시회 K-DEX 2026 개최. KADEX와 DX KOREA를 통합한 첫 행사로, 국내 429개사와 해외 26개국 139개사 등 총 568개사가 참가.",
@@ -1376,7 +1376,7 @@
         "importanceGrade": "CORE",
         "importanceReasons": [
           "🎯 탑픽 2",
-          "조회 1,700"
+          "조회 1,771"
         ],
         "isRoutine": false
       },
@@ -1390,7 +1390,7 @@
         "report_idx": "nv_ind_47374",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/63/20261203_industry_952460000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47374",
-        "readCount": 1334,
+        "readCount": 1378,
         "pageCount": 4,
         "summary": [
           "\" 11월 미국 신차 판매는 영업일수 감소로 전년비 7% 감소한 것으로 집계. 계절조정연환산지수는 1,571만대로 전년비 2% 하락하며 1,600만대 하회. 기발표 5개 기업 기준 판매는 전년비 -5.1% 기록",
@@ -1433,7 +1433,7 @@
         "report_idx": "nv_ind_47379",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261203_industry_615491000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47379",
-        "readCount": 4734,
+        "readCount": 5219,
         "pageCount": 5,
         "summary": [
           "벤츠, 엔비디아 기반 도심 자율주행 L2++ 미국/독일 출시 예정",
@@ -1459,7 +1459,7 @@
         "importanceGrade": "CORE",
         "importanceReasons": [
           "🎯 탑픽 2",
-          "조회 4,734",
+          "조회 5,219",
           "오늘 4건 집중"
         ],
         "isRoutine": false
@@ -1474,7 +1474,7 @@
         "report_idx": "nv_ind_47377",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/62/20261203_industry_164923000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47377",
-        "readCount": 1513,
+        "readCount": 1575,
         "pageCount": 10,
         "summary": [
           "아마존 블랙프라이데이 결과 점검",
@@ -1504,7 +1504,7 @@
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
           "10p",
-          "조회 1,513"
+          "조회 1,575"
         ],
         "isRoutine": false
       },
@@ -1597,7 +1597,7 @@
         "report_idx": "nv_ind_47375",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/66/20261203_industry_521972000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47375",
-        "readCount": 4496,
+        "readCount": 4980,
         "pageCount": 10,
         "summary": [
           "보고서 <AI, 신(新) 엔터 창조>에서 기대한 AI 엔터의 가능성과 기업별 경쟁우위 수익으로 증명",
@@ -1633,7 +1633,7 @@
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
           "10p",
-          "조회 4,496"
+          "조회 4,980"
         ],
         "isRoutine": false
       },
@@ -1647,7 +1647,7 @@
         "report_idx": "nv_ind_47380",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261203_industry_37901000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47380",
-        "readCount": 1616,
+        "readCount": 1666,
         "pageCount": 3,
         "summary": [
           "전쟁 이후 확인된 VLCC 피격만 29척",
@@ -1673,7 +1673,7 @@
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
           "🎯 탑픽 2",
-          "조회 1,616"
+          "조회 1,666"
         ],
         "isRoutine": false
       },
@@ -1739,7 +1739,7 @@
         "report_idx": "nv_ind_47381",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/16/20261203_industry_182281000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47381",
-        "readCount": 4948,
+        "readCount": 5429,
         "pageCount": 6,
         "summary": [
           "청구가 국민연금 보유 주식 수만큼이면 별도 순현금의 70%",
@@ -1760,7 +1760,7 @@
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
           "🎯 탑픽 1",
-          "조회 4,948"
+          "조회 5,429"
         ],
         "isRoutine": false
       },
@@ -1774,7 +1774,7 @@
         "report_idx": "nv_ind_47384",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/15/20261203_industry_791321000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47384",
-        "readCount": 4710,
+        "readCount": 5216,
         "pageCount": 3,
         "summary": [
           "‘주주환원형’, 재정경제기획위원회 대안에 반영",
@@ -1788,7 +1788,7 @@
         "importanceScore": 61,
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
-          "조회 4,710"
+          "조회 5,216"
         ],
         "isRoutine": false
       },
@@ -1864,12 +1864,12 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47378",
         "naverCategory": "기타",
-        "readCount": 4845,
+        "readCount": 5322,
         "importanceScore": 45,
         "importanceGrade": "NORMAL",
         "importanceReasons": [
           "한경+네이버",
-          "조회 4,845"
+          "조회 5,322"
         ],
         "isRoutine": true
       },
@@ -1883,7 +1883,7 @@
         "report_idx": "nv_ind_47372",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/40/20261203_industry_7990000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47372",
-        "readCount": 2715,
+        "readCount": 2729,
         "pageCount": 1,
         "summary": [
           "카카오게임즈는 운영중인 MMORPG '도깨비의세계'에 신규 서버 '이세'를 오픈했으며, 겨울 시즌 ' 타바로 온천' 콘텐츠를 선보임",
@@ -1921,7 +1921,7 @@
         "importanceGrade": "NORMAL",
         "importanceReasons": [
           "한경+네이버",
-          "조회 2,715"
+          "조회 2,729"
         ],
         "isRoutine": true
       }
@@ -1995,7 +1995,7 @@
           "업황모멘텀"
         ],
         "isRoutine": false,
-        "readCount": 4920,
+        "readCount": 4940,
         "naver_url": "https://stock.naver.com/research/industry/47360",
         "naverCategory": "IT"
       },
@@ -2009,7 +2009,7 @@
         "report_idx": "nv_ind_47368",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/15/20261202_industry_946338000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47368",
-        "readCount": 2196,
+        "readCount": 2209,
         "pageCount": 131,
         "summary": [
           "소각하는 기업이 시장 조성자가 되다",
@@ -2078,13 +2078,13 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47351",
         "naverCategory": "제약",
-        "readCount": 2794,
+        "readCount": 2806,
         "importanceScore": 92,
         "importanceGrade": "CORE",
         "importanceReasons": [
           "심층 35p",
           "한경+네이버",
-          "조회 2,794"
+          "조회 2,806"
         ],
         "isRoutine": false
       },
@@ -2098,7 +2098,7 @@
         "report_idx": "nv_ind_47361",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261202_industry_953873000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47361",
-        "readCount": 4377,
+        "readCount": 4385,
         "pageCount": 11,
         "summary": [
           "Key Insight: EV 반등 본격화 속, 현대차/기아의 11월 판매는 엇갈린 흐름",
@@ -2128,7 +2128,7 @@
         "importanceGrade": "CORE",
         "importanceReasons": [
           "11p",
-          "조회 4,377",
+          "조회 4,385",
           "오늘 4건 집중"
         ],
         "isRoutine": false
@@ -2143,7 +2143,7 @@
         "report_idx": "nv_ind_47353",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/66/20261202_industry_583698000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47353",
-        "readCount": 2976,
+        "readCount": 2988,
         "pageCount": 3,
         "summary": [
           "에너지 인허가 개혁안 의회 최종 통과, 풍력발전 가장 수혜",
@@ -2186,7 +2186,7 @@
         "report_idx": "nv_ind_47365",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/16/20261202_industry_459939000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47365",
-        "readCount": 4488,
+        "readCount": 4495,
         "pageCount": 4,
         "summary": [
           "주가를 올리면 상속세 감소",
@@ -2201,7 +2201,7 @@
         "importanceGrade": "CORE",
         "importanceReasons": [
           "업황모멘텀",
-          "조회 4,488",
+          "조회 4,495",
           "오늘 6건 집중"
         ],
         "isRoutine": false
@@ -2216,7 +2216,7 @@
         "report_idx": "nv_ind_47352",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/66/20261202_industry_250451000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47352",
-        "readCount": 3053,
+        "readCount": 3064,
         "pageCount": 12,
         "summary": [
           "구두표결까지 넘은 BAAJA, 최종 통과 가능성 매우 높아",
@@ -2232,7 +2232,7 @@
         "importanceReasons": [
           "정책·실적",
           "12p",
-          "조회 3,053"
+          "조회 3,064"
         ],
         "isRoutine": false
       },
@@ -2258,7 +2258,7 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47348",
         "naverCategory": "증권",
-        "readCount": 1296,
+        "readCount": 1304,
         "importanceScore": 82,
         "importanceGrade": "CORE",
         "importanceReasons": [
@@ -2277,7 +2277,7 @@
         "report_idx": "nv_ind_47366",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/15/20261202_industry_894297000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47366",
-        "readCount": 2120,
+        "readCount": 2138,
         "pageCount": 19,
         "summary": [
           "뒤늦게 유동성 반영할 원자재, 내년 상반기 에너지와 비철, 하반기는 에너지, 농산물 주목",
@@ -2309,7 +2309,7 @@
         "report_idx": "nv_ind_47363",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/16/20261202_industry_657298000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47363",
-        "readCount": 4202,
+        "readCount": 4210,
         "pageCount": 31,
         "summary": [
           "11월 글로벌 가상자산 ETP 순유출은 약 75.7억 달러로 월간 기준 사상 최대 기록",
@@ -2326,7 +2326,7 @@
         "importanceGrade": "CORE",
         "importanceReasons": [
           "심층 31p",
-          "조회 4,202"
+          "조회 4,210"
         ],
         "isRoutine": false
       },
@@ -2340,7 +2340,7 @@
         "report_idx": "nv_ind_47364",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/15/20261202_industry_323646000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47364",
-        "readCount": 1912,
+        "readCount": 1928,
         "pageCount": 16,
         "summary": [
           "플랫폼의 투자 부담은 인프라 공급자의 사업기회가 된다",
@@ -2388,7 +2388,7 @@
         "report_idx": "nv_ind_47358",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261202_industry_381321000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47358",
-        "readCount": 4285,
+        "readCount": 4296,
         "pageCount": 56,
         "summary": [
           "전기차: 10월 글로벌 전기차 증가율은 +5% (YoY). 지역별 전기차 침투율은 글로벌 24.4%, 중국 67.5%, 유럽 45.7%, 미국 7.8%, 한국 14.5%",
@@ -2422,7 +2422,7 @@
         "importanceGrade": "CORE",
         "importanceReasons": [
           "심층 56p",
-          "조회 4,285"
+          "조회 4,296"
         ],
         "isRoutine": true
       },
@@ -2436,7 +2436,7 @@
         "report_idx": "nv_ind_47341",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/39/20261202_industry_657861000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47341",
-        "readCount": 2455,
+        "readCount": 2465,
         "pageCount": 5,
         "summary": [
           "55%까지 후퇴한 국산 전기차 점유율: 돌파구의 실마리",
@@ -2461,7 +2461,7 @@
         "importanceScore": 79,
         "importanceGrade": "CORE",
         "importanceReasons": [
-          "조회 2,455",
+          "조회 2,465",
           "오늘 4건 집중"
         ],
         "isRoutine": false
@@ -2476,7 +2476,7 @@
         "report_idx": "nv_ind_47357",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261202_industry_89682000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47357",
-        "readCount": 1485,
+        "readCount": 1494,
         "pageCount": 3,
         "summary": [
           "CP 2026년 12월 01일 LG에너지솔루션(373220) BUY | TP 480,000원 | CP 322,500원 삼성SDI(006400) BUY | TP 667,000원 | CP 474,500원",
@@ -2518,7 +2518,7 @@
         "report_idx": "nv_ind_47342",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/40/20261202_industry_745803000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47342",
-        "readCount": 2417,
+        "readCount": 2426,
         "pageCount": 42,
         "summary": [
           "전기차 '26년 10월 판매 218만대 (BEV+PHEV) xEV(BEV+PHEV+HEV) 판매량 318.3만대",
@@ -2535,7 +2535,7 @@
         "importanceGrade": "CORE",
         "importanceReasons": [
           "심층 42p",
-          "조회 2,417"
+          "조회 2,426"
         ],
         "isRoutine": true
       },
@@ -2549,7 +2549,7 @@
         "report_idx": "nv_ind_47356",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261202_industry_18434000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47356",
-        "readCount": 1536,
+        "readCount": 1547,
         "pageCount": 5,
         "summary": [
           "태양광 연 4회, 풍력 연 2회 계약공고 실시. 5년치 공고물량 전망 제시",
@@ -2580,7 +2580,7 @@
         "importanceGrade": "CORE",
         "importanceReasons": [
           "🎯 탑픽 2",
-          "조회 1,536",
+          "조회 1,547",
           "오늘 3건 집중"
         ],
         "isRoutine": false
@@ -2595,7 +2595,7 @@
         "report_idx": "nv_ind_47359",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261202_industry_972230000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47359",
-        "readCount": 1380,
+        "readCount": 1387,
         "pageCount": 3,
         "summary": [
           "Key Insight: 11월 판매로 4분기 판매목표 달성의 가능성이 낮아짐",
@@ -2657,13 +2657,13 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47349",
         "naverCategory": "기타",
-        "readCount": 2570,
+        "readCount": 2579,
         "importanceScore": 74,
         "importanceGrade": "CORE",
         "importanceReasons": [
           "🎯 탑픽 2",
           "한경+네이버",
-          "조회 2,570"
+          "조회 2,579"
         ],
         "isRoutine": false
       },
@@ -2677,7 +2677,7 @@
         "report_idx": "nv_ind_47350",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/66/20261202_industry_902226000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47350",
-        "readCount": 2668,
+        "readCount": 2675,
         "pageCount": 5,
         "summary": [
           "11월 30일 국회 재정경제기획위원회가 상속세 및 증여세법 개정안을 의결했다. 이른바 주가 누르기 방지법이다. 지금은 상속이나 증여 시점 전후 2개월 평균 주가로 상/증여세가 산출된다. 다시 말해 주가가 낮을수록 세금이 줄어드는 구조다.",
@@ -2691,7 +2691,7 @@
         "importanceScore": 74,
         "importanceGrade": "CORE",
         "importanceReasons": [
-          "조회 2,668",
+          "조회 2,675",
           "오늘 6건 집중"
         ],
         "isRoutine": false
@@ -2706,7 +2706,7 @@
         "report_idx": "nv_ind_47346",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/39/20261202_industry_542095000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47346",
-        "readCount": 1063,
+        "readCount": 1069,
         "pageCount": 6,
         "summary": [
           "판매량의 차별화에서 수익성의 차별화로",
@@ -2743,7 +2743,7 @@
         "report_idx": "nv_ind_47354",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/66/20261202_industry_16065000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47354",
-        "readCount": 1544,
+        "readCount": 1557,
         "pageCount": 6,
         "summary": [
           "\" 휴머노이드 시장의 장기 성장 방향성은 명확. 다만 시기에 따라 선호되는 세그먼트는 차별화될 것으로 전망함. 밸류체인별 선호도와 국내 로봇 기업 실적, 정책 효과를 점검함.",
@@ -2776,7 +2776,7 @@
         "importanceScore": 72,
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
-          "조회 1,544"
+          "조회 1,557"
         ],
         "isRoutine": false
       },
@@ -2790,7 +2790,7 @@
         "report_idx": "nv_ind_47367",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/16/20261202_industry_997066000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47367",
-        "readCount": 4470,
+        "readCount": 4476,
         "pageCount": 6,
         "summary": [
           "LP: 운용사 선정과 보고 요구",
@@ -2804,7 +2804,7 @@
         "importanceScore": 71,
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
-          "조회 4,470",
+          "조회 4,476",
           "오늘 6건 집중"
         ],
         "isRoutine": false
@@ -2819,7 +2819,7 @@
         "report_idx": "nv_ind_47340",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/39/20261202_industry_355771000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47340",
-        "readCount": 824,
+        "readCount": 832,
         "pageCount": 3,
         "summary": [
           "11월 국내 증시 일평균 거래대금 32.8조원 기록",
@@ -2847,7 +2847,7 @@
         "report_idx": "nv_ind_47362",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/16/20261202_industry_443215000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47362",
-        "readCount": 4260,
+        "readCount": 4266,
         "pageCount": 3,
         "summary": [
           "11월 30일 국회 재정경제기획위원회 조세소위, 주가누르기 방지법(PBR 0.8배법) 의결",
@@ -2862,7 +2862,7 @@
         "importanceScore": 69,
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
-          "조회 4,260",
+          "조회 4,266",
           "오늘 3건 집중"
         ],
         "isRoutine": false
@@ -2877,7 +2877,7 @@
         "report_idx": "nv_ind_47370",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/21/20261202_industry_834350000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47370",
-        "readCount": 2386,
+        "readCount": 2410,
         "pageCount": 3,
         "summary": [
           "세계 금융 시장에서도 K뷰티 흥행, 재평가 기회",
@@ -2914,7 +2914,7 @@
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
           "업황모멘텀",
-          "조회 2,386"
+          "조회 2,410"
         ],
         "isRoutine": false
       },
@@ -3006,7 +3006,7 @@
         "report_idx": "nv_ind_47343",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/21/20261202_industry_410779000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47343",
-        "readCount": 1018,
+        "readCount": 1029,
         "pageCount": 10,
         "summary": [
           "27년 상반기 데이터센터 관련주 투자우위 전망",
@@ -3050,13 +3050,13 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47344",
         "naverCategory": "화장품",
-        "readCount": 2622,
+        "readCount": 2634,
         "importanceScore": 59,
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
           "10p",
           "한경+네이버",
-          "조회 2,622"
+          "조회 2,634"
         ],
         "isRoutine": true
       },
@@ -3070,7 +3070,7 @@
         "report_idx": "nv_ind_47345",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/21/20261202_industry_146355000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47345",
-        "readCount": 977,
+        "readCount": 983,
         "pageCount": 8,
         "summary": [
           "외인카지노 투자심리 악화 불가피, 엔터/미디어 무관",
@@ -3147,12 +3147,12 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47355",
         "naverCategory": "기타",
-        "readCount": 3120,
+        "readCount": 3128,
         "importanceScore": 44,
         "importanceGrade": "NORMAL",
         "importanceReasons": [
           "한경+네이버",
-          "조회 3,120"
+          "조회 3,128"
         ],
         "isRoutine": true
       },
@@ -3166,7 +3166,7 @@
         "report_idx": "nv_ind_47347",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/40/20261202_industry_865958000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47347",
-        "readCount": 2466,
+        "readCount": 2471,
         "pageCount": 1,
         "summary": [
           "김범수 카카오 미래이니셔티브센터장의 SM엔터 시세조종 혐의 무죄가 서울남부공소청의 상고 포 기로 최종 확정되면서 경영 복귀 관측이 나옴",
@@ -3204,7 +3204,7 @@
         "importanceGrade": "NORMAL",
         "importanceReasons": [
           "한경+네이버",
-          "조회 2,466"
+          "조회 2,471"
         ],
         "isRoutine": true
       },
@@ -3218,7 +3218,7 @@
         "report_idx": "nv_ind_47369",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/18/20261202_industry_868931000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47369",
-        "readCount": 4837,
+        "readCount": 4843,
         "pageCount": 0,
         "summary": [
           "비트코인 11 월 급락 뒤 6 만 달러 부근 미약한 반등, 초점은 매파 연준",
@@ -3233,7 +3233,7 @@
         "importanceScore": 38,
         "importanceGrade": "NORMAL",
         "importanceReasons": [
-          "조회 4,837"
+          "조회 4,843"
         ],
         "isRoutine": true
       },
