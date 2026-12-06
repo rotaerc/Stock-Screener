@@ -1,6 +1,6 @@
 {
   "latestDate": "2026-12-04",
-  "updatedAt": "2026-12-06 16:41",
+  "updatedAt": "2026-12-07 01:18",
   "retentionDays": 30,
   "scheduleInfo": "매일 2회 자동 업데이트 (09:15 · 16:03 KST)",
   "sources": {
@@ -30,7 +30,7 @@
         "report_idx": "nv_ind_47389",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/21/20261204_industry_993282000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47389",
-        "readCount": 1858,
+        "readCount": 2004,
         "pageCount": 19,
         "summary": [
           "선박·함정 전력을 책임져 온 47년, 데이터센터로 무대 확장",
@@ -68,7 +68,7 @@
         "importanceGrade": "CORE",
         "importanceReasons": [
           "19p",
-          "조회 1,858",
+          "조회 2,004",
           "오늘 4건 집중"
         ],
         "isRoutine": false
@@ -134,12 +134,12 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47390",
         "naverCategory": "기타",
-        "readCount": 1744,
+        "readCount": 1888,
         "importanceScore": 85,
         "importanceGrade": "CORE",
         "importanceReasons": [
           "한경+네이버",
-          "조회 1,744",
+          "조회 1,888",
           "오늘 4건 집중"
         ],
         "isRoutine": false
@@ -154,7 +154,7 @@
         "report_idx": "nv_ind_47401",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261204_industry_792183000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47401",
-        "readCount": 2100,
+        "readCount": 2317,
         "pageCount": 10,
         "summary": [
           "다음주 투자 전략 및 이슈 점검",
@@ -217,7 +217,7 @@
         "report_idx": "nv_ind_47399",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261204_industry_570981000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47399",
-        "readCount": 1475,
+        "readCount": 1614,
         "pageCount": 9,
         "summary": [
           "주간 커버리지 합산 수익률은 시장을 9.39% 하회했다. 2일 종가 기준 WTI 89.1달러/배럴(WoW +4.5%), 미국 천연가스 3.5달러/mmbtu(-4.1%), 아시아 LNG 현물 27.5달러/mmbtu(-2.2%), 호주산 유연탄 156.9달러/톤(+6.4%), 원/달러 환율 1,325.6원(-1.4%)을 기록했다. 유가가 11월 4째주 저점 이후 다시 강세를 보이는 중이다....",
@@ -250,11 +250,12 @@
         ],
         "source": "네이버",
         "bothSources": false,
-        "importanceScore": 78,
+        "importanceScore": 81,
         "importanceGrade": "CORE",
         "importanceReasons": [
           "🎯 탑픽 2",
-          "정책·실적"
+          "정책·실적",
+          "조회 1,614"
         ],
         "isRoutine": false
       },
@@ -268,7 +269,7 @@
         "report_idx": "nv_ind_47403",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261204_industry_787342000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47403",
-        "readCount": 2430,
+        "readCount": 2697,
         "pageCount": 5,
         "summary": [
           "AI 인프라 투자 지속성 재확인",
@@ -299,7 +300,7 @@
         "importanceGrade": "CORE",
         "importanceReasons": [
           "🎯 탑픽 3",
-          "조회 2,430",
+          "조회 2,697",
           "오늘 4건 집중"
         ],
         "isRoutine": false
@@ -314,7 +315,7 @@
         "report_idx": "nv_ind_47394",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261204_industry_162176000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47394",
-        "readCount": 1507,
+        "readCount": 1639,
         "pageCount": 7,
         "summary": [
           "일본 공작기계 수주는 10월 +42% (YoY), 한국은 10월 +60% (YoY)",
@@ -336,7 +337,71 @@
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
           "🎯 탑픽 1",
-          "조회 1,507"
+          "조회 1,639"
+        ],
+        "isRoutine": false
+      },
+      {
+        "date": "2026-12-04",
+        "title": "3분기 실적보다 내년 개선 가능 업체에 주목",
+        "sector": "유통·소비재·화장품",
+        "naverCategory": "음식료",
+        "analyst": "",
+        "broker": "하나증권",
+        "report_idx": "nv_ind_47396",
+        "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261204_industry_489137000.pdf",
+        "naver_url": "https://stock.naver.com/research/industry/47396",
+        "readCount": 1617,
+        "pageCount": 3,
+        "summary": [
+          "CP 2026년 12월 03일 삼양식품(003230) BUY I TP 1,800,000원 I CP 1,261,000원 CJ제일제당(097950) BUY I TP 370,000원 I CP 188,200원",
+          "2026년 12월 04일 I 산업분석_Update 3분기 실적보다 내년 개선 가능 업체에 주목 3분기 실적 발표가 마무리되었다.",
+          "3분기까지는 YoY 원달러 환율 상승세가 이어졌기 때문 에 상대적으로 해외 비중이 높은 업체가 시장 기대에 부응하는 손익을 시현했다.",
+          "여전히 부진한 내수 소비 감안시 내부 비용 효율화에 집중한 업체들의 손익이 양호했다."
+        ],
+        "topPicks": [
+          {
+            "name": "삼양식품",
+            "code": "003230",
+            "role": "Top Pick"
+          },
+          {
+            "name": "CJ제일제당",
+            "code": "097950",
+            "role": "Top Pick"
+          }
+        ],
+        "topPickNote": "Top Picks 및 관심종목 *CP 2026년 12월 03일",
+        "mentionedStocks": [
+          {
+            "name": "KT&G",
+            "code": "033780"
+          },
+          {
+            "name": "롯데웰푸드",
+            "code": "280360"
+          },
+          {
+            "name": "농심",
+            "code": "004370"
+          },
+          {
+            "name": "빙그레",
+            "code": "005180"
+          },
+          {
+            "name": "롯데칠성",
+            "code": "005300"
+          }
+        ],
+        "source": "네이버",
+        "bothSources": false,
+        "importanceScore": 73,
+        "importanceGrade": "NOTABLE",
+        "importanceReasons": [
+          "🎯 탑픽 2",
+          "조회 1,617",
+          "오늘 3건 집중"
         ],
         "isRoutine": false
       },
@@ -384,7 +449,7 @@
         "report_idx": "nv_ind_47393",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/15/20261204_industry_969874000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47393",
-        "readCount": 1513,
+        "readCount": 1641,
         "pageCount": 3,
         "summary": [
           "27년 국방예산 70조원 시대, 방위력개선비 중심의 투자 확대",
@@ -419,7 +484,7 @@
         "importanceScore": 71,
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
-          "조회 1,513"
+          "조회 1,641"
         ],
         "isRoutine": false
       },
@@ -474,55 +539,34 @@
       },
       {
         "date": "2026-12-04",
-        "title": "3분기 실적보다 내년 개선 가능 업체에 주목",
-        "sector": "유통·소비재·화장품",
-        "naverCategory": "음식료",
+        "title": "27년 독일 국방예산: 커지는 안보 투자 필요성",
+        "sector": "방산·우주항공",
+        "naverCategory": "기타",
         "analyst": "",
-        "broker": "하나증권",
-        "report_idx": "nv_ind_47396",
-        "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261204_industry_489137000.pdf",
-        "naver_url": "https://stock.naver.com/research/industry/47396",
-        "readCount": 1480,
+        "broker": "대신증권",
+        "report_idx": "nv_ind_47392",
+        "pdf_url": "https://stock.pstatic.net/stock-research/industry/15/20261204_industry_13085000.pdf",
+        "naver_url": "https://stock.naver.com/research/industry/47392",
+        "readCount": 1511,
         "pageCount": 3,
         "summary": [
-          "CP 2026년 12월 03일 삼양식품(003230) BUY I TP 1,800,000원 I CP 1,261,000원 CJ제일제당(097950) BUY I TP 370,000원 I CP 188,200원",
-          "2026년 12월 04일 I 산업분석_Update 3분기 실적보다 내년 개선 가능 업체에 주목 3분기 실적 발표가 마무리되었다.",
-          "3분기까지는 YoY 원달러 환율 상승세가 이어졌기 때문 에 상대적으로 해외 비중이 높은 업체가 시장 기대에 부응하는 손익을 시현했다.",
-          "여전히 부진한 내수 소비 감안시 내부 비용 효율화에 집중한 업체들의 손익이 양호했다."
+          "독일 27년 국방예산 1,394억 유로, 연립여당 주도로 하원 통과",
+          "독일 연방하원은 11월 25일 국방예산을, 27일 총지출 5,559억 유로 규모의 27년 연방예산안을 가결. 국방 본예산은 1,097억 유로(+32.7% YoY), 연방군 특별기금 지출은 297억 유로로, 특별기금을 포함한 국방예산은 1,394억 유로(+28.8% YoY)로 확대. 전체 연방예산안은 찬성 316표, 반대 260표로 통과됐으며, 정당별 찬성률은 기민·기사연합(CDU/CSU..."
         ],
-        "topPicks": [
-          {
-            "name": "삼양식품",
-            "code": "003230",
-            "role": "Top Pick"
-          },
-          {
-            "name": "CJ제일제당",
-            "code": "097950",
-            "role": "Top Pick"
-          }
-        ],
-        "topPickNote": "Top Picks 및 관심종목 *CP 2026년 12월 03일",
+        "topPicks": [],
+        "topPickNote": "",
         "mentionedStocks": [
           {
-            "name": "KT&G",
-            "code": "033780"
+            "name": "한화에어로스페이스",
+            "code": "012450"
           },
           {
-            "name": "롯데웰푸드",
-            "code": "280360"
+            "name": "LIG디펜스앤에어로스페이스",
+            "code": "079550"
           },
           {
-            "name": "농심",
-            "code": "004370"
-          },
-          {
-            "name": "빙그레",
-            "code": "005180"
-          },
-          {
-            "name": "롯데칠성",
-            "code": "005300"
+            "name": "한화시스템",
+            "code": "272210"
           }
         ],
         "source": "네이버",
@@ -530,8 +574,7 @@
         "importanceScore": 70,
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
-          "🎯 탑픽 2",
-          "오늘 3건 집중"
+          "조회 1,511"
         ],
         "isRoutine": false
       },
@@ -545,7 +588,7 @@
         "report_idx": "nv_ind_47397",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261204_industry_394710000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47397",
-        "readCount": 1522,
+        "readCount": 1669,
         "pageCount": 0,
         "summary": [
           "1) 2026년 12월 제약/바이오 산업 Preview",
@@ -581,7 +624,7 @@
         "importanceScore": 70,
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
-          "조회 1,522"
+          "조회 1,669"
         ],
         "isRoutine": false
       },
@@ -595,7 +638,7 @@
         "report_idx": "nv_ind_47391",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261204_industry_123550000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47391",
-        "readCount": 1569,
+        "readCount": 1704,
         "pageCount": 5,
         "summary": [
           "전기차 산업 경쟁력 강화방안 발표",
@@ -626,7 +669,7 @@
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
           "🎯 탑픽 2",
-          "조회 1,569"
+          "조회 1,704"
         ],
         "isRoutine": false
       },
@@ -640,7 +683,7 @@
         "report_idx": "nv_ind_47402",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/16/20261204_industry_784948000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47402",
-        "readCount": 5140,
+        "readCount": 5831,
         "pageCount": 4,
         "summary": [
           "지주회사 NAV 할인율 축소 중",
@@ -663,7 +706,7 @@
         "importanceScore": 67,
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
-          "조회 5,140"
+          "조회 5,831"
         ],
         "isRoutine": false
       },
@@ -677,7 +720,7 @@
         "report_idx": "nv_ind_47395",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261204_industry_238880000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47395",
-        "readCount": 1748,
+        "readCount": 1904,
         "pageCount": 3,
         "summary": [
           "미국 수요 부진, 유럽 전동화 지속",
@@ -713,47 +756,54 @@
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
           "🎯 탑픽 3",
-          "조회 1,748"
+          "조회 1,904"
         ],
         "isRoutine": false
       },
       {
         "date": "2026-12-04",
-        "title": "27년 독일 국방예산: 커지는 안보 투자 필요성",
-        "sector": "방산·우주항공",
-        "naverCategory": "기타",
+        "title": "홈플러스의 빈 자리를 채울 시간",
+        "sector": "유통·소비재·화장품",
+        "naverCategory": "유통",
         "analyst": "",
-        "broker": "대신증권",
-        "report_idx": "nv_ind_47392",
-        "pdf_url": "https://stock.pstatic.net/stock-research/industry/15/20261204_industry_13085000.pdf",
-        "naver_url": "https://stock.naver.com/research/industry/47392",
-        "readCount": 1389,
-        "pageCount": 3,
+        "broker": "신한투자증권",
+        "report_idx": "nv_ind_47387",
+        "pdf_url": "https://stock.pstatic.net/stock-research/industry/21/20261204_industry_322150000.pdf",
+        "naver_url": "https://stock.naver.com/research/industry/47387",
+        "readCount": 1576,
+        "pageCount": 6,
         "summary": [
-          "독일 27년 국방예산 1,394억 유로, 연립여당 주도로 하원 통과",
-          "독일 연방하원은 11월 25일 국방예산을, 27일 총지출 5,559억 유로 규모의 27년 연방예산안을 가결. 국방 본예산은 1,097억 유로(+32.7% YoY), 연방군 특별기금 지출은 297억 유로로, 특별기금을 포함한 국방예산은 1,394억 유로(+28.8% YoY)로 확대. 전체 연방예산안은 찬성 316표, 반대 260표로 통과됐으며, 정당별 찬성률은 기민·기사연합(CDU/CSU..."
+          "샤덴프로이데, 너의 고통은 나의 행복",
+          "홈플러스 회생 M&A 새로운 국면에 진입했으나, 인수 금액과 자금조달 능력, 향후 유통사업 정상화 여부 등은 여전히 불확실. 할인점 산업 경쟁구도 재편으로 이마트와 롯데쇼핑의 기존점 성장률 개선 및 협상력 제고 전망. 특히 이마트는 27년 자회사 개선과 본업 경쟁력 회복이 맞물리며 긍정적"
         ],
         "topPicks": [],
         "topPickNote": "",
         "mentionedStocks": [
           {
-            "name": "한화에어로스페이스",
-            "code": "012450"
+            "name": "이마트",
+            "code": "139480"
           },
           {
-            "name": "LIG디펜스앤에어로스페이스",
-            "code": "079550"
+            "name": "롯데쇼핑",
+            "code": "023530"
           },
           {
-            "name": "한화시스템",
-            "code": "272210"
+            "name": "신세계",
+            "code": "004170"
+          },
+          {
+            "name": "에프앤가이드",
+            "code": "064850"
           }
         ],
         "source": "네이버",
         "bothSources": false,
-        "importanceScore": 67,
+        "importanceScore": 66,
         "importanceGrade": "NOTABLE",
-        "importanceReasons": [],
+        "importanceReasons": [
+          "조회 1,576",
+          "오늘 3건 집중"
+        ],
         "isRoutine": false
       },
       {
@@ -766,7 +816,7 @@
         "report_idx": "nv_ind_47400",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/16/20261204_industry_394393000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47400",
-        "readCount": 5185,
+        "readCount": 5858,
         "pageCount": 7,
         "summary": [
           "비중 0.41%는 주가가 끌어올린 것 코스피 비중, 0.17%에서 0.41%로 한진칼의 코스피 비중은 10/30 0.17%에서 12/1 0.41%로 두 배 넘게 커졌다. 주식 수는 그대로여서 비중을 키운 것은 주가다[그림1]. NAV의 5.12배, 87%는 경영권 프리미엄 시가총액은 보유 자산가치(NAV)의 5.12배다. 당사가 계산한 지주사 평균 할인율 34% 를 적용하면 시가총액의...",
@@ -803,52 +853,7 @@
         "importanceScore": 65,
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
-          "조회 5,185"
-        ],
-        "isRoutine": false
-      },
-      {
-        "date": "2026-12-04",
-        "title": "홈플러스의 빈 자리를 채울 시간",
-        "sector": "유통·소비재·화장품",
-        "naverCategory": "유통",
-        "analyst": "",
-        "broker": "신한투자증권",
-        "report_idx": "nv_ind_47387",
-        "pdf_url": "https://stock.pstatic.net/stock-research/industry/21/20261204_industry_322150000.pdf",
-        "naver_url": "https://stock.naver.com/research/industry/47387",
-        "readCount": 1459,
-        "pageCount": 6,
-        "summary": [
-          "샤덴프로이데, 너의 고통은 나의 행복",
-          "홈플러스 회생 M&A 새로운 국면에 진입했으나, 인수 금액과 자금조달 능력, 향후 유통사업 정상화 여부 등은 여전히 불확실. 할인점 산업 경쟁구도 재편으로 이마트와 롯데쇼핑의 기존점 성장률 개선 및 협상력 제고 전망. 특히 이마트는 27년 자회사 개선과 본업 경쟁력 회복이 맞물리며 긍정적"
-        ],
-        "topPicks": [],
-        "topPickNote": "",
-        "mentionedStocks": [
-          {
-            "name": "이마트",
-            "code": "139480"
-          },
-          {
-            "name": "롯데쇼핑",
-            "code": "023530"
-          },
-          {
-            "name": "신세계",
-            "code": "004170"
-          },
-          {
-            "name": "에프앤가이드",
-            "code": "064850"
-          }
-        ],
-        "source": "네이버",
-        "bothSources": false,
-        "importanceScore": 63,
-        "importanceGrade": "NOTABLE",
-        "importanceReasons": [
-          "오늘 3건 집중"
+          "조회 5,858"
         ],
         "isRoutine": false
       },
@@ -942,12 +947,12 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47386",
         "naverCategory": "게임",
-        "readCount": 4789,
+        "readCount": 5422,
         "importanceScore": 47,
         "importanceGrade": "NORMAL",
         "importanceReasons": [
           "한경+네이버",
-          "조회 4,789"
+          "조회 5,422"
         ],
         "isRoutine": true
       },
@@ -992,12 +997,12 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47388",
         "naverCategory": "기타",
-        "readCount": 4926,
+        "readCount": 5568,
         "importanceScore": 45,
         "importanceGrade": "NORMAL",
         "importanceReasons": [
           "한경+네이버",
-          "조회 4,926"
+          "조회 5,568"
         ],
         "isRoutine": true
       },
@@ -1011,7 +1016,7 @@
         "report_idx": "nv_ind_47398",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/18/20261204_industry_404449000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47398",
-        "readCount": 4792,
+        "readCount": 5434,
         "pageCount": 0,
         "summary": [
           "비트코인 2 년 만의 최저, NSA 와 클라우드플레어 암호 경고가 공포 자극",
@@ -1026,7 +1031,7 @@
         "importanceScore": 41,
         "importanceGrade": "NORMAL",
         "importanceReasons": [
-          "조회 4,792"
+          "조회 5,434"
         ],
         "isRoutine": true
       },
