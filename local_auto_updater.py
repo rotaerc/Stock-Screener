@@ -440,17 +440,21 @@ def _should_send_telegram(mode, force):
     if mode != "kr":
         return True
     now = _now_kst()
-    # 08:00~08:55 NXT 프리마켓 10분 단위 갱신 중에는 08:00(개장)/08:30(중반)/08:49(마감) 핵심 시점에만 알림
+    # 08:00~08:55 NXT 프리마켓 2분 단위 갱신 중에는 08:00(개장)/08:30(중반)/08:49(마감) 핵심 시점에만 알림
     if now.hour == 8 and now.minute < 55:
-        if 8 <= now.minute <= 25 or 38 <= now.minute <= 45:
-            return False
-        return True
-    # 09:00~15:34 KRX 정규장 10분 단위 갱신 중에는 09:00/10:00/12:00/14:00 핵심 정시 체크포인트에만 알림 (텔레그램 도배 방지)
+        return now.minute in (0, 1, 30, 31, 49)
+    # 09:00~15:34 KRX 정규장 2분 단위 갱신 중에는 09:00/10:00/12:00/14:00 핵심 정시 체크포인트에만 알림 (텔레그램 도배 방지)
     if (9 <= now.hour <= 14) or (now.hour == 15 and now.minute <= 34):
-        return (now.hour in (9, 10, 12, 14) and now.minute <= 6)
-    # 15:40~19:59 NXT 애프터마켓 10분 단위 갱신 중에는 텔레그램 생략 (15:37 정규장 마감 / 20:02 최종 마감만 발송)
+        return (now.hour in (9, 10, 12, 14) and now.minute <= 1)
+    # 15:35~15:39 KRX 정규장 마감은 15:38(또는 15:37) 1회만 알림
+    if now.hour == 15 and 35 <= now.minute <= 39:
+        return now.minute in (37, 38)
+    # 15:40~19:59 NXT 애프터마켓 2분 단위 갱신 중에는 텔레그램 생략 (20:02 최종 마감만 발송)
     if (now.hour == 15 and now.minute >= 40) or (16 <= now.hour <= 19):
         return False
+    # 20:00~20:05 NXT 최종 마감은 20:02 1회만 알림
+    if now.hour == 20:
+        return now.minute in (2, 3)
     return True
 
 
@@ -458,19 +462,19 @@ def run_update(mode, force=False, dry_run=False):
     mode = str(mode or "").strip().lower()
     now = _now_kst()
 
-    # kr_tick: 5분 하트비트/로그온 트리거용 — 평일(월~금) 08:00~20:05 KST에만 동작하며, 직전 3.5분 이내 중복 실행 방지
+    # kr_tick: 2분 하트비트/로그온 트리거용 — 평일(월~금) 08:00~20:05 KST에만 동작하며, 직전 60초 이내 중복 실행 방지
     if mode == "kr_tick":
         if not force:
             hm_min = now.hour * 60 + now.minute
             if now.weekday() >= 5 or hm_min < 8 * 60 or hm_min > 20 * 60 + 5:
                 return 0
-            # 직전 3.5분(210초) 이내 이미 PC에서 kr을 갱신했다면 중복 실행 건너뜀
+            # 직전 60초 이내 이미 PC에서 kr을 갱신했다면 중복 실행 건너뜀 (2분 주기 정상 실행 보장)
             if os.path.isfile(SYNC_STATE_PATH):
                 try:
                     with open(SYNC_STATE_PATH, "r", encoding="utf-8") as f:
                         st = json.load(f)
                     last_ts = float(((st.get("modes") or {}).get("kr") or {}).get("ts") or 0)
-                    if (time.time() - last_ts) < 210:
+                    if (time.time() - last_ts) < 60:
                         return 0
                 except Exception:
                     pass
