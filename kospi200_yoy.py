@@ -9537,7 +9537,7 @@ def build_web_dashboard(here):
               ${{macros.map(x => `
                 <a class="usm-macro-tile" style="${{x.category === '한국야선' ? 'border-color:#c7d2fe; background:#f8faff;' : ''}}" href="https://www.tradingview.com/symbols/${{encodeURIComponent(x.tvSymbol || x.symbol)}}/" target="_blank">
                   <div class="usm-macro-cat">
-                    <span style="${{x.category === '한국야선' ? 'color:#4f46e5;' : ''}}">${{escapeHtml(x.category)}}</span>
+                    <span style="${{x.category === '한국야선' ? 'color:#4f46e5;' : ''}}">${{escapeHtml(x.category)}}${{x.category === '한국야선' && x.tradeDate ? ` · ${{escapeHtml(String(x.tradeDate).slice(5).replace('-', '/'))}}` : ''}}</span>
                     <span>5일 <b class="${{_usPctCls(x.chg5d)}}">${{_usFmtPct(x.chg5d)}}</b></span>
                   </div>
                   <div class="usm-macro-lbl">${{escapeHtml(x.label)}}</div>

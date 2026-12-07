@@ -1010,6 +1010,206 @@ def fetch_tv_symbol_quote(tv_symbol):
         return None
 
 
+def _fetch_tv_extended_bars(symbol, resolution="60", count=180):
+    """TradingView 공개 차트 WebSocket에서 연장(야간 포함) 봉 시계열을 조회합니다."""
+    import base64
+    import random
+    import socket
+    import ssl
+    import string
+    import struct
+
+    host = "data.tradingview.com"
+    s = None
+    try:
+        ctx = ssl.create_default_context()
+        raw = socket.create_connection((host, 443), timeout=10)
+        s = ctx.wrap_socket(raw, server_hostname=host)
+        key = base64.b64encode(os.urandom(16)).decode("ascii")
+        req = (
+            f"GET /socket.io/websocket HTTP/1.1\r\n"
+            f"Host: {host}\r\n"
+            f"Origin: https://www.tradingview.com\r\n"
+            f"User-Agent: {UA}\r\n"
+            f"Upgrade: websocket\r\n"
+            f"Connection: Upgrade\r\n"
+            f"Sec-WebSocket-Key: {key}\r\n"
+            f"Sec-WebSocket-Version: 13\r\n\r\n"
+        )
+        s.sendall(req.encode("ascii"))
+        buf = b""
+        while b"\r\n\r\n" not in buf:
+            chunk = s.recv(4096)
+            if not chunk:
+                break
+            buf += chunk
+
+        def send_ws(text):
+            data = text.encode("utf-8")
+            mask = os.urandom(4)
+            hdr = bytearray([0x81])
+            n = len(data)
+            if n < 126:
+                hdr.append(0x80 | n)
+            elif n < 65536:
+                hdr.append(0x80 | 126)
+                hdr.extend(struct.pack("!H", n))
+            else:
+                hdr.append(0x80 | 127)
+                hdr.extend(struct.pack("!Q", n))
+            hdr.extend(mask)
+            s.sendall(bytes(hdr) + bytes(b ^ mask[i % 4] for i, b in enumerate(data)))
+
+        def send_tv(func, args):
+            payload = json.dumps({"m": func, "p": args}, separators=(",", ":"))
+            send_ws(f"~m~{len(payload)}~m~{payload}")
+
+        def recv_ws():
+            def rx(n):
+                b = bytearray()
+                while len(b) < n:
+                    c = s.recv(n - len(b))
+                    if not c:
+                        raise EOFError
+                    b.extend(c)
+                return bytes(b)
+            b1, b2 = rx(2)
+            n = b2 & 0x7F
+            if n == 126:
+                n = struct.unpack("!H", rx(2))[0]
+            elif n == 127:
+                n = struct.unpack("!Q", rx(8))[0]
+            return rx(n).decode("utf-8", errors="ignore")
+
+        cs = "cs_" + "".join(random.choices(string.ascii_lowercase + string.digits, k=12))
+        send_tv("set_auth_token", ["unauthorized_user_token"])
+        send_tv("chart_create_session", [cs, ""])
+        send_tv("resolve_symbol", [cs, "sds_sym_1", f'={{"symbol":"{symbol}","adjustment":"splits","session":"extended"}}'])
+        send_tv("create_series", [cs, "sds_1", "s1", "sds_sym_1", str(resolution), int(count), ""])
+
+        bars = []
+        for _ in range(60):
+            msg = recv_ws()
+            for hb in re.findall(r"~m~\d+~m~(~h~\d+)", msg):
+                send_ws(f"~m~{len(hb)}~m~{hb}")
+            for p in re.split(r"~m~\d+~m~", msg):
+                if not p or p.startswith("~h~"):
+                    continue
+                try:
+                    obj = json.loads(p)
+                except Exception:
+                    continue
+                m = obj.get("m")
+                if m == "timescale_update":
+                    for row in obj["p"][1].get("sds_1", {}).get("s", []):
+                        bars.append(row["v"])
+                elif m == "series_completed":
+                    return bars
+        return bars
+    except Exception:
+        return []
+    finally:
+        if s is not None:
+            try:
+                s.close()
+            except Exception:
+                pass
+
+
+def fetch_krx_night_futures(symbol, use_nightkospi=False):
+    """KRX 야간선물(18:00~익일 06:00 KST) 전용 마감 시세만 분리 추출 (주간 정규장 선물과 철저히 분리).
+    - 코스피200 야간선물: 1순위 nightkospi.com 공식 06:00 단일가 종가 / 2순위 TradingView 야간봉(18:00~05:59 KST)
+    - 코스닥150 야간선물: TradingView KRX:KQI1! 야간봉(18:00~05:59 KST) vs 직전 15:45 정규장 종가
+    """
+    kst = timezone(timedelta(hours=9))
+    bars = _fetch_tv_extended_bars(symbol, resolution="60", count=180)
+    day_close = {}   # YYYY-MM-DD -> 직전 주간 정규장 종가 (15:45)
+    night_sess = {}  # 야간장 시작일 YYYY-MM-DD -> (last_ts, close, last_dt)
+    for v in bars:
+        try:
+            ts, c = float(v[0]), float(v[4])
+        except Exception:
+            continue
+        dt = datetime.fromtimestamp(ts, tz=kst)
+        if 8 <= dt.hour <= 15:
+            day_close[dt.strftime("%Y-%m-%d")] = c
+        elif dt.hour >= 18 or dt.hour < 6:
+            s_date = dt.date() if dt.hour >= 18 else (dt.date() - timedelta(days=1))
+            skey = s_date.strftime("%Y-%m-%d")
+            if skey not in night_sess or ts >= night_sess[skey][0]:
+                night_sess[skey] = (ts, c, dt)
+
+    sorted_nights = sorted(night_sess.keys())
+    latest_s = sorted_nights[-1] if sorted_nights else ""
+    price = None
+    prev_close = None
+    abs_chg = None
+    chg_1d = None
+    chg_5d = None
+    trade_date = None
+
+    if latest_s:
+        _, tv_price, tv_dt = night_sess[latest_s]
+        price = round(tv_price, 2)
+        prev_close = round(day_close[latest_s], 2) if latest_s in day_close else None
+        if prev_close is not None and prev_close > 0:
+            abs_chg = round(price - prev_close, 2)
+            chg_1d = round((price / prev_close - 1.0) * 100.0, 2)
+        trade_date = tv_dt.strftime("%Y-%m-%d")
+        if len(sorted_nights) >= 6:
+            p5 = night_sess[sorted_nights[-6]][1]
+            if p5 > 0:
+                chg_5d = round((price / p5 - 1.0) * 100.0, 2)
+
+    if use_nightkospi:
+        try:
+            r = requests.get(
+                "https://nightkospi.com/api/futures/quote",
+                headers={"User-Agent": UA, "Referer": "https://nightkospi.com/"},
+                timeout=8,
+            )
+            if r.status_code == 200:
+                nd = (r.json() or {}).get("data") or {}
+                np = nd.get("currentPrice")
+                npc = nd.get("prevClose")
+                nts = str(nd.get("timestamp") or "")
+                if np is not None and npc:
+                    nk_dt = None
+                    if nts:
+                        try:
+                            nk_dt = datetime.fromisoformat(nts.replace("Z", "+00:00")).astimezone(kst)
+                        except Exception:
+                            nk_dt = None
+                    nk_s = (
+                        (nk_dt.date() if nk_dt.hour >= 18 else (nk_dt.date() - timedelta(days=1))).strftime("%Y-%m-%d")
+                        if nk_dt else latest_s
+                    )
+                    if (not latest_s) or (nk_s >= latest_s):
+                        price = round(float(np), 2)
+                        prev_close = round(float(npc), 2)
+                        abs_chg = round(float(nd["change"]), 2) if nd.get("change") is not None else round(price - prev_close, 2)
+                        chg_1d = round(float(nd["changePercent"]), 2) if nd.get("changePercent") is not None else round((price / prev_close - 1.0) * 100.0, 2)
+                        if nk_dt:
+                            trade_date = nk_dt.strftime("%Y-%m-%d")
+                        if len(sorted_nights) >= 6:
+                            p5 = night_sess[sorted_nights[-6]][1]
+                            if p5 > 0:
+                                chg_5d = round((price / p5 - 1.0) * 100.0, 2)
+        except Exception:
+            pass
+
+    if price is None:
+        return None
+    return {
+        "price": price,
+        "prevClose": prev_close,
+        "absChg": abs_chg,
+        "chg1d": chg_1d,
+        "chg5d": chg_5d,
+        "tradeDate": trade_date,
+    }
+
+
 def fetch_us2y_yield():
     """미국 국채 2년물 금리 조회 (1순위: 네이버 증권 채권 API / 2순위: TradingView TVC:US02Y)."""
     try:
@@ -1268,8 +1468,8 @@ def collect_us_market(here=HERE):
         fut_fg = ex.submit(fetch_cnn_fear_greed)
         fut_news = ex.submit(fetch_us_morning_news, 10)
         fut_us2y = ex.submit(fetch_us2y_yield)
-        fut_k2i = ex.submit(fetch_tv_symbol_quote, "KRX:K2I1!")
-        fut_kqi = ex.submit(fetch_tv_symbol_quote, "KRX:KQI1!")
+        fut_k2i = ex.submit(fetch_krx_night_futures, "KRX:K2I1!", True)
+        fut_kqi = ex.submit(fetch_krx_night_futures, "KRX:KQI1!", False)
         futs_chart = [ex.submit(fetch_yahoo_1mo_stats, sym) for sym in all_fetch_syms]
         futs_snews = [ex.submit(fetch_yahoo_stock_news, sym) for sym in theme_syms]
         futs_tnews = [
