@@ -9374,7 +9374,7 @@ def build_web_dashboard(here):
       if (m.price === null || m.price === undefined) return '-';
       const p = Number(m.price);
       if (m.symbol === 'KRW=X') return `${{p.toLocaleString('ko-KR', {{ maximumFractionDigits: 1 }})}}원`;
-      if (m.symbol === '^TNX') return `${{p.toFixed(2)}}%`;
+      if (m.unit === '%' || m.symbol === '^TNX' || m.symbol === 'US02Y') return `${{p.toFixed(2)}}%`;
       if (m.symbol === 'BTC-USD') return `$${{Math.round(p).toLocaleString('en-US')}}`;
       if (m.unit === '$') return `$${{p.toLocaleString('en-US', {{ minimumFractionDigits: 2, maximumFractionDigits: 2 }})}}`;
       return p.toLocaleString('en-US', {{ minimumFractionDigits: 2, maximumFractionDigits: 2 }});
@@ -9530,14 +9530,14 @@ def build_web_dashboard(here):
         <div class="usm-split" style="${{fg ? '' : 'grid-template-columns:1fr;'}}">
           <div class="usm-card">
             <div class="usm-sec-title">
-              <span>🌐 핵심 시장 · 거시 지표 (금리 · 환율 · 원자재 · 한국장 선행)</span>
+              <span>🌐 핵심 시장 · 거시 지표 (미 10Y·2Y 금리 · 야간선물 · 환율 · 원자재)</span>
               <span style="font-size:11px; color:#64748b; font-weight:600;">클릭 → 차트</span>
             </div>
             <div class="usm-macro-grid">
               ${{macros.map(x => `
-                <a class="usm-macro-tile" href="https://www.tradingview.com/symbols/${{encodeURIComponent(x.tvSymbol || x.symbol)}}/" target="_blank">
+                <a class="usm-macro-tile" style="${{x.category === '한국야선' ? 'border-color:#c7d2fe; background:#f8faff;' : ''}}" href="https://www.tradingview.com/symbols/${{encodeURIComponent(x.tvSymbol || x.symbol)}}/" target="_blank">
                   <div class="usm-macro-cat">
-                    <span>${{escapeHtml(x.category)}}</span>
+                    <span style="${{x.category === '한국야선' ? 'color:#4f46e5;' : ''}}">${{escapeHtml(x.category)}}</span>
                     <span>5일 <b class="${{_usPctCls(x.chg5d)}}">${{_usFmtPct(x.chg5d)}}</b></span>
                   </div>
                   <div class="usm-macro-lbl">${{escapeHtml(x.label)}}</div>

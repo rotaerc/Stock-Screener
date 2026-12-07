@@ -79,17 +79,21 @@ MAJOR_INDICES = [
     ("^SOX", "필라델피아 반도체", "한국장 핵심 선행", "NASDAQ:SOX"),
 ]
 
-# 미국 모닝 브리핑: 핵심 매크로·시장 지표 8종 (티커, 한글명, 분류, 단위, TradingView 심볼, 변동표시타입)
+# 미국 모닝 브리핑: 핵심 매크로·시장 지표 11종 (티커, 한글명, 분류, 단위, TradingView 심볼, 변동표시타입)
 MACRO_INDICATORS = [
     ("^TNX", "미 10년물 금리", "채권", "%", "TVC:US10Y", "bp"),
-    ("^VIX", "VIX 공포지수", "변동성", "", "TVC:VIX", "pt"),
-    ("DX-Y.NYB", "달러 인덱스", "환율", "", "TVC:DXY", "pct"),
-    ("KRW=X", "원/달러 환율", "환율", "원", "FX_IDC:USDKRW", "krw"),
+    ("US02Y", "미 2년물 금리", "채권", "%", "TVC:US02Y", "bp"),
+    ("KRX:K2I1!", "코스피200 야간선물", "한국야선", "pt", "KRX:K2I1!", "pt"),
+    ("KRX:KQI1!", "코스닥150 야간선물", "한국야선", "pt", "KRX:KQI1!", "pt"),
     ("EWY", "MSCI 한국 ETF", "한국선행", "$", "AMEX:EWY", "pct"),
+    ("KRW=X", "원/달러 환율", "환율", "원", "FX_IDC:USDKRW", "krw"),
+    ("DX-Y.NYB", "달러 인덱스", "환율", "", "TVC:DXY", "pct"),
+    ("^VIX", "VIX 공포지수", "변동성", "", "TVC:VIX", "pt"),
     ("CL=F", "WTI 국제유가", "원자재", "$", "TVC:USOIL", "pct"),
     ("GC=F", "국제 금 (Gold)", "원자재", "$", "TVC:GOLD", "pct"),
     ("BTC-USD", "비트코인 (BTC)", "크립토", "$", "BINANCE:BTCUSDT", "pct"),
 ]
+CUSTOM_MACRO_SYMS = {"US02Y", "KRX:K2I1!", "KRX:KQI1!"}
 
 # 빅테크 M7 + 반도체 핵심주 11종 (항상 수집 보장)
 BIG_TECH_CORE = [
@@ -970,6 +974,83 @@ def fetch_kr_stock_code(name):
         return name, None
 
 
+def fetch_tv_symbol_quote(tv_symbol):
+    """TradingView Scanner API에서 단일 심볼의 최신 시세·등락·주간 등락률 조회 (KRX 야간선물·미 국채 등)."""
+    try:
+        r = requests.get(
+            "https://scanner.tradingview.com/symbol",
+            params={
+                "symbol": tv_symbol,
+                "fields": "close,change,change_abs,Perf.W",
+            },
+            headers={"User-Agent": UA},
+            timeout=10,
+        )
+        if r.status_code != 200:
+            return None
+        d = r.json()
+        close = d.get("close")
+        if close is None:
+            return None
+        close_f = float(close)
+        abs_chg = float(d["change_abs"]) if d.get("change_abs") is not None else None
+        chg_1d = float(d["change"]) if d.get("change") is not None else None
+        chg_5d = float(d["Perf.W"]) if d.get("Perf.W") is not None else None
+        prev_close = round(close_f - abs_chg, 4) if abs_chg is not None else None
+        kst_date = datetime.now(timezone(timedelta(hours=9))).strftime("%Y-%m-%d")
+        return {
+            "price": round(close_f, 4),
+            "prevClose": prev_close,
+            "absChg": round(abs_chg, 4) if abs_chg is not None else None,
+            "chg1d": round(chg_1d, 2) if chg_1d is not None else None,
+            "chg5d": round(chg_5d, 2) if chg_5d is not None else None,
+            "tradeDate": kst_date,
+        }
+    except Exception:
+        return None
+
+
+def fetch_us2y_yield():
+    """미국 국채 2년물 금리 조회 (1순위: 네이버 증권 채권 API / 2순위: TradingView TVC:US02Y)."""
+    try:
+        r = requests.get(
+            "https://api.stock.naver.com/marketindex/bond/US2YT=RR/prices",
+            params={"page": 1, "pageSize": 8},
+            headers={"User-Agent": UA, "Referer": "https://stock.naver.com/"},
+            timeout=10,
+        )
+        if r.status_code == 200:
+            rows = r.json()
+            if isinstance(rows, list) and rows:
+                cur = rows[0]
+                price = float(str(cur.get("closePrice", "")).replace(",", ""))
+                fluct_raw = cur.get("fluctuations")
+                ratio_raw = cur.get("fluctuationsRatio")
+                abs_chg = float(str(fluct_raw).replace(",", "")) if fluct_raw not in (None, "") else None
+                chg_1d = float(str(ratio_raw).replace(",", "")) if ratio_raw not in (None, "") else None
+                prev_close = round(price - abs_chg, 4) if abs_chg is not None else None
+                chg_5d = None
+                if len(rows) >= 6:
+                    try:
+                        p5 = float(str(rows[5].get("closePrice", "")).replace(",", ""))
+                        if p5 > 0:
+                            chg_5d = round((price / p5 - 1.0) * 100.0, 2)
+                    except Exception:
+                        pass
+                td = str(cur.get("localTradedAt") or "")[:10] or None
+                return {
+                    "price": round(price, 4),
+                    "prevClose": prev_close,
+                    "absChg": round(abs_chg, 4) if abs_chg is not None else None,
+                    "chg1d": round(chg_1d, 2) if chg_1d is not None else None,
+                    "chg5d": chg_5d,
+                    "tradeDate": td,
+                }
+    except Exception:
+        pass
+    return fetch_tv_symbol_quote("TVC:US02Y")
+
+
 def build_morning_briefing(major_indices, macro_indicators, fear_greed, big_tech, sector_etfs):
     """수집된 미국 마감 지수·매크로·심리·섹터 데이터를 기반으로 한국어 아침 시황 브리핑 자동 생성"""
     idx_map = {x["symbol"]: x for x in major_indices}
@@ -985,6 +1066,9 @@ def build_morning_briefing(major_indices, macro_indicators, fear_greed, big_tech
     dji = idx_map.get("^DJI") or {}
     sox = idx_map.get("^SOX") or {}
     tnx = mac_map.get("^TNX") or {}
+    us2y = mac_map.get("US02Y") or {}
+    k2i = mac_map.get("KRX:K2I1!") or {}
+    kqi = mac_map.get("KRX:KQI1!") or {}
     vix = mac_map.get("^VIX") or {}
     dxy = mac_map.get("DX-Y.NYB") or {}
     krw = mac_map.get("KRW=X") or {}
@@ -1049,6 +1133,10 @@ def build_morning_briefing(major_indices, macro_indicators, fear_greed, big_tech
 
     # 2) 한국 증시 개장 영향 체크
     kr_parts = []
+    if k2i.get("price") is not None:
+        kr_parts.append(f"코스피200 야간선물 {k2i['price']:,.2f}({_pct(k2i.get('chg1d'))})")
+    if kqi.get("price") is not None:
+        kr_parts.append(f"코스닥150 야간선물 {kqi['price']:,.2f}({_pct(kqi.get('chg1d'))})")
     if ewy.get("price") is not None:
         kr_parts.append(f"MSCI 한국 ETF(EWY) {_pct(ewy_c)}")
     if krw.get("price") is not None:
@@ -1066,6 +1154,9 @@ def build_morning_briefing(major_indices, macro_indicators, fear_greed, big_tech
     if tnx.get("price") is not None:
         bp = round((tnx.get("absChg") or 0) * 100)
         mac_parts.append(f"미 10년물 금리 {tnx['price']:.2f}%({bp:+d}bp)")
+    if us2y.get("price") is not None:
+        bp2 = round((us2y.get("absChg") or 0) * 100)
+        mac_parts.append(f"미 2년물 금리 {us2y['price']:.2f}%({bp2:+d}bp)")
     if vix.get("price") is not None:
         mac_parts.append(f"VIX {vix['price']:.2f}({_pct(vix.get('chg1d'))})")
     if dxy.get("price") is not None:
@@ -1153,7 +1244,7 @@ def collect_us_market(here=HERE):
     theme_syms = sorted({sym for _tid, _tnm, _ico, _kr, members in THEME_BASKETS for sym, _mnm in members})
     morning_syms = sorted(
         {x[0] for x in MAJOR_INDICES}
-        | {x[0] for x in MACRO_INDICATORS}
+        | {x[0] for x in MACRO_INDICATORS if x[0] not in CUSTOM_MACRO_SYMS}
         | {x[0] for x in BIG_TECH_CORE}
         | set(theme_syms)
     )
@@ -1176,6 +1267,9 @@ def collect_us_market(here=HERE):
     with ThreadPoolExecutor(max_workers=24) as ex:
         fut_fg = ex.submit(fetch_cnn_fear_greed)
         fut_news = ex.submit(fetch_us_morning_news, 10)
+        fut_us2y = ex.submit(fetch_us2y_yield)
+        fut_k2i = ex.submit(fetch_tv_symbol_quote, "KRX:K2I1!")
+        fut_kqi = ex.submit(fetch_tv_symbol_quote, "KRX:KQI1!")
         futs_chart = [ex.submit(fetch_yahoo_1mo_stats, sym) for sym in all_fetch_syms]
         futs_snews = [ex.submit(fetch_yahoo_stock_news, sym) for sym in theme_syms]
         futs_tnews = [
@@ -1207,6 +1301,13 @@ def collect_us_market(here=HERE):
             morning_news = fut_news.result() or []
         except Exception:
             morning_news = []
+        for c_sym, c_fut in (("US02Y", fut_us2y), ("KRX:K2I1!", fut_k2i), ("KRX:KQI1!", fut_kqi)):
+            try:
+                c_res = c_fut.result()
+                if c_res:
+                    yahoo_stats[c_sym] = c_res
+            except Exception:
+                pass
     print(
         f"  - Yahoo 일봉: {len(yahoo_stats)}/{len(all_fetch_syms)}개 · "
         f"종목뉴스: {len(stock_news_map)}/{len(theme_syms)}개 · "

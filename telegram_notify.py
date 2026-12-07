@@ -128,6 +128,9 @@ def _build_us_text(here=HERE):
     ewy = mac_map.get("EWY") or {}
     krw = mac_map.get("KRW=X") or {}
     tnx = mac_map.get("^TNX") or {}
+    us2y = mac_map.get("US02Y") or {}
+    k2i = mac_map.get("KRX:K2I1!") or {}
+    kqi = mac_map.get("KRX:KQI1!") or {}
     fg = m.get("fearGreed") or {}
     ss = sorted(m.get("sectorStrength") or [], key=lambda x: x.get("avgChg1d") or -999, reverse=True)
     top_themes = ", ".join(f"{x['name']}({_fmt_pct(x.get('avgChg1d'))})" for x in ss[:3])
@@ -137,12 +140,18 @@ def _build_us_text(here=HERE):
         f"• S&P500 {_fmt_pct(spx.get('chg1d'))} | 나스닥 {_fmt_pct(ixic.get('chg1d'))} | SOX {_fmt_pct(sox.get('chg1d'))}",
     ]
     sub = []
+    if k2i.get("chg1d") is not None:
+        sub.append(f"코스피야선 {_fmt_pct(k2i.get('chg1d'))}")
+    if kqi.get("chg1d") is not None:
+        sub.append(f"코스닥야선 {_fmt_pct(kqi.get('chg1d'))}")
     if ewy.get("chg1d") is not None:
         sub.append(f"EWY {_fmt_pct(ewy.get('chg1d'))}")
     if krw.get("price") is not None:
         sub.append(f"환율 {krw['price']:,.1f}원")
     if tnx.get("price") is not None:
         sub.append(f"미10년 {tnx['price']:.2f}%")
+    if us2y.get("price") is not None:
+        sub.append(f"미2년 {us2y['price']:.2f}%")
     if fg.get("score") is not None:
         sub.append(f"공포탐욕 {round(fg['score'])}({fg.get('ratingKo', '')})")
     if sub:
