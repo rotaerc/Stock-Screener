@@ -11463,7 +11463,7 @@ def build_web_dashboard(here):
         <span class="meta-pill">📅 기준일: ${{escapeHtml(inv.bizdate || kd.tradeDate || '-')}}</span>
         <span class="meta-pill" style="background:#eff6ff; color:#1d4ed8; border-color:#bfdbfe;">🕒 최신 수급: ${{escapeHtml(inv.latestTime || '-')}} KST</span>
         ${{inv.futLatestTime ? `<span class="meta-pill">📊 선물 기준: ${{escapeHtml(inv.futLatestTime)}}</span>` : ''}}
-        <span class="meta-pill">🔄 2분 자동 갱신 · 무깜박 반영</span>
+        <span class="meta-pill">🔄 2분(08~15:30)·5분 자동 갱신 · 무깜박 반영</span>
       `;
 
       if (!inv.summary || !inv.series) {{
@@ -11934,7 +11934,7 @@ def build_web_dashboard(here):
         <span class="meta-pill" style="background:#fef2f2; color:#dc2626; border-color:#fecaca;">▲ 상승 ${{upCnt}}</span>
         <span class="meta-pill">━ 보합 ${{flatCnt}}</span>
         <span class="meta-pill" style="background:#eff6ff; color:#2563eb; border-color:#bfdbfe;">▼ 하락 ${{dnCnt}}</span>
-        <span class="meta-pill">🕒 ${{kd.updatedAt || '-'}} · 2분 자동 갱신</span>
+        <span class="meta-pill">🕒 ${{kd.updatedAt || '-'}} · 2분(장중)/5분 자동 갱신</span>
       `;
 
       if (!kpCnt && !kqCnt) {{
@@ -12466,7 +12466,7 @@ def build_web_dashboard(here):
         <span class="meta-pill" style="background:#f5f3ff; color:#6d28d9; border-color:#ddd6fe;">🟣 나스닥선물(10분지연) ${{escapeHtml(_krNqFmtKey(nq.latestTime))}}</span>
         <span class="meta-pill" style="background:#fffbeb; color:#b45309; border-color:#fde68a;">🟠 나스닥(H) 실시간 ${{escapeHtml(_krNqFmtKey(nqEtf.latestTime || '09:00~'))}}</span>
         <span class="meta-pill" style="background:#fef2f2; color:#dc2626; border-color:#fecaca;">🔴 코스피 ${{escapeHtml(_krNqFmtKey(kp.latestTime))}}</span>
-        <span class="meta-pill">🔄 2분 자동 갱신</span>
+        <span class="meta-pill">🔄 2분(08~15:30)·5분 자동 갱신</span>
       `;
 
       if (!times.length) {{

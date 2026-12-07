@@ -30,7 +30,8 @@ $trKrPre = @(
 Register-ScheduledTask -TaskName "StockScreener_KR_Pre" -Action $actKr -Trigger $trKrPre -Settings $cfg `
     -Description "PC-First KR NXT Pre-Market close trigger (08:49 KST)" -Force | Out-Null
 
-# 3. 국내 테마맵 · 마켓맵 · 브리핑·섹터 · 당일 투자자 동향 · 나스닥선물/코스피 2분 단위 (평일 08:00~20:05 상시 + PC 부팅/로그온 즉시 캐치업 + 15:38 마감 + 20:02 최종)
+# 3. 국내 테마맵 · 마켓맵 · 브리핑·섹터 · 당일 투자자 동향 · 나스닥선물/코스피
+#    - 평일 08:00~15:30: 2분 단위 / 15:31~20:05(애프터마켓): 5분 단위 (+ 15:37 마감 확정 / 20:02 최종 마감 / 로그온 즉시 캐치업)
 $cfgKrDay = New-ScheduledTaskSettingsSet `
     -AllowStartIfOnBatteries `
     -DontStopIfGoingOnBatteries `
@@ -38,20 +39,24 @@ $cfgKrDay = New-ScheduledTaskSettingsSet `
     -ExecutionTimeLimit (New-TimeSpan -Minutes 10) `
     -MultipleInstances IgnoreNew
 $actKrTick = New-ScheduledTaskAction -Execute "wscript.exe" -Argument "`"$vbs`" kr_tick" -WorkingDirectory $dir
-$trKrLoop = New-ScheduledTaskTrigger -Daily -At "00:00"
-$repTemplate = New-ScheduledTaskTrigger -Once -At "00:00" -RepetitionInterval (New-TimeSpan -Minutes 2) -RepetitionDuration (New-TimeSpan -Hours 23 -Minutes 59)
-$trKrLoop.Repetition = $repTemplate.Repetition
+$trKr2m = New-ScheduledTaskTrigger -Daily -At "00:00"
+$rep2m = New-ScheduledTaskTrigger -Once -At "00:00" -RepetitionInterval (New-TimeSpan -Minutes 2) -RepetitionDuration (New-TimeSpan -Hours 23 -Minutes 59)
+$trKr2m.Repetition = $rep2m.Repetition
+$trKr5m = New-ScheduledTaskTrigger -Daily -At "00:00"
+$rep5m = New-ScheduledTaskTrigger -Once -At "00:00" -RepetitionInterval (New-TimeSpan -Minutes 5) -RepetitionDuration (New-TimeSpan -Hours 23 -Minutes 59)
+$trKr5m.Repetition = $rep5m.Repetition
 $trKrLogon = New-ScheduledTaskTrigger -AtLogOn
-$repLogon = New-ScheduledTaskTrigger -Once -At "00:00" -RepetitionInterval (New-TimeSpan -Minutes 2) -RepetitionDuration (New-TimeSpan -Hours 23 -Minutes 59)
+$repLogon = New-ScheduledTaskTrigger -Once -At "00:00" -RepetitionInterval (New-TimeSpan -Minutes 5) -RepetitionDuration (New-TimeSpan -Hours 23 -Minutes 59)
 $trKrLogon.Repetition = $repLogon.Repetition
 $trKrDay = @(
-    $trKrLoop,
+    $trKr2m,
+    $trKr5m,
     $trKrLogon,
-    (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday,Tuesday,Wednesday,Thursday,Friday -At "15:38"),
+    (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday,Tuesday,Wednesday,Thursday,Friday -At "15:37"),
     (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday,Tuesday,Wednesday,Thursday,Friday -At "20:02")
 )
 Register-ScheduledTask -TaskName "StockScreener_KR_Day" -Action $actKrTick -Trigger $trKrDay -Settings $cfgKrDay `
-    -Description "PC-First KR ThemeMap/MarketMap/Briefing/InvestorFlow/NQ-KOSPI every 2 min (08:00-20:05 KST)" -Force | Out-Null
+    -Description "PC-First KR Briefing every 2m (08:00-15:30) and 5m (15:35-20:05 KST)" -Force | Out-Null
 
 # 4. 기업 리포트 + 산업 리포트 (매일 08:01 / 09:12[+산업] / 13:02 / 16:00[+산업])
 $actRep = New-ScheduledTaskAction -Execute "wscript.exe" -Argument "`"$vbs`" reports" -WorkingDirectory $dir
