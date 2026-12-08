@@ -5499,8 +5499,116 @@ def build_web_dashboard(here):
       font-weight: 700;
       color: #475569;
     }}
+    @keyframes tfPulse {{
+      0%, 100% {{ box-shadow: 0 0 0 0 rgba(22, 163, 74, 0.42); }}
+      50% {{ box-shadow: 0 0 0 6px rgba(22, 163, 74, 0); }}
+    }}
+    .tf-top-new-btn {{
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      border: 1px solid #16a34a;
+      background: linear-gradient(135deg, #ecfdf5 0%, #dcfce7 100%);
+      color: #15803d;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      animation: tfPulse 2.2s infinite;
+      transition: transform 0.12s, background 0.12s;
+    }}
+    .tf-top-new-btn:hover {{
+      background: #16a34a;
+      color: #ffffff;
+      transform: translateY(-1px);
+    }}
+    .tf-upd-banner {{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 14px;
+      margin-bottom: 10px;
+      border-radius: 10px;
+      border: 1px solid #86efac;
+      background: linear-gradient(90deg, #f0fdf4 0%, #ecfdf5 60%, #eff6ff 100%);
+      color: #14532d;
+      cursor: pointer;
+      box-shadow: 0 2px 8px rgba(22, 163, 74, 0.08);
+      transition: border-color 0.14s, transform 0.12s;
+    }}
+    .tf-upd-banner:hover {{
+      border-color: #16a34a;
+      transform: translateY(-1px);
+    }}
+    .tf-upd-banner-left {{
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+      flex: 1;
+      flex-wrap: wrap;
+    }}
+    .tf-new-tag {{
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #16a34a;
+      color: #ffffff;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.4px;
+      flex-shrink: 0;
+    }}
+    .tf-upd-banner-title {{
+      font-size: 12.5px;
+      font-weight: 800;
+      color: #0f172a;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }}
+    .tf-upd-banner-actions {{
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }}
+    .tf-upd-go {{
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #15803d;
+      background: #ffffff;
+      border: 1px solid #86efac;
+      border-radius: 999px;
+      padding: 3px 10px;
+      white-space: nowrap;
+    }}
+    .tf-upd-dismiss {{
+      background: transparent;
+      border: none;
+      color: #64748b;
+      font-size: 15px;
+      line-height: 1;
+      padding: 2px 4px;
+      cursor: pointer;
+      border-radius: 4px;
+    }}
+    .tf-upd-dismiss:hover {{ color: #0f172a; background: rgba(15,23,42,0.06); }}
+    .nav-badge.tf-new {{
+      background: #16a34a;
+      color: #ffffff;
+      border-color: #15803d;
+      font-weight: 900;
+    }}
     @media (max-width: 960px) {{
       .tf-grid-2, .tf-res-list, .tf-radar-split {{ grid-template-columns: 1fr; }}
+      .tf-upd-banner {{ padding: 8px 10px; }}
+      .tf-upd-banner-title {{ white-space: normal; font-size: 12px; }}
     }}
     .era-ev-tip {{
       position: fixed;
@@ -7581,6 +7689,8 @@ def build_web_dashboard(here):
         <div class="meta-badges" id="metaBadges"></div>
       </div>
 
+      <div id="tfUpdateBanner" class="tf-upd-banner" style="display:none;" onclick="selectTrendforceView()"></div>
+
       <div class="sheet-tabs" id="sheetTabs"></div>
 
     <div class="controls-panel" id="screenerControls">
@@ -8367,10 +8477,14 @@ def build_web_dashboard(here):
             _restoreViewScrolls(savedScrolls);
           }}
           if (typeof renderSidebar === 'function') renderSidebar();
+          if (typeof renderDownloadButtons === 'function') renderDownloadButtons();
+          if (typeof renderTfUpdateBanner === 'function') renderTfUpdateBanner();
 
           if (typeof showWlToast === 'function') {{
             const tm = (v.krAt && updatedKeys.has('kr')) ? ` · ${{String(v.krAt).slice(-5)}}` : '';
-            showWlToast(`✨ 최신 ${{updatedLabels.join('·')}} 반영됨${{tm}}`);
+            showWlToast(updatedKeys.has('tf')
+              ? `🛰️ 트렌드포스 새 리포트 업데이트됨 · 상단 NEW 배너에서 바로 보기`
+              : `✨ 최신 ${{updatedLabels.join('·')}} 반영됨${{tm}}`);
           }}
         }}
       }} catch (e) {{
@@ -8840,12 +8954,90 @@ def build_web_dashboard(here):
       document.getElementById('tableWrap').scrollTop = 0;
     }}
 
+    const TF_SEEN_STORAGE_KEY = 'tf_last_seen_key_v1';
+
+    function _getTfUpdateInfo() {{
+      const tf = TRENDFORCE_DATA || {{}};
+      const radars = tf.weeklyRadar || [];
+      const spots = tf.weeklySpotReports || [];
+      const ress = tf.researchReports || [];
+      const r0 = radars[0] || null;
+      const s0 = spots[0] || null;
+      const p0 = ress[0] || null;
+      const latestDate = tf.latestDate || (r0 && r0.date) || (p0 && p0.date) || (s0 && s0.date) || '';
+      const key = [latestDate, (r0 && r0.url) || '', (s0 && s0.url) || '', (p0 && p0.url) || ''].join('|');
+      let seenKey = '';
+      try {{ seenKey = localStorage.getItem(TF_SEEN_STORAGE_KEY) || ''; }} catch (e) {{}}
+      const hasData = Boolean(r0 || s0 || p0);
+      const hasNew = hasData && Boolean(key) && (seenKey !== key);
+
+      // 가장 최신 항목(날짜 비교, 동률 시 Weekly Radar 우선) 제목 선정
+      const cands = [];
+      if (r0) cands.push({{ date: r0.date || '', prio: 3, kind: `Weekly Radar ${{r0.issue || ''}}`.trim(), title: r0.titleKo || r0.titleEn || '' }});
+      if (s0) cands.push({{ date: s0.date || '', prio: 2, kind: '주간 메모리 현물 시황', title: s0.titleKo || s0.titleEn || '' }});
+      if (p0) cands.push({{ date: p0.date || '', prio: 1, kind: `반도체 리서치 (${{p0.category || '반도체'}})`, title: p0.titleKo || p0.titleEn || '' }});
+      cands.sort((a, b) => (b.date.localeCompare(a.date) || (b.prio - a.prio)));
+      const top = cands[0] || {{ date: latestDate, kind: '트렌드포스 주간 리포트', title: '' }};
+      const shortDate = (top.date || latestDate) ? String(top.date || latestDate).slice(5).replace('-', '/') : '';
+      return {{
+        hasNew,
+        key,
+        latestDate: top.date || latestDate,
+        shortDate,
+        kind: top.kind,
+        headline: top.title,
+        totalCount: radars.length + spots.length + ress.length,
+      }};
+    }}
+
+    function _markTfUpdateSeen() {{
+      const info = _getTfUpdateInfo();
+      if (info.key) {{
+        try {{ localStorage.setItem(TF_SEEN_STORAGE_KEY, info.key); }} catch (e) {{}}
+      }}
+    }}
+
+    function dismissTfUpdateBanner(ev) {{
+      if (ev) ev.stopPropagation();
+      _markTfUpdateSeen();
+      renderTfUpdateBanner();
+      renderDownloadButtons();
+      renderSidebar();
+    }}
+
+    function renderTfUpdateBanner() {{
+      const el = document.getElementById('tfUpdateBanner');
+      if (!el) return;
+      const info = _getTfUpdateInfo();
+      if (!info.hasNew || currentViewMode === 'TRENDFORCE') {{
+        el.style.display = 'none';
+        el.innerHTML = '';
+        return;
+      }}
+      el.style.display = 'flex';
+      el.innerHTML = `
+        <div class="tf-upd-banner-left">
+          <span class="tf-new-tag">NEW</span>
+          <span style="font-size:12px; font-weight:800; color:#15803d; white-space:nowrap;">🛰️ 트렌드포스 업데이트 (${{escapeHtml(info.shortDate || info.latestDate)}} · ${{escapeHtml(info.kind)}})</span>
+          <span class="tf-upd-banner-title">${{escapeHtml(info.headline)}}</span>
+        </div>
+        <div class="tf-upd-banner-actions">
+          <span class="tf-upd-go">바로 보기 →</span>
+          <button type="button" class="tf-upd-dismiss" onclick="dismissTfUpdateBanner(event)" title="알림 닫기">×</button>
+        </div>
+      `;
+    }}
+
     function renderDownloadButtons() {{
       const box = document.getElementById('dlActions');
       const wlCnt = WATCHLIST.length;
+      const tfInfo = _getTfUpdateInfo();
+      const tfNewBtn = (tfInfo.hasNew && currentViewMode !== 'TRENDFORCE')
+        ? `<button class="tf-top-new-btn" id="tfTopNewBtn" onclick="selectTrendforceView()" title="트렌드포스 새 리포트 (${{escapeHtml(tfInfo.shortDate)}}): ${{escapeHtml(tfInfo.headline)}}">🛰️ 트렌드포스 NEW</button>`
+        : '';
       const updBtn = `<button class="gh-upd-btn" id="ghUpdateTopBtn" onclick="openGhUpdateModal()" title="폰/PC에서 GitHub Actions 즉시 업데이트 실행">🔄 업데이트</button>`;
       const wlBtn = `<button class="wl-top-btn ${{wlCnt > 0 ? 'has-items' : ''}}" id="wlTopBtn" onclick="openWatchlistModal()" title="종목 옆 ☆을 눌러 모아둔 뒤 영웅문4 [0130] 관심종목 가져오기 파일로 다운로드">⭐ 영웅문 (<span id="wlTopCnt">${{wlCnt}}</span>)</button>`;
-      box.innerHTML = updBtn + wlBtn;
+      box.innerHTML = tfNewBtn + updBtn + wlBtn;
     }}
 
     function renderSidebar() {{
@@ -8956,7 +9148,12 @@ def build_web_dashboard(here):
           </button>
           <button class="nav-item ${{currentViewMode === 'TRENDFORCE' ? 'active' : ''}}" onclick="selectTrendforceView()">
             <span class="nav-item-left"><span>📊</span><span>트렌드포스 주간 리포트</span></span>
-            <span class="nav-badge">${{((TRENDFORCE_DATA && TRENDFORCE_DATA.weeklyRadar) ? TRENDFORCE_DATA.weeklyRadar.length : 0) + ((TRENDFORCE_DATA && TRENDFORCE_DATA.weeklySpotReports) ? TRENDFORCE_DATA.weeklySpotReports.length : 0) + ((TRENDFORCE_DATA && TRENDFORCE_DATA.researchReports) ? TRENDFORCE_DATA.researchReports.length : 0)}}</span>
+            ${{(() => {{
+              const ti = _getTfUpdateInfo();
+              return ti.hasNew
+                ? `<span class="nav-badge tf-new">NEW</span>`
+                : `<span class="nav-badge">${{ti.totalCount}}</span>`;
+            }})()}}
           </button>
         </div>
         <div class="nav-divider"></div>
@@ -9017,6 +9214,8 @@ def build_web_dashboard(here):
       if (uv) uv.classList.toggle('active', showUs);
       const kv = document.getElementById('krMarketView');
       if (kv) kv.classList.toggle('active', showKr);
+      if (typeof renderTfUpdateBanner === 'function') renderTfUpdateBanner();
+      if (typeof renderDownloadButtons === 'function') renderDownloadButtons();
     }}
 
     // ================= 미국 모닝 브리핑 · 거래대금 · 모멘텀 · 섹터 자금 흐름 =================
@@ -13171,6 +13370,7 @@ def build_web_dashboard(here):
     function selectTrendforceView() {{
       closeMobileNav();
       currentViewMode = 'TRENDFORCE';
+      _markTfUpdateSeen();
       setScreenerVisibility(false);
       renderSidebar();
       renderTrendforceView();
