@@ -3079,6 +3079,29 @@ def _load_semicon_cycle(here):
     return {"updatedAt": "", "hasKosisData": False, "latestMonth": "", "source": {}, "series": []}
 
 
+def _load_trendforce_weekly(here):
+    json_path = os.path.join(here, "trendforce_weekly.json")
+    if os.path.isfile(json_path):
+        try:
+            with open(json_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if isinstance(data, dict):
+                data.setdefault("spotPrices", {"dram": [], "nand": []})
+                data.setdefault("weeklySpotReports", [])
+                data.setdefault("researchReports", [])
+                return data
+        except Exception:
+            pass
+    return {
+        "updatedAt": "",
+        "latestDate": "",
+        "source": "TrendForce",
+        "spotPrices": {"dramUpdatedAt": "", "nandUpdatedAt": "", "dram": [], "nand": []},
+        "weeklySpotReports": [],
+        "researchReports": [],
+    }
+
+
 def _load_us_market(here):
     json_path = os.path.join(here, "us_market.json")
     if os.path.isfile(json_path):
@@ -3172,6 +3195,9 @@ def build_web_dashboard(here):
     semicon_data = _load_semicon_cycle(here)
     print(f"  - [반도체사이클] 통계청 재고순환 로드: {len(semicon_data.get('series', []))}개월 (통계청 최신월: {semicon_data.get('latestMonth') or '미연동'})")
 
+    trendforce_data = _load_trendforce_weekly(here)
+    print(f"  - [트렌드포스] 주간 메모리 현물 {len(trendforce_data.get('weeklySpotReports', []))}주 · 반도체 리서치 {len(trendforce_data.get('researchReports', []))}건 (최신: {trendforce_data.get('latestDate') or '-'})")
+
     us_data = _load_us_market(here)
     print(f"  - [미국시장] 미국 거래대금·섹터 로드: {len(us_data.get('stocks', []))}종목 · 섹터ETF {len(us_data.get('sectorEtfs', []))}개 (거래일: {us_data.get('tradeDate') or '-'})")
 
@@ -3223,6 +3249,7 @@ def build_web_dashboard(here):
     }
     flow_payload = json.dumps(flow_inline, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     semicon_payload = json.dumps(semicon_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    trendforce_payload = json.dumps(trendforce_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     us_payload = json.dumps(us_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     kr_payload = json.dumps(kr_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     industry_reports_payload = json.dumps(industry_reports_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
@@ -3248,6 +3275,7 @@ def build_web_dashboard(here):
         "usHash": _md5_short(us_payload),
         "flowHash": _md5_short(flow_payload),
         "semiconHash": _md5_short(semicon_payload),
+        "tfHash": _md5_short(trendforce_payload),
         "repHash": _md5_short(reports_payload),
         "indHash": _md5_short(industry_reports_payload),
         "krAt": kr_data.get("updatedAt") or "",
@@ -5251,6 +5279,186 @@ def build_web_dashboard(here):
       background: #475569;
       border-color: #334155;
       color: #ffffff;
+    }}
+    .tf-grid-2 {{
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 12px;
+    }}
+    .tf-card {{
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 14px 16px;
+      box-shadow: 0 1px 3px rgba(15,23,42,0.03);
+      min-width: 0;
+    }}
+    .tf-card-head {{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      flex-wrap: wrap;
+    }}
+    .tf-card-title {{
+      font-size: 14px;
+      font-weight: 800;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }}
+    .tf-card-sub {{
+      font-size: 11px;
+      color: #64748b;
+      font-weight: 600;
+    }}
+    .tf-spot-tbl {{
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }}
+    .tf-spot-tbl th {{
+      text-align: left;
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #64748b;
+      padding: 5px 6px;
+      border-bottom: 1px solid #e2e8f0;
+      white-space: nowrap;
+    }}
+    .tf-spot-tbl th.num, .tf-spot-tbl td.num {{
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }}
+    .tf-spot-tbl td {{
+      padding: 6px 6px;
+      border-bottom: 1px solid #f1f5f9;
+      color: #1e293b;
+      font-weight: 600;
+    }}
+    .tf-spot-tbl tr:last-child td {{ border-bottom: none; }}
+    .tf-week-strip {{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }}
+    .tf-pill {{
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #334155;
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }}
+    .tf-pill:hover {{ border-color: #6366f1; color: #4338ca; background: #eef2ff; }}
+    .tf-pill.active {{ background: #4f46e5; border-color: #4f46e5; color: #ffffff; }}
+    .tf-summary-box {{
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-left: 4px solid #4f46e5;
+      border-radius: 8px;
+      padding: 11px 13px;
+      font-size: 12.8px;
+      line-height: 1.65;
+      color: #1e293b;
+      margin-bottom: 12px;
+    }}
+    .tf-sub-box {{
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 12px 13px;
+      font-size: 12.5px;
+      line-height: 1.65;
+      color: #334155;
+    }}
+    .tf-sub-box h4 {{
+      margin: 0 0 6px 0;
+      font-size: 12.5px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }}
+    .tf-res-list {{
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 11px;
+    }}
+    .tf-res-card {{
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 11px;
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      transition: border-color 0.14s, box-shadow 0.14s;
+    }}
+    .tf-res-card:hover {{
+      border-color: #93c5fd;
+      box-shadow: 0 3px 10px rgba(37,99,235,0.06);
+    }}
+    .tf-res-meta {{
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 5px;
+      font-size: 10.5px;
+      font-weight: 700;
+    }}
+    .tf-cat-badge {{
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: #eef2ff;
+      color: #4338ca;
+      border: 1px solid #c7d2fe;
+    }}
+    .tf-comp-badge {{
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #e2e8f0;
+    }}
+    .tf-res-title {{
+      font-size: 13.5px;
+      font-weight: 800;
+      color: #0f172a;
+      line-height: 1.45;
+    }}
+    .tf-res-title-en {{
+      font-size: 11px;
+      color: #64748b;
+      line-height: 1.35;
+    }}
+    .tf-res-bullets {{
+      margin: 0;
+      padding-left: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12.2px;
+      line-height: 1.6;
+      color: #334155;
+    }}
+    .tf-link {{
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #2563eb;
+      text-decoration: none;
+    }}
+    .tf-link:hover {{ text-decoration: underline; }}
+    @media (max-width: 960px) {{
+      .tf-grid-2, .tf-res-list {{ grid-template-columns: 1fr; }}
     }}
     .era-ev-tip {{
       position: fixed;
@@ -7608,6 +7816,10 @@ def build_web_dashboard(here):
       <div class="semi-body-wrap" id="sp500EraBodyWrap"></div>
     </div>
 
+    <div class="semicon-view" id="trendforceView">
+      <div class="semi-body-wrap" id="trendforceBodyWrap"></div>
+    </div>
+
     <div class="us-view" id="usMarketView">
       <div class="controls-panel" style="margin-bottom:10px;">
         <div class="filter-left">
@@ -7722,6 +7934,7 @@ def build_web_dashboard(here):
     const OP_HIST = {op_hist_payload};
     let FLOW_DATA = {flow_payload};
     let SEMICON_DATA = {semicon_payload};
+    let TRENDFORCE_DATA = {trendforce_payload};
     let US_DATA = {us_payload};
     let KR_DATA = {kr_payload};
     let INDUSTRY_REPORTS_DATA = {industry_reports_payload};
@@ -7981,7 +8194,7 @@ def build_web_dashboard(here):
     }}
 
     function _captureViewScrolls() {{
-      const ids = ['krMarketBodyWrap', 'usMarketBodyWrap', 'homeBodyWrap', 'flowBodyWrap', 'semiconBodyWrap', 'sp500EraBodyWrap', 'reportsGrid', 'indBodyWrap'];
+      const ids = ['krMarketBodyWrap', 'usMarketBodyWrap', 'homeBodyWrap', 'flowBodyWrap', 'semiconBodyWrap', 'sp500EraBodyWrap', 'trendforceBodyWrap', 'reportsGrid', 'indBodyWrap'];
       const map = {{ _winY: window.scrollY || 0 }};
       ids.forEach(id => {{
         const el = document.getElementById(id);
@@ -8014,6 +8227,7 @@ def build_web_dashboard(here):
       addTask('us', 'usHash', 'us_market.json', '미국장');
       addTask('flow', 'flowHash', 'investor_flow.json', '수급');
       addTask('semicon', 'semiconHash', 'semicon_cycle.json', '반도체·닷컴AI');
+      addTask('tf', 'tfHash', 'trendforce_weekly.json', '트렌드포스');
       addTask('rep', 'repHash', 'hankyung_reports.json', '기업리포트');
       addTask('ind', 'indHash', 'industry_reports.json', '산업리포트');
 
@@ -8062,6 +8276,8 @@ def build_web_dashboard(here):
             if (typeof refreshFlowPeriodSelect === 'function') refreshFlowPeriodSelect();
           }} else if (t.key === 'semicon') {{
             SEMICON_DATA = data;
+          }} else if (t.key === 'tf') {{
+            TRENDFORCE_DATA = data;
           }} else if (t.key === 'rep') {{
             REPORTS_DATA = data;
             _rebuildReportsIndex(true);
@@ -8089,6 +8305,7 @@ def build_web_dashboard(here):
             (vm === 'US' && updatedKeys.has('us')) ||
             (vm === 'FLOW' && updatedKeys.has('flow')) ||
             ((vm === 'SEMICON' || vm === 'ERA') && updatedKeys.has('semicon')) ||
+            (vm === 'TRENDFORCE' && updatedKeys.has('tf')) ||
             (vm === 'REPORTS' && updatedKeys.has('rep')) ||
             (vm === 'IND_REPORTS' && updatedKeys.has('ind')) ||
             (vm === 'HOME' && (updatedKeys.has('kr') || updatedKeys.has('us') || updatedKeys.has('flow') || updatedKeys.has('rep') || updatedKeys.has('ind')));
@@ -8099,6 +8316,7 @@ def build_web_dashboard(here):
             else if (vm === 'FLOW') renderFlowView();
             else if (vm === 'SEMICON') renderSemiconView();
             else if (vm === 'ERA') renderSp500EraView();
+            else if (vm === 'TRENDFORCE') renderTrendforceView();
             else if (vm === 'REPORTS') {{
               if (typeof updateReportsHeaderAndBadges === 'function') updateReportsHeaderAndBadges();
               renderReportsGrid();
@@ -8418,6 +8636,8 @@ def build_web_dashboard(here):
           selectSemiconView();
         }} else if (st.view === 'ERA') {{
           selectSp500EraView();
+        }} else if (st.view === 'TRENDFORCE') {{
+          selectTrendforceView();
         }} else if (st.view === 'US') {{
           selectUsMarketView(st.usTab || 'MORNING');
         }} else if (st.view === 'KR') {{
@@ -8692,6 +8912,10 @@ def build_web_dashboard(here):
           <button class="nav-item ${{currentViewMode === 'ERA' ? 'active' : ''}}" onclick="selectSp500EraView()">
             <span class="nav-item-left"><span>📈</span><span>닷컴 vs AI (8년 비교)</span></span>
           </button>
+          <button class="nav-item ${{currentViewMode === 'TRENDFORCE' ? 'active' : ''}}" onclick="selectTrendforceView()">
+            <span class="nav-item-left"><span>📊</span><span>트렌드포스 주간 리포트</span></span>
+            <span class="nav-badge">${{((TRENDFORCE_DATA && TRENDFORCE_DATA.weeklySpotReports) ? TRENDFORCE_DATA.weeklySpotReports.length : 0) + ((TRENDFORCE_DATA && TRENDFORCE_DATA.researchReports) ? TRENDFORCE_DATA.researchReports.length : 0)}}</span>
+          </button>
         </div>
         <div class="nav-divider"></div>
         <div class="nav-section">
@@ -8727,6 +8951,7 @@ def build_web_dashboard(here):
       const showHome = (!showScreener && currentViewMode === 'HOME');
       const showSemi = (!showScreener && currentViewMode === 'SEMICON');
       const showEra = (!showScreener && currentViewMode === 'ERA');
+      const showTf = (!showScreener && currentViewMode === 'TRENDFORCE');
       const showUs = (!showScreener && currentViewMode === 'US');
       const showKr = (!showScreener && currentViewMode === 'KR');
       document.getElementById('sheetTabs').style.display = showScreener ? 'flex' : 'none';
@@ -8744,6 +8969,8 @@ def build_web_dashboard(here):
       if (sv) sv.classList.toggle('active', showSemi);
       const ev = document.getElementById('sp500EraView');
       if (ev) ev.classList.toggle('active', showEra);
+      const tfv = document.getElementById('trendforceView');
+      if (tfv) tfv.classList.toggle('active', showTf);
       const uv = document.getElementById('usMarketView');
       if (uv) uv.classList.toggle('active', showUs);
       const kv = document.getElementById('krMarketView');
@@ -12895,6 +13122,27 @@ def build_web_dashboard(here):
     let currentSemiconOverlay = 'SAMSUNG'; // 'SAMSUNG' | 'HYNIX' | 'BOTH' | 'NONE'
     let currentSp500EraScale = 'PCT'; // 'PCT' (누적 수익률 %) | 'IDX' (기점=100 지수)
     let currentSp500EraLines = {{ ns: true, cg: true, kp: true }};
+    let currentTfSpotIdx = 0;
+    let currentTfCat = 'ALL';
+
+    function selectTrendforceView() {{
+      closeMobileNav();
+      currentViewMode = 'TRENDFORCE';
+      setScreenerVisibility(false);
+      renderSidebar();
+      renderTrendforceView();
+      pushNavHistory();
+    }}
+
+    function setTfSpotIdx(idx) {{
+      currentTfSpotIdx = Math.max(0, Number(idx) || 0);
+      if (currentViewMode === 'TRENDFORCE') renderTrendforceView();
+    }}
+
+    function setTfCat(cat) {{
+      currentTfCat = cat || 'ALL';
+      if (currentViewMode === 'TRENDFORCE') renderTrendforceView();
+    }}
 
     function selectSp500EraView() {{
       closeMobileNav();
@@ -14276,6 +14524,165 @@ def build_web_dashboard(here):
         hideEvTip();
         resetCrosshair();
       }};
+    }}
+
+    function renderTrendforceView() {{
+      const wrap = document.getElementById('trendforceBodyWrap');
+      if (!wrap) return;
+      const tf = TRENDFORCE_DATA || {{}};
+      const sp = tf.spotPrices || {{}};
+      const dramList = sp.dram || [];
+      const nandList = sp.nand || [];
+      const weeklyList = tf.weeklySpotReports || [];
+      const resList = tf.researchReports || [];
+
+      document.getElementById('pageTitle').textContent = '📊 트렌드포스(TrendForce) 주간 무료 리포트 요약';
+      document.getElementById('pageSubtitle').textContent = '매주 무료 발행되는 DRAM·NAND 메모리 현물가 시황(Memory Spot Price Update)과 TrendForce 공식 반도체 리서치 요약 (한국어 자동 정리)';
+      document.getElementById('metaBadges').innerHTML = `
+        <span class="meta-pill">📅 최신 리포트: ${{escapeHtml(tf.latestDate || '-')}}</span>
+        <span class="meta-pill">📝 주간 현물 시황 ${{weeklyList.length}}주</span>
+        <span class="meta-pill">🔬 반도체 리서치 ${{resList.length}}건</span>
+        <span class="meta-pill">🕒 수집: ${{escapeHtml(tf.updatedAt || '-')}}</span>
+      `;
+
+      if (!dramList.length && !weeklyList.length && !resList.length) {{
+        wrap.innerHTML = `<div class="flow-empty-guide"><h3>📊 트렌드포스 주간 리포트 데이터가 아직 수집되지 않았습니다</h3><p><code>python trendforce_weekly.py</code> 실행 시 DRAM·NAND 현물가와 주간 무료 리포트 한국어 요약이 자동 반영됩니다.</p></div>`;
+        return;
+      }}
+
+      const fmtSpotChg = (v, raw) => {{
+        if (v === null || v === undefined || Number.isNaN(Number(v))) return escapeHtml(raw || '-');
+        const n = Number(v);
+        const cls = n > 0 ? 'pct-up' : (n < 0 ? 'pct-down' : '');
+        const arrow = n > 0 ? '▲ +' : (n < 0 ? '▼ ' : '— ');
+        return `<span class="${{cls}}" style="font-weight:800;">${{arrow}}${{n.toFixed(2)}}%</span>`;
+      }};
+      const fmtSpotPrice = (v) => (v !== null && v !== undefined && !Number.isNaN(Number(v)))
+        ? `$${{Number(v).toLocaleString('en-US', {{ minimumFractionDigits: 2, maximumFractionDigits: 3 }})}}`
+        : '-';
+
+      const buildSpotTable = (rows) => rows.length ? `
+        <table class="tf-spot-tbl">
+          <thead>
+            <tr>
+              <th>품목</th>
+              <th class="num">평균가</th>
+              <th class="num">저가~고가</th>
+              <th class="num">변동률</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${{rows.map(r => `
+              <tr>
+                <td>${{escapeHtml(r.item)}}</td>
+                <td class="num" style="font-weight:800; color:#0f172a;">${{fmtSpotPrice(r.avg)}}</td>
+                <td class="num" style="color:#64748b; font-size:11px;">${{fmtSpotPrice(r.low)}} ~ ${{fmtSpotPrice(r.high)}}</td>
+                <td class="num">${{fmtSpotChg(r.chgPct, r.chgText)}}</td>
+              </tr>
+            `).join('')}}
+          </tbody>
+        </table>
+      ` : '<div style="color:#64748b; font-size:12px;">현물가 데이터가 없습니다.</div>';
+
+      // 1) DRAM / NAND 현물가 스냅샷
+      const spotHtml = `
+        <div class="tf-grid-2">
+          <div class="tf-card" style="border-top:3px solid #7c3aed;">
+            <div class="tf-card-head">
+              <div class="tf-card-title">🟣 DRAM 현물가 스냅샷</div>
+              <div class="tf-card-sub">${{escapeHtml(sp.dramUpdatedAt || '')}} · <a class="tf-link" href="https://www.trendforce.com/price/dram/dram_spot" target="_blank">원문 ↗</a></div>
+            </div>
+            ${{buildSpotTable(dramList)}}
+          </div>
+          <div class="tf-card" style="border-top:3px solid #ea580c;">
+            <div class="tf-card-head">
+              <div class="tf-card-title">🟠 NAND Flash 웨이퍼·칩 현물가</div>
+              <div class="tf-card-sub">${{escapeHtml(sp.nandUpdatedAt || '')}} · <a class="tf-link" href="https://www.trendforce.com/price/flash/flash_spot" target="_blank">원문 ↗</a></div>
+            </div>
+            ${{buildSpotTable(nandList)}}
+          </div>
+        </div>
+      `;
+
+      // 2) 매주 무료 Memory Spot Price Update
+      let weeklyHtml = '';
+      if (weeklyList.length) {{
+        const safeIdx = Math.min(currentTfSpotIdx, weeklyList.length - 1);
+        const cur = weeklyList[safeIdx];
+        const dirBadge = cur.direction === 'UP'
+          ? '<span style="background:#fef2f2; color:#dc2626; border:1px solid #fecaca; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:800;">▲ 강세·상승</span>'
+          : (cur.direction === 'DOWN'
+            ? '<span style="background:#eff6ff; color:#2563eb; border:1px solid #bfdbfe; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:800;">▼ 약세·하락</span>'
+            : '<span style="background:#f1f5f9; color:#475569; border:1px solid #cbd5e1; padding:2px 8px; border-radius:999px; font-size:11px; font-weight:800;">━ 혼조·보합</span>');
+
+        weeklyHtml = `
+          <div class="tf-card" style="margin-bottom:12px; border-top:3px solid #4f46e5;">
+            <div class="tf-card-head">
+              <div class="tf-card-title">🗞️ 주간 메모리 현물 시황 무료 리포트 (매주 수요일 발행) ${{dirBadge}}</div>
+              <a class="tf-link" href="${{escapeHtml(cur.url)}}" target="_blank">TrendForce 원문 보기 ↗</a>
+            </div>
+            <div class="tf-week-strip">
+              ${{weeklyList.map((w, i) => `
+                <button type="button" class="tf-pill ${{i === safeIdx ? 'active' : ''}}" onclick="setTfSpotIdx(${{i}})">
+                  📅 ${{escapeHtml(w.date)}}${{i === 0 ? ' (최신)' : ''}}
+                </button>
+              `).join('')}}
+            </div>
+            <div style="margin-bottom:8px;">
+              <div style="font-size:15px; font-weight:900; color:#0f172a; line-height:1.45;">${{escapeHtml(cur.titleKo || cur.titleEn)}}</div>
+              <div style="font-size:11.5px; color:#64748b; margin-top:2px;">${{escapeHtml(cur.titleEn || '')}}</div>
+            </div>
+            ${{cur.summaryKo ? `<div class="tf-summary-box"><b>📌 이번 주 핵심 요약:</b> ${{escapeHtml(cur.summaryKo)}}</div>` : ''}}
+            <div class="tf-grid-2" style="margin-bottom:0;">
+              <div class="tf-sub-box" style="border-left:3px solid #7c3aed;">
+                <h4 style="color:#6d28d9;">🟣 DRAM 현물 시장 동향</h4>
+                <div>${{escapeHtml(cur.dramKo || '해당 주차 DRAM 상세 내용이 없습니다.')}}</div>
+              </div>
+              <div class="tf-sub-box" style="border-left:3px solid #ea580c;">
+                <h4 style="color:#c2410c;">🟠 NAND Flash 현물 시장 동향</h4>
+                <div>${{escapeHtml(cur.nandKo || '해당 주차 NAND 상세 내용이 없습니다.')}}</div>
+              </div>
+            </div>
+          </div>
+        `;
+      }}
+
+      // 3) TrendForce Press Center 공식 반도체 리서치 요약
+      const cats = ['ALL', ...Array.from(new Set(resList.map(r => r.category).filter(Boolean)))];
+      const filteredRes = currentTfCat === 'ALL' ? resList : resList.filter(r => r.category === currentTfCat);
+      const researchHtml = `
+        <div class="tf-card" style="border-top:3px solid #0284c7;">
+          <div class="tf-card-head">
+            <div class="tf-card-title">🔬 TrendForce 공식 반도체 리서치 요약 (Press Center 무료 공개)</div>
+            <a class="tf-link" href="https://www.trendforce.com/presscenter/news/Semiconductors" target="_blank">전체 목록 보기 ↗</a>
+          </div>
+          <div class="tf-week-strip">
+            ${{cats.map(c => {{
+              const cnt = c === 'ALL' ? resList.length : resList.filter(r => r.category === c).length;
+              return `<button type="button" class="tf-pill ${{currentTfCat === c ? 'active' : ''}}" onclick="setTfCat('${{escapeHtml(c)}}')">${{c === 'ALL' ? '전체' : escapeHtml(c)}} (${{cnt}})</button>`;
+            }}).join('')}}
+          </div>
+          <div class="tf-res-list">
+            ${{filteredRes.map(r => `
+              <div class="tf-res-card">
+                <div class="tf-res-meta">
+                  <span style="color:#64748b;">📅 ${{escapeHtml(r.date || '-')}}</span>
+                  <span class="tf-cat-badge">${{escapeHtml(r.category || '반도체')}}</span>
+                  ${{(r.companies || []).map(co => `<span class="tf-comp-badge">${{escapeHtml(co)}}</span>`).join('')}}
+                  <a class="tf-link" style="margin-left:auto;" href="${{escapeHtml(r.url)}}" target="_blank">원문 ↗</a>
+                </div>
+                <div class="tf-res-title">${{escapeHtml(r.titleKo || r.titleEn)}}</div>
+                <div class="tf-res-title-en">${{escapeHtml(r.titleEn || '')}}</div>
+                <ul class="tf-res-bullets">
+                  ${{(r.bulletsKo || []).slice(0, 3).map(b => `<li>${{escapeHtml(b)}}</li>`).join('')}}
+                </ul>
+              </div>
+            `).join('')}}
+          </div>
+        </div>
+      `;
+
+      wrap.innerHTML = spotHtml + weeklyHtml + researchHtml;
     }}
 
     let currentFlowMode = 'DAILY';

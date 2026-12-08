@@ -46,6 +46,7 @@ PUBLISH_FILES = [
     "op_baseline.json",
     "investor_flow.json",
     "semicon_cycle.json",
+    "trendforce_weekly.json",
     "us_market.json",
     "kr_market.json",
     "kospi_top200_latest.xlsx",
@@ -434,8 +435,8 @@ def _publish_to_github(mode_label):
 def _should_send_telegram(mode, force):
     if force:
         return True
-    # 반도체 재고순환 단독(08:10) 정기 체크는 텔레그램 알림 생략 (수동 --force 시에만 발송)
-    if mode == "semicon":
+    # 반도체 재고순환·트렌드포스(08:10) 정기 체크는 텔레그램 알림 생략 (수동 --force 시에만 발송)
+    if mode in ("semicon", "trendforce"):
         return False
     if mode != "kr":
         return True
@@ -579,15 +580,29 @@ def run_update(mode, force=False, dry_run=False):
             notify_mode = "flow"
 
         elif mode == "semicon":
+            _log("  -> [트렌드포스 주간 리포트 · 08:10] trendforce_weekly.py 실행")
+            rtf = _run_cmd([py, "trendforce_weekly.py", "--no-build" if _has_kosis_key() else "--no-push"], timeout=240)
+            if rtf.returncode != 0:
+                _log(f"  [경고] trendforce_weekly.py 오류(계속 진행): {rtf.stderr.strip()[-180:]}")
+            else:
+                updated_modes.append("trendforce")
             if not _has_kosis_key():
-                _log("KOSIS_API_KEY가 없어 반도체 재고순환 갱신을 건너뜁니다.")
-                return 0
-            _log("  -> [반도체 재고순환 · 08:10] kosis_semicon.py 실행")
-            rk = _run_cmd([py, "kosis_semicon.py", "--no-push"], timeout=180)
-            if rk.returncode != 0:
-                _log(f"[오류] kosis_semicon.py 실패(code={rk.returncode}): {rk.stderr.strip()[-240:]}")
-                return rk.returncode
-            updated_modes.append("semicon")
+                _log("KOSIS_API_KEY가 없어 통계청 반도체 재고순환은 건너뜁니다 (트렌드포스만 반영).")
+            else:
+                _log("  -> [반도체 재고순환 · 08:10] kosis_semicon.py 실행")
+                rk = _run_cmd([py, "kosis_semicon.py", "--no-push"], timeout=180)
+                if rk.returncode != 0:
+                    _log(f"[오류] kosis_semicon.py 실패(code={rk.returncode}): {rk.stderr.strip()[-240:]}")
+                    return rk.returncode
+                updated_modes.append("semicon")
+
+        elif mode == "trendforce":
+            _log("  -> [트렌드포스 주간 리포트] trendforce_weekly.py 실행")
+            rtf = _run_cmd([py, "trendforce_weekly.py", "--no-push"], timeout=240)
+            if rtf.returncode != 0:
+                _log(f"[오류] trendforce_weekly.py 실패(code={rtf.returncode}): {rtf.stderr.strip()[-240:]}")
+                return rtf.returncode
+            updated_modes.append("trendforce")
 
         elif mode == "screener":
             # 통계청 반도체 재고순환은 오전 08:10 단독 스케줄(StockScreener_Semicon) 및 오후 16:12(2차 확인)에 실행
@@ -603,6 +618,7 @@ def run_update(mode, force=False, dry_run=False):
             updated_modes.append("screener")
 
         elif mode == "all":
+            _run_cmd([py, "trendforce_weekly.py", "--no-build"], timeout=240)
             if _has_kosis_key():
                 _run_cmd([py, "kosis_semicon.py", "--no-push"], timeout=180)
             _run_cmd([py, "us_market.py", "--no-push"], timeout=300)

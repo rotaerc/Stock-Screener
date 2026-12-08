@@ -188,6 +188,8 @@ jobs:
             if [ -n "$KOSIS_API_KEY" ] && [ "$EVENT_NAME" = "schedule" ] && [ "$SCHEDULE_CRON" = "2,12,22,32,42,51 23 * * 0-4" ]; then
               KST_MIN=$((10#$(date +%M)))
               if [ "$KST_MIN" -ge 10 ] && [ "$KST_MIN" -lt 20 ]; then
+                echo "▶ [트렌드포스 · 08:12 백업] 주간 무료 반도체 리포트·현물가 갱신"
+                python trendforce_weekly.py --no-build || true
                 echo "▶ [통계청 KOSIS · 08:12 백업] 반도체 재고순환지표 갱신"
                 python kosis_semicon.py --no-push || true
               fi
@@ -195,6 +197,8 @@ jobs:
             echo "▶ [국내 시장·NXT 전용] NXT 집중 매수 종목 및 국내 42개 섹터 강도 보드 갱신"
             python kr_market.py --no-push
           elif [ "$RUN_MODE" = "screener" ]; then
+            echo "▶ [트렌드포스] 주간 무료 반도체 리포트·현물가 갱신"
+            python trendforce_weekly.py --no-build || true
             if [ -n "$KOSIS_API_KEY" ] && { [ "$EVENT_NAME" = "workflow_dispatch" ] || [ "$SCHEDULE_CRON" = "18 7 * * *" ]; }; then
               echo "▶ [통계청 KOSIS] 반도체 재고순환지표 갱신"
               python kosis_semicon.py --no-push || true
@@ -202,6 +206,8 @@ jobs:
             echo "▶ [스크리너 전용] 코스피/코스닥 200 수집 및 index.html 갱신"
             python kospi200_yoy.py --screener --no-push
           else
+            echo "▶ [트렌드포스] 주간 무료 반도체 리포트·현물가 갱신"
+            python trendforce_weekly.py --no-build || true
             if [ -n "$KOSIS_API_KEY" ]; then
               echo "▶ [통계청 KOSIS] 반도체 재고순환지표 갱신"
               python kosis_semicon.py --no-push || true
@@ -223,7 +229,7 @@ jobs:
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add index.html version.json hankyung_reports.json industry_reports.json op_estimate_history.json op_baseline.json investor_flow.json semicon_cycle.json us_market.json kr_market.json kospi_top200_latest.xlsx kosdaq_top200_latest.xlsx
+          git add index.html version.json hankyung_reports.json industry_reports.json op_estimate_history.json op_baseline.json investor_flow.json semicon_cycle.json trendforce_weekly.json us_market.json kr_market.json kospi_top200_latest.xlsx kosdaq_top200_latest.xlsx
           if ! git diff --staged --quiet; then
             if [ "$RUN_MODE" = "reports" ]; then
               MSG="Auto-update corporate reports"
