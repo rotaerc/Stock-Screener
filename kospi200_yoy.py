@@ -3086,6 +3086,7 @@ def _load_trendforce_weekly(here):
             with open(json_path, "r", encoding="utf-8") as f:
                 data = json.load(f)
             if isinstance(data, dict):
+                data.setdefault("weeklyRadar", [])
                 data.setdefault("spotPrices", {"dram": [], "nand": []})
                 data.setdefault("weeklySpotReports", [])
                 data.setdefault("researchReports", [])
@@ -3096,6 +3097,7 @@ def _load_trendforce_weekly(here):
         "updatedAt": "",
         "latestDate": "",
         "source": "TrendForce",
+        "weeklyRadar": [],
         "spotPrices": {"dramUpdatedAt": "", "nandUpdatedAt": "", "dram": [], "nand": []},
         "weeklySpotReports": [],
         "researchReports": [],
@@ -3196,7 +3198,7 @@ def build_web_dashboard(here):
     print(f"  - [반도체사이클] 통계청 재고순환 로드: {len(semicon_data.get('series', []))}개월 (통계청 최신월: {semicon_data.get('latestMonth') or '미연동'})")
 
     trendforce_data = _load_trendforce_weekly(here)
-    print(f"  - [트렌드포스] 주간 메모리 현물 {len(trendforce_data.get('weeklySpotReports', []))}주 · 반도체 리서치 {len(trendforce_data.get('researchReports', []))}건 (최신: {trendforce_data.get('latestDate') or '-'})")
+    print(f"  - [트렌드포스] Weekly Radar {len(trendforce_data.get('weeklyRadar', []))}호 · 주간 현물 {len(trendforce_data.get('weeklySpotReports', []))}주 · 반도체 리서치 {len(trendforce_data.get('researchReports', []))}건 (최신: {trendforce_data.get('latestDate') or '-'})")
 
     us_data = _load_us_market(here)
     print(f"  - [미국시장] 미국 거래대금·섹터 로드: {len(us_data.get('stocks', []))}종목 · 섹터ETF {len(us_data.get('sectorEtfs', []))}개 (거래일: {us_data.get('tradeDate') or '-'})")
@@ -5457,8 +5459,48 @@ def build_web_dashboard(here):
       text-decoration: none;
     }}
     .tf-link:hover {{ text-decoration: underline; }}
+    .tf-radar-split {{
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: 16px;
+      align-items: start;
+    }}
+    .tf-radar-bullets {{
+      margin: 10px 0 0 0;
+      padding-left: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      font-size: 13px;
+      line-height: 1.65;
+      color: #1e293b;
+    }}
+    .tf-radar-img-box {{
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 8px;
+      text-align: center;
+    }}
+    .tf-radar-img-box img {{
+      width: 100%;
+      height: auto;
+      border-radius: 6px;
+      display: block;
+      cursor: zoom-in;
+    }}
+    .tf-radar-legend {{
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 6px 10px;
+      margin-top: 7px;
+      font-size: 10.8px;
+      font-weight: 700;
+      color: #475569;
+    }}
     @media (max-width: 960px) {{
-      .tf-grid-2, .tf-res-list {{ grid-template-columns: 1fr; }}
+      .tf-grid-2, .tf-res-list, .tf-radar-split {{ grid-template-columns: 1fr; }}
     }}
     .era-ev-tip {{
       position: fixed;
@@ -8914,7 +8956,7 @@ def build_web_dashboard(here):
           </button>
           <button class="nav-item ${{currentViewMode === 'TRENDFORCE' ? 'active' : ''}}" onclick="selectTrendforceView()">
             <span class="nav-item-left"><span>📊</span><span>트렌드포스 주간 리포트</span></span>
-            <span class="nav-badge">${{((TRENDFORCE_DATA && TRENDFORCE_DATA.weeklySpotReports) ? TRENDFORCE_DATA.weeklySpotReports.length : 0) + ((TRENDFORCE_DATA && TRENDFORCE_DATA.researchReports) ? TRENDFORCE_DATA.researchReports.length : 0)}}</span>
+            <span class="nav-badge">${{((TRENDFORCE_DATA && TRENDFORCE_DATA.weeklyRadar) ? TRENDFORCE_DATA.weeklyRadar.length : 0) + ((TRENDFORCE_DATA && TRENDFORCE_DATA.weeklySpotReports) ? TRENDFORCE_DATA.weeklySpotReports.length : 0) + ((TRENDFORCE_DATA && TRENDFORCE_DATA.researchReports) ? TRENDFORCE_DATA.researchReports.length : 0)}}</span>
           </button>
         </div>
         <div class="nav-divider"></div>
@@ -13122,6 +13164,7 @@ def build_web_dashboard(here):
     let currentSemiconOverlay = 'SAMSUNG'; // 'SAMSUNG' | 'HYNIX' | 'BOTH' | 'NONE'
     let currentSp500EraScale = 'PCT'; // 'PCT' (누적 수익률 %) | 'IDX' (기점=100 지수)
     let currentSp500EraLines = {{ ns: true, cg: true, kp: true }};
+    let currentTfRadarIdx = 0;
     let currentTfSpotIdx = 0;
     let currentTfCat = 'ALL';
 
@@ -13132,6 +13175,11 @@ def build_web_dashboard(here):
       renderSidebar();
       renderTrendforceView();
       pushNavHistory();
+    }}
+
+    function setTfRadarIdx(idx) {{
+      currentTfRadarIdx = Math.max(0, Number(idx) || 0);
+      if (currentViewMode === 'TRENDFORCE') renderTrendforceView();
     }}
 
     function setTfSpotIdx(idx) {{
@@ -14533,21 +14581,75 @@ def build_web_dashboard(here):
       const sp = tf.spotPrices || {{}};
       const dramList = sp.dram || [];
       const nandList = sp.nand || [];
+      const radarList = tf.weeklyRadar || [];
       const weeklyList = tf.weeklySpotReports || [];
       const resList = tf.researchReports || [];
 
-      document.getElementById('pageTitle').textContent = '📊 트렌드포스(TrendForce) 주간 무료 리포트 요약';
-      document.getElementById('pageSubtitle').textContent = '매주 무료 발행되는 DRAM·NAND 메모리 현물가 시황(Memory Spot Price Update)과 TrendForce 공식 반도체 리서치 요약 (한국어 자동 정리)';
+      document.getElementById('pageTitle').textContent = '📊 트렌드포스(TrendForce) Weekly Radar · 주간 무료 리포트';
+      document.getElementById('pageSubtitle').textContent = '매주 월요일 Weekly Radar (7대 부품 리드타임·30초 요약) + 매주 수요일 DRAM·NAND 현물 시황 + 공식 반도체 리서치 한국어 정리';
       document.getElementById('metaBadges').innerHTML = `
         <span class="meta-pill">📅 최신 리포트: ${{escapeHtml(tf.latestDate || '-')}}</span>
+        <span class="meta-pill" style="background:#eef2ff; color:#4338ca; border-color:#c7d2fe;">🛰️ Weekly Radar ${{radarList.length}}호</span>
         <span class="meta-pill">📝 주간 현물 시황 ${{weeklyList.length}}주</span>
         <span class="meta-pill">🔬 반도체 리서치 ${{resList.length}}건</span>
         <span class="meta-pill">🕒 수집: ${{escapeHtml(tf.updatedAt || '-')}}</span>
       `;
 
-      if (!dramList.length && !weeklyList.length && !resList.length) {{
-        wrap.innerHTML = `<div class="flow-empty-guide"><h3>📊 트렌드포스 주간 리포트 데이터가 아직 수집되지 않았습니다</h3><p><code>python trendforce_weekly.py</code> 실행 시 DRAM·NAND 현물가와 주간 무료 리포트 한국어 요약이 자동 반영됩니다.</p></div>`;
+      if (!radarList.length && !dramList.length && !weeklyList.length && !resList.length) {{
+        wrap.innerHTML = `<div class="flow-empty-guide"><h3>📊 트렌드포스 주간 리포트 데이터가 아직 수집되지 않았습니다</h3><p><code>python trendforce_weekly.py</code> 실행 시 Weekly Radar·DRAM/NAND 현물가·주간 무료 리포트 한국어 요약이 자동 반영됩니다.</p></div>`;
         return;
+      }}
+
+      // 0) TrendForce Weekly Radar (매주 월요일 Substack 무료 요약 + 7대 부품 리드타임 표)
+      let radarHtml = '';
+      if (radarList.length) {{
+        const rIdx = Math.min(currentTfRadarIdx, radarList.length - 1);
+        const curR = radarList[rIdx];
+        const hasImg = Boolean(curR.tableImageUrl);
+        radarHtml = `
+          <div class="tf-card" style="margin-bottom:12px; border-top:3px solid #16a34a;">
+            <div class="tf-card-head">
+              <div class="tf-card-title">🛰️ TrendForce Weekly Radar · AI·반도체 7대 핵심 부품 수급 &amp; 30초 요약 (매주 월요일)</div>
+              <a class="tf-link" href="${{escapeHtml(curR.url)}}" target="_blank">Substack 원문 보기 ↗</a>
+            </div>
+            <div class="tf-week-strip">
+              ${{radarList.map((rd, i) => `
+                <button type="button" class="tf-pill ${{i === rIdx ? 'active' : ''}}" onclick="setTfRadarIdx(${{i}})">
+                  🛰️ ${{escapeHtml(rd.issue || '')}} · ${{escapeHtml((rd.date || '').slice(5))}}${{i === 0 ? ' (최신)' : ''}}${{rd.tableImageUrl ? ' 📊' : ''}}
+                </button>
+              `).join('')}}
+            </div>
+            <div class="${{hasImg ? 'tf-radar-split' : ''}}">
+              <div>
+                <div style="font-size:15.5px; font-weight:900; color:#0f172a; line-height:1.45;">${{escapeHtml(curR.titleKo || curR.titleEn)}}</div>
+                <div style="font-size:11.5px; color:#64748b; margin-top:2px;">${{escapeHtml(curR.titleEn || '')}}</div>
+                ${{curR.subtitleKo ? `<div class="tf-summary-box" style="margin-top:9px; margin-bottom:0; border-left-color:#16a34a;"><b>💡 핵심 배경:</b> ${{escapeHtml(curR.subtitleKo)}}</div>` : ''}}
+                <div style="margin-top:11px; font-size:12.5px; font-weight:800; color:#0f172a;">⚡ 이번 주 30초 핵심 요약 (This Week in 30 Seconds)</div>
+                <ul class="tf-radar-bullets">
+                  ${{(curR.bulletsKo || []).map(b => `<li>${{escapeHtml(b)}}</li>`).join('')}}
+                </ul>
+              </div>
+              ${{hasImg ? `
+                <div class="tf-radar-img-box">
+                  <div style="font-size:11.5px; font-weight:800; color:#334155; margin-bottom:6px; display:flex; justify-content:space-between; align-items:center;">
+                    <span>📋 7대 부품 리드타임·수급 현황표 (CPU·GPU·DRAM·eSSD·HDD·ABF·MLCC)</span>
+                    <a class="tf-link" href="${{escapeHtml(curR.tableImageUrl)}}" target="_blank" style="font-size:10.5px;">크게 보기 ↗</a>
+                  </div>
+                  <a href="${{escapeHtml(curR.tableImageUrl)}}" target="_blank">
+                    <img src="${{escapeHtml(curR.tableImageUrl)}}" alt="TrendForce Weekly Radar Lead Time Table" loading="lazy" />
+                  </a>
+                  <div class="tf-radar-legend">
+                    <span><span style="color:#991b1b;">■</span> Very Tight 심각 부족</span>
+                    <span><span style="color:#dc2626;">■</span> Tight 공급 빠듯</span>
+                    <span><span style="color:#d97706;">■</span> Tightening 악화</span>
+                    <span><span style="color:#15803d;">■</span> Balanced 균형</span>
+                    <span><span style="color:#0369a1;">■</span> Easing 완화</span>
+                  </div>
+                </div>
+              ` : ''}}
+            </div>
+          </div>
+        `;
       }}
 
       const fmtSpotChg = (v, raw) => {{
@@ -14682,7 +14784,7 @@ def build_web_dashboard(here):
         </div>
       `;
 
-      wrap.innerHTML = spotHtml + weeklyHtml + researchHtml;
+      wrap.innerHTML = radarHtml + spotHtml + weeklyHtml + researchHtml;
     }}
 
     let currentFlowMode = 'DAILY';

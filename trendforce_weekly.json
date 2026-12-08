@@ -1,7 +1,124 @@
 {
-  "updatedAt": "2026-12-08 11:29",
+  "updatedAt": "2026-12-08 11:41",
   "latestDate": "2026-12-07",
-  "source": "TrendForce (Press Center & Weekly Memory Spot Price Update)",
+  "source": "TrendForce (Weekly Radar, Press Center & Weekly Memory Spot Price Update)",
+  "weeklyRadar": [
+    {
+      "issue": "#013",
+      "date": "2026-12-07",
+      "url": "https://insights.trendforce.com/p/weekly-radar-013",
+      "titleEn": "Weekly Radar 013: Lead Times Shorten Across Four Key Components",
+      "titleKo": "Weekly Radar 013: 4가지 핵심 구성 요소 전반에 걸쳐 리드 타임 단축",
+      "subtitleEn": "Regional demand and supply allocation continue to shift amid tighter U.S. export controls.",
+      "subtitleKo": "미국의 수출 통제가 강화되면서 지역 수요와 공급 할당이 계속해서 변화하고 있습니다.",
+      "bulletsKo": [
+        "이번 주 레이더에서는 추적된 7개 구성 요소 중 4개에서 리드 타임이 단축되면서 시리즈가 시작된 이후 가장 많은 변화가 나타났습니다. GPU는 균형 잡힌 상태로 돌아가고, DRAM 및 eSSD의 견고성은 완화되며, 리드 타임이 짧아졌음에도 불구하고 CPU 공급은 여전히 ​​부족합니다. 일부 완화 조치는 지역 수요 및 공급 할당의 변화를 반영합니다. 반면 HDD, ABF, MLCC 등은 심각한 부족 현상이 지속되고 있다.",
+        "Amazon의 Trainium3SR은 SRAM 기반 추론 아키텍처를 주목받고 있습니다. 메모리 대역폭이 AI 추론의 주요 병목 현상이 되면서 디코딩을 위한 특수 칩이 주목을 받고 있습니다. TrendForce는 이러한 아키텍처 변화 뒤에 숨어 있는 기회와 남은 비용 및 용량 제약을 조사합니다.",
+        "Broadcom은 맞춤형 AI 실리콘 경쟁이 심화되는 가운데 이번 주 2026 회계연도 4분기 결과를 보고합니다. MediaTek이 Google의 TPU 공급망에서 입지를 굳히면서 주요 관찰 포인트로는 Broadcom의 AI 수익 전망, 기존 비즈니스 방어 능력, 고객 기반 확대 진행 상황 등이 있습니다."
+      ],
+      "tableImageUrl": "https://substackcdn.com/image/fetch/$s_!LUbT!,w_1456,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F6eec0721-bb54-4556-b3b7-75e18d7355ce_1920x1210.png"
+    },
+    {
+      "issue": "#012",
+      "date": "2026-11-30",
+      "url": "https://insights.trendforce.com/p/weekly-radar-012",
+      "titleEn": "Weekly Radar 012: MLCC Prices Expected to Rise Despite Weaker Consumer Orders",
+      "titleKo": "주간 레이더 012: 소비자 주문 약화에도 불구하고 MLCC 가격은 상승할 것으로 예상",
+      "subtitleEn": "New U.S. export controls remain a key variable for server CPU and memory markets.",
+      "subtitleKo": "새로운 미국 수출 규제는 여전히 서버 CPU와 메모리 시장의 주요 변수로 남아 있습니다.",
+      "bulletsKo": [
+        "이번 주에는 모든 상황과 리드 타임이 안정적으로 유지되지만, 미국의 새로운 수출 규제가 계속해서 관심을 끌고 있어 중국에 대한 수요 전망이 흐려지고 있습니다. 한편, RDIMM과 HDD에 대한 미국의 수요는 여전히 강세를 보이고 있습니다. MLCC 부문에서는 AI 애플리케이션 공급 부족이 해결되지 않은 채 남아 있으며, 소비자급 주문이 약화되더라도 계약 가격은 1Q27에도 계속 상승할 것으로 예상됩니다.",
+        "Jensen Huang의 복귀는 NVIDIA에서 잠재적으로 보다 신중한 수출 입장을 취하는 것과 함께 제공됩니다. 이 회사는 동남아시아에 대한 AI 칩 및 서버 수출을 강화하고 있는 것으로 알려졌으며, 지역 데이터 센터 확장과 AI 서버 공급망 확대에 대한 의문이 제기되고 있습니다.",
+        "Marvell의 수익으로 이번 주에는 맞춤형 AI 실리콘과 광학이 주목을 받았습니다. 주요 관찰 포인트에는 하이퍼스케일러의 맞춤형 칩 프로그램 증가, 수익 지침 및 Lumentum 거래와 관련된 최신 개발 사항이 포함됩니다."
+      ],
+      "tableImageUrl": "https://substackcdn.com/image/fetch/$s_!ImZ0!,w_1456,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2Fe9b40f24-3778-4c12-96ec-bdafb6930cb7_1920x1210.png"
+    },
+    {
+      "issue": "#011",
+      "date": "2026-11-23",
+      "url": "https://insights.trendforce.com/p/weekly-radar-011",
+      "titleEn": "Weekly Radar 011: New U.S. Export Rules Cloud the Supply Outlook",
+      "titleKo": "주간 레이더 011: 새로운 미국 수출 규정으로 인해 공급 전망이 흐려짐",
+      "subtitleEn": "China demand has already been softening for DRAM and eSSD; the new rules add another layer of uncertainty.",
+      "subtitleKo": "DRAM과 eSSD에 대한 중국 수요는 이미 둔화되고 있습니다. 새로운 규칙은 또 다른 불확실성을 추가합니다.",
+      "bulletsKo": [
+        "이번 주의 레이더는 모든 상태를 변함없이 유지하지만 그림은 아래로 이동하고 있을 수 있습니다. CPU, DRAM, eSSD의 경우 최신 미국 수출 규제가 수요와 할당의 잠재적 변동 요인으로 떠오르고 있습니다. 한편, ABF, HDD, MLCC에서는 심각한 부족 현상이 지속되고 있으며 리드 타임이 최대 56주에 달합니다.",
+        "NVIDIA는 Jensen Huang 없이도 전진하고 있지만 전략적 질문은 점점 더 날카로워지고 있습니다. FY28 성장 예측이 높아짐에 따라 일부 우려가 완화되었으며, 경영진은 네오클라우드 제공업체에 자금을 지원하는 데 더 큰 규율을 적용하고 기판 및 고급 패키징 용량을 확보하려는 지속적인 노력을 통해 AI 자금 조달과 공급망 실행에 초점을 맞췄습니다.",
+        "Dell의 수익은 AI 서버 모멘텀이 지속될 수 있는지 테스트할 것입니다. AI 서버 수요는 여전히 강하지만 메모리 및 기타 구성 요소 비용이 상승하는 가운데, 핵심 질문은 마진에 더 큰 압력을 가하지 않고 성장을 계속할 수 있는지, 그리고 최신 미국 칩 통제가 전망에 어떤 영향을 미칠 수 있는지입니다."
+      ],
+      "tableImageUrl": "https://substackcdn.com/image/fetch/$s_!wKX6!,w_1456,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F8cd11144-b478-469b-a3e7-c372580cf8f2_1920x1210.png"
+    },
+    {
+      "issue": "#010",
+      "date": "2026-11-16",
+      "url": "https://insights.trendforce.com/p/weekly-radar-010",
+      "titleEn": "Weekly Radar 010: AI Demand Pushes MLCC to Very Tight",
+      "titleKo": "Weekly Radar 010: AI 수요로 인해 MLCC가 매우 타이트해짐",
+      "subtitleEn": "Lead times extend as high-capacitance shortages put more pressure on the market.",
+      "subtitleKo": "높은 정전용량 부족으로 인해 시장에 더 많은 압력이 가해짐에 따라 리드 타임이 연장됩니다.",
+      "bulletsKo": [
+        "MLCC는 AI 기반 수요가 공급에 추가적인 압력을 가해 리드 타임이 연장되고 상태가 매우 타이트(Very Tight) 상태로 이동하면서 이번 주 레이더에서 두각을 나타냅니다. 다른 곳에서는 공급이 전반적으로 제한되어 있습니다.",
+        "NVIDIA의 리더십 전환은 실행에 대한 의문을 제기합니다. Jensen Huang의 퇴임은 NVIDIA의 생태계와 공급망 전반에 걸쳐 잠재적인 영향을 미칠 수 있는 중대한 승계 과제를 남기고 있으며, 이번 주 수익은 4분기 지침, 메모리 공급, Rubin Ultra 및 중국 노출에 대한 업데이트를 제공할 것으로 예상됩니다.",
+        "APEC은 미중 무역 및 기술 긴장을 핵심 무대로 삼고 있습니다. 트럼프 대통령과 시 주석은 AI 칩 수출 통제, 희토류 공급, 무역 휴전 등을 주요 이슈로 두고 선전에서 만날 것으로 예상된다."
+      ],
+      "tableImageUrl": "https://substackcdn.com/image/fetch/$s_!4uyy!,w_1456,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F15c3c064-f37f-4a9f-bb4d-88850ff83213_1920x1210.png"
+    },
+    {
+      "issue": "#009",
+      "date": "2026-11-09",
+      "url": "https://insights.trendforce.com/p/weekly-radar-009",
+      "titleEn": "Weekly Radar 009: U.S.-China Demand Diverges Across DRAM and eSSD",
+      "titleKo": "Weekly Radar 009: 미중 수요는 DRAM과 eSSD 전반에 걸쳐 분기됩니다",
+      "subtitleEn": "U.S. demand stays robust while Chinese buyers scale back.",
+      "subtitleKo": "미국 수요는 견조한 반면 중국 구매자는 축소되고 있습니다.",
+      "bulletsKo": [
+        "DRAM은 약간의 완화에도 불구하고 여전히 매우 타이트한 상태를 유지하고 있습니다. 리드 타임은 18주로 단축되었으며, DRAM과 eSSD 모두에서 지역적 수요 차이가 더욱 뚜렷해지고 있습니다.",
+        "AI 거래에는 새로운 정치적, 거버넌스 위험이 걸려 있습니다. 민주당의 중간 선거 승리로 AI 및 데이터 센터 감독이 더욱 엄격해질 가능성이 높아지고 NVIDIA는…"
+      ],
+      "tableImageUrl": ""
+    },
+    {
+      "issue": "#008",
+      "date": "2026-11-02",
+      "url": "https://insights.trendforce.com/p/weekly-radar-008",
+      "titleEn": "Weekly Radar 008: DRAM Tightness Splits by Capacity",
+      "titleKo": "Weekly Radar 008: 용량에 따른 DRAM 압박감 분할",
+      "subtitleEn": "GPU supply tightens as the Rubin transition begins, while MLCC lead times extend.",
+      "subtitleKo": "Rubin 전환이 시작되면 GPU 공급이 강화되고 MLCC 리드 타임이 연장됩니다.",
+      "bulletsKo": [
+        "이번주 레이더는 엇갈린 움직임을 보여줍니다. GPU는 균형에서 강화로 전환되고 MLCC 리드 타임은 38주로 연장되며 DRAM은 19주로 완화되지만 특히 32GB/64GB RDIMM의 경우 매우 타이트한 상태를 유지합니다.",
+        "메모리 공급업체는 기록적인 이익을 기록하고 있는 반면, 최대 고객사는 현금 유출이 증가하고 있습니다. 삼성·SK하이닉스 실적 발표…"
+      ],
+      "tableImageUrl": ""
+    },
+    {
+      "issue": "#007",
+      "date": "2026-10-26",
+      "url": "https://insights.trendforce.com/p/weekly-radar-007",
+      "titleEn": "Weekly Radar 007: NVIDIA Moves to Secure Substrate Capacity",
+      "titleKo": "Weekly Radar 007: NVIDIA, 기판 용량 확보로 전환",
+      "subtitleEn": "ABF stays Very Tight with little near-term relief.",
+      "subtitleKo": "ABF는 단기적인 완화가 거의 없이 매우 긴축 상태를 유지합니다.",
+      "bulletsKo": [
+        "ABF는 AI 공급망에서 가장 긴밀한 연결 고리 중 하나로 남아 있습니다. 리드 타임은 균형 잡힌 시장에서 12주인 데 비해 48~56주로 유지되며 단기적으로는 거의 완화되지 않습니다. NVIDIA는 공급망 파트너와 함께 향후 3년 동안 자사 제품의 기판 용량을 2.5배까지 늘릴 계획이며, 이는 제약이 얼마나 지속되는지를 강조합니다."
+      ],
+      "tableImageUrl": ""
+    },
+    {
+      "issue": "#006",
+      "date": "2026-10-19",
+      "url": "https://insights.trendforce.com/p/weekly-radar-006",
+      "titleEn": "Weekly Radar 006: HDD Shortage Risk Extends Into 2028",
+      "titleKo": "Weekly Radar 006: HDD 부족 위험이 2028년까지 확대됩니다",
+      "subtitleEn": "4Q26 eSSD price talks begin, though hikes above 30% remain difficult to push through.",
+      "subtitleKo": "4Q26 eSSD 가격 협상이 시작되지만, 30% 이상의 가격 인상은 여전히 ​​쉽지 않습니다.",
+      "bulletsKo": [
+        "HDD 압박감은 2028년까지 연장됩니다. HDD 공급업체와 2028년 장기 계약을 체결한 후에도 하이퍼스케일러는 여전히 공급 부족을 예상하고 있으며, 리드 타임은 16주 균형 수준에 비해 50주로 유지됩니다.",
+        "Agentic AI는 CPU를 인프라 문제로 다시 끌어올리고 있습니다. OCP 2026에서 AMD와 Arm은 CPU TAM이 200달러 이상일 것으로 예상했습니다."
+      ],
+      "tableImageUrl": ""
+    }
+  ],
   "spotPrices": {
     "dramUpdatedAt": "2026-12-07 18:10 (GMT+8)",
     "nandUpdatedAt": "2026-11-30 14:40 (GMT+8)",

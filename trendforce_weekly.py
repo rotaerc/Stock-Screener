@@ -19,8 +19,10 @@ import os
 import re
 import sys
 import time
+import xml.etree.ElementTree as ET
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone, timedelta
+from email.utils import parsedate_to_datetime
 
 import requests
 from bs4 import BeautifulSoup
@@ -539,9 +541,98 @@ def fetch_press_research_reports(cache_by_url, max_items=10, force=False):
     return results[:max_items]
 
 
+def fetch_weekly_radar(cache_by_url, max_items=8, force=False):
+    """TrendForce Substack(insights.trendforce.com) 공개 RSS에서 매주 월요일 발행되는
+    'Weekly Radar' 무료 요약(This Week in 30 Seconds + 7대 부품 리드타임 표 이미지) 수집 및 한국어 번역.
+    """
+    results = []
+    try:
+        r = requests.get("https://insights.trendforce.com/feed", headers=HDR, timeout=15)
+        if r.status_code != 200:
+            return []
+        root = ET.fromstring(r.text.encode("utf-8"))
+        ns = {"content": "http://purl.org/rss/1.0/modules/content/"}
+
+        raw_items = []
+        for it in root.findall(".//item"):
+            title_en = _clean_text(it.findtext("title") or "")
+            if "weekly radar" not in title_en.lower():
+                continue
+            url = _clean_text(it.findtext("link") or "")
+            if not url:
+                continue
+            pub_raw = _clean_text(it.findtext("pubDate") or "")
+            date_str = ""
+            if pub_raw:
+                try:
+                    date_str = parsedate_to_datetime(pub_raw).astimezone(KST).strftime("%Y-%m-%d")
+                except Exception:
+                    date_str = pub_raw[:10]
+            subtitle_en = _clean_text(it.findtext("description") or "")
+            enc = it.find("content:encoded", ns)
+            html = enc.text if (enc is not None and enc.text) else ""
+            soup = BeautifulSoup(html, "html.parser") if html else None
+
+            bullets_en = []
+            img_url = ""
+            if soup:
+                for li in soup.find_all("li"):
+                    bt = _clean_text(li.get_text(" ", strip=True))
+                    if len(bt) > 20 and bt not in bullets_en:
+                        bullets_en.append(bt)
+                for img in soup.find_all("img"):
+                    src = (img.get("src") or "").strip()
+                    if src and src.startswith("http"):
+                        img_url = src
+                        break
+
+            m_num = re.search(r"Weekly\s+Radar\s+(\d+)", title_en, re.I)
+            issue_label = f"#{m_num.group(1)}" if m_num else "Radar"
+            raw_items.append({
+                "issue": issue_label,
+                "date": date_str,
+                "url": url,
+                "titleEn": title_en,
+                "subtitleEn": subtitle_en,
+                "bulletsEn": bullets_en[:5],
+                "tableImageUrl": img_url,
+            })
+            if len(raw_items) >= max_items:
+                break
+
+        for item in raw_items:
+            cached = None if force else cache_by_url.get(item["url"])
+            if cached and cached.get("titleKo") and cached.get("bulletsKo"):
+                # 이미지 URL이 새로 생겼으면 업데이트
+                if item["tableImageUrl"] and not cached.get("tableImageUrl"):
+                    cached["tableImageUrl"] = item["tableImageUrl"]
+                results.append(cached)
+                continue
+            title_ko = translate_en_to_ko(item["titleEn"])
+            subtitle_ko = translate_en_to_ko(item["subtitleEn"]) if item["subtitleEn"] else ""
+            bullets_ko = [translate_en_to_ko(b) for b in item["bulletsEn"]]
+            bullets_ko = [b for b in bullets_ko if b]
+            results.append({
+                "issue": item["issue"],
+                "date": item["date"],
+                "url": item["url"],
+                "titleEn": item["titleEn"],
+                "titleKo": title_ko,
+                "subtitleEn": item["subtitleEn"],
+                "subtitleKo": subtitle_ko,
+                "bulletsKo": bullets_ko,
+                "tableImageUrl": item["tableImageUrl"],
+            })
+    except Exception as e:
+        print(f"  [경고] Weekly Radar RSS 조회 실패: {e}")
+
+    results.sort(key=lambda x: x.get("date") or "", reverse=True)
+    return results[:max_items]
+
+
 def run_trendforce_weekly(no_build=False, force=False):
     print("=" * 80)
-    print(" ▶ 트렌드포스(TrendForce) 주간 무료 반도체 리포트 & 현물가 수집 시작")
+    print(" ▶ 트렌드포스(TrendForce) 주간 무료 반도체 리포트 & Weekly Radar 수집 시작")
     print("=" * 80)
 
     # 기존 번역 캐시 로드 (이미 번역된 URL은 재호출하지 않아 빠르고 안정적)
@@ -553,22 +644,29 @@ def run_trendforce_weekly(no_build=False, force=False):
         except Exception:
             prev = {}
 
+    radar_cache = {x["url"]: x for x in (prev.get("weeklyRadar") or []) if isinstance(x, dict) and x.get("url")}
     spot_cache = {x["url"]: x for x in (prev.get("weeklySpotReports") or []) if isinstance(x, dict) and x.get("url")}
     press_cache = {x["url"]: x for x in (prev.get("researchReports") or []) if isinstance(x, dict) and x.get("url")}
 
-    print("[1/3] DRAM · NAND 공식 현물가 스냅샷 조회 중...")
+    print("[1/4] TrendForce Weekly Radar (Substack 30초 요약 · 7대 부품 리드타임 표) 수집·번역 중...")
+    weekly_radar = fetch_weekly_radar(radar_cache, max_items=8, force=force)
+    print(f"  - Weekly Radar {len(weekly_radar)}호 완료 (최신: {weekly_radar[0]['issue'] + ' ' + weekly_radar[0]['date'] if weekly_radar else '-'})")
+
+    print("[2/4] DRAM · NAND 공식 현물가 스냅샷 조회 중...")
     spot_prices = fetch_spot_prices()
     print(f"  - DRAM {len(spot_prices['dram'])}종 ({spot_prices['dramUpdatedAt'] or '-'}) / NAND {len(spot_prices['nand'])}종 ({spot_prices['nandUpdatedAt'] or '-'})")
 
-    print("[2/3] 매주 무료 'Memory Spot Price Update' 리포트 수집·번역 중 (최근 6주)...")
+    print("[3/4] 매주 무료 'Memory Spot Price Update' 리포트 수집·번역 중 (최근 6주)...")
     weekly_spots = fetch_weekly_spot_reports(spot_cache, max_items=6, force=force)
     print(f"  - 주간 메모리 현물 리포트 {len(weekly_spots)}주 완료 (최신: {weekly_spots[0]['date'] if weekly_spots else '-'})")
 
-    print("[3/3] TrendForce 공식 Press Center 반도체 리서치 요약 수집·번역 중 (최근 10건)...")
+    print("[4/4] TrendForce 공식 Press Center 반도체 리서치 요약 수집·번역 중 (최근 10건)...")
     research_reps = fetch_press_research_reports(press_cache, max_items=10, force=force)
     print(f"  - 반도체 리서치 리포트 {len(research_reps)}건 완료 (최신: {research_reps[0]['date'] if research_reps else '-'})")
 
     # 수집 실패 시 기존 정상 데이터 보존
+    if not weekly_radar and prev.get("weeklyRadar"):
+        weekly_radar = prev["weeklyRadar"]
     if not spot_prices["dram"] and (prev.get("spotPrices") or {}).get("dram"):
         spot_prices["dram"] = prev["spotPrices"]["dram"]
         spot_prices["dramUpdatedAt"] = prev["spotPrices"].get("dramUpdatedAt", "")
@@ -581,14 +679,15 @@ def run_trendforce_weekly(no_build=False, force=False):
         research_reps = prev["researchReports"]
 
     latest_date = max(
-        [x.get("date") or "" for x in (weekly_spots + research_reps)] or [""]
+        [x.get("date") or "" for x in (weekly_radar + weekly_spots + research_reps)] or [""]
     )
     now_kst = datetime.now(KST).strftime("%Y-%m-%d %H:%M")
 
     payload = {
         "updatedAt": now_kst,
         "latestDate": latest_date,
-        "source": "TrendForce (Press Center & Weekly Memory Spot Price Update)",
+        "source": "TrendForce (Weekly Radar, Press Center & Weekly Memory Spot Price Update)",
+        "weeklyRadar": weekly_radar,
         "spotPrices": spot_prices,
         "weeklySpotReports": weekly_spots,
         "researchReports": research_reps,
