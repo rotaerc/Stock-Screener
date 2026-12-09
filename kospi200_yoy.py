@@ -6008,6 +6008,46 @@ def build_web_dashboard(here):
       grid-template-columns: repeat(4, minmax(0, 1fr));
       gap: 10px;
     }}
+    .kr-idx-body {{
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 2px;
+      min-width: 0;
+    }}
+    .kr-idx-left {{
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 0 0 auto;
+    }}
+    .kr-idx-spark-box {{
+      flex: 1 1 128px;
+      min-width: 88px;
+      max-width: 175px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+    }}
+    .kr-idx-spark-svg {{
+      width: 100%;
+      height: 48px;
+      display: block;
+      overflow: visible;
+    }}
+    .kr-idx-spark-hl {{
+      font-size: 9.8px;
+      font-weight: 700;
+      color: #64748b;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }}
     .us-idx-card {{
       background: #fff;
       border: 1px solid var(--border-light);
@@ -11307,12 +11347,74 @@ def build_web_dashboard(here):
       if (typeof bindLiveQuotes === 'function') bindLiveQuotes();
     }}
 
+    function _buildKrIdxSparkSvg(x, uid) {{
+      const pts = (x && Array.isArray(x.spark)) ? x.spark : [];
+      if (pts.length < 2) return '';
+      const vals = pts.map(p => Number(p[1])).filter(v => !Number.isNaN(v));
+      if (vals.length < 2) return '';
+      const isFx = x.code === 'USDKRW';
+      const prevC = (x.prevClose !== null && x.prevClose !== undefined && !Number.isNaN(Number(x.prevClose)))
+        ? Number(x.prevClose)
+        : vals[0];
+      const c = Number(x.chgPct || 0);
+      const strokeCol = c > 0 ? '#dc2626' : (c < 0 ? '#2563eb' : '#64748b');
+      const fillTop = c > 0 ? 'rgba(220,38,38,0.22)' : (c < 0 ? 'rgba(37,99,235,0.22)' : 'rgba(100,116,139,0.16)');
+      const fillBot = c > 0 ? 'rgba(220,38,38,0.01)' : (c < 0 ? 'rgba(37,99,235,0.01)' : 'rgba(100,116,139,0.01)');
+
+      const W = 152, H = 48, padX = 3, padY = 4;
+      const plotW = W - padX * 2;
+      const plotH = H - padY * 2;
+      let vMin = Math.min(...vals, prevC);
+      let vMax = Math.max(...vals, prevC);
+      const span = Math.max(vMax - vMin, Math.abs(prevC) * 0.0012 || 0.5);
+      vMin -= span * 0.08;
+      vMax += span * 0.08;
+      const xAt = (i) => padX + (i / Math.max(1, pts.length - 1)) * plotW;
+      const yAt = (v) => padY + ((vMax - v) / Math.max(1e-6, vMax - vMin)) * plotH;
+
+      const coords = pts.map((p, i) => [xAt(i), yAt(Number(p[1]))]);
+      const lineD = coords.map((pt, i) => `${{i === 0 ? 'M' : 'L'}}${{pt[0].toFixed(1)}},${{pt[1].toFixed(1)}}`).join(' ');
+      const lastPt = coords[coords.length - 1];
+      const baseY = H - padY;
+      const areaD = `${{lineD}} L${{lastPt[0].toFixed(1)}},${{baseY.toFixed(1)}} L${{coords[0][0].toFixed(1)}},${{baseY.toFixed(1)}} Z`;
+      const prevY = yAt(prevC);
+      const gradId = `krSpkG_${{uid}}`;
+
+      const hiVal = (x.dayHigh !== null && x.dayHigh !== undefined) ? Number(x.dayHigh) : Math.max(...vals);
+      const loVal = (x.dayLow !== null && x.dayLow !== undefined) ? Number(x.dayLow) : Math.min(...vals);
+      const fmtHL = (v) => Number(v).toLocaleString('ko-KR', {{ minimumFractionDigits: isFx ? 1 : 2, maximumFractionDigits: isFx ? 1 : 2 }});
+      const tStart = pts[0][0] || '';
+      const tEnd = pts[pts.length - 1][0] || '';
+      const tipTxt = `${{x.label}} 오늘 흐름 (${{tStart}}~${{tEnd}}) · 전일종가 ${{fmtHL(prevC)}} · 고 ${{fmtHL(hiVal)}} / 저 ${{fmtHL(loVal)}}`;
+
+      return `
+        <div class="kr-idx-spark-box" title="${{escapeHtml(tipTxt)}}">
+          <svg class="kr-idx-spark-svg" viewBox="0 0 ${{W}} ${{H}}" preserveAspectRatio="none" aria-label="${{escapeHtml(x.label)}} 장중 흐름">
+            <defs>
+              <linearGradient id="${{gradId}}" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="${{fillTop}}"/>
+                <stop offset="100%" stop-color="${{fillBot}}"/>
+              </linearGradient>
+            </defs>
+            <line x1="${{padX}}" y1="${{prevY.toFixed(1)}}" x2="${{(W - padX).toFixed(1)}}" y2="${{prevY.toFixed(1)}}" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 2.5" opacity="0.85"/>
+            <path d="${{areaD}}" fill="url(#${{gradId}})"/>
+            <path d="${{lineD}}" fill="none" stroke="${{strokeCol}}" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="${{lastPt[0].toFixed(1)}}" cy="${{lastPt[1].toFixed(1)}}" r="2.8" fill="${{strokeCol}}" stroke="#ffffff" stroke-width="1.3"/>
+          </svg>
+          <div class="kr-idx-spark-hl">
+            <span><b style="color:#dc2626;">고</b> ${{fmtHL(hiVal)}}</span>
+            <span><b style="color:#2563eb;">저</b> ${{fmtHL(loVal)}}</span>
+          </div>
+        </div>
+      `;
+    }}
+
     function _buildKrIdxStripHtml(kd) {{
       const idxs = (kd && kd.indices) ? kd.indices : [];
       if (!idxs.length) return '';
       return `
         <div class="us-idx-grid">
-          ${{idxs.map(x => {{
+          ${{idxs.map((x, idxNum) => {{
             const c = x.chgPct;
             const dirCls = (c > 0) ? 'up' : ((c < 0) ? 'dn' : '');
             const isFx = x.code === 'USDKRW';
@@ -11322,17 +11424,23 @@ def build_web_dashboard(here):
             const absTxt = x.absChg !== null && x.absChg !== undefined
               ? `${{Number(x.absChg) > 0 ? '+' : ''}}${{Number(x.absChg).toLocaleString('ko-KR', {{ minimumFractionDigits: isFx ? 1 : 2, maximumFractionDigits: isFx ? 1 : 2 }})}}`
               : '';
+            const sparkHtml = _buildKrIdxSparkSvg(x, `${{x.code || idxNum}}_${{idxNum}}`);
             return `<a class="usm-idx-card ${{dirCls}}" href="${{escapeHtml(x.url)}}" target="_blank" rel="noopener noreferrer">
               <div class="usm-idx-name">
                 <span>${{escapeHtml(x.label)}}</span>
                 <span style="font-size:10.5px; color:#64748b; font-weight:700;">${{escapeHtml(x.desc || '')}}</span>
               </div>
-              <div class="usm-idx-val">${{pTxt}}</div>
-              <div class="usm-idx-chg ${{_usPctCls(c)}}">
-                <span>${{_usFmtPct(c)}}</span>
-                <span style="font-size:11.5px; opacity:0.85;">${{absTxt}}</span>
+              <div class="kr-idx-body">
+                <div class="kr-idx-left">
+                  <div class="usm-idx-val">${{pTxt}}</div>
+                  <div class="usm-idx-chg ${{_usPctCls(c)}}">
+                    <span>${{_usFmtPct(c)}}</span>
+                    <span style="font-size:11.5px; opacity:0.85;">${{absTxt}}</span>
+                  </div>
+                  <div class="usm-idx-meta"><span>${{escapeHtml(x.tradedAt || '')}}</span></div>
+                </div>
+                ${{sparkHtml}}
               </div>
-              <div class="usm-idx-meta"><span>${{escapeHtml(x.tradedAt || '')}}</span></div>
             </a>`;
           }}).join('')}}
         </div>

@@ -508,14 +508,77 @@ def _is_clean_kr_stock(name, code):
     return True
 
 
+def _downsample_spark(points, max_pts=56):
+    """(HH:MM, price) 리스트를 max_pts 이하로 압축하되 첫점·고가·저가·마지막점은 반드시 보존."""
+    if not points:
+        return []
+    if len(points) <= max_pts:
+        return [[t, round(p, 2)] for t, p in points]
+    n = len(points)
+    hi_i = max(range(n), key=lambda i: points[i][1])
+    lo_i = min(range(n), key=lambda i: points[i][1])
+    keep = {0, n - 1, hi_i, lo_i}
+    step = (n - 1) / float(max(2, max_pts - 3))
+    for k in range(max_pts - 2):
+        idx = int(round(k * step))
+        if 0 <= idx < n:
+            keep.add(idx)
+    return [[points[i][0], round(points[i][1], 2)] for i in sorted(keep)]
+
+
+def _fetch_kr_index_spark(code):
+    """네이버 증권 분봉 API에서 오늘 하루 장중 흐름([HH:MM, price]) 수집."""
+    try:
+        if code == "USDKRW":
+            r = requests.get(
+                "https://m.stock.naver.com/front-api/chart/pricesByPeriod",
+                params={
+                    "reutersCode": "FX_USDKRW",
+                    "category": "exchange",
+                    "chartInfoType": "marketindex",
+                    "scriptChartType": "day",
+                },
+                headers=NAVER_HDR,
+                timeout=8,
+            )
+            if r.status_code != 200:
+                return None
+            res = (r.json() or {}).get("result") or {}
+            infos = res.get("priceInfos") or []
+            pts = []
+            for row in infos:
+                p = _num(row.get("currentPrice"))
+                ldt = str(row.get("localDateTime") or "")
+                if p is not None and len(ldt) >= 12:
+                    pts.append((f"{ldt[8:10]}:{ldt[10:12]}", float(p)))
+            prev_c = _num(res.get("lastClosePrice"))
+            return {"spark": _downsample_spark(pts, 56), "prevClose": round(prev_c, 2) if prev_c else None}
+
+        r = requests.get(f"https://m.stock.naver.com/api/chart/domestic/index/{code}/minute", headers=NAVER_HDR, timeout=8)
+        if r.status_code != 200:
+            return None
+        rows = r.json()
+        if not isinstance(rows, list) or not rows:
+            return None
+        pts = []
+        for row in rows:
+            p = _num(row.get("currentPrice"))
+            ldt = str(row.get("localDateTime") or "")
+            if p is not None and len(ldt) >= 12:
+                pts.append((f"{ldt[8:10]}:{ldt[10:12]}", float(p)))
+        return {"spark": _downsample_spark(pts, 56), "prevClose": None}
+    except Exception:
+        return None
+
+
 def fetch_kr_indices():
-    """네이버 증권 API에서 코스피·코스닥·코스피200 지수 및 원/달러 환율 수집"""
-    out = []
-    for code, label, desc, url in KR_INDICES:
+    """네이버 증권 API에서 코스피·코스닥·코스피200 지수 및 원/달러 환율(+ 오늘 하루 장중 흐름) 병렬 수집"""
+    def _fetch_basic_index(item):
+        code, label, desc, url = item
         try:
             r = requests.get(f"https://m.stock.naver.com/api/index/{code}/basic", headers=NAVER_HDR, timeout=8)
             if r.status_code != 200:
-                continue
+                return None
             j = r.json()
             price = _num(j.get("closePrice"))
             chg_pct = _num(j.get("fluctuationsRatio"))
@@ -525,29 +588,32 @@ def fetch_kr_indices():
                 abs_chg = -abs_chg
             if cmp_code in ("4", "5") and chg_pct is not None and chg_pct > 0:
                 chg_pct = -chg_pct
-            out.append({
+            prev_close = round(price - abs_chg, 2) if (price is not None and abs_chg is not None) else None
+            return {
                 "code": code,
                 "label": label,
                 "desc": desc,
                 "url": url,
                 "price": price,
+                "prevClose": prev_close,
                 "absChg": abs_chg,
                 "chgPct": chg_pct,
                 "tradedAt": str(j.get("localTradedAt") or "")[:16].replace("T", " "),
                 "status": str(j.get("marketStatus") or ""),
-            })
+            }
         except Exception:
-            continue
+            return None
 
-    # 원/달러 환율 (네이버 외환 API)
-    try:
-        r = requests.get(
-            "https://m.stock.naver.com/front-api/marketIndex/productDetail",
-            params={"category": "exchange", "reutersCode": "FX_USDKRW"},
-            headers=NAVER_HDR,
-            timeout=8,
-        )
-        if r.status_code == 200:
+    def _fetch_basic_fx():
+        try:
+            r = requests.get(
+                "https://m.stock.naver.com/front-api/marketIndex/productDetail",
+                params={"category": "exchange", "reutersCode": "FX_USDKRW"},
+                headers=NAVER_HDR,
+                timeout=8,
+            )
+            if r.status_code != 200:
+                return None
             res = (r.json() or {}).get("result") or {}
             price = _num(res.get("calcPrice") or res.get("closePrice"))
             chg_pct = _num(res.get("fluctuationsRatio"))
@@ -557,20 +623,60 @@ def fetch_kr_indices():
                 abs_chg = -abs_chg
             if ft in ("4", "5") and chg_pct is not None and chg_pct > 0:
                 chg_pct = -chg_pct
-            if price:
-                out.append({
-                    "code": "USDKRW",
-                    "label": "원/달러 환율",
-                    "desc": "하나은행 고시환율",
-                    "url": "https://stock.naver.com/marketindex/exchange/FX_USDKRW",
-                    "price": price,
-                    "absChg": abs_chg,
-                    "chgPct": chg_pct,
-                    "tradedAt": str(res.get("localTradedAt") or "")[:16].replace("T", " "),
-                    "status": "FX",
-                })
-    except Exception:
-        pass
+            if not price:
+                return None
+            prev_close = round(price - abs_chg, 2) if abs_chg is not None else None
+            return {
+                "code": "USDKRW",
+                "label": "원/달러 환율",
+                "desc": "하나은행 고시환율",
+                "url": "https://stock.naver.com/marketindex/exchange/FX_USDKRW",
+                "price": price,
+                "prevClose": prev_close,
+                "absChg": abs_chg,
+                "chgPct": chg_pct,
+                "tradedAt": str(res.get("localTradedAt") or "")[:16].replace("T", " "),
+                "status": "FX",
+            }
+        except Exception:
+            return None
+
+    basic_map = {}
+    spark_map = {}
+    with ThreadPoolExecutor(max_workers=8) as ex:
+        f_basics = {item[0]: ex.submit(_fetch_basic_index, item) for item in KR_INDICES}
+        f_basics["USDKRW"] = ex.submit(_fetch_basic_fx)
+        f_sparks = {cd: ex.submit(_fetch_kr_index_spark, cd) for cd in [x[0] for x in KR_INDICES] + ["USDKRW"]}
+        for cd, fut in f_basics.items():
+            try:
+                res = fut.result()
+                if res:
+                    basic_map[cd] = res
+            except Exception:
+                pass
+        for cd, fut in f_sparks.items():
+            try:
+                sp = fut.result()
+                if sp:
+                    spark_map[cd] = sp
+            except Exception:
+                pass
+
+    out = []
+    for cd in [x[0] for x in KR_INDICES] + ["USDKRW"]:
+        ent = basic_map.get(cd)
+        if not ent:
+            continue
+        sp = spark_map.get(cd) or {}
+        pts = sp.get("spark") or []
+        if sp.get("prevClose") is not None and ent.get("prevClose") is None:
+            ent["prevClose"] = sp["prevClose"]
+        if pts:
+            vals = [p[1] for p in pts]
+            ent["dayHigh"] = round(max(vals), 2)
+            ent["dayLow"] = round(min(vals), 2)
+            ent["spark"] = pts
+        out.append(ent)
     return out
 
 
