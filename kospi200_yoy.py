@@ -11307,6 +11307,38 @@ def build_web_dashboard(here):
       if (typeof bindLiveQuotes === 'function') bindLiveQuotes();
     }}
 
+    function _buildKrIdxStripHtml(kd) {{
+      const idxs = (kd && kd.indices) ? kd.indices : [];
+      if (!idxs.length) return '';
+      return `
+        <div class="us-idx-grid">
+          ${{idxs.map(x => {{
+            const c = x.chgPct;
+            const dirCls = (c > 0) ? 'up' : ((c < 0) ? 'dn' : '');
+            const isFx = x.code === 'USDKRW';
+            const pTxt = x.price !== null && x.price !== undefined
+              ? (isFx ? `${{Number(x.price).toLocaleString('ko-KR', {{ minimumFractionDigits: 1, maximumFractionDigits: 1 }})}}원` : Number(x.price).toLocaleString('ko-KR', {{ minimumFractionDigits: 2, maximumFractionDigits: 2 }}))
+              : '-';
+            const absTxt = x.absChg !== null && x.absChg !== undefined
+              ? `${{Number(x.absChg) > 0 ? '+' : ''}}${{Number(x.absChg).toLocaleString('ko-KR', {{ minimumFractionDigits: isFx ? 1 : 2, maximumFractionDigits: isFx ? 1 : 2 }})}}`
+              : '';
+            return `<a class="usm-idx-card ${{dirCls}}" href="${{escapeHtml(x.url)}}" target="_blank" rel="noopener noreferrer">
+              <div class="usm-idx-name">
+                <span>${{escapeHtml(x.label)}}</span>
+                <span style="font-size:10.5px; color:#64748b; font-weight:700;">${{escapeHtml(x.desc || '')}}</span>
+              </div>
+              <div class="usm-idx-val">${{pTxt}}</div>
+              <div class="usm-idx-chg ${{_usPctCls(c)}}">
+                <span>${{_usFmtPct(c)}}</span>
+                <span style="font-size:11.5px; opacity:0.85;">${{absTxt}}</span>
+              </div>
+              <div class="usm-idx-meta"><span>${{escapeHtml(x.tradedAt || '')}}</span></div>
+            </a>`;
+          }}).join('')}}
+        </div>
+      `;
+    }}
+
     function renderKrThemeMapView(kd, wrap) {{
       const isNxt = (currentKrMarketMode === 'NXT');
       const all = (kd.sectorStrength || []).filter(x => x.id !== 'kr_top10');
@@ -11348,7 +11380,7 @@ def build_web_dashboard(here):
       `;
 
       const bottomCardHtml = `<div class="usm-card" id="krmThemeIntradayCard"></div>`;
-      wrap.innerHTML = `<div class="krm-tm-split">${{bubbleCardHtml}}${{bottomCardHtml}}</div>`;
+      wrap.innerHTML = _buildKrIdxStripHtml(kd) + `<div class="krm-tm-split">${{bubbleCardHtml}}${{bottomCardHtml}}</div>`;
       renderKrThemeMapBubbles();
       renderKrThemeMapBottom();
     }}
@@ -12159,7 +12191,7 @@ def build_web_dashboard(here):
         `;
       }}
 
-      wrap.innerHTML = toolbarHtml + chartsHtml + '<div style="height:12px;"></div>' + topGridHtml;
+      wrap.innerHTML = _buildKrIdxStripHtml(kd) + toolbarHtml + chartsHtml + '<div style="height:12px;"></div>' + topGridHtml;
 
       // 단일 차트 초기 호버 바 채우기
       if (currentKrInvMarket !== 'ALL') {{
@@ -12447,6 +12479,7 @@ def build_web_dashboard(here):
       `;
 
       wrap.innerHTML = `
+        ${{_buildKrIdxStripHtml(kd)}}
         ${{toolbarHtml}}
         <div class="krmm-card">
           <div class="krmm-canvas" id="krmmCanvas"></div>
@@ -13128,33 +13161,7 @@ def build_web_dashboard(here):
       `;
 
       // 2) 국내 4대 주요 지표 카드
-      const idxHtml = `
-        <div class="us-idx-grid">
-          ${{idxs.map(x => {{
-            const c = x.chgPct;
-            const dirCls = (c > 0) ? 'up' : ((c < 0) ? 'dn' : '');
-            const isFx = x.code === 'USDKRW';
-            const pTxt = x.price !== null && x.price !== undefined
-              ? (isFx ? `${{Number(x.price).toLocaleString('ko-KR', {{ minimumFractionDigits: 1, maximumFractionDigits: 1 }})}}원` : Number(x.price).toLocaleString('ko-KR', {{ minimumFractionDigits: 2, maximumFractionDigits: 2 }}))
-              : '-';
-            const absTxt = x.absChg !== null && x.absChg !== undefined
-              ? `${{Number(x.absChg) > 0 ? '+' : ''}}${{Number(x.absChg).toLocaleString('ko-KR', {{ minimumFractionDigits: isFx ? 1 : 2, maximumFractionDigits: isFx ? 1 : 2 }})}}`
-              : '';
-            return `<a class="usm-idx-card ${{dirCls}}" href="${{escapeHtml(x.url)}}" target="_blank" rel="noopener noreferrer">
-              <div class="usm-idx-name">
-                <span>${{escapeHtml(x.label)}}</span>
-                <span style="font-size:10.5px; color:#64748b; font-weight:700;">${{escapeHtml(x.desc || '')}}</span>
-              </div>
-              <div class="usm-idx-val">${{pTxt}}</div>
-              <div class="usm-idx-chg ${{_usPctCls(c)}}">
-                <span>${{_usFmtPct(c)}}</span>
-                <span style="font-size:11.5px; opacity:0.85;">${{absTxt}}</span>
-              </div>
-              <div class="usm-idx-meta"><span>${{escapeHtml(x.tradedAt || '')}}</span></div>
-            </a>`;
-          }}).join('')}}
-        </div>
-      `;
+      const idxHtml = _buildKrIdxStripHtml(kd);
 
       // 3) 시간대별 변화 추적 보드 (업데이트 시각마다 섹터·지수 변화 누적 표시)
       let timelineHtml = '';
