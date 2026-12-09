@@ -7661,6 +7661,7 @@ def build_web_dashboard(here):
       body {{ height: auto; overflow: auto; overflow-x: clip; }}
       .app-shell {{ overflow: visible; }}
       .top-disclaimer, .top-date-chip, .top-visitor-chip {{ display: none !important; }}
+      .us-idx-grid.kr-idx-pc-only {{ display: none !important; }}
       .topbar {{ padding: 0 8px; gap: 6px; }}
       .topbar-left, .top-actions {{ flex-shrink: 0; gap: 5px; }}
       #navBackBtn {{ white-space: nowrap; flex-shrink: 0; padding: 0 8px !important; }}
@@ -11409,11 +11410,11 @@ def build_web_dashboard(here):
       `;
     }}
 
-    function _buildKrIdxStripHtml(kd) {{
+    function _buildKrIdxStripHtml(kd, pcOnly = false) {{
       const idxs = (kd && kd.indices) ? kd.indices : [];
       if (!idxs.length) return '';
       return `
-        <div class="us-idx-grid">
+        <div class="us-idx-grid${{pcOnly ? ' kr-idx-pc-only' : ''}}">
           ${{idxs.map((x, idxNum) => {{
             const c = x.chgPct;
             const dirCls = (c > 0) ? 'up' : ((c < 0) ? 'dn' : '');
@@ -11488,7 +11489,7 @@ def build_web_dashboard(here):
       `;
 
       const bottomCardHtml = `<div class="usm-card" id="krmThemeIntradayCard"></div>`;
-      wrap.innerHTML = _buildKrIdxStripHtml(kd) + `<div class="krm-tm-split">${{bubbleCardHtml}}${{bottomCardHtml}}</div>`;
+      wrap.innerHTML = _buildKrIdxStripHtml(kd, true) + `<div class="krm-tm-split">${{bubbleCardHtml}}${{bottomCardHtml}}</div>`;
       renderKrThemeMapBubbles();
       renderKrThemeMapBottom();
     }}
@@ -12299,7 +12300,7 @@ def build_web_dashboard(here):
         `;
       }}
 
-      wrap.innerHTML = _buildKrIdxStripHtml(kd) + toolbarHtml + chartsHtml + '<div style="height:12px;"></div>' + topGridHtml;
+      wrap.innerHTML = _buildKrIdxStripHtml(kd, true) + toolbarHtml + chartsHtml + '<div style="height:12px;"></div>' + topGridHtml;
 
       // 단일 차트 초기 호버 바 채우기
       if (currentKrInvMarket !== 'ALL') {{
@@ -12587,7 +12588,7 @@ def build_web_dashboard(here):
       `;
 
       wrap.innerHTML = `
-        ${{_buildKrIdxStripHtml(kd)}}
+        ${{_buildKrIdxStripHtml(kd, true)}}
         ${{toolbarHtml}}
         <div class="krmm-card">
           <div class="krmm-canvas" id="krmmCanvas"></div>
