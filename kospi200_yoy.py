@@ -3268,6 +3268,24 @@ def build_web_dashboard(here):
     except Exception:
         _ui_hash = page_build_id
 
+    _pc_sync_at = ""
+    _pc_sync_ts = 0
+    try:
+        _pc_sync_path = os.path.join(here, "pc_sync_state.json")
+        if os.path.isfile(_pc_sync_path):
+            with open(_pc_sync_path, "r", encoding="utf-8") as _psf:
+                _psd = json.load(_psf) or {}
+            _pc_sync_at = str(_psd.get("updatedAt") or "")
+            for _ent in (_psd.get("modes") or {}).values():
+                if isinstance(_ent, dict):
+                    _t = int(_ent.get("ts") or 0)
+                    if _t > _pc_sync_ts:
+                        _pc_sync_ts = _t
+                        if _ent.get("at"):
+                            _pc_sync_at = str(_ent.get("at"))
+    except Exception:
+        pass
+
     page_versions = {
         "buildId": page_build_id,
         "updatedAt": _now_kst.strftime("%Y-%m-%d %H:%M:%S"),
@@ -3282,6 +3300,8 @@ def build_web_dashboard(here):
         "indHash": _md5_short(industry_reports_payload),
         "krAt": kr_data.get("updatedAt") or "",
         "usAt": us_data.get("updatedAt") or "",
+        "pcAt": _pc_sync_at,
+        "pcTs": _pc_sync_ts,
     }
     page_versions_json = json.dumps(page_versions, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     try:
@@ -5523,6 +5543,35 @@ def build_web_dashboard(here):
       background: #16a34a;
       color: #ffffff;
       transform: translateY(-1px);
+    }}
+    .worker-pill {{
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      height: 28px;
+      padding: 0 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #475569;
+    }}
+    .worker-pill.ok {{
+      border-color: #bbf7d0;
+      background: #f0fdf4;
+      color: #15803d;
+    }}
+    .worker-pill.warn {{
+      border-color: #fca5a5;
+      background: #fef2f2;
+      color: #dc2626;
+    }}
+    @media (max-width: 768px) {{
+      .worker-pill.ok, .worker-pill.idle, .worker-pill-dt, .tf-top-new-btn {{ display: none; }}
+      .worker-pill.warn {{ padding: 0 6px; font-size: 10.5px; }}
     }}
     .tf-upd-banner {{
       display: flex;
@@ -8488,6 +8537,8 @@ def build_web_dashboard(here):
           _activeBuildId = v.buildId;
           PAGE_VERSIONS.buildId = v.buildId;
           PAGE_VERSIONS.updatedAt = v.updatedAt || PAGE_VERSIONS.updatedAt;
+          if (v.pcTs) PAGE_VERSIONS.pcTs = v.pcTs;
+          if (v.pcAt) PAGE_VERSIONS.pcAt = v.pcAt;
         }}
 
         if (updatedKeys.size > 0) {{
@@ -9069,6 +9120,26 @@ def build_web_dashboard(here):
       `;
     }}
 
+    function _buildWorkerStatusPillHtml() {{
+      const pcTs = Number((PAGE_VERSIONS && PAGE_VERSIONS.pcTs) || 0);
+      const pcAt = (PAGE_VERSIONS && PAGE_VERSIONS.pcAt) ? String(PAGE_VERSIONS.pcAt) : '';
+      if (!pcTs) return '';
+      const kst = new Date(Date.now() + 9 * 3600 * 1000);
+      const dow = kst.getUTCDay(); // 0=Sun, 6=Sat
+      const hm = kst.getUTCHours() * 60 + kst.getUTCMinutes();
+      const inMarket = (dow >= 1 && dow <= 5 && hm >= 8 * 60 + 15 && hm <= 20 * 60 + 5);
+      const ageMin = Math.max(0, Math.floor((Date.now() / 1000 - pcTs) / 60));
+      const shortAt = pcAt ? pcAt.slice(5) : '-';
+      if (inMarket && ageMin >= 20) {{
+        const ageTxt = ageMin >= 60 ? `${{Math.floor(ageMin / 60)}}시간 ${{ageMin % 60}}분` : `${{ageMin}}분`;
+        return `<button class="worker-pill warn" id="workerStatusPill" onclick="openGhUpdateModal()" title="삼성 노트북 마지막 업데이트: ${{escapeHtml(pcAt)}} (${{ageTxt}} 전) · GitHub Actions 백업 가동 중 · 클릭하여 수동 업데이트">⚠️ 워커 중단<span class="worker-pill-dt"> (${{escapeHtml(shortAt)}})</span></button>`;
+      }}
+      if (inMarket) {{
+        return `<button class="worker-pill ok" id="workerStatusPill" onclick="openGhUpdateModal()" title="삼성 노트북 24시간 워커 정상 가동 중 · 마지막 PC 갱신: ${{escapeHtml(pcAt)}}">🟢 워커 정상</button>`;
+      }}
+      return `<button class="worker-pill idle" id="workerStatusPill" onclick="openGhUpdateModal()" title="장외 대기 중 · 삼성 노트북 마지막 PC 갱신: ${{escapeHtml(pcAt)}}">💻 워커 대기</button>`;
+    }}
+
     function renderDownloadButtons() {{
       const box = document.getElementById('dlActions');
       const wlCnt = WATCHLIST.length;
@@ -9076,9 +9147,10 @@ def build_web_dashboard(here):
       const tfNewBtn = (tfInfo.hasNew && currentViewMode !== 'TRENDFORCE')
         ? `<button class="tf-top-new-btn" id="tfTopNewBtn" onclick="selectTrendforceView()" title="트렌드포스 새 리포트 (${{escapeHtml(tfInfo.shortDate)}}): ${{escapeHtml(tfInfo.headline)}}">🛰️ 트렌드포스 NEW</button>`
         : '';
+      const workerPill = _buildWorkerStatusPillHtml();
       const updBtn = `<button class="gh-upd-btn" id="ghUpdateTopBtn" onclick="openGhUpdateModal()" title="폰/PC에서 GitHub Actions 즉시 업데이트 실행">🔄 업데이트</button>`;
       const wlBtn = `<button class="wl-top-btn ${{wlCnt > 0 ? 'has-items' : ''}}" id="wlTopBtn" onclick="openWatchlistModal()" title="종목 옆 ☆을 눌러 모아둔 뒤 영웅문4 [0130] 관심종목 가져오기 파일로 다운로드">⭐ 영웅문 (<span id="wlTopCnt">${{wlCnt}}</span>)</button>`;
-      box.innerHTML = tfNewBtn + updBtn + wlBtn;
+      box.innerHTML = workerPill + tfNewBtn + updBtn + wlBtn;
     }}
 
     function renderSidebar() {{

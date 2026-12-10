@@ -337,12 +337,15 @@ def _sync_from_github():
 
 def _record_pc_sync_state(modes_updated):
     state = {"host": "PC", "updatedAt": "", "modes": {}}
+    had_alert = False
     if os.path.isfile(SYNC_STATE_PATH):
         try:
             with open(SYNC_STATE_PATH, "r", encoding="utf-8") as f:
                 old = json.load(f)
             if isinstance(old, dict):
                 state["modes"] = dict(old.get("modes") or {})
+                if float(old.get("lastAlertTs") or 0) > 0:
+                    had_alert = True
         except Exception:
             pass
     now_ts = int(time.time())
@@ -353,6 +356,7 @@ def _record_pc_sync_state(modes_updated):
         state["modes"][m] = {"ts": now_ts, "at": now_str}
     with open(SYNC_STATE_PATH, "w", encoding="utf-8") as f:
         json.dump(state, f, ensure_ascii=False, indent=2)
+    return had_alert
 
 
 def _verify_index_html_integrity():
@@ -635,8 +639,11 @@ def run_update(mode, force=False, dry_run=False):
             _log(f"[오류] 알 수 없는 모드: {mode}")
             return 2
 
-        _record_pc_sync_state(updated_modes)
+        had_worker_alert = _record_pc_sync_state(updated_modes)
         _publish_to_github(mode)
+
+        if had_worker_alert:
+            _run_cmd([py, "telegram_notify.py", "worker_recovered"], timeout=30)
 
         if _should_send_telegram(mode, force):
             _run_cmd([py, "telegram_notify.py", notify_mode], timeout=30)

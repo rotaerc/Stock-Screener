@@ -227,11 +227,18 @@ jobs:
       - name: 최신 웹페이지(index.html)·데이터 GitHub 자동 저장
         if: steps.resolve_mode.outputs.mode != 'skip' && steps.resolve_mode.outputs.mode != 'flow'
         env:
+          TZ: Asia/Seoul
           RUN_MODE: ${{ steps.resolve_mode.outputs.mode }}
+          EVENT_NAME: ${{ github.event_name }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
+          if [ "$EVENT_NAME" = "schedule" ]; then
+            python telegram_notify.py worker_alert || true
+          fi
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add index.html version.json hankyung_reports.json industry_reports.json op_estimate_history.json op_baseline.json investor_flow.json semicon_cycle.json trendforce_weekly.json us_market.json kr_market.json kospi_top200_latest.xlsx kosdaq_top200_latest.xlsx
+          git add index.html version.json pc_sync_state.json hankyung_reports.json industry_reports.json op_estimate_history.json op_baseline.json investor_flow.json semicon_cycle.json trendforce_weekly.json us_market.json kr_market.json kospi_top200_latest.xlsx kosdaq_top200_latest.xlsx
           if ! git diff --staged --quiet; then
             if [ "$RUN_MODE" = "reports" ]; then
               MSG="Auto-update corporate reports"

@@ -264,6 +264,63 @@ def _build_kr_text(here=HERE):
     return "\n".join(lines)
 
 
+def check_and_alert_worker_stall(here=HERE, stale_min=30, cooldown_min=180):
+    """GitHub Actions 백업 실행 시 삼성 노트북(워커 PC) 중단 여부를 점검하고 텔레그램 경고 알림 발송 (3시간 쿨다운)."""
+    now_dt = datetime.now(KST)
+    hm_min = now_dt.hour * 60 + now_dt.minute
+    # 평일(월~금) 08:05 ~ 20:05 KST 구간에서만 중단 경고 발송
+    if now_dt.weekday() >= 5 or hm_min < 8 * 60 + 5 or hm_min > 20 * 60 + 5:
+        return False
+
+    sync_path = os.path.join(here, "pc_sync_state.json")
+    st = _read_json(sync_path) or {}
+    modes = st.get("modes") or {}
+    latest_ts = 0.0
+    latest_at = st.get("updatedAt") or "-"
+    for ent in modes.values():
+        if isinstance(ent, dict):
+            ts = float(ent.get("ts") or 0)
+            if ts > latest_ts:
+                latest_ts = ts
+                latest_at = ent.get("at") or latest_at
+
+    now_ts = time.time()
+    age_sec = (now_ts - latest_ts) if latest_ts > 0 else 1e9
+    if age_sec < stale_min * 60:
+        return False
+
+    last_alert_ts = float(st.get("lastAlertTs") or 0)
+    if last_alert_ts > 0 and (now_ts - last_alert_ts) < cooldown_min * 60:
+        print(f"  [안내] 워커 중단 경고 쿨다운 중 ({int((now_ts - last_alert_ts) // 60)}분 전 발송됨)")
+        return False
+
+    tok, cid = _load_telegram_cfg()
+    if not tok or not cid:
+        print("  [안내] TELEGRAM 미설정으로 워커 중단 경고 생략")
+        return False
+
+    age_min = int(age_sec // 60)
+    age_txt = f"{age_min // 60}시간 {age_min % 60}분 전" if age_min >= 60 else f"{age_min}분 전"
+    text = "\n".join([
+        "⚠️ [삼성 노트북 워커 중단 감지]",
+        f"• 마지막 PC 업데이트: {latest_at} (약 {age_txt})",
+        "• 현재 GitHub Actions 백업으로 자동 전환되어 운영 중입니다.",
+        "• 2분 국내장·키움 수급 정상화를 위해 삼성 노트북 전원·로그인 화면·와이파이를 확인해 주세요.",
+        f"👉 {DASHBOARD_URL}",
+    ])
+    ok = send_telegram_message(text, token=tok, chat_id=cid)
+    if ok:
+        st["lastAlertTs"] = int(now_ts)
+        st["lastAlertAt"] = now_dt.strftime("%Y-%m-%d %H:%M")
+        try:
+            with open(sync_path, "w", encoding="utf-8") as f:
+                json.dump(st, f, ensure_ascii=False, indent=2)
+        except Exception:
+            pass
+        print(f"  ★ 워커 중단 경고 텔레그램 발송 완료 (마지막 PC: {latest_at})")
+    return ok
+
+
 def notify_update(mode="all", here=HERE):
     """외부 스크립트 또는 GitHub Actions에서 호출하는 통합 알림 함수"""
     tok, cid = _load_telegram_cfg()
@@ -272,6 +329,16 @@ def notify_update(mode="all", here=HERE):
         return False
 
     m = str(mode or "all").strip().lower()
+    if m == "worker_alert":
+        return check_and_alert_worker_stall(here=here)
+    if m == "worker_recovered":
+        now_kst = datetime.now(KST).strftime("%Y-%m-%d %H:%M KST")
+        text = "\n".join([
+            f"✅ [삼성 노트북 워커 복구 완료 · {now_kst}]",
+            "• PC 직접 자동 업데이트(2분 국내장·키움 수급·스크리너)가 정상 재개되었습니다.",
+            f"👉 {DASHBOARD_URL}",
+        ])
+        return send_telegram_message(text, token=tok, chat_id=cid)
     if m == "us":
         text = _build_us_text(here)
     elif m == "kr":
