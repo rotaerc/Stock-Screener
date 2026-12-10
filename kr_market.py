@@ -1438,9 +1438,11 @@ def fetch_nasdaq_kospi_intraday(trade_date=None):
     yh_kq = res.get("YH_KQ") or {}
     yh_etf = res.get("YH_ETF") or {}
 
-    # 당일/전날 CME 세션 날짜 결정
+    # 당일/전날 CME 세션 날짜 결정 (09시 이후 국내장 분봉이 시작됐거나 NQ 오늘 봉이 도착하면 즉시 오늘 세션으로 전환)
     nq_dates = sorted(d for d, m in nq_sessions.items() if m)
-    cur_d = td if (td in nq_sessions and nq_sessions[td]) else (nq_dates[-1] if nq_dates else td)
+    has_today_nq = bool(td in nq_sessions and nq_sessions[td])
+    has_today_kr = bool(kp_pts or kq_pts) and (datetime.now(KST).hour >= 9)
+    cur_d = td if (has_today_nq or has_today_kr) else (nq_dates[-1] if nq_dates else td)
     prev_candidates = [d for d in nq_dates if d < cur_d]
     prev_d = prev_candidates[-1] if prev_candidates else None
 
@@ -1452,18 +1454,39 @@ def fetch_nasdaq_kospi_intraday(trade_date=None):
             return prev_m[last_k]
         return fallback_prev
 
+    def _hist_kr_series(yh_map, target_d, official_close=None):
+        pts = dict(yh_map.get(target_d) or {})
+        if official_close and pts:
+            pts["15:30"] = round(float(official_close), 2)
+        earlier_d = sorted(d for d in yh_map.keys() if d < target_d and yh_map[d])
+        prev_c = None
+        if earlier_d:
+            em = yh_map[earlier_d[-1]]
+            prev_c = em[max(em.keys())]
+        return prev_c, pts
+
     cur_nq_pts = nq_sessions.get(cur_d) or {}
     cur_es_pts = es_sessions.get(cur_d) or {}
     cur_nq_prev = _session_prev_close(nq_sessions, cur_d, nq_meta_prev)
     cur_es_prev = _session_prev_close(es_sessions, cur_d, es_meta_prev)
 
+    # 08:00~08:11(Yahoo 10분 지연으로 오늘 NQ 첫 봉 대기 중) 어제 세션을 표시할 때도 어제 코스피·코스닥 선이 비지 않도록 보완
+    if cur_d == td:
+        cur_kp_prev, cur_kp_pts = kp_prev, kp_pts
+        cur_kq_prev, cur_kq_pts = kq_prev, kq_pts
+        cur_etf_prev, cur_etf_pts = etf_prev, etf_pts
+    else:
+        cur_kp_prev, cur_kp_pts = _hist_kr_series(yh_kp, cur_d, kp_prev)
+        cur_kq_prev, cur_kq_pts = _hist_kr_series(yh_kq, cur_d, kq_prev)
+        cur_etf_prev, cur_etf_pts = _hist_kr_series(yh_etf, cur_d, etf_prev)
+
     today_packed = _pack_nq_kospi_session(
         cur_d,
         cur_nq_prev, cur_nq_pts,
-        etf_prev, etf_pts,
+        cur_etf_prev, cur_etf_pts,
         cur_es_prev, cur_es_pts,
-        kp_prev, kp_pts,
-        kq_prev, kq_pts,
+        cur_kp_prev, cur_kp_pts,
+        cur_kq_prev, cur_kq_pts,
         step_min=4,
     )
 
@@ -1475,22 +1498,9 @@ def fetch_nasdaq_kospi_intraday(trade_date=None):
         p_nq_prev = _session_prev_close(nq_sessions, prev_d, None)
         p_es_prev = _session_prev_close(es_sessions, prev_d, None)
 
-        def _prev_kr_series(yh_map, today_official_prev_close):
-            pts = dict(yh_map.get(prev_d) or {})
-            if today_official_prev_close and pts:
-                pts["15:30"] = round(float(today_official_prev_close), 2)
-            elif today_official_prev_close and not pts:
-                pts = {}
-            earlier_d = sorted(d for d in yh_map.keys() if d < prev_d and yh_map[d])
-            prev_c = None
-            if earlier_d:
-                em = yh_map[earlier_d[-1]]
-                prev_c = em[max(em.keys())]
-            return prev_c, pts
-
-        p_kp_prev, p_kp_pts = _prev_kr_series(yh_kp, kp_prev)
-        p_kq_prev, p_kq_pts = _prev_kr_series(yh_kq, kq_prev)
-        p_etf_prev, p_etf_pts = _prev_kr_series(yh_etf, etf_prev)
+        p_kp_prev, p_kp_pts = _hist_kr_series(yh_kp, prev_d, kp_prev if cur_d == td else cur_kp_prev)
+        p_kq_prev, p_kq_pts = _hist_kr_series(yh_kq, prev_d, kq_prev if cur_d == td else cur_kq_prev)
+        p_etf_prev, p_etf_pts = _hist_kr_series(yh_etf, prev_d, etf_prev if cur_d == td else cur_etf_prev)
 
         prev_packed = _pack_nq_kospi_session(
             prev_d,
