@@ -48,6 +48,7 @@ PUBLISH_FILES = [
     "semicon_cycle.json",
     "trendforce_weekly.json",
     "us_market.json",
+    "global_newhighs.json",
     "kr_market.json",
     "kospi_top200_latest.xlsx",
     "kosdaq_top200_latest.xlsx",
@@ -546,6 +547,23 @@ def run_update(mode, force=False, dry_run=False):
             updated_modes.append("us")
 
         elif mode == "kr":
+            # 일본 도쿄거래소(TSE 15:30 마감) 직후 하루 1회 일본 52주·역사적 신고가 최종 마감 반영
+            if now.weekday() < 5 and now.hour == 15 and 34 <= now.minute <= 50:
+                try:
+                    _nh_need_jp = True
+                    _nh_path = os.path.join(HERE, "global_newhighs.json")
+                    if os.path.isfile(_nh_path):
+                        with open(_nh_path, "r", encoding="utf-8") as _nf:
+                            _njp = (json.load(_nf) or {}).get("jp") or {}
+                        if _njp.get("tradeDate") == now.strftime("%Y-%m-%d") and _njp.get("sessionStatus") == "장마감":
+                            _nh_need_jp = False
+                    if _nh_need_jp:
+                        _log("  -> [일본 신고가 · TSE 마감] global_newhighs.py --jp-only 실행 중...")
+                        rjp = _run_cmd([py, "global_newhighs.py", "--jp-only", "--no-build"], timeout=120)
+                        if rjp.returncode != 0:
+                            _log(f"  [경고] 일본 신고가 갱신 오류(계속 진행): {rjp.stderr.strip()[-180:]}")
+                except Exception as _e:
+                    _log(f"  [경고] 일본 신고가 체크 오류(계속 진행): {_e}")
             _log("  -> [국내장] kr_market.py 실행 중...")
             r = _run_cmd([py, "kr_market.py", "--no-push"], timeout=300)
             if r.returncode != 0:

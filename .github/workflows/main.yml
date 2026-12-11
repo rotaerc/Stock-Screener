@@ -196,6 +196,10 @@ jobs:
                 python kosis_semicon.py --no-push || true
               fi
             fi
+            if [ "$EVENT_NAME" = "schedule" ] && [ "$SCHEDULE_CRON" = "40 6 * * 1-5" ]; then
+              echo "▶ [일본 신고가 · 15:40 TSE 마감 백업] 일본 52주·역사적 신고가 갱신"
+              python global_newhighs.py --jp-only --no-build || true
+            fi
             echo "▶ [국내 시장·NXT 전용] NXT 집중 매수 종목 및 국내 42개 섹터 강도 보드 갱신"
             python kr_market.py --no-push
           elif [ "$RUN_MODE" = "screener" ]; then
@@ -238,7 +242,7 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add index.html version.json pc_sync_state.json hankyung_reports.json industry_reports.json op_estimate_history.json op_baseline.json investor_flow.json semicon_cycle.json trendforce_weekly.json us_market.json kr_market.json kospi_top200_latest.xlsx kosdaq_top200_latest.xlsx
+          git add index.html version.json pc_sync_state.json hankyung_reports.json industry_reports.json op_estimate_history.json op_baseline.json investor_flow.json semicon_cycle.json trendforce_weekly.json us_market.json global_newhighs.json kr_market.json kospi_top200_latest.xlsx kosdaq_top200_latest.xlsx
           if ! git diff --staged --quiet; then
             if [ "$RUN_MODE" = "reports" ]; then
               MSG="Auto-update corporate reports"

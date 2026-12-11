@@ -3121,6 +3121,25 @@ def _load_us_market(here):
     return {"updatedAt": "", "tradeDate": "", "universeCount": 0, "indices": [], "sectorEtfs": [], "sectorFlows": [], "stocks": [], "summary": {}}
 
 
+def _load_global_newhighs(here):
+    json_path = os.path.join(here, "global_newhighs.json")
+    if os.path.isfile(json_path):
+        try:
+            with open(json_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if isinstance(data, dict):
+                # nameCache는 웹 대시보드에 불필요하므로 제외하여 용량 경량화
+                return {
+                    "updatedAt": data.get("updatedAt") or "",
+                    "us": data.get("us") or {},
+                    "jp": data.get("jp") or {},
+                    "history": data.get("history") or {"us": {}, "jp": {}},
+                }
+        except Exception:
+            pass
+    return {"updatedAt": "", "us": {}, "jp": {}, "history": {"us": {}, "jp": {}}}
+
+
 def _load_kr_market(here):
     json_path = os.path.join(here, "kr_market.json")
     if os.path.isfile(json_path):
@@ -3203,6 +3222,11 @@ def build_web_dashboard(here):
     us_data = _load_us_market(here)
     print(f"  - [미국시장] 미국 거래대금·섹터 로드: {len(us_data.get('stocks', []))}종목 · 섹터ETF {len(us_data.get('sectorEtfs', []))}개 (거래일: {us_data.get('tradeDate') or '-'})")
 
+    newhighs_data = _load_global_newhighs(here)
+    _nh_us = newhighs_data.get("us") or {}
+    _nh_jp = newhighs_data.get("jp") or {}
+    print(f"  - [미·일신고가] 미국 52주 {_nh_us.get('high52Count', 0)}/역사적 {_nh_us.get('athCount', 0)} ({_nh_us.get('tradeDate') or '-'}) · 일본 52주 {_nh_jp.get('high52Count', 0)}/역사적 {_nh_jp.get('athCount', 0)} ({_nh_jp.get('tradeDate') or '-'})")
+
     kr_data = _load_kr_market(here)
     print(f"  - [국내시장] 국내 브리핑·NXT·섹터 로드: NXT {kr_data.get('nxtActiveCount', 0)}종목 · 국내 {len(kr_data.get('sectorStrength', []))}테마 ({kr_data.get('sessionLabel') or '-'})")
 
@@ -3253,6 +3277,7 @@ def build_web_dashboard(here):
     semicon_payload = json.dumps(semicon_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     trendforce_payload = json.dumps(trendforce_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     us_payload = json.dumps(us_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    newhighs_payload = json.dumps(newhighs_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     kr_payload = json.dumps(kr_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     industry_reports_payload = json.dumps(industry_reports_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     _now_kst = datetime.now(timezone(timedelta(hours=9)))
@@ -3293,6 +3318,7 @@ def build_web_dashboard(here):
         "screenerHash": _md5_short(json_payload + op_hist_payload),
         "krHash": _md5_short(kr_payload),
         "usHash": _md5_short(us_payload),
+        "nhHash": _md5_short(newhighs_payload),
         "flowHash": _md5_short(flow_payload),
         "semiconHash": _md5_short(semicon_payload),
         "tfHash": _md5_short(trendforce_payload),
@@ -6188,6 +6214,251 @@ def build_web_dashboard(here):
       overflow: hidden;
       display: flex;
     }}
+    /* ===== 미국·일본 신고가 (52주 · 역사적 신고가) ===== */
+    .nh-kpi-grid {{
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }}
+    .nh-kpi-card {{
+      background: #fff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 12px 14px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      box-shadow: 0 1px 4px rgba(15,23,42,0.04);
+    }}
+    .nh-kpi-card:hover {{
+      border-color: #64748b;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 12px rgba(15,23,42,0.08);
+    }}
+    .nh-kpi-card.active {{
+      border-color: #2563eb;
+      background: linear-gradient(180deg, #eff6ff 0%, #ffffff 100%);
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.14);
+    }}
+    .nh-kpi-card.ath.active {{
+      border-color: #d97706;
+      background: linear-gradient(180deg, #fffbeb 0%, #ffffff 100%);
+      box-shadow: 0 0 0 3px rgba(217,119,6,0.16);
+    }}
+    .nh-kpi-top {{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 12px;
+      font-weight: 800;
+      color: #334155;
+    }}
+    .nh-kpi-dt {{
+      font-size: 10.5px;
+      font-weight: 700;
+      color: #64748b;
+      background: #f1f5f9;
+      padding: 1px 6px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }}
+    .nh-kpi-dt.live {{
+      background: #dcfce7;
+      color: #15803d;
+    }}
+    .nh-kpi-val-row {{
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }}
+    .nh-kpi-cnt {{
+      font-size: 24px;
+      font-weight: 900;
+      color: #0f172a;
+      letter-spacing: -0.02em;
+    }}
+    .nh-kpi-card.ath .nh-kpi-cnt {{ color: #b45309; }}
+    .nh-kpi-sub {{
+      font-size: 11px;
+      color: #64748b;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }}
+    .nh-kpi-preview {{
+      font-size: 11px;
+      color: #475569;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      border-top: 1px dashed #e2e8f0;
+      padding-top: 5px;
+    }}
+    .nh-ctrl-card {{
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 12px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }}
+    .nh-ctrl-row {{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }}
+    .nh-ctrl-left, .nh-ctrl-right {{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }}
+    .nh-toggle-pill {{
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      color: #475569;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s;
+    }}
+    .nh-toggle-pill.active {{
+      background: #0f172a;
+      color: #fff;
+      border-color: #0f172a;
+    }}
+    .nh-sec-chips {{
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      align-items: center;
+    }}
+    .nh-sec-chip {{
+      border: 1px solid #e2e8f0;
+      background: #f8fafc;
+      color: #334155;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.12s;
+    }}
+    .nh-sec-chip:hover {{ background: #e2e8f0; }}
+    .nh-sec-chip.active {{
+      background: #2563eb;
+      color: #fff;
+      border-color: #2563eb;
+    }}
+    .nh-table-card {{
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 1px 6px rgba(15,23,42,0.04);
+    }}
+    .nh-table-head-bar {{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 11px 14px;
+      background: #f8fafc;
+      border-bottom: 1px solid #e2e8f0;
+    }}
+    .nh-table-wrap {{
+      width: 100%;
+      overflow-x: auto;
+    }}
+    .nh-table {{
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }}
+    .nh-table th {{
+      background: #f8fafc;
+      color: #475569;
+      font-weight: 800;
+      font-size: 11.5px;
+      padding: 9px 10px;
+      border-bottom: 1px solid #cbd5e1;
+      text-align: right;
+      white-space: nowrap;
+    }}
+    .nh-table th.left, .nh-table td.left {{ text-align: left; }}
+    .nh-table th.center, .nh-table td.center {{ text-align: center; }}
+    .nh-table td {{
+      padding: 9px 10px;
+      border-bottom: 1px solid #f1f5f9;
+      text-align: right;
+      vertical-align: middle;
+      color: #0f172a;
+      font-variant-numeric: tabular-nums;
+    }}
+    .nh-table tbody tr:hover {{ background: #f8fafc; }}
+    .nh-sym-link {{
+      color: #0f172a;
+      font-weight: 900;
+      font-size: 13px;
+      text-decoration: none;
+    }}
+    .nh-sym-link:hover {{ color: #2563eb; text-decoration: underline; }}
+    .nh-badge {{
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 10px;
+      font-weight: 800;
+      white-space: nowrap;
+      vertical-align: middle;
+    }}
+    .nh-badge.ath {{ background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }}
+    .nh-badge.w52 {{ background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }}
+    .nh-badge.strong {{ background: #dcfce7; color: #15803d; border: 1px solid #86efac; }}
+    .nh-badge.streak {{ background: #ede9fe; color: #6d28d9; border: 1px solid #c4b5fd; }}
+    .nh-badge.ipo {{ background: #e0f2fe; color: #0369a1; border: 1px solid #7dd3fc; }}
+    .nh-badge.exch {{ background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }}
+    .nh-mob-cards {{ display: none; padding: 8px; flex-direction: column; gap: 8px; }}
+    .nh-mob-card {{
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 12px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }}
+    .nh-mob-row {{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }}
+    .nh-mob-metrics {{
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      background: #f8fafc;
+      border-radius: 8px;
+      padding: 6px 8px;
+      font-size: 11px;
+    }}
     /* ===== 미국 모닝 브리핑 (모바일 + PC 최적화) ===== */
     .usm-hero {{
       background: #fff;
@@ -7611,7 +7882,14 @@ def build_web_dashboard(here):
       #homeView .group-right, #flowView .group-right, #reportsView .group-right, #industryReportsView .group-right {{ width: 100%; min-width: 0; }}
       #usSubTabs {{ display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); width: 100%; gap: 4px; }}
       #usSubTabs .flow-mode-btn {{ text-align: center; justify-content: center; padding: 7px 6px; font-size: 12px; }}
-      #usSubTabs > :last-child {{ grid-column: 1 / -1; }}
+      .nh-kpi-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }}
+      .nh-kpi-card {{ padding: 10px 10px; }}
+      .nh-kpi-cnt {{ font-size: 20px; }}
+      .nh-table-wrap {{ display: none; }}
+      .nh-mob-cards {{ display: flex; }}
+      .nh-ctrl-row {{ flex-direction: column; align-items: stretch; }}
+      .nh-ctrl-left, .nh-ctrl-right {{ width: 100%; }}
+      #nhSearchInput {{ width: 100% !important; min-width: 0; }}
       .date-nav-pill {{ display: flex !important; width: 100%; max-width: 100%; box-sizing: border-box; }}
       .date-nav-pill select {{ flex: 1; min-width: 0; width: 100%; max-width: 100%; font-size: 12px; }}
       .date-nav-pill .pg-btn {{ flex-shrink: 0; padding: 4px 8px; }}
@@ -8068,6 +8346,7 @@ def build_web_dashboard(here):
           <div class="flow-mode-group" id="usSubTabs">
             <button class="flow-mode-btn active" id="btnUsTabMorning" onclick="setUsTab('MORNING')">🌅 모닝 브리핑</button>
             <button class="flow-mode-btn" id="btnUsTabThemeMap" onclick="setUsTab('THEMEMAP')">🫧 테마맵</button>
+            <button class="flow-mode-btn" id="btnUsTabNewHigh" onclick="setUsTab('NEWHIGH')">🏆 신고가 (미·일)</button>
             <button class="flow-mode-btn" id="btnUsTabVol" onclick="setUsTab('VOLUME')">🔥 거래대금 TOP</button>
             <button class="flow-mode-btn" id="btnUsTabSurge" onclick="setUsTab('SURGE')">⚡ 거래량 급증 · 매집</button>
             <button class="flow-mode-btn" id="btnUsTabSector" onclick="setUsTab('SECTOR')">🧭 섹터 자금 흐름</button>
@@ -8178,6 +8457,7 @@ def build_web_dashboard(here):
     let SEMICON_DATA = {semicon_payload};
     let TRENDFORCE_DATA = {trendforce_payload};
     let US_DATA = {us_payload};
+    let GLOBAL_NH_DATA = {newhighs_payload};
     let KR_DATA = {kr_payload};
     let INDUSTRY_REPORTS_DATA = {industry_reports_payload};
     let IND_BY_DATE = (INDUSTRY_REPORTS_DATA && INDUSTRY_REPORTS_DATA.byDate) ? INDUSTRY_REPORTS_DATA.byDate : {{}};
@@ -8467,6 +8747,7 @@ def build_web_dashboard(here):
       }};
       addTask('kr', 'krHash', 'kr_market.json', '국내장');
       addTask('us', 'usHash', 'us_market.json', '미국장');
+      addTask('nh', 'nhHash', 'global_newhighs.json', '미·일 신고가');
       addTask('flow', 'flowHash', 'investor_flow.json', '수급');
       addTask('semicon', 'semiconHash', 'semicon_cycle.json', '반도체·닷컴AI');
       addTask('tf', 'tfHash', 'trendforce_weekly.json', '트렌드포스');
@@ -8500,6 +8781,8 @@ def build_web_dashboard(here):
             KR_DATA = data;
           }} else if (t.key === 'us') {{
             US_DATA = data;
+          }} else if (t.key === 'nh') {{
+            GLOBAL_NH_DATA = data;
           }} else if (t.key === 'flow') {{
             const prevD0 = (FLOW_DATA && FLOW_DATA.dates && FLOW_DATA.dates[0]) || '';
             const prevW0 = (FLOW_DATA && FLOW_DATA.weeks && FLOW_DATA.weeks[0]) || '';
@@ -8546,7 +8829,7 @@ def build_web_dashboard(here):
           const vm = currentViewMode;
           const shouldReRender =
             (vm === 'KR' && updatedKeys.has('kr')) ||
-            (vm === 'US' && updatedKeys.has('us')) ||
+            (vm === 'US' && (updatedKeys.has('us') || updatedKeys.has('nh'))) ||
             (vm === 'FLOW' && updatedKeys.has('flow')) ||
             ((vm === 'SEMICON' || vm === 'ERA') && updatedKeys.has('semicon')) ||
             (vm === 'TRENDFORCE' && updatedKeys.has('tf')) ||
@@ -9332,7 +9615,15 @@ def build_web_dashboard(here):
     }}
 
     // ================= 미국 모닝 브리핑 · 거래대금 · 모멘텀 · 섹터 자금 흐름 =================
-    let currentUsTab = 'MORNING'; // 'MORNING' | 'VOLUME' | 'SURGE' | 'SECTOR'
+    let currentUsTab = 'MORNING'; // 'MORNING' | 'THEMEMAP' | 'NEWHIGH' | 'VOLUME' | 'SURGE' | 'SECTOR'
+    let currentNhMarket = 'us'; // 'us' | 'jp'
+    let currentNhType = 'high52'; // 'high52' | 'ath'
+    let currentNhDate = ''; // '' = latest
+    let currentNhSector = '';
+    let currentNhSort = 'valTraded';
+    let currentNhQuery = '';
+    let currentNhStrongOnly = false;
+    let currentNhExcludeIpo = false;
     let currentUsSector = '';
     let currentUsEtfPeriod = '1D'; // '1D' | '5D' | '1M'
     let currentUsSsFilter = 'ALL'; // 'ALL' | 'UP' | 'DN'
@@ -9919,15 +10210,17 @@ def build_web_dashboard(here):
     function updateUsControlButtons() {{
       const bM = document.getElementById('btnUsTabMorning');
       const bTM = document.getElementById('btnUsTabThemeMap');
+      const bNH = document.getElementById('btnUsTabNewHigh');
       const bV = document.getElementById('btnUsTabVol');
       const bS = document.getElementById('btnUsTabSurge');
       const bSec = document.getElementById('btnUsTabSector');
       if (bM) bM.classList.toggle('active', currentUsTab === 'MORNING');
       if (bTM) bTM.classList.toggle('active', currentUsTab === 'THEMEMAP');
+      if (bNH) bNH.classList.toggle('active', currentUsTab === 'NEWHIGH');
       if (bV) bV.classList.toggle('active', currentUsTab === 'VOLUME');
       if (bS) bS.classList.toggle('active', currentUsTab === 'SURGE');
       if (bSec) bSec.classList.toggle('active', currentUsTab === 'SECTOR');
-      const hideTableCtrl = (currentUsTab === 'MORNING' || currentUsTab === 'THEMEMAP');
+      const hideTableCtrl = (currentUsTab === 'MORNING' || currentUsTab === 'THEMEMAP' || currentUsTab === 'NEWHIGH');
       ['usSectorSelect', 'usSearchInput', 'usSortSelect', 'usEtfPeriodWrap'].forEach(id => {{
         const el = document.getElementById(id);
         if (el) el.style.display = hideTableCtrl ? 'none' : '';
@@ -9990,11 +10283,14 @@ def build_web_dashboard(here):
 
       document.getElementById('pageTitle').textContent = '🌅 미국 증시 모닝 브리핑';
       document.getElementById('pageSubtitle').textContent = '뉴욕 5대 지수 마감 · 채권·환율·원자재·VIX · CNN 공포탐욕 지수 · 빅테크/반도체 · 밤사이 주요 뉴스 (매일 장 마감 후 자동 갱신)';
+      const _nhUs52 = (GLOBAL_NH_DATA && GLOBAL_NH_DATA.us && GLOBAL_NH_DATA.us.high52Count) || 0;
+      const _nhJp52 = (GLOBAL_NH_DATA && GLOBAL_NH_DATA.jp && GLOBAL_NH_DATA.jp.high52Count) || 0;
       document.getElementById('metaBadges').innerHTML = `
         <span class="meta-pill">📅 미국 거래일: ${{ud.tradeDate || '-'}}</span>
         <span class="meta-pill">🕒 업데이트: ${{ud.updatedAt || '-'}}</span>
         ${{m.regimeKo ? `<span class="meta-pill ${{m.regime === 'BULL' || m.regime === 'MILD_UP' ? 'up' : (m.regime === 'BEAR' || m.regime === 'MILD_DN' ? 'down' : '')}}">${{escapeHtml(m.regimeKo)}}</span>` : ''}}
         ${{fg ? `<span class="meta-pill">🧭 공포·탐욕 ${{Math.round(fg.score)}}점 (${{escapeHtml(fg.ratingKo)}})</span>` : ''}}
+        ${{(_nhUs52 || _nhJp52) ? `<span class="meta-pill clickable" onclick="setUsTab('NEWHIGH')" style="background:#fef3c7; color:#92400e; border-color:#fcd34d;">🏆 신고가 미 ${{_nhUs52}} · 일 ${{_nhJp52}}</span>` : ''}}
       `;
 
       if (!majors.length) {{
@@ -10630,6 +10926,359 @@ def build_web_dashboard(here):
       renderUsThemeMapRight();
     }}
 
+    function setNhBucket(mkt, tp) {{
+      if (mkt && mkt !== currentNhMarket) {{
+        currentNhMarket = mkt;
+        currentNhDate = '';
+        currentNhSector = '';
+      }}
+      if (tp) {{
+        currentNhType = tp;
+        currentNhSector = '';
+      }}
+      renderUsMarketView();
+    }}
+    function setNhDate(dt) {{ currentNhDate = dt || ''; currentNhSector = ''; renderUsMarketView(); }}
+    function setNhSector(sec) {{ currentNhSector = (currentNhSector === sec) ? '' : (sec || ''); renderUsMarketView(); }}
+    function setNhSort(s) {{ currentNhSort = s || 'valTraded'; renderUsMarketView(); }}
+    function setNhQuery(q) {{
+      currentNhQuery = q || '';
+      const inp = document.getElementById('nhSearchInput');
+      const pos = inp ? inp.selectionStart : null;
+      renderUsMarketView();
+      const inp2 = document.getElementById('nhSearchInput');
+      if (inp2) {{
+        inp2.focus();
+        if (pos !== null) {{
+          try {{ inp2.setSelectionRange(pos, pos); }} catch (_e) {{}}
+        }}
+      }}
+    }}
+    function toggleNhStrongOnly() {{ currentNhStrongOnly = !currentNhStrongOnly; renderUsMarketView(); }}
+    function toggleNhExcludeIpo() {{ currentNhExcludeIpo = !currentNhExcludeIpo; renderUsMarketView(); }}
+
+    function _nhFmtPrice(v, mkt) {{
+      if (v === null || v === undefined || isNaN(Number(v))) return '-';
+      const n = Number(v);
+      return mkt === 'us'
+        ? `$${{n.toLocaleString('en-US', {{ minimumFractionDigits: 2, maximumFractionDigits: 2 }})}}`
+        : `¥${{Math.round(n).toLocaleString('ko-KR')}}`;
+    }}
+    function _nhFmtVal(v, mkt) {{
+      if (v === null || v === undefined || isNaN(Number(v))) return '-';
+      const n = Number(v);
+      if (mkt === 'us') {{
+        return n >= 1000 ? `$${{(n / 1000).toFixed(2)}}B` : `$${{n.toFixed(1)}}M`;
+      }}
+      return n >= 1000 ? `¥${{(n / 1000).toFixed(1)}}천억` : `¥${{n.toFixed(1)}}억`;
+    }}
+    function _nhFmtMcap(v, mkt) {{
+      if (v === null || v === undefined || isNaN(Number(v))) return '-';
+      const n = Number(v);
+      if (mkt === 'us') {{
+        return n >= 1000 ? `$${{(n / 1000).toFixed(2)}}T` : `$${{n.toFixed(1)}}B`;
+      }}
+      return n >= 10000 ? `¥${{(n / 10000).toFixed(2)}}조` : `¥${{Math.round(n).toLocaleString('ko-KR')}}억`;
+    }}
+
+    function renderUsNewHighView(wrap) {{
+      const nh = GLOBAL_NH_DATA || {{ us: {{}}, jp: {{}}, history: {{ us: {{}}, jp: {{}} }} }};
+      const usLatest = nh.us || {{}};
+      const jpLatest = nh.jp || {{}};
+      const histAll = nh.history || {{ us: {{}}, jp: {{}} }};
+      const mkt = (currentNhMarket === 'jp') ? 'jp' : 'us';
+      const tp = (currentNhType === 'ath') ? 'ath' : 'high52';
+
+      const mktHist = histAll[mkt] || {{}};
+      const dates = Object.keys(mktHist).sort().reverse();
+      const activeDate = (currentNhDate && mktHist[currentNhDate]) ? currentNhDate : (dates[0] || (mkt === 'us' ? usLatest.tradeDate : jpLatest.tradeDate) || '');
+      const snap = (activeDate && mktHist[activeDate]) ? mktHist[activeDate] : (mkt === 'us' ? usLatest : jpLatest);
+
+      document.getElementById('pageTitle').textContent = '🏆 미국 · 일본 52주 신고가 & 역사적 신고가';
+      document.getElementById('pageSubtitle').textContent = '미국(NYSE·NASDAQ·AMEX) · 일본(도쿄거래소 TSE) 매일 52주 신고가 및 사상 최고가(ATH) 돌파 종목 일별 자동 정리';
+      document.getElementById('metaBadges').innerHTML = `
+        <span class="meta-pill">🇺🇸 미국 거래일: ${{usLatest.tradeDate || '-'}}</span>
+        <span class="meta-pill">🇯🇵 일본 거래일: ${{jpLatest.tradeDate || '-'}} (${{escapeHtml(jpLatest.sessionStatus || '장마감')}})</span>
+        <span class="meta-pill">🕒 업데이트: ${{nh.updatedAt || '-'}}</span>
+        <span class="meta-pill">📚 일별 아카이브: 미 ${{Object.keys(histAll.us || {{}}).length}}일 · 일 ${{Object.keys(histAll.jp || {{}}).length}}일</span>
+      `;
+
+      if (!(usLatest.high52 || []).length && !(jpLatest.high52 || []).length) {{
+        wrap.innerHTML = `<div class="flow-empty-guide"><h3>🏆 미·일 신고가 데이터가 아직 수집되지 않았습니다</h3><p><code>python global_newhighs.py</code> 실행 시 미국·일본 52주 신고가 및 역사적 신고가가 매일 자동 정리됩니다.</p></div>`;
+        return;
+      }}
+
+      const _previewText = (arr, m) => {{
+        if (!arr || !arr.length) return '해당 종목 없음';
+        return arr.slice(0, 3).map(x => m === 'jp' ? `${{x.symbol}} ${{x.nameKo || x.name}}` : x.symbol).join(' · ');
+      }};
+      const _topSecText = (secs) => {{
+        if (!secs || !secs.length) return '-';
+        return secs.slice(0, 2).map(s => `${{s.sectorKo}}(${{s.count}})`).join(' · ');
+      }};
+
+      // 1) 4대 요약 KPI 카드 (미국 52주 / 미국 역사적 / 일본 52주 / 일본 역사적)
+      const kpiHtml = `
+        <div class="nh-kpi-grid">
+          <div class="nh-kpi-card ${{mkt === 'us' && tp === 'high52' ? 'active' : ''}}" onclick="setNhBucket('us', 'high52')">
+            <div class="nh-kpi-top">
+              <span>🇺🇸 미국 52주 신고가</span>
+              <span class="nh-kpi-dt">${{escapeHtml(usLatest.tradeDate || '-')}}</span>
+            </div>
+            <div class="nh-kpi-val-row">
+              <span class="nh-kpi-cnt">${{usLatest.high52Count || 0}}<span style="font-size:13px; font-weight:700; color:#64748b; margin-left:2px;">종목</span></span>
+              <span class="nh-kpi-sub">고가마감 ${{usLatest.strongClose52Count || 0}}</span>
+            </div>
+            <div class="nh-kpi-sub">주도섹터: ${{escapeHtml(_topSecText(usLatest.sectorBreakdown52))}}</div>
+            <div class="nh-kpi-preview">🔥 ${{escapeHtml(_previewText(usLatest.high52, 'us'))}}</div>
+          </div>
+
+          <div class="nh-kpi-card ath ${{mkt === 'us' && tp === 'ath' ? 'active' : ''}}" onclick="setNhBucket('us', 'ath')">
+            <div class="nh-kpi-top">
+              <span>🇺🇸 미국 역사적 신고가</span>
+              <span class="nh-kpi-dt">${{escapeHtml(usLatest.tradeDate || '-')}}</span>
+            </div>
+            <div class="nh-kpi-val-row">
+              <span class="nh-kpi-cnt">${{usLatest.athCount || 0}}<span style="font-size:13px; font-weight:700; color:#92400e; margin-left:2px;">종목</span></span>
+              <span class="nh-kpi-sub">고가마감 ${{usLatest.strongCloseAthCount || 0}}</span>
+            </div>
+            <div class="nh-kpi-sub">주도섹터: ${{escapeHtml(_topSecText(usLatest.sectorBreakdownAth))}}</div>
+            <div class="nh-kpi-preview">👑 ${{escapeHtml(_previewText(usLatest.ath, 'us'))}}</div>
+          </div>
+
+          <div class="nh-kpi-card ${{mkt === 'jp' && tp === 'high52' ? 'active' : ''}}" onclick="setNhBucket('jp', 'high52')">
+            <div class="nh-kpi-top">
+              <span>🇯🇵 일본 52주 신고가</span>
+              <span class="nh-kpi-dt ${{jpLatest.sessionStatus === '장중' ? 'live' : ''}}">${{escapeHtml(jpLatest.tradeDate || '-')}} ${{escapeHtml(jpLatest.sessionStatus || '')}}</span>
+            </div>
+            <div class="nh-kpi-val-row">
+              <span class="nh-kpi-cnt">${{jpLatest.high52Count || 0}}<span style="font-size:13px; font-weight:700; color:#64748b; margin-left:2px;">종목</span></span>
+              <span class="nh-kpi-sub">고가마감 ${{jpLatest.strongClose52Count || 0}}</span>
+            </div>
+            <div class="nh-kpi-sub">주도섹터: ${{escapeHtml(_topSecText(jpLatest.sectorBreakdown52))}}</div>
+            <div class="nh-kpi-preview">🔥 ${{escapeHtml(_previewText(jpLatest.high52, 'jp'))}}</div>
+          </div>
+
+          <div class="nh-kpi-card ath ${{mkt === 'jp' && tp === 'ath' ? 'active' : ''}}" onclick="setNhBucket('jp', 'ath')">
+            <div class="nh-kpi-top">
+              <span>🇯🇵 일본 역사적 신고가</span>
+              <span class="nh-kpi-dt ${{jpLatest.sessionStatus === '장중' ? 'live' : ''}}">${{escapeHtml(jpLatest.tradeDate || '-')}} ${{escapeHtml(jpLatest.sessionStatus || '')}}</span>
+            </div>
+            <div class="nh-kpi-val-row">
+              <span class="nh-kpi-cnt">${{jpLatest.athCount || 0}}<span style="font-size:13px; font-weight:700; color:#92400e; margin-left:2px;">종목</span></span>
+              <span class="nh-kpi-sub">고가마감 ${{jpLatest.strongCloseAthCount || 0}}</span>
+            </div>
+            <div class="nh-kpi-sub">주도섹터: ${{escapeHtml(_topSecText(jpLatest.sectorBreakdownAth))}}</div>
+            <div class="nh-kpi-preview">👑 ${{escapeHtml(_previewText(jpLatest.ath, 'jp'))}}</div>
+          </div>
+        </div>
+      `;
+
+      // 2) 필터 · 날짜 아카이브 · 섹터 분포 컨트롤 카드
+      const rawList = (snap && snap[tp]) ? snap[tp] : [];
+      const secList = (snap && (tp === 'ath' ? snap.sectorBreakdownAth : snap.sectorBreakdown52)) || [];
+      const dateOptsHtml = dates.length
+        ? dates.map((dt, idx) => {{
+            const s = mktHist[dt] || {{}};
+            const cnt = tp === 'ath' ? (s.athCount || 0) : (s.high52Count || 0);
+            return `<option value="${{escapeHtml(dt)}}" ${{dt === activeDate ? 'selected' : ''}}>${{dt}}${{idx === 0 ? ' (최신)' : ''}} · ${{cnt}}종목</option>`;
+          }}).join('')
+        : `<option value="">${{activeDate || '-'}}</option>`;
+
+      const ctrlHtml = `
+        <div class="nh-ctrl-card">
+          <div class="nh-ctrl-row">
+            <div class="nh-ctrl-left">
+              <div class="flow-mode-group">
+                <button class="flow-mode-btn ${{mkt === 'us' ? 'active' : ''}}" onclick="setNhBucket('us', currentNhType)">🇺🇸 미국</button>
+                <button class="flow-mode-btn ${{mkt === 'jp' ? 'active' : ''}}" onclick="setNhBucket('jp', currentNhType)">🇯🇵 일본</button>
+              </div>
+              <div class="flow-mode-group">
+                <button class="flow-mode-btn ${{tp === 'high52' ? 'active' : ''}}" onclick="setNhBucket(currentNhMarket, 'high52')">🔥 52주 신고가 (${{snap.high52Count || 0}})</button>
+                <button class="flow-mode-btn ${{tp === 'ath' ? 'active' : ''}}" onclick="setNhBucket(currentNhMarket, 'ath')">👑 역사적 신고가 (${{snap.athCount || 0}})</button>
+              </div>
+              <select class="select-box" style="font-weight:700;" onchange="setNhDate(this.value)" title="일별 신고가 아카이브">
+                ${{dateOptsHtml}}
+              </select>
+            </div>
+            <div class="nh-ctrl-right">
+              <button class="nh-toggle-pill ${{currentNhStrongOnly ? 'active' : ''}}" onclick="toggleNhStrongOnly()" title="당일 고가 대비 -1% 이내 상승 마감 종목만 표시">💪 고가마감만</button>
+              <button class="nh-toggle-pill ${{currentNhExcludeIpo ? 'active' : ''}}" onclick="toggleNhExcludeIpo()" title="상장 1년 미만 신규상장(IPO) 종목 제외">🚫 1년미만 IPO제외</button>
+              <select class="select-box" style="font-weight:700;" onchange="setNhSort(this.value)">
+                <option value="valTraded" ${{currentNhSort === 'valTraded' ? 'selected' : ''}}>정렬: 거래대금순</option>
+                <option value="chg1d" ${{currentNhSort === 'chg1d' ? 'selected' : ''}}>정렬: 일간 등락률순</option>
+                <option value="mcap" ${{currentNhSort === 'mcap' ? 'selected' : ''}}>정렬: 시가총액순</option>
+                <option value="rvol" ${{currentNhSort === 'rvol' ? 'selected' : ''}}>정렬: 거래량배수(RVOL)순</option>
+                <option value="perfYtd" ${{currentNhSort === 'perfYtd' ? 'selected' : ''}}>정렬: 연초대비(YTD)순</option>
+                <option value="streak" ${{currentNhSort === 'streak' ? 'selected' : ''}}>정렬: 연속 신고가순</option>
+              </select>
+              <input type="text" id="nhSearchInput" class="search-input" style="width:170px;" placeholder="🔍 티커 · 종목명 · 섹터..." value="${{escapeHtml(currentNhQuery)}}" oninput="setNhQuery(this.value)" />
+            </div>
+          </div>
+          <div class="nh-sec-chips">
+            <span style="font-size:11px; font-weight:800; color:#64748b; margin-right:2px;">섹터 분포:</span>
+            <button class="nh-sec-chip ${{!currentNhSector ? 'active' : ''}}" onclick="setNhSector('')">전체 (${{rawList.length}})</button>
+            ${{secList.map(s => `<button class="nh-sec-chip ${{currentNhSector === s.sectorKo ? 'active' : ''}}" onclick="setNhSector('${{escapeHtml(s.sectorKo)}}')">${{escapeHtml(s.sectorKo)}} <b>${{s.count}}</b></button>`).join('')}}
+          </div>
+        </div>
+      `;
+
+      // 3) 필터링 & 정렬
+      const q = (currentNhQuery || '').trim().toLowerCase();
+      let filtered = rawList.filter(x => {{
+        if (currentNhSector && x.sectorKo !== currentNhSector) return false;
+        if (currentNhStrongOnly && !x.strongClose) return false;
+        if (currentNhExcludeIpo && x.recentIpo) return false;
+        if (q) {{
+          const hay = `${{x.symbol}} ${{x.name}} ${{x.nameKo || ''}} ${{x.nameJa || ''}} ${{x.sectorKo || ''}} ${{x.industryKo || ''}} ${{x.descKo || ''}}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }}
+        return true;
+      }});
+      filtered = [...filtered].sort((a, b) => {{
+        const av = Number(a[currentNhSort]);
+        const bv = Number(b[currentNhSort]);
+        const na = isNaN(av) ? -999999 : av;
+        const nb = isNaN(bv) ? -999999 : bv;
+        if (nb !== na) return nb - na;
+        return (Number(b.valTraded) || 0) - (Number(a.valTraded) || 0);
+      }});
+
+      const mktLbl = mkt === 'us' ? '🇺🇸 미국' : '🇯🇵 일본';
+      const tpLbl = tp === 'ath' ? '👑 역사적 신고가 (ATH)' : '🔥 52주 신고가';
+      const criteriaTxt = (mkt === 'us' ? usLatest.criteria : jpLatest.criteria) || '';
+
+      const _badgesHtml = (x) => {{
+        let b = '';
+        if (x.isAth) b += `<span class="nh-badge ath">👑 역사적신고가</span> `;
+        else b += `<span class="nh-badge w52">52주신고가</span> `;
+        if (x.strongClose) b += `<span class="nh-badge strong">💪 고가마감</span> `;
+        if ((x.streak || 1) >= 2) b += `<span class="nh-badge streak">⚡ ${{x.streak}}일연속</span> `;
+        if (x.recentIpo) b += `<span class="nh-badge ipo">🆕 1년미만</span> `;
+        return b;
+      }};
+
+      const _athPosHtml = (x) => {{
+        if (x.isAth) {{
+          return `<span class="nh-badge ath">👑 사상 최고가</span>`;
+        }}
+        const athP = _nhFmtPrice(x.ath, mkt);
+        const gap = (x.fromAthPct !== null && x.fromAthPct !== undefined) ? `${{x.fromAthPct.toFixed(1)}}%` : '-';
+        return `<div style="font-weight:700; color:#475569;">${{athP}}</div><div style="font-size:10.5px; color:#94a3b8;">ATH대비 ${{gap}}${{x.athDate ? ` · ${{x.athDate}}` : ''}}</div>`;
+      }};
+
+      const tableRowsHtml = filtered.length
+        ? filtered.map((x, idx) => {{
+            const tvUrl = `https://www.tradingview.com/chart/?symbol=${{encodeURIComponent(x.tvSymbol || x.symbol)}}`;
+            const primaryName = mkt === 'jp'
+              ? (x.nameKo || x.nameJa || x.name)
+              : (x.nameKo ? `${{x.nameKo}} · ${{x.name}}` : x.name);
+            const subName = mkt === 'jp'
+              ? [x.nameJa, x.name].filter(Boolean).join(' · ')
+              : (x.descKo || '');
+            return `<tr>
+              <td class="center" style="color:#94a3b8; font-weight:700;">${{idx + 1}}</td>
+              <td class="left" style="min-width:240px;">
+                <div style="display:flex; align-items:center; flex-wrap:wrap; gap:5px;">
+                  <a class="nh-sym-link" href="${{tvUrl}}" target="_blank" rel="noopener noreferrer">${{escapeHtml(x.symbol)}}</a>
+                  <span class="nh-badge exch">${{escapeHtml(x.exchange || (mkt === 'us' ? 'US' : 'TSE'))}}</span>
+                  <span style="font-weight:800; color:#1e293b;">${{escapeHtml(primaryName)}}</span>
+                </div>
+                <div style="display:flex; align-items:center; flex-wrap:wrap; gap:4px; margin-top:3px;">
+                  ${{_badgesHtml(x)}}
+                  <span style="font-size:11px; color:#64748b; font-weight:700;">${{escapeHtml(x.sectorKo || '')}}${{x.industryKo ? ` · ${{escapeHtml(x.industryKo)}}` : ''}}</span>
+                </div>
+                ${{subName ? `<div style="font-size:10.5px; color:#94a3b8; margin-top:2px; max-width:360px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;" title="${{escapeHtml(subName)}}">${{escapeHtml(subName)}}</div>` : ''}}
+              </td>
+              <td>
+                <div style="font-weight:800;">${{_nhFmtPrice(x.close, mkt)}}</div>
+                <div style="font-size:10.5px; color:#64748b;">고가 ${{_nhFmtPrice(x.high, mkt)}}</div>
+              </td>
+              <td>
+                <div class="${{_usPctCls(x.chg1d)}}" style="font-weight:900; font-size:13px;">${{_usFmtPct(x.chg1d)}}</div>
+                <div style="font-size:10.5px; color:#94a3b8;">고가比 ${{x.closeToHighPct !== null && x.closeToHighPct !== undefined ? x.closeToHighPct.toFixed(1) + '%' : '-'}}</div>
+              </td>
+              <td>
+                <div class="${{_usPctCls(x.perf1m)}}" style="font-weight:800;">${{_usFmtPct(x.perf1m)}}</div>
+                <div style="font-size:10.5px; color:#64748b;">YTD <b class="${{_usPctCls(x.perfYtd)}}">${{_usFmtPct(x.perfYtd)}}</b></div>
+              </td>
+              <td>
+                <div style="font-weight:800;">${{_nhFmtVal(x.valTraded, mkt)}}</div>
+                <div style="font-size:10.5px; color:${{(x.rvol || 0) >= 2.0 ? '#dc2626' : '#64748b'}}; font-weight:${{(x.rvol || 0) >= 2.0 ? '800' : '600'}};">RVOL ${{x.rvol ? x.rvol.toFixed(2) + 'x' : '-'}}</div>
+              </td>
+              <td style="font-weight:700; color:#334155;">${{_nhFmtMcap(x.mcap, mkt)}}</td>
+              <td>${{_athPosHtml(x)}}</td>
+            </tr>`;
+          }}).join('')
+        : `<tr><td colspan="8" class="center" style="padding:28px; color:#64748b; font-weight:700;">조건에 맞는 신고가 종목이 없습니다. 필터를 조정해 보세요.</td></tr>`;
+
+      const mobCardsHtml = filtered.length
+        ? filtered.map((x, idx) => {{
+            const tvUrl = `https://www.tradingview.com/chart/?symbol=${{encodeURIComponent(x.tvSymbol || x.symbol)}}`;
+            const primaryName = mkt === 'jp' ? (x.nameKo || x.nameJa || x.name) : (x.nameKo ? `${{x.nameKo}} · ${{x.name}}` : x.name);
+            return `<div class="nh-mob-card">
+              <div class="nh-mob-row">
+                <div style="min-width:0; flex:1;">
+                  <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+                    <span style="font-size:11px; color:#94a3b8; font-weight:800;">#${{idx + 1}}</span>
+                    <a class="nh-sym-link" href="${{tvUrl}}" target="_blank" rel="noopener noreferrer">${{escapeHtml(x.symbol)}}</a>
+                    <span style="font-size:12.5px; font-weight:800; color:#1e293b; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${{escapeHtml(primaryName)}}</span>
+                  </div>
+                  <div style="font-size:11px; color:#64748b; margin-top:2px;">${{escapeHtml(x.sectorKo || '')}}${{x.industryKo ? ` · ${{escapeHtml(x.industryKo)}}` : ''}}</div>
+                </div>
+                <div style="text-align:right; flex-shrink:0;">
+                  <div style="font-weight:900; font-size:13.5px;">${{_nhFmtPrice(x.close, mkt)}}</div>
+                  <div class="${{_usPctCls(x.chg1d)}}" style="font-weight:900; font-size:12px;">${{_usFmtPct(x.chg1d)}}</div>
+                </div>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:4px;">${{_badgesHtml(x)}}</div>
+              <div class="nh-mob-metrics">
+                <div><div style="color:#64748b;">거래대금</div><div style="font-weight:800;">${{_nhFmtVal(x.valTraded, mkt)}}</div></div>
+                <div><div style="color:#64748b;">시가총액</div><div style="font-weight:800;">${{_nhFmtMcap(x.mcap, mkt)}}</div></div>
+                <div><div style="color:#64748b;">1M / YTD</div><div style="font-weight:800;" class="${{_usPctCls(x.perf1m)}}">${{_usFmtPct(x.perf1m)}}</div></div>
+              </div>
+            </div>`;
+          }}).join('')
+        : `<div style="padding:24px; text-align:center; color:#64748b; font-weight:700;">조건에 맞는 신고가 종목이 없습니다.</div>`;
+
+      const tableCardHtml = `
+        <div class="nh-table-card">
+          <div class="nh-table-head-bar">
+            <div style="font-size:14px; font-weight:900; color:#0f172a;">
+              ${{mktLbl}} ${{tpLbl}} <span style="color:#2563eb;">${{filtered.length}}종목</span>
+              <span style="font-size:11.5px; color:#64748b; font-weight:700; margin-left:6px;">기준일 ${{escapeHtml(activeDate || '-')}}</span>
+            </div>
+            <div style="font-size:11px; color:#64748b; font-weight:600;">${{escapeHtml(criteriaTxt)}} · 종목 클릭 시 TradingView 차트</div>
+          </div>
+          <div class="nh-table-wrap">
+            <table class="nh-table">
+              <thead>
+                <tr>
+                  <th class="center" style="width:40px;">#</th>
+                  <th class="left">종목 · 섹터 · 신고가 시그널</th>
+                  <th>종가 / 고가</th>
+                  <th>1일 등락</th>
+                  <th>1개월 / YTD</th>
+                  <th>거래대금 / RVOL</th>
+                  <th>시가총액</th>
+                  <th>역사적 고점(ATH)</th>
+                </tr>
+              </thead>
+              <tbody>${{tableRowsHtml}}</tbody>
+            </table>
+          </div>
+          <div class="nh-mob-cards">${{mobCardsHtml}}</div>
+        </div>
+      `;
+
+      wrap.innerHTML = kpiHtml + ctrlHtml + tableCardHtml;
+      // 검색어 입력 중 포커스 복원
+      const srch = document.getElementById('nhSearchInput');
+      if (srch && document.activeElement !== srch && currentNhQuery) {{
+        // 의도적 재렌더 외에는 포커스를 강제로 뺏지 않음
+      }}
+    }}
+
     function renderUsMarketView() {{
       const wrap = document.getElementById('usMarketBodyWrap');
       if (!wrap) return;
@@ -10640,6 +11289,10 @@ def build_web_dashboard(here):
       }}
       if (currentUsTab === 'THEMEMAP') {{
         renderUsThemeMapView(ud, wrap);
+        return;
+      }}
+      if (currentUsTab === 'NEWHIGH') {{
+        renderUsNewHighView(wrap);
         return;
       }}
       const stocks = ud.stocks || [];
@@ -18617,6 +19270,7 @@ def auto_push_to_github(here, commit_msg=None):
             "kiwoom_flow.py",
             "kosis_semicon.py",
             "us_market.py",
+            "global_newhighs.py",
             "kr_market.py",
             "industry_reports.py",
             "telegram_notify.py",
@@ -18629,6 +19283,7 @@ def auto_push_to_github(here, commit_msg=None):
             "investor_flow.json",
             "semicon_cycle.json",
             "us_market.json",
+            "global_newhighs.json",
             "kr_market.json",
             "favicon.svg",
             "favicon.png",

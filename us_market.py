@@ -1834,6 +1834,11 @@ def collect_us_market(here=HERE):
         f"매집시그널 {accum_cnt} / 대량매도 {dist_cnt} / 거래량급증 {surge_cnt})"
     )
     print("  - 거래대금 TOP 5:", [(x["symbol"], f"${x['dollarVolB']:.2f}B", f"{x['chg1d']:+.2f}%", f"RVOL {x['rvol']}x") for x in stocks_out[:5]])
+    try:
+        import global_newhighs
+        global_newhighs.collect_global_newhighs(markets=("us", "jp"), here=here)
+    except Exception as e:
+        print(f"  [경고] 미·일 신고가 수집 실패(계속 진행): {e}")
     return payload
 
 
