@@ -6397,12 +6397,21 @@ def build_web_dashboard(here):
       gap: 8px;
       flex-shrink: 0;
     }}
-    .nh-price {{
+    .nh-col-guide {{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 4px 19px 0;
+      font-size: 10.5px;
       font-weight: 700;
-      color: #0f172a;
-      font-size: 12px;
+      color: #94a3b8;
+    }}
+    .nh-mcap {{
+      font-weight: 700;
+      color: #334155;
+      font-size: 11.5px;
       text-align: right;
-      min-width: 56px;
+      min-width: 58px;
     }}
     .nh-chg {{
       font-weight: 900;
@@ -7947,7 +7956,7 @@ def build_web_dashboard(here):
       .nh-row {{ padding: 6px 8px; gap: 5px; }}
       .nh-row-right {{ gap: 6px; }}
       .nh-val {{ display: none; }}
-      .nh-price {{ min-width: 48px; font-size: 11.5px; }}
+      .nh-mcap {{ min-width: 52px; font-size: 11px; }}
       .nh-chg {{ min-width: 46px; font-size: 11.5px; }}
       .date-nav-pill {{ display: flex !important; width: 100%; max-width: 100%; box-sizing: border-box; }}
       .date-nav-pill select {{ flex: 1; min-width: 0; width: 100%; max-width: 100%; font-size: 12px; }}
@@ -11167,9 +11176,9 @@ def build_web_dashboard(here):
                   ${{typeBadge}}${{streakBadge}}
                 </div>
                 <div class="nh-row-right">
-                  <span class="nh-price">${{_nhFmtPrice(x.close, mkt)}}</span>
                   <span class="nh-chg ${{_usPctCls(x.chg1d)}}">${{_usFmtPct(x.chg1d)}}</span>
-                  <span class="nh-val">${{_nhFmtVal(x.valTraded, mkt)}}</span>
+                  <span class="nh-mcap" title="시가총액">${{_nhFmtMcap(x.mcap, mkt)}}</span>
+                  <span class="nh-val" title="거래대금">${{_nhFmtVal(x.valTraded, mkt)}}</span>
                 </div>
               </div>`;
             }}).join('');
@@ -11199,6 +11208,10 @@ def build_web_dashboard(here):
             <span class="nh-stat-chip">52주 ${{snap.high52Count || 0}}</span>
             <span class="nh-stat-chip ath">👑 역사적 ${{snap.athCount || 0}}</span>
           </div>
+        </div>
+        <div class="nh-col-guide">
+          <span>종목 · 섹터별 (마우스 오버: 기업소개)</span>
+          <span class="nh-row-right"><span class="nh-chg" style="color:#94a3b8; font-weight:700;">등락</span><span class="nh-mcap" style="color:#94a3b8; font-weight:700;">시총</span><span class="nh-val" style="color:#94a3b8; font-weight:700;">대금</span></span>
         </div>
         <div class="nh-sec-list">${{groupsHtml}}</div>
       </div>`;
