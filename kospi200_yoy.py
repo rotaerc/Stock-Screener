@@ -6344,6 +6344,53 @@ def build_web_dashboard(here):
       font-variant-numeric: tabular-nums;
     }}
     .re-regime-tbl tr:hover td {{ background: #f8fafc; }}
+    .re-note-list {{
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }}
+    .re-note-line {{
+      font-size: 11.8px;
+      line-height: 1.52;
+      color: #334155;
+      word-break: keep-all;
+    }}
+    .re-note-line b {{ color: #0f172a; font-weight: 800; }}
+    .re-takeaway-box {{
+      margin-top: 12px;
+      background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+      border: 1px solid #bfdbfe;
+      border-left: 4px solid #2563eb;
+      border-radius: 10px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }}
+    .re-takeaway-title {{
+      font-size: 13px;
+      font-weight: 900;
+      color: #1e3a8a;
+    }}
+    .re-takeaway-grid {{
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+      margin-top: 2px;
+    }}
+    .re-takeaway-card {{
+      background: #fff;
+      border: 1px solid #dbeafe;
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: #334155;
+      word-break: keep-all;
+    }}
+    @media (max-width: 900px) {{
+      .re-takeaway-grid {{ grid-template-columns: minmax(0, 1fr); }}
+    }}
     @media (max-width: 900px) {{
       .re-kpi-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }}
     }}
@@ -14866,6 +14913,17 @@ def build_web_dashboard(here):
         </div>
       `;
 
+      const _fmtReNoteHtml = (txt) => {{
+        const lines = String(txt || '').split('\\n').map(s => s.trim()).filter(Boolean);
+        return `<div class="re-note-list">${{lines.map(ln => {{
+          const ci = ln.indexOf(':');
+          if (ci > 0 && ci < 28) {{
+            return `<div class="re-note-line"><b>${{escapeHtml(ln.slice(0, ci + 1))}}</b>${{escapeHtml(ln.slice(ci + 1))}}</div>`;
+          }}
+          return `<div class="re-note-line">${{escapeHtml(ln)}}</div>`;
+        }}).join('')}}</div>`;
+      }};
+
       const regimeRowsHtml = regimes.map(rg => `
         <tr>
           <td style="white-space:nowrap; font-weight:800; color:#334155;">${{escapeHtml(rg.start)}} ~ ${{escapeHtml(rg.end)}}</td>
@@ -14873,7 +14931,7 @@ def build_web_dashboard(here):
           <td style="white-space:nowrap; color:#1d4ed8; font-weight:700;">${{rg.usStart !== null ? rg.usStart.toFixed(2) : '-'}}% → ${{rg.usEnd !== null ? rg.usEnd.toFixed(2) : '-'}}%<div style="font-size:10.5px; color:#64748b;">(${{rg.usMin}}~${{rg.usMax}}%)</div></td>
           <td style="white-space:nowrap; color:#059669; font-weight:700;">${{rg.krMin !== null ? rg.krMin.toFixed(2) : '-'}} ~ ${{rg.krMax !== null ? rg.krMax.toFixed(2) : '-'}}%</td>
           <td style="white-space:nowrap; font-weight:900;" class="${{_usPctCls(rg.seoulCumPct)}}">${{rg.seoulCumPct !== null ? (rg.seoulCumPct > 0 ? '+' : '') + rg.seoulCumPct.toFixed(1) + '%' : '-'}}<div style="font-size:10.5px; color:#64748b; font-weight:600;">YoY ${{rg.seoulMinYoY > 0 ? '+' : ''}}${{rg.seoulMinYoY}}~${{rg.seoulMaxYoY > 0 ? '+' : ''}}${{rg.seoulMaxYoY}}%</div></td>
-          <td style="color:#475569; min-width:260px;">${{escapeHtml(rg.note)}}</td>
+          <td style="min-width:340px;">${{_fmtReNoteHtml(rg.note)}}</td>
         </tr>
       `).join('');
 
@@ -14897,6 +14955,14 @@ def build_web_dashboard(here):
               </thead>
               <tbody>${{regimeRowsHtml}}</tbody>
             </table>
+          </div>
+          <div class="re-takeaway-box">
+            <div class="re-takeaway-title">💡 차트에서 읽는 금리 × 서울 부동산 3대 핵심 원리 (왜 2005~06년엔 오르고, 2022~23년엔 꺾였나?)</div>
+            <div class="re-takeaway-grid">
+              <div class="re-takeaway-card"><b>① 금리 방향보다 '인상 속도·실질금리'</b><br/>2005~06년은 15개월간 +1.25%p 완만 인상(명목성장률 대비 저금리)이라 집값 기대수익률이 금리를 압도. 반면 2022~23년은 1년 만에 +3%p↑ 초고속 인상으로 즉각 충격.</div>
+              <div class="re-takeaway-card"><b>② 은행 대출(DTI/DSR)과 유동성(M2)</b><br/>2005~06년은 DTI 부재 + 주담대 경쟁 + 엔캐리·수출 호황 유동성이 집값을 밀어 올렸고, 2007년 DTI 전면 확대·2022년 DSR 규제가 맞물릴 때 비로소 상승세가 꺾임.</div>
+              <div class="re-takeaway-card"><b>③ 전세가격이 바닥과 추세를 결정</b><br/>2005~06년(전세 YoY +11.5%)·2014~15년(전세가율 70%↑)·2024년 이후 모두 전세 상승이 매매 하방을 지지하고 실수요를 매매로 전환시킨 핵심 동력.</div>
+            </div>
           </div>
         </div>
       `;
