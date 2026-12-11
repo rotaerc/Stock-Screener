@@ -3104,6 +3104,22 @@ def _load_trendforce_weekly(here):
     }
 
 
+def _load_macro_realestate(here):
+    json_path = os.path.join(here, "macro_realestate.json")
+    if os.path.isfile(json_path):
+        try:
+            with open(json_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if isinstance(data, dict):
+                data.setdefault("summary", {})
+                data.setdefault("regimes", [])
+                data.setdefault("series", [])
+                return data
+        except Exception:
+            pass
+    return {"updatedAt": "", "startYm": "1995-01", "latestYm": "", "summary": {}, "regimes": [], "series": []}
+
+
 def _load_us_market(here):
     json_path = os.path.join(here, "us_market.json")
     if os.path.isfile(json_path):
@@ -3219,6 +3235,9 @@ def build_web_dashboard(here):
     trendforce_data = _load_trendforce_weekly(here)
     print(f"  - [트렌드포스] Weekly Radar {len(trendforce_data.get('weeklyRadar', []))}호 · 주간 현물 {len(trendforce_data.get('weeklySpotReports', []))}주 · 반도체 리서치 {len(trendforce_data.get('researchReports', []))}건 (최신: {trendforce_data.get('latestDate') or '-'})")
 
+    realestate_data = _load_macro_realestate(here)
+    print(f"  - [금리·부동산] 미·한 기준금리 vs KB서울아파트 로드: {len(realestate_data.get('series', []))}개월 ({realestate_data.get('startYm') or '-'} ~ {realestate_data.get('latestYm') or '-'})")
+
     us_data = _load_us_market(here)
     print(f"  - [미국시장] 미국 거래대금·섹터 로드: {len(us_data.get('stocks', []))}종목 · 섹터ETF {len(us_data.get('sectorEtfs', []))}개 (거래일: {us_data.get('tradeDate') or '-'})")
 
@@ -3276,6 +3295,7 @@ def build_web_dashboard(here):
     flow_payload = json.dumps(flow_inline, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     semicon_payload = json.dumps(semicon_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     trendforce_payload = json.dumps(trendforce_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    realestate_payload = json.dumps(realestate_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     us_payload = json.dumps(us_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     newhighs_payload = json.dumps(newhighs_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     kr_payload = json.dumps(kr_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
@@ -3322,6 +3342,7 @@ def build_web_dashboard(here):
         "flowHash": _md5_short(flow_payload),
         "semiconHash": _md5_short(semicon_payload),
         "tfHash": _md5_short(trendforce_payload),
+        "reHash": _md5_short(realestate_payload),
         "repHash": _md5_short(reports_payload),
         "indHash": _md5_short(industry_reports_payload),
         "krAt": kr_data.get("updatedAt") or "",
@@ -6214,6 +6235,124 @@ def build_web_dashboard(here):
       overflow: hidden;
       display: flex;
     }}
+    /* ===== 미국 기준금리 · 한국 부동산 장기 비교 ===== */
+    .re-kpi-grid {{
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }}
+    .re-kpi-card {{
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      box-shadow: 0 1px 4px rgba(15,23,42,0.04);
+    }}
+    .re-kpi-lbl {{
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #475569;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }}
+    .re-kpi-dt {{
+      font-size: 10px;
+      font-weight: 700;
+      color: #64748b;
+      background: #f1f5f9;
+      padding: 1px 6px;
+      border-radius: 999px;
+    }}
+    .re-kpi-val {{
+      font-size: 22px;
+      font-weight: 900;
+      color: #0f172a;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }}
+    .re-kpi-sub {{
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #64748b;
+    }}
+    .re-ctrl-bar {{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+    }}
+    .re-ctrl-grp {{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }}
+    .re-legend {{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #334155;
+      margin-bottom: 6px;
+    }}
+    .re-leg-item {{
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+    }}
+    .re-leg-dot {{
+      width: 11px;
+      height: 3.5px;
+      border-radius: 2px;
+      display: inline-block;
+    }}
+    .re-regime-wrap {{
+      width: 100%;
+      overflow-x: auto;
+    }}
+    .re-regime-tbl {{
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+    }}
+    .re-regime-tbl th {{
+      background: #f8fafc;
+      color: #475569;
+      font-weight: 800;
+      font-size: 11.5px;
+      padding: 8px 10px;
+      border-bottom: 1px solid #cbd5e1;
+      text-align: left;
+      white-space: nowrap;
+    }}
+    .re-regime-tbl td {{
+      padding: 8px 10px;
+      border-bottom: 1px solid #f1f5f9;
+      color: #1e293b;
+      vertical-align: top;
+      line-height: 1.48;
+      font-variant-numeric: tabular-nums;
+    }}
+    .re-regime-tbl tr:hover td {{ background: #f8fafc; }}
+    @media (max-width: 900px) {{
+      .re-kpi-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }}
+    }}
+    @media (max-width: 640px) {{
+      .re-kpi-card {{ padding: 10px 10px; }}
+      .re-kpi-val {{ font-size: 18px; }}
+      .re-regime-tbl {{ font-size: 11.5px; }}
+      .re-regime-tbl th, .re-regime-tbl td {{ padding: 6px 7px; }}
+    }}
     /* ===== 미국·일본 신고가 (한 화면 · 섹터별 그룹 심플 뷰) ===== */
     .nh-topbar {{
       background: #fff;
@@ -8408,6 +8547,10 @@ def build_web_dashboard(here):
       <div class="semi-body-wrap" id="trendforceBodyWrap"></div>
     </div>
 
+    <div class="semicon-view" id="realEstateView">
+      <div class="semi-body-wrap" id="realEstateBodyWrap"></div>
+    </div>
+
     <div class="us-view" id="usMarketView">
       <div class="controls-panel" style="margin-bottom:10px;">
         <div class="filter-left">
@@ -8524,6 +8667,7 @@ def build_web_dashboard(here):
     let FLOW_DATA = {flow_payload};
     let SEMICON_DATA = {semicon_payload};
     let TRENDFORCE_DATA = {trendforce_payload};
+    let REALESTATE_DATA = {realestate_payload};
     let US_DATA = {us_payload};
     let GLOBAL_NH_DATA = {newhighs_payload};
     let KR_DATA = {kr_payload};
@@ -8819,6 +8963,7 @@ def build_web_dashboard(here):
       addTask('flow', 'flowHash', 'investor_flow.json', '수급');
       addTask('semicon', 'semiconHash', 'semicon_cycle.json', '반도체·닷컴AI');
       addTask('tf', 'tfHash', 'trendforce_weekly.json', '트렌드포스');
+      addTask('re', 'reHash', 'macro_realestate.json', '금리·부동산');
       addTask('rep', 'repHash', 'hankyung_reports.json', '기업리포트');
       addTask('ind', 'indHash', 'industry_reports.json', '산업리포트');
 
@@ -8871,6 +9016,8 @@ def build_web_dashboard(here):
             SEMICON_DATA = data;
           }} else if (t.key === 'tf') {{
             TRENDFORCE_DATA = data;
+          }} else if (t.key === 're') {{
+            REALESTATE_DATA = data;
           }} else if (t.key === 'rep') {{
             REPORTS_DATA = data;
             _rebuildReportsIndex(true);
@@ -8901,6 +9048,7 @@ def build_web_dashboard(here):
             (vm === 'FLOW' && updatedKeys.has('flow')) ||
             ((vm === 'SEMICON' || vm === 'ERA') && updatedKeys.has('semicon')) ||
             (vm === 'TRENDFORCE' && updatedKeys.has('tf')) ||
+            (vm === 'REALESTATE' && updatedKeys.has('re')) ||
             (vm === 'REPORTS' && updatedKeys.has('rep')) ||
             (vm === 'IND_REPORTS' && updatedKeys.has('ind')) ||
             (vm === 'HOME' && (updatedKeys.has('kr') || updatedKeys.has('us') || updatedKeys.has('flow') || updatedKeys.has('rep') || updatedKeys.has('ind')));
@@ -8912,6 +9060,7 @@ def build_web_dashboard(here):
             else if (vm === 'SEMICON') renderSemiconView();
             else if (vm === 'ERA') renderSp500EraView();
             else if (vm === 'TRENDFORCE') renderTrendforceView();
+            else if (vm === 'REALESTATE') renderRealEstateView();
             else if (vm === 'REPORTS') {{
               if (typeof updateReportsHeaderAndBadges === 'function') updateReportsHeaderAndBadges();
               renderReportsGrid();
@@ -9237,6 +9386,8 @@ def build_web_dashboard(here):
           selectSp500EraView();
         }} else if (st.view === 'TRENDFORCE') {{
           selectTrendforceView();
+        }} else if (st.view === 'REALESTATE') {{
+          selectRealEstateView();
         }} else if (st.view === 'US') {{
           selectUsMarketView(st.usTab || 'MORNING');
         }} else if (st.view === 'KR') {{
@@ -9619,6 +9770,10 @@ def build_web_dashboard(here):
                 : `<span class="nav-badge">${{ti.totalCount}}</span>`;
             }})()}}
           </button>
+          <button class="nav-item ${{currentViewMode === 'REALESTATE' ? 'active' : ''}}" onclick="selectRealEstateView()">
+            <span class="nav-item-left"><span>🏠</span><span>미 금리 · 한국 부동산</span></span>
+            <span class="nav-badge">95~</span>
+          </button>
         </div>
         <div class="nav-divider"></div>
         <div class="nav-section">
@@ -9655,6 +9810,7 @@ def build_web_dashboard(here):
       const showSemi = (!showScreener && currentViewMode === 'SEMICON');
       const showEra = (!showScreener && currentViewMode === 'ERA');
       const showTf = (!showScreener && currentViewMode === 'TRENDFORCE');
+      const showRe = (!showScreener && currentViewMode === 'REALESTATE');
       const showUs = (!showScreener && currentViewMode === 'US');
       const showKr = (!showScreener && currentViewMode === 'KR');
       document.getElementById('sheetTabs').style.display = showScreener ? 'flex' : 'none';
@@ -9674,6 +9830,8 @@ def build_web_dashboard(here):
       if (ev) ev.classList.toggle('active', showEra);
       const tfv = document.getElementById('trendforceView');
       if (tfv) tfv.classList.toggle('active', showTf);
+      const rev = document.getElementById('realEstateView');
+      if (rev) rev.classList.toggle('active', showRe);
       const uv = document.getElementById('usMarketView');
       if (uv) uv.classList.toggle('active', showUs);
       const kv = document.getElementById('krMarketView');
@@ -14216,6 +14374,537 @@ def build_web_dashboard(here):
     let currentTfRadarIdx = 0;
     let currentTfSpotIdx = 0;
     let currentTfCat = 'ALL';
+
+    let currentReMode = 'YOY'; // 'YOY' | 'IDX'
+    let currentReRegion = 'seoul'; // 'seoul' | 'gangnam' | 'nat'
+    let currentReRange = 'ALL'; // 'ALL' (1995~) | '2008' | '2015'
+    let currentReShowKrRate = true;
+    let currentReSubTab = 'JEONSE'; // 'JEONSE' | 'REAL'
+
+    function selectRealEstateView() {{
+      closeMobileNav();
+      currentViewMode = 'REALESTATE';
+      setScreenerVisibility(false);
+      renderSidebar();
+      renderRealEstateView();
+      pushNavHistory();
+    }}
+    function setReMode(m) {{ currentReMode = (m === 'IDX') ? 'IDX' : 'YOY'; renderRealEstateView(); }}
+    function setReRegion(r) {{ currentReRegion = r || 'seoul'; renderRealEstateView(); }}
+    function setReRange(rg) {{ currentReRange = rg || 'ALL'; renderRealEstateView(); }}
+    function toggleReKrRate() {{ currentReShowKrRate = !currentReShowKrRate; renderRealEstateView(); }}
+    function setReSubTab(t) {{ currentReSubTab = (t === 'REAL') ? 'REAL' : 'JEONSE'; renderRealEstateView(); }}
+
+    function _drawReMainChart(container, rows, regimes) {{
+      if (!container || !rows.length) return;
+      const W = 1040, H = 370;
+      const padL = 52, padR = 56, padT = 26, padB = 34;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const n = rows.length;
+      const xOf = (i) => padL + (n <= 1 ? plotW / 2 : (i / (n - 1)) * plotW);
+
+      const isYoY = (currentReMode === 'YOY');
+      const regMap = {{
+        seoul: {{ saleKey: 'seoulSale', yoyKey: 'seoulSaleYoY', label: 'KB 서울 아파트' }},
+        gangnam: {{ saleKey: 'gangnamSale', yoyKey: 'gangnamSaleYoY', label: 'KB 강남 11개구 아파트' }},
+        nat: {{ saleKey: 'natSale', yoyKey: 'natSaleYoY', label: 'KB 전국 아파트' }},
+      }};
+      const rCfg = regMap[currentReRegion] || regMap.seoul;
+      const rField = isYoY ? rCfg.yoyKey : rCfg.saleKey;
+
+      const usVals = rows.map(r => r.usRate).filter(v => v !== null && v !== undefined);
+      const maxUs = usVals.length ? Math.max(...usVals) : 6.5;
+      const lMin = 0;
+      const lMax = Math.max(7.5, Math.ceil(maxUs + 1.0));
+      const yL = (v) => padT + (1 - (Math.max(lMin, Math.min(lMax, v)) - lMin) / (lMax - lMin)) * plotH;
+
+      const rVals = rows.map(r => r[rField]).filter(v => v !== null && v !== undefined);
+      let rMin = rVals.length ? Math.min(...rVals) : (isYoY ? -20 : 20);
+      let rMax = rVals.length ? Math.max(...rVals) : (isYoY ? 35 : 120);
+      if (isYoY) {{
+        rMin = Math.min(-10, Math.floor((rMin - 3) / 5) * 5);
+        rMax = Math.max(15, Math.ceil((rMax + 3) / 5) * 5);
+      }} else {{
+        const pad = Math.max(5, (rMax - rMin) * 0.08);
+        rMin = Math.max(0, Math.floor((rMin - pad) / 5) * 5);
+        rMax = Math.ceil((rMax + pad) / 5) * 5;
+      }}
+      const yR = (v) => padT + (1 - (v - rMin) / Math.max(1e-6, rMax - rMin)) * plotH;
+
+      const buildPath = (getter, yFn) => {{
+        let d = '', open = false;
+        for (let i = 0; i < n; i++) {{
+          const v = getter(rows[i]);
+          if (v === null || v === undefined || isNaN(v)) {{ open = false; continue; }}
+          d += `${{open ? 'L' : 'M'}}${{xOf(i).toFixed(1)}},${{yFn(v).toFixed(1)}}`;
+          open = true;
+        }}
+        return d;
+      }};
+
+      const ymIdx = {{}};
+      rows.forEach((r, i) => {{ ymIdx[r.ym] = i; }});
+      const findNearestIdx = (ym, isEnd) => {{
+        if (ymIdx[ym] !== undefined) return ymIdx[ym];
+        for (let i = 0; i < n; i++) {{
+          if (rows[i].ym >= ym) return i;
+        }}
+        return isEnd ? n - 1 : 0;
+      }};
+      let bandsHtml = '';
+      (regimes || []).forEach(reg => {{
+        if (reg.end < rows[0].ym || reg.start > rows[n - 1].ym) return;
+        const i0 = findNearestIdx(reg.start, false);
+        const i1 = findNearestIdx(reg.end, true);
+        if (i1 <= i0) return;
+        const bx = xOf(i0), bw = xOf(i1) - bx;
+        bandsHtml += `<rect x="${{bx.toFixed(1)}}" y="${{padT}}" width="${{bw.toFixed(1)}}" height="${{plotH}}" fill="${{reg.color || 'rgba(148,163,184,0.08)'}}"/>`;
+        if (bw > 56) {{
+          bandsHtml += `<text x="${{(bx + bw / 2).toFixed(1)}}" y="${{padT + 12}}" text-anchor="middle" font-size="10" font-weight="800" fill="#64748b">${{escapeHtml(reg.short || '')}}</text>`;
+        }}
+      }});
+
+      let nsMarkerHtml = '';
+      const nsIdx = ymIdx['1995-08'];
+      if (nsIdx !== undefined) {{
+        const nx = xOf(nsIdx);
+        nsMarkerHtml = `<line x1="${{nx.toFixed(1)}}" y1="${{padT}}" x2="${{nx.toFixed(1)}}" y2="${{padT + plotH}}" stroke="#7c3aed" stroke-width="1.3" stroke-dasharray="4 3"/>
+          <text x="${{(nx + 4).toFixed(1)}}" y="${{padT + plotH - 6}}" font-size="10" font-weight="800" fill="#7c3aed">넷스케이프 상장(95.08)</text>`;
+      }}
+
+      let imfNoteHtml = '';
+      const imfIdx = ymIdx['1998-01'];
+      if (currentReShowKrRate && imfIdx !== undefined) {{
+        const ix = xOf(imfIdx);
+        imfNoteHtml = `<text x="${{(ix + 4).toFixed(1)}}" y="${{padT + 24}}" font-size="9.5" font-weight="800" fill="#059669">▲ IMF 콜금리 최고 25.3%</text>`;
+      }}
+
+      let gridHtml = '';
+      for (let t = 0; t <= 4; t++) {{
+        const y = padT + (plotH * t / 4);
+        const lv = lMax - (lMax - lMin) * (t / 4);
+        const rv = rMax - (rMax - rMin) * (t / 4);
+        gridHtml += `<line x1="${{padL}}" y1="${{y.toFixed(1)}}" x2="${{padL + plotW}}" y2="${{y.toFixed(1)}}" stroke="#e2e8f0" stroke-width="1"/>`;
+        gridHtml += `<text x="${{padL - 7}}" y="${{(y + 3.5).toFixed(1)}}" text-anchor="end" font-size="10.5" font-weight="700" fill="#1d4ed8">${{lv.toFixed(1)}}%</text>`;
+        gridHtml += `<text x="${{padL + plotW + 7}}" y="${{(y + 3.5).toFixed(1)}}" text-anchor="start" font-size="10.5" font-weight="700" fill="#dc2626">${{isYoY ? (rv > 0 ? '+' : '') + rv.toFixed(0) + '%' : rv.toFixed(0)}}</text>`;
+      }}
+      if (isYoY && rMin < 0 && rMax > 0) {{
+        const y0 = yR(0);
+        gridHtml += `<line x1="${{padL}}" y1="${{y0.toFixed(1)}}" x2="${{padL + plotW}}" y2="${{y0.toFixed(1)}}" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 3"/>`;
+      }}
+
+      let xLblHtml = '';
+      const stepYears = n > 240 ? 3 : (n > 120 ? 2 : 1);
+      for (let i = 0; i < n; i++) {{
+        const ym = rows[i].ym;
+        if (ym.endsWith('-01') && (Number(ym.slice(0, 4)) % stepYears === 0)) {{
+          const cx = xOf(i);
+          xLblHtml += `<text x="${{cx.toFixed(1)}}" y="${{padT + plotH + 18}}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#475569">${{ym.slice(0, 4)}}</text>`;
+        }}
+      }}
+
+      let areaHtml = '';
+      if (isYoY && rMin < 0 && rMax > 0) {{
+        const y0 = yR(0);
+        let pts = [];
+        for (let i = 0; i < n; i++) {{
+          const v = rows[i][rField];
+          if (v !== null && v !== undefined) pts.push([xOf(i), yR(v)]);
+        }}
+        if (pts.length >= 2) {{
+          const pStr = `M${{pts[0][0].toFixed(1)}},${{y0.toFixed(1)}} ` + pts.map(p => `L${{p[0].toFixed(1)}},${{p[1].toFixed(1)}}`).join(' ') + ` L${{pts[pts.length - 1][0].toFixed(1)}},${{y0.toFixed(1)}} Z`;
+          areaHtml = `<path d="${{pStr}}" fill="rgba(220,38,38,0.09)"/>`;
+        }}
+      }}
+
+      const pathUs = buildPath(r => r.usRate, yL);
+      const pathKr = currentReShowKrRate ? buildPath(r => r.krRate, yL) : '';
+      const pathRe = buildPath(r => r[rField], yR);
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${{W}} ${{H}}" style="width:100%; height:auto; display:block;">
+          ${{bandsHtml}}
+          ${{gridHtml}}
+          ${{nsMarkerHtml}}
+          ${{imfNoteHtml}}
+          ${{areaHtml}}
+          ${{pathKr ? `<path d="${{pathKr}}" fill="none" stroke="#059669" stroke-width="1.8" stroke-dasharray="4 2.5" opacity="0.9"/>` : ''}}
+          <path d="${{pathUs}}" fill="none" stroke="#1d4ed8" stroke-width="2.4"/>
+          <path d="${{pathRe}}" fill="none" stroke="#dc2626" stroke-width="2.4"/>
+          ${{xLblHtml}}
+          <text x="${{padL}}" y="14" font-size="10.5" font-weight="800" fill="#1d4ed8">좌축: 기준금리 (%)</text>
+          <text x="${{padL + plotW}}" y="14" text-anchor="end" font-size="10.5" font-weight="800" fill="#dc2626">우축: ${{escapeHtml(rCfg.label)}} (${{isYoY ? 'YoY %' : '지수'}})</text>
+          <line id="reMainCross" x1="0" y1="${{padT}}" x2="0" y2="${{padT + plotH}}" stroke="#334155" stroke-width="1" stroke-dasharray="3 3" style="display:none;"/>
+          <circle id="reDotUs" cx="0" cy="0" r="4.5" fill="#1d4ed8" stroke="#fff" stroke-width="2" style="display:none;"/>
+          <circle id="reDotKr" cx="0" cy="0" r="4" fill="#059669" stroke="#fff" stroke-width="1.8" style="display:none;"/>
+          <circle id="reDotRe" cx="0" cy="0" r="4.5" fill="#dc2626" stroke="#fff" stroke-width="2" style="display:none;"/>
+          <rect id="reMainHit" x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{plotH}}" fill="transparent" style="cursor:crosshair;"/>
+        </svg>
+      `;
+
+      const svg = container.querySelector('svg');
+      const hit = container.querySelector('#reMainHit');
+      const cross = container.querySelector('#reMainCross');
+      const dotUs = container.querySelector('#reDotUs');
+      const dotKr = container.querySelector('#reDotKr');
+      const dotRe = container.querySelector('#reDotRe');
+      const tipBox = document.getElementById('tooltipBox');
+
+      hit.onmousemove = (e) => {{
+        const rect = svg.getBoundingClientRect();
+        const relX = (e.clientX - rect.left) / rect.width * W;
+        let idx = Math.round((relX - padL) / plotW * (n - 1));
+        idx = Math.max(0, Math.min(n - 1, idx));
+        const r = rows[idx];
+        const cx = xOf(idx);
+        cross.setAttribute('x1', cx); cross.setAttribute('x2', cx); cross.style.display = '';
+        if (r.usRate !== null && r.usRate !== undefined) {{
+          dotUs.setAttribute('cx', cx); dotUs.setAttribute('cy', yL(r.usRate)); dotUs.style.display = '';
+        }} else dotUs.style.display = 'none';
+        if (currentReShowKrRate && r.krRate !== null && r.krRate !== undefined) {{
+          dotKr.setAttribute('cx', cx); dotKr.setAttribute('cy', yL(r.krRate)); dotKr.style.display = '';
+        }} else dotKr.style.display = 'none';
+        if (r[rField] !== null && r[rField] !== undefined) {{
+          dotRe.setAttribute('cx', cx); dotRe.setAttribute('cy', yR(r[rField])); dotRe.style.display = '';
+        }} else dotRe.style.display = 'none';
+
+        const regHit = (regimes || []).find(rg => r.ym >= rg.start && r.ym <= rg.end);
+        const lines = [`[${{r.ym}}]${{regHit ? ` ${{regHit.label}}` : ''}}`];
+        if (r.usRate !== null && r.usRate !== undefined) lines.push(`• 미국 기준금리(Fed): ${{r.usRate.toFixed(2)}}%`);
+        if (r.krRate !== null && r.krRate !== undefined) {{
+          const kt = r.krRateType === 'call' ? '콜금리' : '기준금리';
+          const sp = (r.spread !== null && r.spread !== undefined) ? ` (한·미차 ${{r.spread > 0 ? '+' : ''}}${{r.spread.toFixed(2)}}%p)` : '';
+          lines.push(`• 한국 ${{kt}}: ${{r.krRate.toFixed(2)}}%${{sp}}`);
+        }}
+        const sv = r[rCfg.saleKey], sy = r[rCfg.yoyKey];
+        if (sv !== null && sv !== undefined) {{
+          lines.push(`• ${{rCfg.label}} 매매: ${{sv.toFixed(1)}} (YoY ${{sy !== null && sy !== undefined ? (sy > 0 ? '+' : '') + sy.toFixed(2) + '%' : '-'}})`);
+        }}
+        if (r.seoulJeonse !== null && r.seoulJeonse !== undefined) {{
+          const jy = r.seoulJeonseYoY;
+          lines.push(`• KB 서울 전세: ${{r.seoulJeonse.toFixed(1)}} (YoY ${{jy !== null && jy !== undefined ? (jy > 0 ? '+' : '') + jy.toFixed(2) + '%' : '-'}})`);
+        }}
+        if (r.bisReal !== null && r.bisReal !== undefined) {{
+          lines.push(`• BIS 실질 주택지수: ${{r.bisReal.toFixed(1)}}`);
+        }}
+        tipBox.textContent = lines.join('\\n');
+        tipBox.style.display = 'block';
+        positionTip(e);
+      }};
+      hit.onmouseleave = () => {{
+        cross.style.display = 'none'; dotUs.style.display = 'none';
+        dotKr.style.display = 'none'; dotRe.style.display = 'none';
+        tipBox.style.display = 'none';
+      }};
+    }}
+
+    function _drawReSubChart(container, rows, summary) {{
+      if (!container || !rows.length) return;
+      const W = 1040, H = 265;
+      const padL = 52, padR = 54, padT = 24, padB = 30;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const n = rows.length;
+      const xOf = (i) => padL + (n <= 1 ? plotW / 2 : (i / (n - 1)) * plotW);
+
+      const isReal = (currentReSubTab === 'REAL');
+      const isYoY = (currentReMode === 'YOY');
+
+      if (!isReal) {{
+        const k1 = isYoY ? 'seoulSaleYoY' : 'seoulSale';
+        const k2 = isYoY ? 'seoulJeonseYoY' : 'seoulJeonse';
+        const vals = rows.flatMap(r => [r[k1], r[k2]]).filter(v => v !== null && v !== undefined);
+        let mn = vals.length ? Math.min(...vals) : -15;
+        let mx = vals.length ? Math.max(...vals) : 35;
+        if (isYoY) {{
+          mn = Math.min(-10, Math.floor((mn - 3) / 5) * 5);
+          mx = Math.max(15, Math.ceil((mx + 3) / 5) * 5);
+        }} else {{
+          mn = Math.max(0, Math.floor((mn - 5) / 5) * 5);
+          mx = Math.ceil((mx + 5) / 5) * 5;
+        }}
+        const yFn = (v) => padT + (1 - (v - mn) / Math.max(1e-6, mx - mn)) * plotH;
+        const bp = (k) => {{
+          let d = '', op = false;
+          for (let i = 0; i < n; i++) {{
+            const v = rows[i][k];
+            if (v === null || v === undefined) {{ op = false; continue; }}
+            d += `${{op ? 'L' : 'M'}}${{xOf(i).toFixed(1)}},${{yFn(v).toFixed(1)}}`; op = true;
+          }}
+          return d;
+        }};
+        let gHtml = '';
+        for (let t = 0; t <= 4; t++) {{
+          const y = padT + plotH * t / 4;
+          const v = mx - (mx - mn) * t / 4;
+          gHtml += `<line x1="${{padL}}" y1="${{y.toFixed(1)}}" x2="${{padL + plotW}}" y2="${{y.toFixed(1)}}" stroke="#e2e8f0" stroke-width="1"/>`;
+          gHtml += `<text x="${{padL - 7}}" y="${{(y + 3.5).toFixed(1)}}" text-anchor="end" font-size="10" font-weight="700" fill="#475569">${{isYoY ? (v > 0 ? '+' : '') + v.toFixed(0) + '%' : v.toFixed(0)}}</text>`;
+        }}
+        if (isYoY && mn < 0 && mx > 0) {{
+          const y0 = yFn(0);
+          gHtml += `<line x1="${{padL}}" y1="${{y0.toFixed(1)}}" x2="${{padL + plotW}}" y2="${{y0.toFixed(1)}}" stroke="#94a3b8" stroke-width="1.1" stroke-dasharray="4 3"/>`;
+        }}
+        let xHtml = '';
+        const stepY = n > 240 ? 3 : (n > 120 ? 2 : 1);
+        for (let i = 0; i < n; i++) {{
+          const ym = rows[i].ym;
+          if (ym.endsWith('-01') && (Number(ym.slice(0, 4)) % stepY === 0)) {{
+            xHtml += `<text x="${{xOf(i).toFixed(1)}}" y="${{padT + plotH + 17}}" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">${{ym.slice(0, 4)}}</text>`;
+          }}
+        }}
+        container.innerHTML = `<svg viewBox="0 0 ${{W}} ${{H}}" style="width:100%; height:auto; display:block;">
+          ${{gHtml}}
+          <path d="${{bp(k1)}}" fill="none" stroke="#dc2626" stroke-width="2.2"/>
+          <path d="${{bp(k2)}}" fill="none" stroke="#7c3aed" stroke-width="2.2"/>
+          ${{xHtml}}
+          <text x="${{padL}}" y="14" font-size="10.5" font-weight="800" fill="#dc2626">■ 서울 매매 (${{isYoY ? 'YoY %' : '지수'}})</text>
+          <text x="${{padL + 135}}" y="14" font-size="10.5" font-weight="800" fill="#7c3aed">■ 서울 전세 (${{isYoY ? 'YoY %' : '지수'}})</text>
+          <line id="reSubCross" x1="0" y1="${{padT}}" x2="0" y2="${{padT + plotH}}" stroke="#334155" stroke-width="1" stroke-dasharray="3 3" style="display:none;"/>
+          <rect id="reSubHit" x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{plotH}}" fill="transparent" style="cursor:crosshair;"/>
+        </svg>`;
+        const svg = container.querySelector('svg');
+        const hit = container.querySelector('#reSubHit');
+        const cross = container.querySelector('#reSubCross');
+        const tipBox = document.getElementById('tooltipBox');
+        hit.onmousemove = (e) => {{
+          const rect = svg.getBoundingClientRect();
+          const relX = (e.clientX - rect.left) / rect.width * W;
+          const idx = Math.max(0, Math.min(n - 1, Math.round((relX - padL) / plotW * (n - 1))));
+          const r = rows[idx];
+          cross.setAttribute('x1', xOf(idx)); cross.setAttribute('x2', xOf(idx)); cross.style.display = '';
+          const ls = [
+            `[${{r.ym}}] 서울 매매 vs 전세`,
+            `• 서울 매매: ${{r.seoulSale !== null ? r.seoulSale.toFixed(1) : '-'}} (YoY ${{r.seoulSaleYoY !== null ? (r.seoulSaleYoY > 0 ? '+' : '') + r.seoulSaleYoY.toFixed(2) + '%' : '-'}})`,
+            `• 서울 전세: ${{r.seoulJeonse !== null ? r.seoulJeonse.toFixed(1) : '-'}} (YoY ${{r.seoulJeonseYoY !== null ? (r.seoulJeonseYoY > 0 ? '+' : '') + r.seoulJeonseYoY.toFixed(2) + '%' : '-'}})`,
+          ];
+          tipBox.textContent = ls.join('\\n'); tipBox.style.display = 'block'; positionTip(e);
+        }};
+        hit.onmouseleave = () => {{ cross.style.display = 'none'; tipBox.style.display = 'none'; }};
+      }} else {{
+        const qRows = rows.filter(r => r.bisReal !== null && r.bisReal !== undefined);
+        if (!qRows.length) {{
+          container.innerHTML = `<div style="padding:24px; text-align:center; color:#64748b;">BIS 실질 주택가격지수 데이터가 없습니다.</div>`;
+          return;
+        }}
+        const rVals = qRows.map(r => r.bisReal);
+        const rMin = Math.floor((Math.min(...rVals) - 5) / 5) * 5;
+        const rMax = Math.ceil((Math.max(...rVals) + 5) / 5) * 5;
+        const yR = (v) => padT + (1 - (v - rMin) / Math.max(1e-6, rMax - rMin)) * plotH;
+        const lMax = 7.5;
+        const yL = (v) => padT + (1 - (Math.max(0, Math.min(lMax, v)) / lMax)) * plotH;
+
+        let dUs = '', opUs = false;
+        for (let i = 0; i < n; i++) {{
+          const v = rows[i].usRate;
+          if (v === null || v === undefined) {{ opUs = false; continue; }}
+          dUs += `${{opUs ? 'L' : 'M'}}${{xOf(i).toFixed(1)}},${{yL(v).toFixed(1)}}`; opUs = true;
+        }}
+        let dReal = '', opR = false;
+        const idxMap = {{}};
+        rows.forEach((r, i) => {{ idxMap[r.ym] = i; }});
+        qRows.forEach(r => {{
+          const i = idxMap[r.ym];
+          if (i === undefined) return;
+          dReal += `${{opR ? 'L' : 'M'}}${{xOf(i).toFixed(1)}},${{yR(r.bisReal).toFixed(1)}}`; opR = true;
+        }});
+        let gHtml = '';
+        for (let t = 0; t <= 4; t++) {{
+          const y = padT + plotH * t / 4;
+          const lv = lMax * (1 - t / 4);
+          const rv = rMax - (rMax - rMin) * t / 4;
+          gHtml += `<line x1="${{padL}}" y1="${{y.toFixed(1)}}" x2="${{padL + plotW}}" y2="${{y.toFixed(1)}}" stroke="#e2e8f0" stroke-width="1"/>`;
+          gHtml += `<text x="${{padL - 7}}" y="${{(y + 3.5).toFixed(1)}}" text-anchor="end" font-size="10" font-weight="700" fill="#1d4ed8">${{lv.toFixed(1)}}%</text>`;
+          gHtml += `<text x="${{padL + plotW + 7}}" y="${{(y + 3.5).toFixed(1)}}" text-anchor="start" font-size="10" font-weight="700" fill="#0f766e">${{rv.toFixed(0)}}</text>`;
+        }}
+        let peakLine = '';
+        if (summary && summary.bisRealPeakVal) {{
+          const py = yR(summary.bisRealPeakVal);
+          peakLine = `<line x1="${{padL}}" y1="${{py.toFixed(1)}}" x2="${{padL + plotW}}" y2="${{py.toFixed(1)}}" stroke="#d97706" stroke-width="1.1" stroke-dasharray="4 3"/>
+            <text x="${{padL + 6}}" y="${{(py - 4).toFixed(1)}}" font-size="9.5" font-weight="800" fill="#b45309">실질 최고점 ${{summary.bisRealPeakVal.toFixed(1)}} (${{summary.bisRealPeakYm}})</text>`;
+        }}
+        let xHtml = '';
+        const stepY = n > 240 ? 3 : (n > 120 ? 2 : 1);
+        for (let i = 0; i < n; i++) {{
+          const ym = rows[i].ym;
+          if (ym.endsWith('-01') && (Number(ym.slice(0, 4)) % stepY === 0)) {{
+            xHtml += `<text x="${{xOf(i).toFixed(1)}}" y="${{padT + plotH + 17}}" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">${{ym.slice(0, 4)}}</text>`;
+          }}
+        }}
+        container.innerHTML = `<svg viewBox="0 0 ${{W}} ${{H}}" style="width:100%; height:auto; display:block;">
+          ${{gHtml}}${{peakLine}}
+          <path d="${{dUs}}" fill="none" stroke="#1d4ed8" stroke-width="1.9" opacity="0.85"/>
+          <path d="${{dReal}}" fill="none" stroke="#0f766e" stroke-width="2.6"/>
+          ${{xHtml}}
+          <text x="${{padL}}" y="14" font-size="10.5" font-weight="800" fill="#1d4ed8">좌축: 미국 기준금리 (%)</text>
+          <text x="${{padL + plotW}}" y="14" text-anchor="end" font-size="10.5" font-weight="800" fill="#0f766e">우축: BIS 실질 주택가격지수 (물가 제거)</text>
+          <line id="reRealCross" x1="0" y1="${{padT}}" x2="0" y2="${{padT + plotH}}" stroke="#334155" stroke-width="1" stroke-dasharray="3 3" style="display:none;"/>
+          <rect id="reRealHit" x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{plotH}}" fill="transparent" style="cursor:crosshair;"/>
+        </svg>`;
+        const svg = container.querySelector('svg');
+        const hit = container.querySelector('#reRealHit');
+        const cross = container.querySelector('#reRealCross');
+        const tipBox = document.getElementById('tooltipBox');
+        hit.onmousemove = (e) => {{
+          const rect = svg.getBoundingClientRect();
+          const relX = (e.clientX - rect.left) / rect.width * W;
+          const idx = Math.max(0, Math.min(n - 1, Math.round((relX - padL) / plotW * (n - 1))));
+          const r = rows[idx];
+          let nearestReal = r.bisReal;
+          let nearYm = r.ym;
+          if (nearestReal === null || nearestReal === undefined) {{
+            for (let k = idx; k >= 0; k--) {{
+              if (rows[k].bisReal !== null && rows[k].bisReal !== undefined) {{ nearestReal = rows[k].bisReal; nearYm = rows[k].ym; break; }}
+            }}
+          }}
+          cross.setAttribute('x1', xOf(idx)); cross.setAttribute('x2', xOf(idx)); cross.style.display = '';
+          const ls = [
+            `[${{r.ym}}] BIS 실질 주택지수 vs 미국 금리`,
+            `• 미국 기준금리: ${{r.usRate !== null ? r.usRate.toFixed(2) + '%' : '-'}}`,
+            `• BIS 실질 주택지수(${{nearYm}}): ${{nearestReal !== null && nearestReal !== undefined ? nearestReal.toFixed(1) : '-'}}`,
+            `• 명목 KB 서울 매매: ${{r.seoulSale !== null ? r.seoulSale.toFixed(1) : '-'}}`,
+          ];
+          tipBox.textContent = ls.join('\\n'); tipBox.style.display = 'block'; positionTip(e);
+        }};
+        hit.onmouseleave = () => {{ cross.style.display = 'none'; tipBox.style.display = 'none'; }};
+      }}
+    }}
+
+    function renderRealEstateView() {{
+      const wrap = document.getElementById('realEstateBodyWrap');
+      if (!wrap) return;
+      const rd = REALESTATE_DATA || {{ summary: {{}}, regimes: [], series: [] }};
+      const s = rd.summary || {{}};
+      const allSeries = rd.series || [];
+      const regimes = rd.regimes || [];
+
+      document.getElementById('pageTitle').textContent = '🏠 미국 기준금리 · 한국 부동산 (1995 넷스케이프~현재)';
+      document.getElementById('pageSubtitle').textContent = 'BIS 중앙은행 정책금리(미 Fed · 한 BOK) × KB부동산 서울/강남/전국 아파트(1995~현재) × BIS 실질 주택가격지수(물가 제거)';
+      document.getElementById('metaBadges').innerHTML = `
+        <span class="meta-pill">📅 기간: ${{rd.startYm || '1995-01'}} ~ ${{rd.latestYm || '-'}} (${{allSeries.length}}개월)</span>
+        <span class="meta-pill">🇺🇸 미 금리 ${{s.usRate !== null && s.usRate !== undefined ? s.usRate.toFixed(2) + '%' : '-'}}</span>
+        <span class="meta-pill">🇰🇷 한 금리 ${{s.krRate !== null && s.krRate !== undefined ? s.krRate.toFixed(2) + '%' : '-'}}</span>
+        <span class="meta-pill ${{Number(s.seoulSaleYoY) > 0 ? 'up' : 'down'}}">🏢 서울 매매 YoY ${{s.seoulSaleYoY !== null && s.seoulSaleYoY !== undefined ? (s.seoulSaleYoY > 0 ? '+' : '') + s.seoulSaleYoY.toFixed(1) + '%' : '-'}}</span>
+      `;
+
+      if (!allSeries.length) {{
+        wrap.innerHTML = `<div class="flow-empty-guide"><h3>🏠 미국 금리 · 한국 부동산 데이터가 아직 수집되지 않았습니다</h3><p><code>python macro_realestate.py</code> 실행 시 1995년 이후 30년+ 장기 비교 데이터가 자동 생성됩니다.</p></div>`;
+        return;
+      }}
+
+      const cutYm = currentReRange === '2008' ? '2008-01' : (currentReRange === '2015' ? '2015-01' : '1995-01');
+      const rows = allSeries.filter(p => p.ym >= cutYm);
+
+      const spTxt = (s.spread !== null && s.spread !== undefined)
+        ? `한·미 금리차 ${{s.spread > 0 ? '+' : ''}}${{s.spread.toFixed(2)}}%p`
+        : '';
+      const kpiHtml = `
+        <div class="re-kpi-grid">
+          <div class="re-kpi-card">
+            <div class="re-kpi-lbl"><span>🇺🇸 미국 기준금리 (Fed)</span><span class="re-kpi-dt">${{escapeHtml(s.usRateYm || '-')}}</span></div>
+            <div class="re-kpi-val" style="color:#1d4ed8;">${{s.usRate !== null && s.usRate !== undefined ? s.usRate.toFixed(2) + '%' : '-'}}</div>
+            <div class="re-kpi-sub">🇰🇷 한국 ${{s.krRate !== null && s.krRate !== undefined ? s.krRate.toFixed(2) + '%' : '-'}} · ${{spTxt}}</div>
+          </div>
+          <div class="re-kpi-card">
+            <div class="re-kpi-lbl"><span>🏢 KB 서울 아파트 매매</span><span class="re-kpi-dt">${{escapeHtml(s.seoulSaleYm || '-')}}</span></div>
+            <div class="re-kpi-val" style="color:#dc2626;">${{s.seoulSale !== null && s.seoulSale !== undefined ? s.seoulSale.toFixed(1) : '-'}} <span style="font-size:13px;" class="${{_usPctCls(s.seoulSaleYoY)}}">(${{s.seoulSaleYoY > 0 ? '+' : ''}}${{s.seoulSaleYoY !== null ? s.seoulSaleYoY.toFixed(1) + '%' : '-'}})</span></div>
+            <div class="re-kpi-sub">전년동월비(YoY) · 2020년 이후 ${{s.seoulFromPeakPct === 0 ? '최고점 경신' : `고점比 ${{s.seoulFromPeakPct}}%`}}</div>
+          </div>
+          <div class="re-kpi-card">
+            <div class="re-kpi-lbl"><span>🔑 KB 서울 아파트 전세</span><span class="re-kpi-dt">${{escapeHtml(s.seoulJeonseYm || '-')}}</span></div>
+            <div class="re-kpi-val" style="color:#7c3aed;">${{s.seoulJeonse !== null && s.seoulJeonse !== undefined ? s.seoulJeonse.toFixed(1) : '-'}} <span style="font-size:13px;" class="${{_usPctCls(s.seoulJeonseYoY)}}">(${{s.seoulJeonseYoY > 0 ? '+' : ''}}${{s.seoulJeonseYoY !== null ? s.seoulJeonseYoY.toFixed(1) + '%' : '-'}})</span></div>
+            <div class="re-kpi-sub">실거주 수요·하방 지지선 지표 (YoY)</div>
+          </div>
+          <div class="re-kpi-card">
+            <div class="re-kpi-lbl"><span>⚖️ BIS 한국 실질 주택지수</span><span class="re-kpi-dt">${{escapeHtml(s.bisRealYm || '-')}}</span></div>
+            <div class="re-kpi-val" style="color:#0f766e;">${{s.bisReal !== null && s.bisReal !== undefined ? s.bisReal.toFixed(1) : '-'}}</div>
+            <div class="re-kpi-sub">물가 제거 실질 기준 · ${{s.bisRealPeakYm || '2021'}} 고점比 <b>${{s.bisRealFromPeakPct !== null ? s.bisRealFromPeakPct.toFixed(1) + '%' : '-'}}</b></div>
+          </div>
+        </div>
+      `;
+
+      const mainCardHtml = `
+        <div class="semi-chart-card">
+          <div class="re-ctrl-bar">
+            <div class="semi-chart-title">📈 미국 기준금리(Fed) · 한국 기준금리(BOK) vs 한국 아파트 (1995 넷스케이프 상장 이후)</div>
+            <div class="re-ctrl-grp">
+              <div class="flow-mode-group">
+                <button class="flow-mode-btn ${{currentReMode === 'YOY' ? 'active' : ''}}" onclick="setReMode('YOY')">YoY 상승률 (%)</button>
+                <button class="flow-mode-btn ${{currentReMode === 'IDX' ? 'active' : ''}}" onclick="setReMode('IDX')">지수 추이</button>
+              </div>
+              <select class="select-box" style="font-weight:700; font-size:12px;" onchange="setReRegion(this.value)">
+                <option value="seoul" ${{currentReRegion === 'seoul' ? 'selected' : ''}}>KB 서울 아파트</option>
+                <option value="gangnam" ${{currentReRegion === 'gangnam' ? 'selected' : ''}}>KB 강남 11개구</option>
+                <option value="nat" ${{currentReRegion === 'nat' ? 'selected' : ''}}>KB 전국 아파트</option>
+              </select>
+              <div class="flow-mode-group">
+                <button class="flow-mode-btn ${{currentReRange === 'ALL' ? 'active' : ''}}" onclick="setReRange('ALL')">전체(95~)</button>
+                <button class="flow-mode-btn ${{currentReRange === '2008' ? 'active' : ''}}" onclick="setReRange('2008')">08~</button>
+                <button class="flow-mode-btn ${{currentReRange === '2015' ? 'active' : ''}}" onclick="setReRange('2015')">15~</button>
+              </div>
+              <button class="nh-toggle-pill ${{currentReShowKrRate ? 'active' : ''}}" onclick="toggleReKrRate()">🇰🇷 한국금리</button>
+            </div>
+          </div>
+          <div class="re-legend">
+            <span class="re-leg-item"><span class="re-leg-dot" style="background:#1d4ed8;"></span>미국 기준금리 (Fed)</span>
+            ${{currentReShowKrRate ? `<span class="re-leg-item"><span class="re-leg-dot" style="background:#059669;"></span>한국 기준금리 (95~98 콜금리)</span>` : ''}}
+            <span class="re-leg-item"><span class="re-leg-dot" style="background:#dc2626;"></span>KB 아파트 매매 (${{currentReMode === 'YOY' ? '전년동월비 %' : '매매지수'}})</span>
+            <span style="font-size:11px; color:#64748b; margin-left:auto;">※ 차트 위에 마우스를 올리면 월별 금리·금리차·서울 매매/전세 수치 확인</span>
+          </div>
+          <div id="reMainChartBox"></div>
+        </div>
+      `;
+
+      const subCardHtml = `
+        <div class="semi-chart-card">
+          <div class="re-ctrl-bar">
+            <div class="semi-chart-title">${{currentReSubTab === 'REAL' ? '⚖️ BIS 한국 실질 주택가격지수 (인플레 제거) vs 미국 기준금리' : '🔑 KB 서울 아파트 매매 vs 전세 추이 (바닥 지지·과열 비교)'}}</div>
+            <div class="flow-mode-group">
+              <button class="flow-mode-btn ${{currentReSubTab === 'JEONSE' ? 'active' : ''}}" onclick="setReSubTab('JEONSE')">🔑 서울 매매 vs 전세</button>
+              <button class="flow-mode-btn ${{currentReSubTab === 'REAL' ? 'active' : ''}}" onclick="setReSubTab('REAL')">⚖️ BIS 실질 주택지수 (물가제거)</button>
+            </div>
+          </div>
+          <div id="reSubChartBox"></div>
+        </div>
+      `;
+
+      const regimeRowsHtml = regimes.map(rg => `
+        <tr>
+          <td style="white-space:nowrap; font-weight:800; color:#334155;">${{escapeHtml(rg.start)}} ~ ${{escapeHtml(rg.end)}}</td>
+          <td style="white-space:nowrap; font-weight:900; color:#0f172a;">${{escapeHtml(rg.label)}}</td>
+          <td style="white-space:nowrap; color:#1d4ed8; font-weight:700;">${{rg.usStart !== null ? rg.usStart.toFixed(2) : '-'}}% → ${{rg.usEnd !== null ? rg.usEnd.toFixed(2) : '-'}}%<div style="font-size:10.5px; color:#64748b;">(${{rg.usMin}}~${{rg.usMax}}%)</div></td>
+          <td style="white-space:nowrap; color:#059669; font-weight:700;">${{rg.krMin !== null ? rg.krMin.toFixed(2) : '-'}} ~ ${{rg.krMax !== null ? rg.krMax.toFixed(2) : '-'}}%</td>
+          <td style="white-space:nowrap; font-weight:900;" class="${{_usPctCls(rg.seoulCumPct)}}">${{rg.seoulCumPct !== null ? (rg.seoulCumPct > 0 ? '+' : '') + rg.seoulCumPct.toFixed(1) + '%' : '-'}}<div style="font-size:10.5px; color:#64748b; font-weight:600;">YoY ${{rg.seoulMinYoY > 0 ? '+' : ''}}${{rg.seoulMinYoY}}~${{rg.seoulMaxYoY > 0 ? '+' : ''}}${{rg.seoulMaxYoY}}%</div></td>
+          <td style="color:#475569; min-width:260px;">${{escapeHtml(rg.note)}}</td>
+        </tr>
+      `).join('');
+
+      const regimeCardHtml = `
+        <div class="semi-chart-card">
+          <div class="semi-chart-head">
+            <div class="semi-chart-title">🧭 넷스케이프 상장(1995.08) 이후 6대 미국 금리 × 서울 아파트 사이클 정리</div>
+            <div style="font-size:11px; color:#64748b; font-weight:600;">출처: BIS 정책금리 · KB부동산 월간 주택가격동향 · BIS 실질 주택가격지수</div>
+          </div>
+          <div class="re-regime-wrap">
+            <table class="re-regime-tbl">
+              <thead>
+                <tr>
+                  <th>기간</th>
+                  <th>국면</th>
+                  <th>미국 기준금리</th>
+                  <th>한국 금리범위</th>
+                  <th>서울 아파트 누적</th>
+                  <th>핵심 특징</th>
+                </tr>
+              </thead>
+              <tbody>${{regimeRowsHtml}}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      wrap.innerHTML = kpiHtml + mainCardHtml + subCardHtml + regimeCardHtml;
+      _drawReMainChart(document.getElementById('reMainChartBox'), rows, regimes);
+      _drawReSubChart(document.getElementById('reSubChartBox'), rows, s);
+    }}
 
     function selectTrendforceView() {{
       closeMobileNav();
@@ -19278,6 +19967,7 @@ def auto_push_to_github(here, commit_msg=None):
             "kospi200_yoy.py",
             "kiwoom_flow.py",
             "kosis_semicon.py",
+            "macro_realestate.py",
             "us_market.py",
             "global_newhighs.py",
             "kr_market.py",
@@ -19291,6 +19981,7 @@ def auto_push_to_github(here, commit_msg=None):
             "op_baseline.json",
             "investor_flow.json",
             "semicon_cycle.json",
+            "macro_realestate.json",
             "us_market.json",
             "global_newhighs.json",
             "kr_market.json",

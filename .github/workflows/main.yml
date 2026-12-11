@@ -190,6 +190,8 @@ jobs:
             if [ -n "$KOSIS_API_KEY" ] && [ "$EVENT_NAME" = "schedule" ] && [ "$SCHEDULE_CRON" = "2,12,22,32,42,51 23 * * 0-4" ]; then
               KST_MIN=$((10#$(date +%M)))
               if [ "$KST_MIN" -ge 10 ] && [ "$KST_MIN" -lt 20 ]; then
+                echo "▶ [미 금리·한국 부동산 · 08:12 백업] BIS 정책금리·KB 서울아파트 갱신"
+                python macro_realestate.py --no-build || true
                 echo "▶ [트렌드포스 · 08:12 백업] 주간 무료 반도체 리포트·현물가 갱신"
                 python trendforce_weekly.py --no-build || true
                 echo "▶ [통계청 KOSIS · 08:12 백업] 반도체 재고순환지표 갱신"
@@ -242,7 +244,7 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add index.html version.json pc_sync_state.json hankyung_reports.json industry_reports.json op_estimate_history.json op_baseline.json investor_flow.json semicon_cycle.json trendforce_weekly.json us_market.json global_newhighs.json kr_market.json kospi_top200_latest.xlsx kosdaq_top200_latest.xlsx
+          git add index.html version.json pc_sync_state.json hankyung_reports.json industry_reports.json op_estimate_history.json op_baseline.json investor_flow.json semicon_cycle.json trendforce_weekly.json macro_realestate.json us_market.json global_newhighs.json kr_market.json kospi_top200_latest.xlsx kosdaq_top200_latest.xlsx
           if ! git diff --staged --quiet; then
             if [ "$RUN_MODE" = "reports" ]; then
               MSG="Auto-update corporate reports"

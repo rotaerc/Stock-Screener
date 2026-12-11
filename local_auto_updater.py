@@ -47,6 +47,7 @@ PUBLISH_FILES = [
     "investor_flow.json",
     "semicon_cycle.json",
     "trendforce_weekly.json",
+    "macro_realestate.json",
     "us_market.json",
     "global_newhighs.json",
     "kr_market.json",
@@ -602,6 +603,10 @@ def run_update(mode, force=False, dry_run=False):
             notify_mode = "flow"
 
         elif mode == "semicon":
+            _log("  -> [미 금리·한국 부동산 · 08:10] macro_realestate.py 실행")
+            rre = _run_cmd([py, "macro_realestate.py", "--no-build"], timeout=120)
+            if rre.returncode != 0:
+                _log(f"  [경고] macro_realestate.py 오류(계속 진행): {rre.stderr.strip()[-180:]}")
             _log("  -> [트렌드포스 주간 리포트 · 08:10] trendforce_weekly.py 실행")
             rtf = _run_cmd([py, "trendforce_weekly.py", "--no-build" if _has_kosis_key() else "--no-push"], timeout=240)
             if rtf.returncode != 0:
