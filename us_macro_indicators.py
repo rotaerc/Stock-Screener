@@ -9,7 +9,7 @@
   * 1년 / 3년 / 10년 / 최대(최대 50년) 월간·분기 장기 시계열 일괄 수집
 - 선별된 미국 10대 핵심 지표:
   [물가] CPI(YoY), 근원 CPI(YoY), 근원 PCE(YoY), PPI(YoY)
-  [고용] 비농업 신규고용(NFP), 실업률
+  [고용] 시간당 임금상승률(YoY), 실업률
   [경기·성장] ISM 제조업 PMI, 소매판매(MoM), 실질 GDP(QoQ)
   [통화정책] 연준 기준금리(FOMC)
 
@@ -108,19 +108,19 @@ INDICATORS = [
         "desc": "기업 도매 출하단계 물가지수. CPI와 PCE에 1~2개월 선행해 기업 원가 압력과 물가 방향을 예고.",
     },
     {
-        "id": "nfp",
-        "nameKo": "비농업 신규고용 (NFP)",
-        "shortKo": "비농업고용 (NFP)",
+        "id": "wage_yoy",
+        "nameKo": "미국 시간당 임금상승률 (YoY)",
+        "shortKo": "임금상승률 (YoY)",
         "category": "고용",
-        "ticker": "ECONOMICS:USNFP",
-        "unit": "K",
-        "decimals": 0,
-        "wsScale": 0.001,  # WS는 명 단위(-6000), 캘린더는 천명 단위(-6K)
-        "refLine": 0.0,
-        "refLabel": "고용 순감 0K",
-        "polarity": "higher_friendly",
+        "ticker": "ECONOMICS:USAHEYY",
+        "unit": "%",
+        "decimals": 1,
+        "wsScale": 1.0,
+        "refLine": 3.0,
+        "refLabel": "연준 안정선 3.0%",
+        "polarity": "lower_friendly",
         "color": "#2563eb",
-        "desc": "매월 첫째 주 금요일 발표되는 미국 월간 신규 일자리 수(천명). 경기 연착륙·침체 여부를 가르는 월가 최대 이벤트.",
+        "desc": "미국 민간 비농업 근로자의 시간당 평균임금 전년동월비. 연준이 서비스 인플레이션·임금-물가 악순환 여부를 판단하는 핵심 고용·물가 지표.",
     },
     {
         "id": "unemployment",

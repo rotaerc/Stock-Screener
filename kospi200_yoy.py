@@ -14830,7 +14830,7 @@ def build_web_dashboard(here):
       if (active) currentUmId = active.id;
 
       document.getElementById('pageTitle').textContent = '🇺🇸 미국 핵심 거시지표 (예상 vs 실제 · 장기 추이)';
-      document.getElementById('pageSubtitle').textContent = 'CPI · 근원CPI · 근원PCE · PPI · 비농업고용(NFP) · 실업률 · ISM PMI · 소매판매 · GDP · 연준 기준금리 — 예상치 대비 실제 결과 & 최대 50년 차트';
+      document.getElementById('pageSubtitle').textContent = 'CPI · 근원CPI · 근원PCE · PPI · 임금상승률(YoY) · 실업률 · ISM PMI · 소매판매 · GDP · 연준 기준금리 — 예상치 대비 실제 결과 & 최대 50년 차트';
       document.getElementById('metaBadges').innerHTML = `
         <span class="meta-pill">🇺🇸 핵심 선별 ${{inds.length}}대 지표</span>
         <span class="meta-pill">⏰ 예정 일정 ${{(md.upcomingFeed || []).length}}건</span>
