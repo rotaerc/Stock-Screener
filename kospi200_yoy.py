@@ -6318,42 +6318,66 @@ def build_web_dashboard(here):
     }}
     .re-regime-wrap {{
       width: 100%;
-      overflow-x: auto;
+      overflow-x: hidden;
     }}
     .re-regime-tbl {{
       width: 100%;
       border-collapse: collapse;
       font-size: 12px;
+      table-layout: auto;
     }}
     .re-regime-tbl th {{
       background: #f8fafc;
       color: #475569;
       font-weight: 800;
       font-size: 11.5px;
-      padding: 8px 10px;
+      padding: 8px 9px;
       border-bottom: 1px solid #cbd5e1;
       text-align: left;
       white-space: nowrap;
     }}
     .re-regime-tbl td {{
-      padding: 8px 10px;
+      padding: 9px 9px;
       border-bottom: 1px solid #f1f5f9;
       color: #1e293b;
       vertical-align: top;
-      line-height: 1.48;
+      line-height: 1.52;
       font-variant-numeric: tabular-nums;
+      white-space: normal !important;
+      word-break: keep-all;
+      overflow-wrap: break-word;
+    }}
+    .re-regime-tbl td.re-nowrap {{
+      white-space: nowrap !important;
     }}
     .re-regime-tbl tr:hover td {{ background: #f8fafc; }}
     .re-note-list {{
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 5px;
+      white-space: normal !important;
     }}
     .re-note-line {{
       font-size: 11.8px;
-      line-height: 1.52;
+      line-height: 1.56;
       color: #334155;
+      white-space: normal !important;
       word-break: keep-all;
+      overflow-wrap: break-word;
+    }}
+    .re-mob-regimes {{ display: none; flex-direction: column; gap: 8px; }}
+    .re-mob-reg-card {{
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 11px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }}
+    @media (max-width: 820px) {{
+      .re-regime-wrap {{ display: none; }}
+      .re-mob-regimes {{ display: flex; }}
     }}
     .re-note-line b {{ color: #0f172a; font-weight: 800; }}
     .re-takeaway-box {{
@@ -14926,13 +14950,28 @@ def build_web_dashboard(here):
 
       const regimeRowsHtml = regimes.map(rg => `
         <tr>
-          <td style="white-space:nowrap; font-weight:800; color:#334155;">${{escapeHtml(rg.start)}} ~ ${{escapeHtml(rg.end)}}</td>
-          <td style="white-space:nowrap; font-weight:900; color:#0f172a;">${{escapeHtml(rg.label)}}</td>
-          <td style="white-space:nowrap; color:#1d4ed8; font-weight:700;">${{rg.usStart !== null ? rg.usStart.toFixed(2) : '-'}}% → ${{rg.usEnd !== null ? rg.usEnd.toFixed(2) : '-'}}%<div style="font-size:10.5px; color:#64748b;">(${{rg.usMin}}~${{rg.usMax}}%)</div></td>
-          <td style="white-space:nowrap; color:#059669; font-weight:700;">${{rg.krMin !== null ? rg.krMin.toFixed(2) : '-'}} ~ ${{rg.krMax !== null ? rg.krMax.toFixed(2) : '-'}}%</td>
-          <td style="white-space:nowrap; font-weight:900;" class="${{_usPctCls(rg.seoulCumPct)}}">${{rg.seoulCumPct !== null ? (rg.seoulCumPct > 0 ? '+' : '') + rg.seoulCumPct.toFixed(1) + '%' : '-'}}<div style="font-size:10.5px; color:#64748b; font-weight:600;">YoY ${{rg.seoulMinYoY > 0 ? '+' : ''}}${{rg.seoulMinYoY}}~${{rg.seoulMaxYoY > 0 ? '+' : ''}}${{rg.seoulMaxYoY}}%</div></td>
-          <td style="min-width:340px;">${{_fmtReNoteHtml(rg.note)}}</td>
+          <td class="re-nowrap" style="font-weight:800; color:#334155; font-size:11.5px;">${{escapeHtml(rg.start)}}<br/>~ ${{escapeHtml(rg.end)}}</td>
+          <td style="font-weight:900; color:#0f172a; min-width:105px;">${{escapeHtml(rg.label)}}</td>
+          <td class="re-nowrap" style="color:#1d4ed8; font-weight:700;">${{rg.usStart !== null ? rg.usStart.toFixed(2) : '-'}}% → ${{rg.usEnd !== null ? rg.usEnd.toFixed(2) : '-'}}%<div style="font-size:10.5px; color:#64748b;">(${{rg.usMin}}~${{rg.usMax}}%)</div></td>
+          <td class="re-nowrap" style="color:#059669; font-weight:700;">${{rg.krMin !== null ? rg.krMin.toFixed(2) : '-'}}~${{rg.krMax !== null ? rg.krMax.toFixed(2) : '-'}}%</td>
+          <td class="re-nowrap" style="font-weight:900;"><span class="${{_usPctCls(rg.seoulCumPct)}}">${{rg.seoulCumPct !== null ? (rg.seoulCumPct > 0 ? '+' : '') + rg.seoulCumPct.toFixed(1) + '%' : '-'}}</span><div style="font-size:10.5px; color:#64748b; font-weight:600;">YoY ${{rg.seoulMinYoY > 0 ? '+' : ''}}${{rg.seoulMinYoY}}~${{rg.seoulMaxYoY > 0 ? '+' : ''}}${{rg.seoulMaxYoY}}%</div></td>
+          <td style="width:100%;">${{_fmtReNoteHtml(rg.note)}}</td>
         </tr>
+      `).join('');
+
+      const regimeMobHtml = regimes.map(rg => `
+        <div class="re-mob-reg-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; flex-wrap:wrap;">
+            <span style="font-weight:900; color:#0f172a; font-size:13px;">${{escapeHtml(rg.label)}}</span>
+            <span style="font-size:11px; font-weight:700; color:#64748b;">${{escapeHtml(rg.start)}} ~ ${{escapeHtml(rg.end)}}</span>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:8px; font-size:11.5px; font-weight:700; background:#f8fafc; padding:6px 8px; border-radius:7px;">
+            <span style="color:#1d4ed8;">미 ${{rg.usStart}}%→${{rg.usEnd}}%</span>
+            <span style="color:#059669;">한 ${{rg.krMin}}~${{rg.krMax}}%</span>
+            <span class="${{_usPctCls(rg.seoulCumPct)}}">서울 ${{rg.seoulCumPct > 0 ? '+' : ''}}${{rg.seoulCumPct}}%</span>
+          </div>
+          ${{_fmtReNoteHtml(rg.note)}}
+        </div>
       `).join('');
 
       const regimeCardHtml = `
@@ -14948,14 +14987,15 @@ def build_web_dashboard(here):
                   <th>기간</th>
                   <th>국면</th>
                   <th>미국 기준금리</th>
-                  <th>한국 금리범위</th>
-                  <th>서울 아파트 누적</th>
+                  <th>한국 금리</th>
+                  <th>서울 누적</th>
                   <th>핵심 특징</th>
                 </tr>
               </thead>
               <tbody>${{regimeRowsHtml}}</tbody>
             </table>
           </div>
+          <div class="re-mob-regimes">${{regimeMobHtml}}</div>
           <div class="re-takeaway-box">
             <div class="re-takeaway-title">💡 차트에서 읽는 금리 × 서울 부동산 3대 핵심 원리 (왜 2005~06년엔 오르고, 2022~23년엔 꺾였나?)</div>
             <div class="re-takeaway-grid">
