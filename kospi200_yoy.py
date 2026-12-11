@@ -14451,6 +14451,7 @@ def build_web_dashboard(here):
     let currentReRange = 'ALL'; // 'ALL' (1995~) | '2008' | '2015'
     let currentReShowKrRate = true;
     let currentReSubTab = 'JEONSE'; // 'JEONSE' | 'REAL'
+    let currentReKospiMode = 'BASE100'; // 'BASE100' | 'DUAL' | 'YOY'
 
     function selectRealEstateView() {{
       closeMobileNav();
@@ -14465,6 +14466,7 @@ def build_web_dashboard(here):
     function setReRange(rg) {{ currentReRange = rg || 'ALL'; renderRealEstateView(); }}
     function toggleReKrRate() {{ currentReShowKrRate = !currentReShowKrRate; renderRealEstateView(); }}
     function setReSubTab(t) {{ currentReSubTab = (t === 'REAL') ? 'REAL' : 'JEONSE'; renderRealEstateView(); }}
+    function setReKospiMode(m) {{ currentReKospiMode = (m === 'DUAL' || m === 'YOY') ? m : 'BASE100'; renderRealEstateView(); }}
 
     function _drawReMainChart(container, rows, regimes) {{
       if (!container || !rows.length) return;
@@ -14665,6 +14667,183 @@ def build_web_dashboard(here):
       hit.onmouseleave = () => {{
         cross.style.display = 'none'; dotUs.style.display = 'none';
         dotKr.style.display = 'none'; dotRe.style.display = 'none';
+        tipBox.style.display = 'none';
+      }};
+    }}
+
+    function _drawReKospiChart(container, rows, regimes) {{
+      if (!container || !rows.length) return;
+      const W = 1040, H = 310;
+      const padL = 54, padR = 58, padT = 24, padB = 32;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const n = rows.length;
+      const xOf = (i) => padL + (n <= 1 ? plotW / 2 : (i / (n - 1)) * plotW);
+
+      const regMap = {{
+        seoul: {{ saleKey: 'seoulSale', yoyKey: 'seoulSaleYoY', label: 'KB 서울 아파트' }},
+        gangnam: {{ saleKey: 'gangnamSale', yoyKey: 'gangnamSaleYoY', label: 'KB 강남 11개구' }},
+        nat: {{ saleKey: 'natSale', yoyKey: 'natSaleYoY', label: 'KB 전국 아파트' }},
+      }};
+      const rCfg = regMap[currentReRegion] || regMap.seoul;
+      const mode = currentReKospiMode || 'BASE100';
+
+      // 시작점 기준값 (BASE100 용)
+      const firstReRow = rows.find(r => r[rCfg.saleKey] !== null && r[rCfg.saleKey] !== undefined && r[rCfg.saleKey] > 0);
+      const firstKpRow = rows.find(r => r.kospi !== null && r.kospi !== undefined && r.kospi > 0);
+      const baseRe = firstReRow ? firstReRow[rCfg.saleKey] : 1;
+      const baseKp = firstKpRow ? firstKpRow.kospi : 1;
+
+      const reVals = rows.map(r => {{
+        if (mode === 'YOY') return r[rCfg.yoyKey];
+        const v = r[rCfg.saleKey];
+        if (v === null || v === undefined) return null;
+        return mode === 'BASE100' ? (v / baseRe * 100) : v;
+      }});
+      const kpVals = rows.map(r => {{
+        if (mode === 'YOY') return r.kospiYoY;
+        const v = r.kospi;
+        if (v === null || v === undefined) return null;
+        return mode === 'BASE100' ? (v / baseKp * 100) : v;
+      }});
+
+      let yRe, yKp, lMin, lMax, rMin, rMax;
+      if (mode === 'BASE100') {{
+        const allV = [...reVals, ...kpVals].filter(v => v !== null && v !== undefined);
+        lMin = Math.max(0, Math.floor((Math.min(...allV) - 10) / 20) * 20);
+        lMax = Math.ceil((Math.max(...allV) + 15) / 50) * 50;
+        rMin = lMin; rMax = lMax;
+        yRe = (v) => padT + (1 - (v - lMin) / Math.max(1e-6, lMax - lMin)) * plotH;
+        yKp = yRe;
+      }} else {{
+        const rv = reVals.filter(v => v !== null && v !== undefined);
+        const kv = kpVals.filter(v => v !== null && v !== undefined);
+        lMin = rv.length ? Math.min(...rv) : 0;
+        lMax = rv.length ? Math.max(...rv) : 100;
+        rMin = kv.length ? Math.min(...kv) : 0;
+        rMax = kv.length ? Math.max(...kv) : 3000;
+        if (mode === 'YOY') {{
+          lMin = Math.min(-15, Math.floor((lMin - 3) / 5) * 5);
+          lMax = Math.max(20, Math.ceil((lMax + 3) / 5) * 5);
+          rMin = Math.min(-40, Math.floor((rMin - 5) / 10) * 10);
+          rMax = Math.max(40, Math.ceil((rMax + 5) / 10) * 10);
+        }} else {{
+          lMin = Math.max(0, Math.floor((lMin - 5) / 5) * 5);
+          lMax = Math.ceil((lMax + 5) / 5) * 5;
+          rMin = Math.max(0, Math.floor((rMin - 100) / 200) * 200);
+          rMax = Math.ceil((rMax + 200) / 500) * 500;
+        }}
+        yRe = (v) => padT + (1 - (v - lMin) / Math.max(1e-6, lMax - lMin)) * plotH;
+        yKp = (v) => padT + (1 - (v - rMin) / Math.max(1e-6, rMax - rMin)) * plotH;
+      }}
+
+      const bp = (arr, yFn) => {{
+        let d = '', op = false;
+        for (let i = 0; i < n; i++) {{
+          const v = arr[i];
+          if (v === null || v === undefined || isNaN(v)) {{ op = false; continue; }}
+          d += `${{op ? 'L' : 'M'}}${{xOf(i).toFixed(1)}},${{yFn(v).toFixed(1)}}`; op = true;
+        }}
+        return d;
+      }};
+
+      const ymIdx = {{}};
+      rows.forEach((r, i) => {{ ymIdx[r.ym] = i; }});
+      const findNear = (ym, isEnd) => {{
+        if (ymIdx[ym] !== undefined) return ymIdx[ym];
+        for (let i = 0; i < n; i++) {{ if (rows[i].ym >= ym) return i; }}
+        return isEnd ? n - 1 : 0;
+      }};
+      let bandsHtml = '';
+      (regimes || []).forEach(reg => {{
+        if (reg.end < rows[0].ym || reg.start > rows[n - 1].ym) return;
+        const i0 = findNear(reg.start, false), i1 = findNear(reg.end, true);
+        if (i1 <= i0) return;
+        const bx = xOf(i0), bw = xOf(i1) - bx;
+        bandsHtml += `<rect x="${{bx.toFixed(1)}}" y="${{padT}}" width="${{bw.toFixed(1)}}" height="${{plotH}}" fill="${{reg.color || 'rgba(148,163,184,0.08)'}}"/>`;
+      }});
+
+      let refHtml = '';
+      if (mode === 'BASE100' && lMin < 100 && lMax > 100) {{
+        const y100 = yRe(100);
+        refHtml = `<line x1="${{padL}}" y1="${{y100.toFixed(1)}}" x2="${{padL + plotW}}" y2="${{y100.toFixed(1)}}" stroke="#94a3b8" stroke-width="1.1" stroke-dasharray="4 3"/>`;
+      }} else if (mode === 'YOY' && lMin < 0 && lMax > 0) {{
+        const y0 = yRe(0);
+        refHtml = `<line x1="${{padL}}" y1="${{y0.toFixed(1)}}" x2="${{padL + plotW}}" y2="${{y0.toFixed(1)}}" stroke="#94a3b8" stroke-width="1.1" stroke-dasharray="4 3"/>`;
+      }}
+
+      let gHtml = '';
+      for (let t = 0; t <= 4; t++) {{
+        const y = padT + plotH * t / 4;
+        const lv = lMax - (lMax - lMin) * t / 4;
+        const rv = rMax - (rMax - rMin) * t / 4;
+        gHtml += `<line x1="${{padL}}" y1="${{y.toFixed(1)}}" x2="${{padL + plotW}}" y2="${{y.toFixed(1)}}" stroke="#e2e8f0" stroke-width="1"/>`;
+        const lTxt = mode === 'YOY' ? `${{lv > 0 ? '+' : ''}}${{lv.toFixed(0)}}%` : (mode === 'BASE100' ? `${{lv.toFixed(0)}}` : `${{lv.toFixed(0)}}`);
+        const rTxt = mode === 'YOY' ? `${{rv > 0 ? '+' : ''}}${{rv.toFixed(0)}}%` : (mode === 'BASE100' ? `${{(rv / 100).toFixed(1)}}배` : `${{Math.round(rv).toLocaleString('ko-KR')}}`);
+        gHtml += `<text x="${{padL - 7}}" y="${{(y + 3.5).toFixed(1)}}" text-anchor="end" font-size="10.5" font-weight="700" fill="#dc2626">${{lTxt}}</text>`;
+        gHtml += `<text x="${{padL + plotW + 7}}" y="${{(y + 3.5).toFixed(1)}}" text-anchor="start" font-size="10.5" font-weight="700" fill="#2563eb">${{rTxt}}</text>`;
+      }}
+
+      let xHtml = '';
+      const stepY = n > 240 ? 3 : (n > 120 ? 2 : 1);
+      for (let i = 0; i < n; i++) {{
+        const ym = rows[i].ym;
+        if (ym.endsWith('-01') && (Number(ym.slice(0, 4)) % stepY === 0)) {{
+          xHtml += `<text x="${{xOf(i).toFixed(1)}}" y="${{padT + plotH + 17}}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#475569">${{ym.slice(0, 4)}}</text>`;
+        }}
+      }}
+
+      const lAxisTitle = mode === 'BASE100'
+        ? `좌축: 시작월(${{rows[0].ym}})=100 기준`
+        : `좌축: ${{rCfg.label}} (${{mode === 'YOY' ? 'YoY %' : '매매지수'}})`;
+      const rAxisTitle = mode === 'BASE100'
+        ? '우축: 시작월 대비 배수'
+        : `우축: 코스피 (${{mode === 'YOY' ? 'YoY %' : '포인트'}})`;
+
+      container.innerHTML = `<svg viewBox="0 0 ${{W}} ${{H}}" style="width:100%; height:auto; display:block;">
+        ${{bandsHtml}}${{gHtml}}${{refHtml}}
+        <path d="${{bp(kpVals, yKp)}}" fill="none" stroke="#2563eb" stroke-width="2.1"/>
+        <path d="${{bp(reVals, yRe)}}" fill="none" stroke="#dc2626" stroke-width="2.5"/>
+        ${{xHtml}}
+        <text x="${{padL}}" y="14" font-size="10.5" font-weight="800" fill="#dc2626">${{escapeHtml(lAxisTitle)}}</text>
+        <text x="${{padL + plotW}}" y="14" text-anchor="end" font-size="10.5" font-weight="800" fill="#2563eb">${{escapeHtml(rAxisTitle)}}</text>
+        <line id="reKpCross" x1="0" y1="${{padT}}" x2="0" y2="${{padT + plotH}}" stroke="#334155" stroke-width="1" stroke-dasharray="3 3" style="display:none;"/>
+        <circle id="reKpDotRe" cx="0" cy="0" r="4.5" fill="#dc2626" stroke="#fff" stroke-width="2" style="display:none;"/>
+        <circle id="reKpDotKp" cx="0" cy="0" r="4.5" fill="#2563eb" stroke="#fff" stroke-width="2" style="display:none;"/>
+        <rect id="reKpHit" x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{plotH}}" fill="transparent" style="cursor:crosshair;"/>
+      </svg>`;
+
+      const svg = container.querySelector('svg');
+      const hit = container.querySelector('#reKpHit');
+      const cross = container.querySelector('#reKpCross');
+      const dotRe = container.querySelector('#reKpDotRe');
+      const dotKp = container.querySelector('#reKpDotKp');
+      const tipBox = document.getElementById('tooltipBox');
+      hit.onmousemove = (e) => {{
+        const rect = svg.getBoundingClientRect();
+        const relX = (e.clientX - rect.left) / rect.width * W;
+        const idx = Math.max(0, Math.min(n - 1, Math.round((relX - padL) / plotW * (n - 1))));
+        const r = rows[idx];
+        const cx = xOf(idx);
+        cross.setAttribute('x1', cx); cross.setAttribute('x2', cx); cross.style.display = '';
+        if (reVals[idx] !== null && reVals[idx] !== undefined) {{
+          dotRe.setAttribute('cx', cx); dotRe.setAttribute('cy', yRe(reVals[idx])); dotRe.style.display = '';
+        }} else dotRe.style.display = 'none';
+        if (kpVals[idx] !== null && kpVals[idx] !== undefined) {{
+          dotKp.setAttribute('cx', cx); dotKp.setAttribute('cy', yKp(kpVals[idx])); dotKp.style.display = '';
+        }} else dotKp.style.display = 'none';
+
+        const reMult = (r[rCfg.saleKey] && baseRe) ? (r[rCfg.saleKey] / baseRe).toFixed(2) + '배' : '-';
+        const kpMult = (r.kospi && baseKp) ? (r.kospi / baseKp).toFixed(2) + '배' : '-';
+        const ls = [
+          `[${{r.ym}}] ${{rCfg.label}} vs 코스피`,
+          `• ${{rCfg.label}}: ${{r[rCfg.saleKey] !== null ? r[rCfg.saleKey].toFixed(1) : '-'}} (YoY ${{r[rCfg.yoyKey] !== null ? (r[rCfg.yoyKey] > 0 ? '+' : '') + r[rCfg.yoyKey].toFixed(1) + '%' : '-'}} · 시작比 ${{reMult}})`,
+          `• 코스피(KOSPI): ${{r.kospi !== null ? r.kospi.toLocaleString('ko-KR', {{maximumFractionDigits: 1}}) + 'pt' : '-'}} (YoY ${{r.kospiYoY !== null ? (r.kospiYoY > 0 ? '+' : '') + r.kospiYoY.toFixed(1) + '%' : '-'}} · 시작比 ${{kpMult}})`,
+          r.usRate !== null && r.usRate !== undefined ? `• 미국 기준금리: ${{r.usRate.toFixed(2)}}%` : '',
+        ].filter(Boolean);
+        tipBox.textContent = ls.join('\\n'); tipBox.style.display = 'block'; positionTip(e);
+      }};
+      hit.onmouseleave = () => {{
+        cross.style.display = 'none'; dotRe.style.display = 'none'; dotKp.style.display = 'none';
         tipBox.style.display = 'none';
       }};
     }}
@@ -14924,6 +15103,37 @@ def build_web_dashboard(here):
         </div>
       `;
 
+      // 기간 누적 배수 계산 (KB 선택지역 vs 코스피)
+      const _reFieldMap = {{ seoul: 'seoulSale', gangnam: 'gangnamSale', nat: 'natSale' }};
+      const _reLblMap = {{ seoul: 'KB 서울 아파트', gangnam: 'KB 강남 11개구', nat: 'KB 전국 아파트' }};
+      const _rkField = _reFieldMap[currentReRegion] || 'seoulSale';
+      const _rkLbl = _reLblMap[currentReRegion] || 'KB 서울 아파트';
+      const _r0 = rows.find(p => p[_rkField] > 0), _r1 = [...rows].reverse().find(p => p[_rkField] > 0);
+      const _k0 = rows.find(p => p.kospi > 0), _k1 = [...rows].reverse().find(p => p.kospi > 0);
+      const _reMulTxt = (_r0 && _r1) ? `${{(_r1[_rkField] / _r0[_rkField]).toFixed(2)}}배` : '-';
+      const _kpMulTxt = (_k0 && _k1) ? `${{(_k1.kospi / _k0.kospi).toFixed(2)}}배` : '-';
+
+      const kospiCardHtml = `
+        <div class="semi-chart-card">
+          <div class="re-ctrl-bar">
+            <div class="semi-chart-title">🏢 ${{_rkLbl}} vs 🇰🇷 코스피(KOSPI) 장기 비교 (${{rows[0].ym}} ~ ${{rows[rows.length - 1].ym}})</div>
+            <div class="re-ctrl-grp">
+              <div class="flow-mode-group">
+                <button class="flow-mode-btn ${{currentReKospiMode === 'BASE100' ? 'active' : ''}}" onclick="setReKospiMode('BASE100')">시작월=100 누적</button>
+                <button class="flow-mode-btn ${{currentReKospiMode === 'DUAL' ? 'active' : ''}}" onclick="setReKospiMode('DUAL')">지수·종가(듀얼축)</button>
+                <button class="flow-mode-btn ${{currentReKospiMode === 'YOY' ? 'active' : ''}}" onclick="setReKospiMode('YOY')">YoY 상승률(%)</button>
+              </div>
+            </div>
+          </div>
+          <div class="re-legend">
+            <span class="re-leg-item"><span class="re-leg-dot" style="background:#dc2626;"></span>${{_rkLbl}} <b style="color:#dc2626;">(${{_reMulTxt}})</b></span>
+            <span class="re-leg-item"><span class="re-leg-dot" style="background:#2563eb;"></span>코스피(KOSPI) <b style="color:#2563eb;">(${{_kpMulTxt}})</b></span>
+            <span style="font-size:11px; color:#64748b; margin-left:auto;">※ 시작월(${{rows[0].ym}}) 대비 누적 배수 · 최신 코스피 ${{s.kospi ? s.kospi.toLocaleString('ko-KR', {{maximumFractionDigits: 1}}) + 'pt' : '-'}}</span>
+          </div>
+          <div id="reKospiChartBox"></div>
+        </div>
+      `;
+
       const subCardHtml = `
         <div class="semi-chart-card">
           <div class="re-ctrl-bar">
@@ -15007,8 +15217,9 @@ def build_web_dashboard(here):
         </div>
       `;
 
-      wrap.innerHTML = kpiHtml + mainCardHtml + subCardHtml + regimeCardHtml;
+      wrap.innerHTML = kpiHtml + mainCardHtml + kospiCardHtml + subCardHtml + regimeCardHtml;
       _drawReMainChart(document.getElementById('reMainChartBox'), rows, regimes);
+      _drawReKospiChart(document.getElementById('reKospiChartBox'), rows, regimes);
       _drawReSubChart(document.getElementById('reSubChartBox'), rows, s);
     }}
 

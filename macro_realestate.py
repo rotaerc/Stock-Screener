@@ -189,6 +189,56 @@ def _fetch_bis_policy_rate(country_code="KR", retries=3):
     raise RuntimeError(f"BIS WS_CBPOL/M.{country_code} 조회 실패: {last_err}")
 
 
+def _fetch_kospi_monthly():
+    """네이버 증권 공식 월봉 API에서 코스피 월말 종가(1994.01~현재) 조회 (Yahoo ^KS11 폴백)."""
+    end_dt = datetime.now(KST).strftime("%Y%m%d")
+    url = (
+        "https://fchart.stock.naver.com/siseJson.naver"
+        f"?symbol=KOSPI&requestType=1&startTime=19940101&endTime={end_dt}&timeframe=month"
+    )
+    out = {}
+    try:
+        r = requests.get(url, headers={"User-Agent": UA}, timeout=15)
+        r.raise_for_status()
+        import ast
+        for raw_ln in r.text.splitlines():
+            s = raw_ln.strip().rstrip(",")
+            if not s.startswith('["'):
+                continue
+            try:
+                row = ast.literal_eval(s)
+                if len(row) >= 5 and row[4] is not None:
+                    dt_str = str(row[0])
+                    ym = f"{dt_str[:4]}-{dt_str[4:6]}"
+                    out[ym] = round(float(row[4]), 2)
+            except Exception:
+                continue
+        if len(out) >= 200:
+            return out
+    except Exception as e:
+        print(f"  [안내] 네이버 코스피 월봉 실패({e}) -> Yahoo ^KS11 폴백")
+
+    # 폴백: Yahoo Finance ^KS11
+    try:
+        r = requests.get(
+            "https://query1.finance.yahoo.com/v8/finance/chart/%5EKS11?range=max&interval=1mo",
+            headers={"User-Agent": UA},
+            timeout=15,
+        )
+        r.raise_for_status()
+        res = (r.json().get("chart") or {}).get("result") or []
+        if res:
+            ts_list = res[0].get("timestamp") or []
+            cl_list = ((res[0].get("indicators") or {}).get("quote") or [{}])[0].get("close") or []
+            for t, c in zip(ts_list, cl_list):
+                if c is not None:
+                    ym = datetime.fromtimestamp(t, tz=timezone.utc).strftime("%Y-%m")
+                    out[ym] = round(float(c), 2)
+    except Exception as e:
+        print(f"  [경고] Yahoo 코스피 월봉 폴백 실패: {e}")
+    return out
+
+
 def _fetch_kb_index(trade_code):
     """
     KB부동산 월간 아파트 가격지수 조회 (trade_code: '01'=매매, '02'=전세).
@@ -312,6 +362,9 @@ def collect_macro_realestate(here=HERE):
             bis_real_q = {}
     print(f"  - BIS 한국 실질 주택가격지수: {len(bis_real_q)}분기 (최신: {max(bis_real_q) if bis_real_q else '-'})")
 
+    kospi_m = _fetch_kospi_monthly()
+    print(f"  - 코스피 월봉(네이버/Yahoo): {len(kospi_m)}개월 (최신: {max(kospi_m) if kospi_m else '-'})")
+
     # 통합 월 목록 (1995-01 ~ 최신)
     all_yms = sorted(
         ym
@@ -340,6 +393,7 @@ def collect_macro_realestate(here=HERE):
         n_sale = kb_sale["national"].get(ym)
         s_jeon = kb_jeonse["seoul"].get(ym)
         b_real = bis_real_q.get(ym)
+        kp_val = kospi_m.get(ym)
 
         series.append({
             "ym": ym,
@@ -357,6 +411,8 @@ def collect_macro_realestate(here=HERE):
             "seoulJeonseYoY": _yoy(kb_jeonse["seoul"], ym),
             "bisReal": round(b_real, 2) if b_real is not None else None,
             "bisRealYoY": _yoy(bis_real_q, ym),
+            "kospi": round(kp_val, 2) if kp_val is not None else None,
+            "kospiYoY": _yoy(kospi_m, ym),
         })
 
     # 최신값 KPI 요약
@@ -374,6 +430,8 @@ def collect_macro_realestate(here=HERE):
     _, sj_yoy = _latest("seoulJeonseYoY")
     br_ym, br_val = _latest("bisReal")
     _, br_yoy = _latest("bisRealYoY")
+    kp_ym, kp_val = _latest("kospi")
+    _, kp_yoy = _latest("kospiYoY")
 
     # BIS 실질지수 역대 최고점 대비
     br_all = [(p["ym"], p["bisReal"]) for p in series if p["bisReal"] is not None]
@@ -412,6 +470,9 @@ def collect_macro_realestate(here=HERE):
             "bisRealPeakYm": br_peak_ym,
             "bisRealPeakVal": br_peak_val,
             "bisRealFromPeakPct": br_from_peak,
+            "kospi": kp_val,
+            "kospiYm": kp_ym,
+            "kospiYoY": kp_yoy,
         },
         "regimes": regimes,
         "series": series,
