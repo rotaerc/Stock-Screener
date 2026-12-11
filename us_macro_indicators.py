@@ -1,0 +1,525 @@
+# -*- coding: utf-8 -*-
+"""
+미국 핵심 거시경제 지표 (예상치 vs 실제치 · 발표 일정 · 최대 50년 장기 시계열) 자동 수집기
+=======================================================================================
+- TradingView 공개 경제캘린더 API (economic-calendar.tradingview.com/events)
+  * 최근 18개월 실제 발표치(actual) · 시장 예상치(forecast) · 이전치(previous) · 서프라이즈
+  * 향후 45일 발표 예정 일정(KST) 및 컨센서스 예상치
+- TradingView 공개 Economics WebSocket (data.tradingview.com)
+  * 1년 / 3년 / 10년 / 최대(최대 50년) 월간·분기 장기 시계열 일괄 수집
+- 선별된 미국 10대 핵심 지표:
+  [물가] CPI(YoY), 근원 CPI(YoY), 근원 PCE(YoY), PPI(YoY)
+  [고용] 비농업 신규고용(NFP), 실업률
+  [경기·성장] ISM 제조업 PMI, 소매판매(MoM), 실질 GDP(QoQ)
+  [통화정책] 연준 기준금리(FOMC)
+
+사용법:
+  python us_macro_indicators.py              # 수집 -> us_macro_indicators.json 저장 -> index.html 갱신
+  python us_macro_indicators.py --no-build   # us_macro_indicators.json 저장만 수행
+"""
+
+import json
+import os
+import sys
+from concurrent.futures import ThreadPoolExecutor, as_completed
+from datetime import datetime, timezone, timedelta
+
+import requests
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+MACRO_JSON_PATH = os.path.join(HERE, "us_macro_indicators.json")
+KST = timezone(timedelta(hours=9))
+EPOCH_UTC = datetime(1970, 1, 1, tzinfo=timezone.utc)
+
+UA = (
+    "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+    "(KHTML, like Gecko) Chrome/124.0 Safari/537.36"
+)
+TV_HDR = {
+    "User-Agent": UA,
+    "Origin": "https://www.tradingview.com",
+    "Referer": "https://www.tradingview.com/",
+}
+
+# 선별된 미국 10대 핵심 거시지표 정의
+# polarity:
+#   "lower_friendly"  -> 물가·실업률 등: 예상 하회 시 증시/금리인하 우호(비둘기), 상회 시 부담(매파)
+#   "higher_friendly" -> 고용·PMI·소비·GDP: 예상 상회 시 경기 견조, 하회 시 경기 둔화
+#   "neutral"         -> 기준금리 등
+INDICATORS = [
+    {
+        "id": "cpi_yoy",
+        "nameKo": "미국 CPI (소비자물가)",
+        "shortKo": "CPI (YoY)",
+        "category": "물가",
+        "ticker": "ECONOMICS:USIRYY",
+        "unit": "%",
+        "decimals": 1,
+        "wsScale": 1.0,
+        "refLine": 2.0,
+        "refLabel": "연준 목표 2.0%",
+        "polarity": "lower_friendly",
+        "color": "#dc2626",
+        "desc": "미국 소비자물가지수 전년동월비. 연준 금리 결정과 증시 변동성에 가장 큰 영향을 미치는 대표 인플레이션 지표.",
+    },
+    {
+        "id": "core_cpi_yoy",
+        "nameKo": "미국 근원 CPI",
+        "shortKo": "근원 CPI (YoY)",
+        "category": "물가",
+        "ticker": "ECONOMICS:USCIR",
+        "unit": "%",
+        "decimals": 1,
+        "wsScale": 1.0,
+        "refLine": 2.0,
+        "refLabel": "목표 2.0%",
+        "polarity": "lower_friendly",
+        "color": "#ea580c",
+        "desc": "변동성이 큰 식료품·에너지를 제외한 소비자물가. 기조적 인플레이션(주거비·서비스물가) 추세를 판단하는 핵심 지표.",
+    },
+    {
+        "id": "core_pce_yoy",
+        "nameKo": "미국 근원 PCE 물가",
+        "shortKo": "근원 PCE (YoY)",
+        "category": "물가",
+        "ticker": "ECONOMICS:USCPCEPIAC",
+        "unit": "%",
+        "decimals": 1,
+        "wsScale": 1.0,
+        "refLine": 2.0,
+        "refLabel": "연준 공식목표 2.0%",
+        "polarity": "lower_friendly",
+        "color": "#d97706",
+        "desc": "미국 연준(Fed)이 통화정책 공식 물가 목표(2.0%) 기준으로 삼는 개인소비지출 근원 물가지수.",
+    },
+    {
+        "id": "ppi_yoy",
+        "nameKo": "미국 PPI (생산자물가)",
+        "shortKo": "PPI (YoY)",
+        "category": "물가",
+        "ticker": "ECONOMICS:USPPIYY",
+        "unit": "%",
+        "decimals": 1,
+        "wsScale": 1.0,
+        "refLine": 2.0,
+        "refLabel": "기준 2.0%",
+        "polarity": "lower_friendly",
+        "color": "#b45309",
+        "desc": "기업 도매 출하단계 물가지수. CPI와 PCE에 1~2개월 선행해 기업 원가 압력과 물가 방향을 예고.",
+    },
+    {
+        "id": "nfp",
+        "nameKo": "비농업 신규고용 (NFP)",
+        "shortKo": "비농업고용 (NFP)",
+        "category": "고용",
+        "ticker": "ECONOMICS:USNFP",
+        "unit": "K",
+        "decimals": 0,
+        "wsScale": 0.001,  # WS는 명 단위(-6000), 캘린더는 천명 단위(-6K)
+        "refLine": 0.0,
+        "refLabel": "고용 순감 0K",
+        "polarity": "higher_friendly",
+        "color": "#2563eb",
+        "desc": "매월 첫째 주 금요일 발표되는 미국 월간 신규 일자리 수(천명). 경기 연착륙·침체 여부를 가르는 월가 최대 이벤트.",
+    },
+    {
+        "id": "unemployment",
+        "nameKo": "미국 실업률",
+        "shortKo": "실업률",
+        "category": "고용",
+        "ticker": "ECONOMICS:USUR",
+        "unit": "%",
+        "decimals": 1,
+        "wsScale": 1.0,
+        "refLine": 4.0,
+        "refLabel": "완전고용 4.0%",
+        "polarity": "lower_friendly",
+        "color": "#0284c7",
+        "desc": "미국 경제활동인구 대비 실업자 비율. 저점 대비 0.5%p 이상 급등 시 경기침체 신호(샴의 법칙)로 해석.",
+    },
+    {
+        "id": "ism_mfg",
+        "nameKo": "ISM 제조업 PMI",
+        "shortKo": "ISM 제조업 PMI",
+        "category": "경기",
+        "ticker": "ECONOMICS:USBCOI",
+        "unit": "pt",
+        "decimals": 1,
+        "wsScale": 1.0,
+        "refLine": 50.0,
+        "refLabel": "확장/위축 50.0",
+        "polarity": "higher_friendly",
+        "color": "#0f766e",
+        "desc": "미국 제조업 구매관리자지수(50↑ 확장, 50↓ 위축). 글로벌 제조업 사이클과 한국 수출·반도체 업황의 최선행 지표.",
+    },
+    {
+        "id": "retail_mom",
+        "nameKo": "미국 소매판매 (MoM)",
+        "shortKo": "소매판매 (MoM)",
+        "category": "경기",
+        "ticker": "ECONOMICS:USRSMM",
+        "unit": "%",
+        "decimals": 1,
+        "wsScale": 1.0,
+        "refLine": 0.0,
+        "refLabel": "0.0%",
+        "polarity": "higher_friendly",
+        "color": "#059669",
+        "desc": "미국 GDP의 약 70%를 차지하는 민간 소비 체력을 매월 가장 빠르게 보여주는 전월비 소매판매 증감률.",
+    },
+    {
+        "id": "gdp_qoq",
+        "nameKo": "미국 실질 GDP (QoQ 연율)",
+        "shortKo": "실질 GDP (QoQ)",
+        "category": "경기",
+        "ticker": "ECONOMICS:USGDPQQ",
+        "unit": "%",
+        "decimals": 1,
+        "wsScale": 1.0,
+        "refLine": 0.0,
+        "refLabel": "역성장 0.0%",
+        "polarity": "higher_friendly",
+        "color": "#7c3aed",
+        "desc": "미국 분기별 실질 경제성장률(전기비 연율). 속보치(Adv) → 잠정치(2nd) → 확정치(Final) 순으로 발표.",
+    },
+    {
+        "id": "fed_rate",
+        "nameKo": "미국 연준 기준금리 (FOMC)",
+        "shortKo": "연준 기준금리",
+        "category": "금리",
+        "ticker": "ECONOMICS:USINTR",
+        "unit": "%",
+        "decimals": 2,
+        "wsScale": 1.0,
+        "refLine": None,
+        "refLabel": "",
+        "polarity": "neutral",
+        "color": "#1e293b",
+        "desc": "연방공개시장위원회(FOMC)가 결정하는 미국 기준금리 상단. 글로벌 증시 밸류에이션·채권금리·환율의 핵심 기준.",
+    },
+]
+
+
+def _ts_to_ym(ts):
+    """Windows에서도 1970년 이전 음수 UNIX 타임스탬프를 안전하게 YYYY-MM으로 변환."""
+    dt = EPOCH_UTC + timedelta(seconds=float(ts))
+    return dt.strftime("%Y-%m")
+
+
+def _utc_iso_to_kst_str(iso_str):
+    if not iso_str:
+        return ""
+    try:
+        dt = datetime.fromisoformat(iso_str.replace("Z", "+00:00"))
+        return dt.astimezone(KST).strftime("%Y-%m-%d %H:%M")
+    except Exception:
+        return iso_str[:16]
+
+
+def _utc_iso_to_date_kst(iso_str):
+    if not iso_str:
+        return ""
+    try:
+        dt = datetime.fromisoformat(iso_str.replace("Z", "+00:00"))
+        return dt.astimezone(KST).strftime("%Y-%m-%d")
+    except Exception:
+        return iso_str[:10]
+
+
+def _num(v):
+    if v is None:
+        return None
+    try:
+        f = float(v)
+        return f if f == f else None
+    except Exception:
+        return None
+
+
+def _fetch_calendar_window(dt_from, dt_to, retries=2):
+    """TradingView 경제캘린더 API에서 지정 구간의 미국 이벤트 수집 (재시도 포함)."""
+    last_err = None
+    for attempt in range(retries):
+        try:
+            r = requests.get(
+                "https://economic-calendar.tradingview.com/events",
+                params={
+                    "from": dt_from.strftime("%Y-%m-%dT00:00:00.000Z"),
+                    "to": dt_to.strftime("%Y-%m-%dT23:59:59.000Z"),
+                    "countries": "US",
+                },
+                headers=TV_HDR,
+                timeout=20,
+            )
+            r.raise_for_status()
+            return r.json().get("result") or []
+        except Exception as e:
+            last_err = e
+    raise RuntimeError(f"{dt_from:%Y-%m-%d}~{dt_to:%Y-%m-%d}: {last_err}")
+
+
+def _fetch_all_calendar_events():
+    """최근 18개월 과거 발표 + 향후 60일 예정 일정을 60일 단위로 누락 없이 조회."""
+    now_utc = datetime.now(timezone.utc)
+    windows = []
+    cur = now_utc - timedelta(days=540)
+    end_future = now_utc + timedelta(days=60)
+    while cur <= end_future:
+        nxt = min(cur + timedelta(days=59), end_future)
+        windows.append((cur, nxt))
+        cur = nxt + timedelta(days=1)
+
+    all_events = []
+    with ThreadPoolExecutor(max_workers=6) as pool:
+        futs = [pool.submit(_fetch_calendar_window, w0, w1) for w0, w1 in windows]
+        for fut in as_completed(futs):
+            try:
+                all_events.extend(fut.result() or [])
+            except Exception as e:
+                print(f"  [경고] 캘린더 구간 조회 일부 실패: {e}")
+
+    by_id = {}
+    for e in all_events:
+        eid = str(e.get("id") or f"{e.get('ticker')}_{e.get('date')}_{e.get('title')}")
+        by_id[eid] = e
+    return sorted(by_id.values(), key=lambda x: str(x.get("date") or ""))
+
+
+def _fetch_tv_history_series(spec):
+    """TradingView WebSocket에서 단일 ECONOMICS 지표의 최대 600개월(50년) 시계열 수집."""
+    sys.path.insert(0, HERE)
+    import us_market as um
+
+    sym = spec["ticker"]
+    scale = float(spec.get("wsScale", 1.0))
+    dec = int(spec.get("decimals", 1))
+    bars = um._fetch_tv_extended_bars(sym, resolution="1M", count=600)
+    by_ym = {}
+    for b in bars or []:
+        if len(b) < 5 or b[4] is None:
+            continue
+        try:
+            ym = _ts_to_ym(b[0])
+            val = round(float(b[4]) * scale, dec)
+            by_ym[ym] = val
+        except Exception:
+            continue
+    return [{"ym": ym, "v": by_ym[ym]} for ym in sorted(by_ym.keys())]
+
+
+def _eval_surprise(actual, forecast, polarity):
+    if actual is None or forecast is None:
+        return None, "NONE", ""
+    diff = round(actual - forecast, 3)
+    if abs(diff) < 1e-6:
+        return 0.0, "INLINE", "예상 부합"
+    if diff > 0:
+        if polarity == "lower_friendly":
+            return diff, "HOT", "예상 상회 (부담)"
+        elif polarity == "higher_friendly":
+            return diff, "BEAT", "예상 상회 (호조)"
+        return diff, "UP", "예상 상회"
+    else:
+        if polarity == "lower_friendly":
+            return diff, "COOL", "예상 하회 (우호)"
+        elif polarity == "higher_friendly":
+            return diff, "MISS", "예상 하회 (둔화)"
+        return diff, "DN", "예상 하회"
+
+
+def _normalize_event_val(spec, val):
+    v = _num(val)
+    if v is None:
+        return None
+    # NFP 캘린더 값은 천명(K) 단위 그대로(-6, 144 등), 혹시 명 단위로 큰 값이 오면 보정
+    if spec["id"] == "nfp" and abs(v) > 5000:
+        v = v / 1000.0
+    return round(v, int(spec.get("decimals", 1)))
+
+
+def collect_us_macro_indicators(here=HERE):
+    print("▶ 미국 10대 핵심 거시지표 (예상 vs 실제 · 50년 시계열) 수집 시작...")
+    now_utc = datetime.now(timezone.utc)
+    now_kst = datetime.now(KST)
+    now_iso = now_utc.strftime("%Y-%m-%dT%H:%M:%S")
+
+    # 1. 경제 캘린더 이벤트 수집 (과거 24개월 + 향후 60일)
+    events = _fetch_all_calendar_events()
+    print(f"  - TradingView 미국 경제캘린더 이벤트 {len(events):,}건 로드")
+
+    # 티커별 이벤트 매핑
+    events_by_ticker = {}
+    for e in events:
+        tk = str(e.get("ticker") or "")
+        if not tk:
+            continue
+        events_by_ticker.setdefault(tk, []).append(e)
+
+    # 2. 10개 지표의 장기 시계열 병렬 수집 (최대 50년)
+    hist_by_id = {}
+    with ThreadPoolExecutor(max_workers=5) as pool:
+        futs = {pool.submit(_fetch_tv_history_series, spec): spec["id"] for spec in INDICATORS}
+        for fut in as_completed(futs):
+            iid = futs[fut]
+            try:
+                hist_by_id[iid] = fut.result() or []
+            except Exception as e:
+                print(f"  [경고] {iid} 장기 시계열 수집 실패: {e}")
+                hist_by_id[iid] = []
+
+    indicators_out = []
+    recent_feed = []
+    upcoming_feed = []
+
+    for spec in INDICATORS:
+        iid = spec["id"]
+        tk = spec["ticker"]
+        ev_list = events_by_ticker.get(tk, [])
+
+        # GDP는 Adv/2nd/Final이 같은 ticker를 쓰므로 중요 이벤트 전체 유지, 기타는 title 충돌 방지
+        released = []
+        upcoming = []
+        for e in ev_list:
+            dt_iso = str(e.get("date") or "")
+            act = _normalize_event_val(spec, e.get("actual"))
+            fc = _normalize_event_val(spec, e.get("forecast"))
+            prev = _normalize_event_val(spec, e.get("previous"))
+            ref_dt = str(e.get("referenceDate") or "")[:7]
+            period_lbl = str(e.get("referencePeriod") or e.get("period") or "")
+            kst_str = _utc_iso_to_kst_str(dt_iso)
+            kst_date = _utc_iso_to_date_kst(dt_iso)
+            sub_title = str(e.get("title") or "")
+
+            rec = {
+                "dateUtc": dt_iso,
+                "dateKst": kst_str,
+                "date": kst_date,
+                "ym": ref_dt or kst_date[:7],
+                "period": period_lbl,
+                "title": sub_title,
+                "actual": act,
+                "forecast": fc,
+                "previous": prev,
+            }
+            if act is not None:
+                diff, stype, slbl = _eval_surprise(act, fc, spec["polarity"])
+                rec["surprise"] = diff
+                rec["surpriseType"] = stype
+                rec["surpriseLabel"] = slbl
+                released.append(rec)
+            elif dt_iso >= now_iso:
+                # D-day 계산 (KST 날짜 기준)
+                try:
+                    d_target = datetime.strptime(kst_date, "%Y-%m-%d").date()
+                    dday = (d_target - now_kst.date()).days
+                except Exception:
+                    dday = None
+                rec["dDay"] = dday
+                upcoming.append(rec)
+
+        released.sort(key=lambda x: x["dateUtc"], reverse=True)
+        upcoming.sort(key=lambda x: x["dateUtc"])
+
+        latest_rel = released[0] if released else None
+        next_rel = upcoming[0] if upcoming else None
+
+        # 장기 시계열에 최신 발표치 보강 (WS가 1개월 늦을 경우 최신 캘린더 발표치 반영)
+        series = list(hist_by_id.get(iid) or [])
+        if latest_rel and latest_rel["actual"] is not None and latest_rel["ym"]:
+            sym_map = {p["ym"]: p["v"] for p in series}
+            # 같은 ym이 없으면 최신값 추가, 있으면 최신값 유지/갱신
+            if latest_rel["ym"] not in sym_map:
+                sym_map[latest_rel["ym"]] = latest_rel["actual"]
+            series = [{"ym": k, "v": sym_map[k]} for k in sorted(sym_map.keys())]
+
+        # 최근 24회 발표의 예상치를 시계열 포인트에 매핑 (1년/3년 차트에서 예상치 점 오버레이용)
+        fc_by_ym = {}
+        for rel in released[:24]:
+            if rel["ym"] and rel["forecast"] is not None:
+                fc_by_ym.setdefault(rel["ym"], rel["forecast"])
+        for pt in series:
+            if pt["ym"] in fc_by_ym:
+                pt["fc"] = fc_by_ym[pt["ym"]]
+
+        # 최근 12회 발표 이력
+        recent_12 = released[:12]
+
+        # 캘린더 피드용 추가
+        if latest_rel:
+            recent_feed.append({
+                "indicatorId": iid,
+                "shortKo": spec["shortKo"],
+                "category": spec["category"],
+                "unit": spec["unit"],
+                "decimals": spec["decimals"],
+                **latest_rel,
+            })
+        if next_rel:
+            upcoming_feed.append({
+                "indicatorId": iid,
+                "shortKo": spec["shortKo"],
+                "category": spec["category"],
+                "unit": spec["unit"],
+                "decimals": spec["decimals"],
+                **next_rel,
+            })
+
+        indicators_out.append({
+            "id": iid,
+            "nameKo": spec["nameKo"],
+            "shortKo": spec["shortKo"],
+            "category": spec["category"],
+            "ticker": tk,
+            "unit": spec["unit"],
+            "decimals": spec["decimals"],
+            "refLine": spec["refLine"],
+            "refLabel": spec["refLabel"],
+            "polarity": spec["polarity"],
+            "color": spec["color"],
+            "desc": spec["desc"],
+            "latest": latest_rel,
+            "nextRelease": next_rel,
+            "recentReleases": recent_12,
+            "historyCount": len(series),
+            "historyStart": series[0]["ym"] if series else "",
+            "historyEnd": series[-1]["ym"] if series else "",
+            "series": series,
+        })
+        lt_txt = (
+            f"실제={latest_rel['actual']}{spec['unit']} / 예상={latest_rel['forecast']}{spec['unit']} ({latest_rel['date']})"
+            if latest_rel else "발표이력 없음"
+        )
+        nx_txt = f"다음={next_rel['dateKst']} (D-{next_rel['dDay']})" if next_rel else "예정 없음"
+        print(f"  [OK] {spec['shortKo']:16s} | {len(series):3d}개월({series[0]['ym'] if series else '-'}~{series[-1]['ym'] if series else '-'}) | {lt_txt} | {nx_txt}")
+
+    recent_feed.sort(key=lambda x: x["dateUtc"], reverse=True)
+    upcoming_feed.sort(key=lambda x: x["dateUtc"])
+
+    payload = {
+        "updatedAt": now_kst.strftime("%Y-%m-%d %H:%M KST"),
+        "indicators": indicators_out,
+        "recentFeed": recent_feed,
+        "upcomingFeed": upcoming_feed,
+    }
+
+    out_path = os.path.join(here, "us_macro_indicators.json")
+    with open(out_path, "w", encoding="utf-8") as f:
+        json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
+    print(f"[저장 완료] {out_path} ({os.path.getsize(out_path):,} bytes)")
+    return payload
+
+
+def main():
+    args = set(sys.argv[1:])
+    collect_us_macro_indicators(HERE)
+    if "--no-build" not in args:
+        try:
+            import kospi200_yoy as ky
+            ky.build_web_dashboard(HERE)
+            print("[OK] index.html 갱신 완료")
+        except Exception as e:
+            print(f"[경고] index.html 갱신 실패: {e}")
+
+
+if __name__ == "__main__":
+    main()

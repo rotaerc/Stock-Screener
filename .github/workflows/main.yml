@@ -244,7 +244,7 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add index.html version.json pc_sync_state.json hankyung_reports.json industry_reports.json op_estimate_history.json op_baseline.json investor_flow.json semicon_cycle.json trendforce_weekly.json macro_realestate.json us_market.json global_newhighs.json kr_market.json kospi_top200_latest.xlsx kosdaq_top200_latest.xlsx
+          git add index.html version.json pc_sync_state.json hankyung_reports.json industry_reports.json op_estimate_history.json op_baseline.json investor_flow.json semicon_cycle.json trendforce_weekly.json macro_realestate.json us_macro_indicators.json us_market.json global_newhighs.json kr_market.json kospi_top200_latest.xlsx kosdaq_top200_latest.xlsx
           if ! git diff --staged --quiet; then
             if [ "$RUN_MODE" = "reports" ]; then
               MSG="Auto-update corporate reports"

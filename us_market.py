@@ -1839,6 +1839,11 @@ def collect_us_market(here=HERE):
         global_newhighs.collect_global_newhighs(markets=("us", "jp"), here=here)
     except Exception as e:
         print(f"  [경고] 미·일 신고가 수집 실패(계속 진행): {e}")
+    try:
+        import us_macro_indicators
+        us_macro_indicators.collect_us_macro_indicators(here=here)
+    except Exception as e:
+        print(f"  [경고] 미국 10대 거시지표 수집 실패(계속 진행): {e}")
     return payload
 
 

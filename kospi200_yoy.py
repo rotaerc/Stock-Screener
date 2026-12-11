@@ -3120,6 +3120,22 @@ def _load_macro_realestate(here):
     return {"updatedAt": "", "startYm": "1995-01", "latestYm": "", "summary": {}, "regimes": [], "series": []}
 
 
+def _load_us_macro_indicators(here):
+    json_path = os.path.join(here, "us_macro_indicators.json")
+    if os.path.isfile(json_path):
+        try:
+            with open(json_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if isinstance(data, dict):
+                data.setdefault("indicators", [])
+                data.setdefault("recentFeed", [])
+                data.setdefault("upcomingFeed", [])
+                return data
+        except Exception:
+            pass
+    return {"updatedAt": "", "indicators": [], "recentFeed": [], "upcomingFeed": []}
+
+
 def _load_us_market(here):
     json_path = os.path.join(here, "us_market.json")
     if os.path.isfile(json_path):
@@ -3238,6 +3254,9 @@ def build_web_dashboard(here):
     realestate_data = _load_macro_realestate(here)
     print(f"  - [금리·부동산] 미·한 기준금리 vs KB서울아파트 로드: {len(realestate_data.get('series', []))}개월 ({realestate_data.get('startYm') or '-'} ~ {realestate_data.get('latestYm') or '-'})")
 
+    us_macro_data = _load_us_macro_indicators(here)
+    print(f"  - [미국거시지표] 10대 핵심지표 로드: {len(us_macro_data.get('indicators', []))}개 · 예정일정 {len(us_macro_data.get('upcomingFeed', []))}건 (업데이트: {us_macro_data.get('updatedAt') or '-'})")
+
     us_data = _load_us_market(here)
     print(f"  - [미국시장] 미국 거래대금·섹터 로드: {len(us_data.get('stocks', []))}종목 · 섹터ETF {len(us_data.get('sectorEtfs', []))}개 (거래일: {us_data.get('tradeDate') or '-'})")
 
@@ -3296,6 +3315,7 @@ def build_web_dashboard(here):
     semicon_payload = json.dumps(semicon_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     trendforce_payload = json.dumps(trendforce_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     realestate_payload = json.dumps(realestate_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    us_macro_payload = json.dumps(us_macro_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     us_payload = json.dumps(us_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     newhighs_payload = json.dumps(newhighs_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     kr_payload = json.dumps(kr_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
@@ -3343,6 +3363,7 @@ def build_web_dashboard(here):
         "semiconHash": _md5_short(semicon_payload),
         "tfHash": _md5_short(trendforce_payload),
         "reHash": _md5_short(realestate_payload),
+        "usMacroHash": _md5_short(us_macro_payload),
         "repHash": _md5_short(reports_payload),
         "indHash": _md5_short(industry_reports_payload),
         "krAt": kr_data.get("updatedAt") or "",
@@ -6235,6 +6256,165 @@ def build_web_dashboard(here):
       overflow: hidden;
       display: flex;
     }}
+    /* ===== 미국 10대 핵심 거시지표 (예상 vs 실제 · 1년/3년/10년/최대) ===== */
+    .um-grid {{
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 9px;
+      margin-bottom: 12px;
+    }}
+    .um-card {{
+      background: #fff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 11px;
+      padding: 10px 11px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      box-shadow: 0 1px 4px rgba(15,23,42,0.04);
+    }}
+    .um-card:hover {{
+      border-color: #64748b;
+      transform: translateY(-1px);
+      box-shadow: 0 4px 10px rgba(15,23,42,0.08);
+    }}
+    .um-card.active {{
+      border-color: #2563eb;
+      background: linear-gradient(180deg, #eff6ff 0%, #ffffff 100%);
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.14);
+    }}
+    .um-card-top {{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #1e293b;
+    }}
+    .um-cat-pill {{
+      font-size: 9.5px;
+      font-weight: 800;
+      padding: 1px 5px;
+      border-radius: 999px;
+      background: #f1f5f9;
+      color: #475569;
+      white-space: nowrap;
+    }}
+    .um-cat-pill.물가 {{ background: #fee2e2; color: #b91c1c; }}
+    .um-cat-pill.고용 {{ background: #dbeafe; color: #1d4ed8; }}
+    .um-cat-pill.경기 {{ background: #dcfce7; color: #15803d; }}
+    .um-cat-pill.금리 {{ background: #e2e8f0; color: #0f172a; }}
+    .um-val-row {{
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 2px;
+    }}
+    .um-val {{
+      font-size: 20px;
+      font-weight: 900;
+      color: #0f172a;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }}
+    .um-surp {{
+      display: inline-flex;
+      align-items: center;
+      padding: 1px 6px;
+      border-radius: 5px;
+      font-size: 10px;
+      font-weight: 800;
+      white-space: nowrap;
+    }}
+    .um-surp.HOT, .um-surp.MISS {{ background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }}
+    .um-surp.COOL, .um-surp.BEAT {{ background: #dcfce7; color: #15803d; border: 1px solid #86efac; }}
+    .um-surp.INLINE, .um-surp.UP, .um-surp.DN, .um-surp.NONE {{ background: #f1f5f9; color: #475569; border: 1px solid #e2e8f0; }}
+    .um-sub {{
+      font-size: 11px;
+      color: #64748b;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+    }}
+    .um-foot {{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      font-size: 10.2px;
+      color: #64748b;
+      border-top: 1px dashed #e2e8f0;
+      padding-top: 4px;
+      margin-top: 2px;
+    }}
+    .um-dday {{
+      color: #1d4ed8;
+      font-weight: 800;
+      background: #dbeafe;
+      padding: 0 5px;
+      border-radius: 4px;
+      white-space: nowrap;
+    }}
+    .um-bottom-split {{
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: 12px;
+      align-items: start;
+    }}
+    .um-rel-tbl {{
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }}
+    .um-rel-tbl th {{
+      background: #f8fafc;
+      color: #475569;
+      font-weight: 800;
+      font-size: 11px;
+      padding: 7px 8px;
+      border-bottom: 1px solid #cbd5e1;
+      text-align: right;
+      white-space: nowrap;
+    }}
+    .um-rel-tbl th.left, .um-rel-tbl td.left {{ text-align: left; }}
+    .um-rel-tbl td {{
+      padding: 7px 8px;
+      border-bottom: 1px solid #f1f5f9;
+      text-align: right;
+      color: #0f172a;
+      white-space: nowrap;
+    }}
+    .um-rel-tbl tr:hover td {{ background: #f8fafc; }}
+    .um-feed-row {{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 7px 9px;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+      transition: background 0.1s;
+      font-size: 12px;
+    }}
+    .um-feed-row:last-child {{ border-bottom: none; }}
+    .um-feed-row:hover {{ background: #f8fafc; }}
+    @media (max-width: 1200px) {{
+      .um-grid {{ grid-template-columns: repeat(3, minmax(0, 1fr)); }}
+    }}
+    @media (max-width: 920px) {{
+      .um-bottom-split {{ grid-template-columns: minmax(0, 1fr); }}
+    }}
+    @media (max-width: 640px) {{
+      .um-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }}
+      .um-card {{ padding: 8px 9px; }}
+      .um-val {{ font-size: 17px; }}
+      .um-rel-tbl {{ font-size: 11px; }}
+      .um-rel-tbl th, .um-rel-tbl td {{ padding: 6px 5px; }}
+    }}
     /* ===== 미국 기준금리 · 한국 부동산 장기 비교 ===== */
     .re-kpi-grid {{
       display: grid;
@@ -8622,6 +8802,10 @@ def build_web_dashboard(here):
       <div class="semi-body-wrap" id="realEstateBodyWrap"></div>
     </div>
 
+    <div class="semicon-view" id="usMacroView">
+      <div class="semi-body-wrap" id="usMacroBodyWrap"></div>
+    </div>
+
     <div class="us-view" id="usMarketView">
       <div class="controls-panel" style="margin-bottom:10px;">
         <div class="filter-left">
@@ -8739,6 +8923,7 @@ def build_web_dashboard(here):
     let SEMICON_DATA = {semicon_payload};
     let TRENDFORCE_DATA = {trendforce_payload};
     let REALESTATE_DATA = {realestate_payload};
+    let US_MACRO_DATA = {us_macro_payload};
     let US_DATA = {us_payload};
     let GLOBAL_NH_DATA = {newhighs_payload};
     let KR_DATA = {kr_payload};
@@ -9035,6 +9220,7 @@ def build_web_dashboard(here):
       addTask('semicon', 'semiconHash', 'semicon_cycle.json', '반도체·닷컴AI');
       addTask('tf', 'tfHash', 'trendforce_weekly.json', '트렌드포스');
       addTask('re', 'reHash', 'macro_realestate.json', '금리·부동산');
+      addTask('usmacro', 'usMacroHash', 'us_macro_indicators.json', '미국 거시지표');
       addTask('rep', 'repHash', 'hankyung_reports.json', '기업리포트');
       addTask('ind', 'indHash', 'industry_reports.json', '산업리포트');
 
@@ -9089,6 +9275,8 @@ def build_web_dashboard(here):
             TRENDFORCE_DATA = data;
           }} else if (t.key === 're') {{
             REALESTATE_DATA = data;
+          }} else if (t.key === 'usmacro') {{
+            US_MACRO_DATA = data;
           }} else if (t.key === 'rep') {{
             REPORTS_DATA = data;
             _rebuildReportsIndex(true);
@@ -9120,6 +9308,7 @@ def build_web_dashboard(here):
             ((vm === 'SEMICON' || vm === 'ERA') && updatedKeys.has('semicon')) ||
             (vm === 'TRENDFORCE' && updatedKeys.has('tf')) ||
             (vm === 'REALESTATE' && updatedKeys.has('re')) ||
+            (vm === 'US_MACRO' && updatedKeys.has('usmacro')) ||
             (vm === 'REPORTS' && updatedKeys.has('rep')) ||
             (vm === 'IND_REPORTS' && updatedKeys.has('ind')) ||
             (vm === 'HOME' && (updatedKeys.has('kr') || updatedKeys.has('us') || updatedKeys.has('flow') || updatedKeys.has('rep') || updatedKeys.has('ind')));
@@ -9132,6 +9321,7 @@ def build_web_dashboard(here):
             else if (vm === 'ERA') renderSp500EraView();
             else if (vm === 'TRENDFORCE') renderTrendforceView();
             else if (vm === 'REALESTATE') renderRealEstateView();
+            else if (vm === 'US_MACRO') renderUsMacroView();
             else if (vm === 'REPORTS') {{
               if (typeof updateReportsHeaderAndBadges === 'function') updateReportsHeaderAndBadges();
               renderReportsGrid();
@@ -9459,6 +9649,8 @@ def build_web_dashboard(here):
           selectTrendforceView();
         }} else if (st.view === 'REALESTATE') {{
           selectRealEstateView();
+        }} else if (st.view === 'US_MACRO') {{
+          selectUsMacroView();
         }} else if (st.view === 'US') {{
           selectUsMarketView(st.usTab || 'MORNING');
         }} else if (st.view === 'KR') {{
@@ -9845,6 +10037,10 @@ def build_web_dashboard(here):
             <span class="nav-item-left"><span>🏠</span><span>미 금리 · 한국 부동산</span></span>
             <span class="nav-badge">95~</span>
           </button>
+          <button class="nav-item ${{currentViewMode === 'US_MACRO' ? 'active' : ''}}" onclick="selectUsMacroView()">
+            <span class="nav-item-left"><span>🇺🇸</span><span>미국 거시지표 (CPI·고용)</span></span>
+            <span class="nav-badge">10대</span>
+          </button>
         </div>
         <div class="nav-divider"></div>
         <div class="nav-section">
@@ -9882,6 +10078,7 @@ def build_web_dashboard(here):
       const showEra = (!showScreener && currentViewMode === 'ERA');
       const showTf = (!showScreener && currentViewMode === 'TRENDFORCE');
       const showRe = (!showScreener && currentViewMode === 'REALESTATE');
+      const showUm = (!showScreener && currentViewMode === 'US_MACRO');
       const showUs = (!showScreener && currentViewMode === 'US');
       const showKr = (!showScreener && currentViewMode === 'KR');
       document.getElementById('sheetTabs').style.display = showScreener ? 'flex' : 'none';
@@ -9903,6 +10100,8 @@ def build_web_dashboard(here):
       if (tfv) tfv.classList.toggle('active', showTf);
       const rev = document.getElementById('realEstateView');
       if (rev) rev.classList.toggle('active', showRe);
+      const umv = document.getElementById('usMacroView');
+      if (umv) umv.classList.toggle('active', showUm);
       const uv = document.getElementById('usMarketView');
       if (uv) uv.classList.toggle('active', showUs);
       const kv = document.getElementById('krMarketView');
@@ -14452,6 +14651,348 @@ def build_web_dashboard(here):
     let currentReShowKrRate = true;
     let currentReSubTab = 'JEONSE'; // 'JEONSE' | 'REAL'
     let currentReKospiMode = 'BASE100'; // 'BASE100' | 'DUAL' | 'YOY'
+
+    let currentUmId = 'cpi_yoy';
+    let currentUmRange = '3Y'; // '1Y' | '3Y' | '10Y' | 'MAX'
+
+    function selectUsMacroView(indId = null) {{
+      closeMobileNav();
+      currentViewMode = 'US_MACRO';
+      if (indId) currentUmId = indId;
+      setScreenerVisibility(false);
+      renderSidebar();
+      renderUsMacroView();
+      pushNavHistory();
+    }}
+    function setUmIndicator(id) {{ currentUmId = id || 'cpi_yoy'; renderUsMacroView(); }}
+    function setUmRange(rg) {{ currentUmRange = rg || '3Y'; renderUsMacroView(); }}
+
+    function _umFmtVal(v, ind) {{
+      if (v === null || v === undefined || isNaN(Number(v))) return '-';
+      const n = Number(v);
+      const dec = Number(ind.decimals ?? 1);
+      const u = ind.unit || '';
+      const txt = n.toLocaleString('en-US', {{ minimumFractionDigits: dec, maximumFractionDigits: dec }});
+      return u === 'K' ? `${{txt}}K` : (u === 'pt' ? `${{txt}}` : `${{txt}}${{u}}`);
+    }}
+
+    function _umFmtSurp(diff, ind) {{
+      if (diff === null || diff === undefined || isNaN(Number(diff))) return '-';
+      const n = Number(diff);
+      if (Math.abs(n) < 1e-6) return '부합 (0)';
+      const dec = Number(ind.decimals ?? 1);
+      const u = ind.unit || '';
+      const sign = n > 0 ? '+' : '';
+      return `${{sign}}${{n.toFixed(dec)}}${{u === '%' ? '%p' : u}}`;
+    }}
+
+    function _drawUsMacroChart(container, ind) {{
+      if (!container || !ind) return;
+      const full = ind.series || [];
+      if (!full.length) {{
+        container.innerHTML = `<div style="padding:28px; text-align:center; color:#64748b;">시계열 데이터가 없습니다.</div>`;
+        return;
+      }}
+      const lastYm = full[full.length - 1].ym || '2026-12';
+      const ly = Number(lastYm.slice(0, 4)), lm = Number(lastYm.slice(5, 7));
+      const cutMonths = currentUmRange === '1Y' ? 12 : (currentUmRange === '3Y' ? 36 : (currentUmRange === '10Y' ? 120 : 9999));
+      let rows = full;
+      if (cutMonths < 9000) {{
+        const totEnd = ly * 12 + (lm - 1);
+        const totCut = totEnd - cutMonths;
+        const cy = Math.floor(totCut / 12), cm = (totCut % 12) + 1;
+        const cutYm = `${{String(cy).padStart(4, '0')}}-${{String(cm).padStart(2, '0')}}`;
+        rows = full.filter(p => p.ym >= cutYm);
+        if (rows.length < 3) rows = full.slice(-Math.min(full.length, 6));
+      }}
+
+      const W = 1040, H = 320;
+      const padL = 56, padR = 24, padT = 24, padB = 34;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const n = rows.length;
+      const xOf = (i) => padL + (n <= 1 ? plotW / 2 : (i / (n - 1)) * plotW);
+
+      const vals = rows.flatMap(r => [r.v, r.fc]).filter(v => v !== null && v !== undefined && !isNaN(v));
+      if (ind.refLine !== null && ind.refLine !== undefined) vals.push(ind.refLine);
+      let mn = vals.length ? Math.min(...vals) : 0;
+      let mx = vals.length ? Math.max(...vals) : 10;
+      const span = Math.max(0.5, mx - mn);
+      mn = mn - span * 0.1;
+      mx = mx + span * 0.1;
+      const yOf = (v) => padT + (1 - (v - mn) / Math.max(1e-6, mx - mn)) * plotH;
+
+      let dLine = '', open = false, pts = [];
+      for (let i = 0; i < n; i++) {{
+        const v = rows[i].v;
+        if (v === null || v === undefined || isNaN(v)) {{ open = false; continue; }}
+        const x = xOf(i), y = yOf(v);
+        dLine += `${{open ? 'L' : 'M'}}${{x.toFixed(1)}},${{y.toFixed(1)}}`;
+        pts.push([x, y]);
+        open = true;
+      }}
+      const col = ind.color || '#2563eb';
+      const baseLineY = (ind.refLine !== null && ind.refLine !== undefined && ind.refLine >= mn && ind.refLine <= mx)
+        ? yOf(ind.refLine) : (padT + plotH);
+      let dArea = '';
+      if (pts.length >= 2) {{
+        dArea = `M${{pts[0][0].toFixed(1)}},${{baseLineY.toFixed(1)}} ` + pts.map(p => `L${{p[0].toFixed(1)}},${{p[1].toFixed(1)}}`).join(' ') + ` L${{pts[pts.length - 1][0].toFixed(1)}},${{baseLineY.toFixed(1)}} Z`;
+      }}
+
+      let gHtml = '';
+      for (let t = 0; t <= 4; t++) {{
+        const y = padT + plotH * t / 4;
+        const v = mx - (mx - mn) * t / 4;
+        gHtml += `<line x1="${{padL}}" y1="${{y.toFixed(1)}}" x2="${{padL + plotW}}" y2="${{y.toFixed(1)}}" stroke="#e2e8f0" stroke-width="1"/>`;
+        const lbl = ind.unit === 'K' ? `${{Math.round(v)}}K` : (ind.unit === 'pt' ? v.toFixed(1) : `${{v.toFixed(1)}}${{ind.unit}}`);
+        gHtml += `<text x="${{padL - 7}}" y="${{(y + 3.5).toFixed(1)}}" text-anchor="end" font-size="10.5" font-weight="700" fill="#475569">${{lbl}}</text>`;
+      }}
+
+      let refHtml = '';
+      if (ind.refLine !== null && ind.refLine !== undefined && ind.refLine >= mn && ind.refLine <= mx) {{
+        const ry = yOf(ind.refLine);
+        refHtml = `<line x1="${{padL}}" y1="${{ry.toFixed(1)}}" x2="${{padL + plotW}}" y2="${{ry.toFixed(1)}}" stroke="#64748b" stroke-width="1.2" stroke-dasharray="5 3"/>
+          <text x="${{padL + plotW - 4}}" y="${{(ry - 5).toFixed(1)}}" text-anchor="end" font-size="10" font-weight="800" fill="#475569">${{escapeHtml(ind.refLabel || String(ind.refLine))}}</text>`;
+      }}
+
+      // X축 눈금
+      let xHtml = '';
+      const tickCnt = Math.min(n, currentUmRange === '1Y' ? 12 : 9);
+      const step = Math.max(1, Math.floor((n - 1) / Math.max(1, tickCnt - 1)));
+      const seenX = new Set();
+      for (let i = 0; i < n; i += step) {{
+        const lbl = currentUmRange === '1Y' ? rows[i].ym.slice(2) : (currentUmRange === '3Y' ? rows[i].ym : rows[i].ym.slice(0, 4));
+        if (!seenX.has(lbl)) {{
+          seenX.add(lbl);
+          xHtml += `<text x="${{xOf(i).toFixed(1)}}" y="${{padT + plotH + 18}}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#475569">${{lbl}}</text>`;
+        }}
+      }}
+
+      // 1년/3년 뷰에서는 실제치 점 + 시장 예상치(주황 링) 함께 오버레이
+      let dotsHtml = '';
+      if (currentUmRange === '1Y' || currentUmRange === '3Y') {{
+        rows.forEach((r, i) => {{
+          const cx = xOf(i);
+          if (r.fc !== null && r.fc !== undefined) {{
+            dotsHtml += `<circle cx="${{cx.toFixed(1)}}" cy="${{yOf(r.fc).toFixed(1)}}" r="4" fill="#fff" stroke="#f59e0b" stroke-width="2"/>`;
+          }}
+          if (r.v !== null && r.v !== undefined) {{
+            dotsHtml += `<circle cx="${{cx.toFixed(1)}}" cy="${{yOf(r.v).toFixed(1)}}" r="${{currentUmRange === '1Y' ? 3.8 : 2.6}}" fill="${{col}}" stroke="#fff" stroke-width="1.2"/>`;
+          }}
+        }});
+      }}
+
+      container.innerHTML = `<svg viewBox="0 0 ${{W}} ${{H}}" style="width:100%; height:auto; display:block;">
+        ${{gHtml}}${{refHtml}}
+        ${{dArea ? `<path d="${{dArea}}" fill="${{col}}" opacity="0.10"/>` : ''}}
+        <path d="${{dLine}}" fill="none" stroke="${{col}}" stroke-width="2.5"/>
+        ${{dotsHtml}}${{xHtml}}
+        <text x="${{padL}}" y="14" font-size="10.5" font-weight="800" fill="${{col}}">● 실제 발표치 (${{rows[0].ym}} ~ ${{rows[n - 1].ym}})</text>
+        ${{(currentUmRange === '1Y' || currentUmRange === '3Y') ? `<text x="${{padL + 225}}" y="14" font-size="10.5" font-weight="800" fill="#d97706">○ 시장 예상치 (컨센서스)</text>` : ''}}
+        <line id="umCross" x1="0" y1="${{padT}}" x2="0" y2="${{padT + plotH}}" stroke="#334155" stroke-width="1" stroke-dasharray="3 3" style="display:none;"/>
+        <circle id="umDot" cx="0" cy="0" r="5" fill="${{col}}" stroke="#fff" stroke-width="2" style="display:none;"/>
+        <rect id="umHit" x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{plotH}}" fill="transparent" style="cursor:crosshair;"/>
+      </svg>`;
+
+      const svg = container.querySelector('svg');
+      const hit = container.querySelector('#umHit');
+      const cross = container.querySelector('#umCross');
+      const dot = container.querySelector('#umDot');
+      const tipBox = document.getElementById('tooltipBox');
+      hit.onmousemove = (e) => {{
+        const rect = svg.getBoundingClientRect();
+        const relX = (e.clientX - rect.left) / rect.width * W;
+        const idx = Math.max(0, Math.min(n - 1, Math.round((relX - padL) / plotW * (n - 1))));
+        const r = rows[idx];
+        const cx = xOf(idx);
+        cross.setAttribute('x1', cx); cross.setAttribute('x2', cx); cross.style.display = '';
+        if (r.v !== null && r.v !== undefined) {{
+          dot.setAttribute('cx', cx); dot.setAttribute('cy', yOf(r.v)); dot.style.display = '';
+        }} else dot.style.display = 'none';
+        const ls = [
+          `[${{r.ym}}] ${{ind.nameKo}}`,
+          `• 실제 발표치: ${{_umFmtVal(r.v, ind)}}`,
+        ];
+        if (r.fc !== null && r.fc !== undefined) {{
+          const diff = Number(r.v) - Number(r.fc);
+          ls.push(`• 시장 예상치: ${{_umFmtVal(r.fc, ind)}} (차이 ${{_umFmtSurp(diff, ind)}})`);
+        }}
+        tipBox.textContent = ls.join('\\n'); tipBox.style.display = 'block'; positionTip(e);
+      }};
+      hit.onmouseleave = () => {{ cross.style.display = 'none'; dot.style.display = 'none'; tipBox.style.display = 'none'; }};
+    }}
+
+    function renderUsMacroView() {{
+      const wrap = document.getElementById('usMacroBodyWrap');
+      if (!wrap) return;
+      const md = US_MACRO_DATA || {{ indicators: [], recentFeed: [], upcomingFeed: [] }};
+      const inds = md.indicators || [];
+      const active = inds.find(x => x.id === currentUmId) || inds[0] || null;
+      if (active) currentUmId = active.id;
+
+      document.getElementById('pageTitle').textContent = '🇺🇸 미국 핵심 거시지표 (예상 vs 실제 · 장기 추이)';
+      document.getElementById('pageSubtitle').textContent = 'CPI · 근원CPI · 근원PCE · PPI · 비농업고용(NFP) · 실업률 · ISM PMI · 소매판매 · GDP · 연준 기준금리 — 예상치 대비 실제 결과 & 최대 50년 차트';
+      document.getElementById('metaBadges').innerHTML = `
+        <span class="meta-pill">🇺🇸 핵심 선별 ${{inds.length}}대 지표</span>
+        <span class="meta-pill">⏰ 예정 일정 ${{(md.upcomingFeed || []).length}}건</span>
+        <span class="meta-pill">🕒 업데이트: ${{md.updatedAt || '-'}}</span>
+      `;
+
+      if (!inds.length) {{
+        wrap.innerHTML = `<div class="flow-empty-guide"><h3>🇺🇸 미국 거시지표 데이터가 아직 수집되지 않았습니다</h3><p><code>python us_macro_indicators.py</code> 실행 시 예상치·실제치·50년 차트가 자동 생성됩니다.</p></div>`;
+        return;
+      }}
+
+      // 1) 10대 지표 카드 그리드 (클릭 시 아래 차트·이력 즉시 전환)
+      const cardsHtml = `
+        <div class="um-grid">
+          ${{inds.map(ind => {{
+            const lt = ind.latest || {{}};
+            const nx = ind.nextRelease || null;
+            const isAct = active && active.id === ind.id;
+            const stype = lt.surpriseType || 'NONE';
+            const sShort = stype === 'INLINE' ? '부합'
+              : (stype === 'HOT' ? '상회(부담)' : (stype === 'COOL' ? '하회(우호)'
+              : (stype === 'BEAT' ? '상회(호조)' : (stype === 'MISS' ? '하회(둔화)' : '-'))));
+            const nextBadge = nx && nx.dDay !== null && nx.dDay !== undefined
+              ? `<span class="um-dday">다음 D-${{nx.dDay}}</span>`
+              : `<span style="color:#94a3b8;">발표 ${{lt.date ? lt.date.slice(5) : '-'}}</span>`;
+            return `<div class="um-card ${{isAct ? 'active' : ''}}" onclick="setUmIndicator('${{ind.id}}')">
+              <div class="um-card-top">
+                <span>${{escapeHtml(ind.shortKo)}}</span>
+                <span class="um-cat-pill ${{escapeHtml(ind.category)}}">${{escapeHtml(ind.category)}}</span>
+              </div>
+              <div class="um-val-row">
+                <span class="um-val" style="color:${{ind.color}};">${{_umFmtVal(lt.actual, ind)}}</span>
+                <span class="um-surp ${{stype}}">${{sShort}}</span>
+              </div>
+              <div class="um-sub">예상 <b>${{_umFmtVal(lt.forecast, ind)}}</b> · 이전 ${{_umFmtVal(lt.previous, ind)}}</div>
+              <div class="um-foot">
+                <span>${{escapeHtml(lt.period || (lt.date || '-'))}}</span>
+                ${{nextBadge}}
+              </div>
+            </div>`;
+          }}).join('')}}
+        </div>
+      `;
+
+      // 2) 선택 지표 메인 차트 (1년 / 3년 / 10년 / 최대)
+      const ltAct = active.latest || {{}};
+      const nxAct = active.nextRelease || null;
+      const chartCardHtml = `
+        <div class="semi-chart-card">
+          <div class="re-ctrl-bar">
+            <div>
+              <div class="semi-chart-title" style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                <span>📊 ${{escapeHtml(active.nameKo)}}</span>
+                <span class="um-surp ${{ltAct.surpriseType || 'NONE'}}">최근 실제 ${{_umFmtVal(ltAct.actual, active)}} vs 예상 ${{_umFmtVal(ltAct.forecast, active)}} (${{escapeHtml(ltAct.surpriseLabel || '발표')}})</span>
+                ${{nxAct ? `<span class="um-dday" style="font-size:11px; padding:2px 7px;">⏰ 다음 발표 ${{escapeHtml(nxAct.dateKst)}} KST (D-${{nxAct.dDay}})${{nxAct.forecast !== null && nxAct.forecast !== undefined ? ` · 예상 ${{_umFmtVal(nxAct.forecast, active)}}` : ''}}</span>` : ''}}
+              </div>
+              <div style="font-size:11.5px; color:#64748b; margin-top:3px;">${{escapeHtml(active.desc)}}</div>
+            </div>
+            <div class="flow-mode-group">
+              <button class="flow-mode-btn ${{currentUmRange === '1Y' ? 'active' : ''}}" onclick="setUmRange('1Y')">1년</button>
+              <button class="flow-mode-btn ${{currentUmRange === '3Y' ? 'active' : ''}}" onclick="setUmRange('3Y')">3년</button>
+              <button class="flow-mode-btn ${{currentUmRange === '10Y' ? 'active' : ''}}" onclick="setUmRange('10Y')">10년</button>
+              <button class="flow-mode-btn ${{currentUmRange === 'MAX' ? 'active' : ''}}" onclick="setUmRange('MAX')">최대 (${{active.historyStart ? active.historyStart.slice(0, 4) + '~' : '전체'}})</button>
+            </div>
+          </div>
+          <div id="umMainChartBox"></div>
+        </div>
+      `;
+
+      // 3) 하단 좌: 선택 지표 최근 12회 발표 이력 (예상 vs 실제)
+      const relRowsHtml = (active.recentReleases || []).map(r => `
+        <tr>
+          <td class="left" style="color:#475569; font-weight:700;">${{escapeHtml(r.date || '-')}}</td>
+          <td class="left" style="color:#64748b;">${{escapeHtml(r.period || r.ym || '-')}}</td>
+          <td style="font-weight:900; color:${{active.color}};">${{_umFmtVal(r.actual, active)}}</td>
+          <td style="font-weight:700; color:#334155;">${{_umFmtVal(r.forecast, active)}}</td>
+          <td style="color:#64748b;">${{_umFmtVal(r.previous, active)}}</td>
+          <td><span class="um-surp ${{r.surpriseType || 'NONE'}}">${{_umFmtSurp(r.surprise, active)}}</span></td>
+        </tr>
+      `).join('');
+
+      const leftCardHtml = `
+        <div class="semi-chart-card">
+          <div class="semi-chart-head">
+            <div class="semi-chart-title">📋 ${{escapeHtml(active.shortKo)}} 최근 발표 이력 (예상 vs 실제)</div>
+            <div style="font-size:11px; color:#64748b; font-weight:600;">최신 12회 · KST 발표일</div>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="um-rel-tbl">
+              <thead>
+                <tr>
+                  <th class="left">발표일</th>
+                  <th class="left">기준월</th>
+                  <th>실제치</th>
+                  <th>예상치</th>
+                  <th>이전치</th>
+                  <th>서프라이즈</th>
+                </tr>
+              </thead>
+              <tbody>${{relRowsHtml || '<tr><td colspan="6" class="left" style="padding:16px; color:#64748b;">발표 이력이 없습니다.</td></tr>'}}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      // 4) 하단 우: 다가오는 주요 일정 + 최근 발표 종합 피드
+      const upHtml = (md.upcomingFeed || []).slice(0, 7).map(u => `
+        <div class="um-feed-row" onclick="setUmIndicator('${{u.indicatorId}}')">
+          <div style="min-width:0;">
+            <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+              <span class="um-dday">D-${{u.dDay}}</span>
+              <span style="font-weight:800; color:#0f172a;">${{escapeHtml(u.shortKo)}}</span>
+              <span style="font-size:10.5px; color:#64748b;">${{escapeHtml(u.period || '')}}</span>
+            </div>
+            <div style="font-size:10.5px; color:#64748b; margin-top:2px;">⏰ ${{escapeHtml(u.dateKst)}} KST</div>
+          </div>
+          <div style="text-align:right; flex-shrink:0; font-variant-numeric:tabular-nums;">
+            <div style="font-weight:800; color:#1d4ed8;">예상 ${{_umFmtVal(u.forecast, u)}}</div>
+            <div style="font-size:10.5px; color:#64748b;">이전 ${{_umFmtVal(u.previous, u)}}</div>
+          </div>
+        </div>
+      `).join('');
+
+      const recHtml = (md.recentFeed || []).slice(0, 8).map(r => `
+        <div class="um-feed-row" onclick="setUmIndicator('${{r.indicatorId}}')">
+          <div style="min-width:0;">
+            <div style="display:flex; align-items:center; gap:5px; flex-wrap:wrap;">
+              <span class="um-cat-pill ${{escapeHtml(r.category)}}">${{escapeHtml(r.category)}}</span>
+              <span style="font-weight:800; color:#0f172a;">${{escapeHtml(r.shortKo)}}</span>
+              <span style="font-size:10.5px; color:#64748b;">${{escapeHtml(r.date ? r.date.slice(5) : '')}}</span>
+            </div>
+            <div style="font-size:10.5px; color:#64748b; margin-top:2px;">예상 ${{_umFmtVal(r.forecast, r)}} · 이전 ${{_umFmtVal(r.previous, r)}}</div>
+          </div>
+          <div style="text-align:right; flex-shrink:0;">
+            <div style="font-weight:900; color:#0f172a;">실제 ${{_umFmtVal(r.actual, r)}}</div>
+            <span class="um-surp ${{r.surpriseType || 'NONE'}}">${{escapeHtml(r.surpriseLabel || '-')}}</span>
+          </div>
+        </div>
+      `).join('');
+
+      const rightCardHtml = `
+        <div style="display:flex; flex-direction:column; gap:12px;">
+          <div class="semi-chart-card">
+            <div class="semi-chart-head">
+              <div class="semi-chart-title">⏰ 다가오는 미국 핵심 지표 발표 일정</div>
+              <div style="font-size:10.5px; color:#64748b; font-weight:600;">한국시간(KST) · 클릭 시 차트</div>
+            </div>
+            <div>${{upHtml || '<div style="padding:14px; color:#64748b; font-size:12px;">예정된 일정이 없습니다.</div>'}}</div>
+          </div>
+          <div class="semi-chart-card">
+            <div class="semi-chart-head">
+              <div class="semi-chart-title">📢 최근 발표 결과 요약 (예상 vs 실제)</div>
+              <div style="font-size:10.5px; color:#64748b; font-weight:600;">최신 발표순</div>
+            </div>
+            <div>${{recHtml}}</div>
+          </div>
+        </div>
+      `;
+
+      wrap.innerHTML = cardsHtml + chartCardHtml + `<div class="um-bottom-split">${{leftCardHtml}}${{rightCardHtml}}</div>`;
+      _drawUsMacroChart(document.getElementById('umMainChartBox'), active);
+    }}
 
     function selectRealEstateView() {{
       closeMobileNav();
@@ -20285,6 +20826,7 @@ def auto_push_to_github(here, commit_msg=None):
             "kiwoom_flow.py",
             "kosis_semicon.py",
             "macro_realestate.py",
+            "us_macro_indicators.py",
             "us_market.py",
             "global_newhighs.py",
             "kr_market.py",
@@ -20299,6 +20841,7 @@ def auto_push_to_github(here, commit_msg=None):
             "investor_flow.json",
             "semicon_cycle.json",
             "macro_realestate.json",
+            "us_macro_indicators.json",
             "us_market.json",
             "global_newhighs.json",
             "kr_market.json",
