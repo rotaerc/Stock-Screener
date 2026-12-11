@@ -25,6 +25,7 @@ import re
 import sys
 import time
 from collections import Counter
+from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone, timedelta
 
 import requests
@@ -532,7 +533,146 @@ def _apply_streaks(current_items, history_mkt, current_date, list_key):
         it["streak"] = streak
 
 
-def collect_market_newhighs(market, us_names, us_descs, name_cache):
+def _trim_ko_summary(raw_html, max_chars=175):
+    """네이버 기업개요 HTML(<br> 포함)에서 핵심 1~2문장만 깔끔하게 추출."""
+    if not raw_html:
+        return ""
+    txt = re.sub(r"<br\s*/?>", " ", str(raw_html), flags=re.IGNORECASE)
+    txt = re.sub(r"<[^>]+>", " ", txt)
+    txt = re.sub(r"\s+", " ", txt).strip()
+    if len(txt) <= max_chars:
+        return txt
+    # 문장 경계(. 또는 다.) 기준으로 자연스럽게 자르기
+    cut = txt[:max_chars]
+    m = re.search(r"^(.*?(?:다\.|니다\.|요\.|\.)\s*)", cut)
+    if m and len(m.group(1).strip()) >= 45:
+        # 2문장까지 가능하면 포함
+        rest = cut[len(m.group(1)):]
+        m2 = re.search(r"^(.*?(?:다\.|니다\.|요\.|\.)\s*)", rest)
+        if m2 and len((m.group(1) + m2.group(1)).strip()) <= max_chars:
+            return (m.group(1) + m2.group(1)).strip()
+        return m.group(1).strip()
+    return cut.rstrip(" ,;") + "…"
+
+
+def _fetch_single_naver_overview(sym, exchange, market):
+    """네이버 해외주식 overview API에서 공식 한글 기업명 + 기업소개 조회."""
+    ex = str(exchange or "").upper()
+    if market == "jp":
+        candidates = [f"{sym}.T"]
+    elif ex == "NASDAQ":
+        candidates = [f"{sym}.O", sym]
+    elif ex == "AMEX":
+        candidates = [f"{sym}.A", sym, f"{sym}.O"]
+    else:  # NYSE 등
+        candidates = [sym, f"{sym}.O", f"{sym}.A"]
+
+    for code in candidates:
+        try:
+            r = requests.get(
+                f"https://api.stock.naver.com/stock/{code}/overview",
+                headers={"User-Agent": UA},
+                timeout=7,
+            )
+            if r.status_code == 200:
+                j = r.json()
+                summary = _trim_ko_summary(j.get("summary") or "")
+                cname = str(j.get("companyName") or "").strip()
+                if summary or cname:
+                    return cname, summary
+        except Exception:
+            continue
+
+    # 미국 종목 폴백: Nasdaq company-profile API + 한국어 번역
+    if market == "us":
+        try:
+            r = requests.get(
+                f"https://api.nasdaq.com/api/company/{sym}/company-profile",
+                headers={
+                    "User-Agent": UA,
+                    "Accept": "application/json",
+                    "Origin": "https://www.nasdaq.com",
+                    "Referer": "https://www.nasdaq.com/",
+                },
+                timeout=8,
+            )
+            if r.status_code == 200:
+                raw_en = (((r.json().get("data") or {}).get("CompanyDescription") or {}).get("value") or "").strip()
+                if raw_en:
+                    # 앞 2문장만 추출 후 번역
+                    sents = re.split(r"(?<=[.!?])\s+", raw_en)
+                    short_en = " ".join(sents[:2])[:320]
+                    tr = requests.get(
+                        "https://clients5.google.com/translate_a/t",
+                        params={"client": "dict-chrome-ex", "sl": "en", "tl": "ko", "q": short_en},
+                        headers={"User-Agent": UA},
+                        timeout=8,
+                    )
+                    if tr.status_code == 200:
+                        tj = tr.json()
+                        ko_raw = tj[0] if isinstance(tj, list) and tj and isinstance(tj[0], str) else ""
+                        if ko_raw:
+                            return "", _trim_ko_summary(ko_raw)
+        except Exception:
+            pass
+    return "", ""
+
+
+def _enrich_company_overviews(items, market, desc_cache, us_descs):
+    """신고가 종목 리스트에 한글 기업소개(descKo) 및 미국 한글 기업명 보강 (병렬+영구캐시)."""
+    to_fetch = []
+    for it in items:
+        sym = it["symbol"]
+        cache_key = f"{market}:{sym}"
+        # 기존 수동 큐레이션 설명이 있고 캐시에도 있으면 우선 활용
+        cached = desc_cache.get(cache_key)
+        if isinstance(cached, dict) and cached.get("descKo"):
+            if not it.get("descKo"):
+                it["descKo"] = cached["descKo"]
+            if market == "us" and not it.get("nameKo") and cached.get("nameKo"):
+                it["nameKo"] = cached["nameKo"]
+            continue
+        if market == "us" and us_descs.get(sym):
+            it["descKo"] = us_descs[sym]
+            desc_cache[cache_key] = {"nameKo": it.get("nameKo") or "", "descKo": it["descKo"]}
+            continue
+        to_fetch.append((sym, it.get("exchange") or "", cache_key))
+
+    if not to_fetch:
+        return
+
+    # 중복 심볼 제거
+    unique_jobs = {}
+    for sym, exch, ck in to_fetch:
+        unique_jobs.setdefault(ck, (sym, exch))
+
+    fetched = {}
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        futs = {
+            pool.submit(_fetch_single_naver_overview, sym, exch, market): ck
+            for ck, (sym, exch) in unique_jobs.items()
+        }
+        for fut in as_completed(futs):
+            ck = futs[fut]
+            try:
+                cname, summary = fut.result()
+                if summary or cname:
+                    fetched[ck] = {"nameKo": cname, "descKo": summary}
+                    desc_cache[ck] = fetched[ck]
+            except Exception:
+                pass
+
+    for it in items:
+        ck = f"{market}:{it['symbol']}"
+        info = desc_cache.get(ck)
+        if isinstance(info, dict):
+            if info.get("descKo") and not it.get("descKo"):
+                it["descKo"] = info["descKo"]
+            if market == "us" and info.get("nameKo") and not it.get("nameKo"):
+                it["nameKo"] = info["nameKo"]
+
+
+def collect_market_newhighs(market, us_names, us_descs, name_cache, desc_cache):
     """단일 시장('us' 또는 'jp')의 52주 신고가 및 역사적 신고가 수집."""
     if market == "us":
         tv_mkt = "america"
@@ -611,6 +751,11 @@ def collect_market_newhighs(market, us_names, us_descs, name_cache):
     list_52.sort(key=lambda x: x.get("valTraded", 0), reverse=True)
     list_ath.sort(key=lambda x: x.get("valTraded", 0), reverse=True)
 
+    # 최종 노출 종목(최대 MAX_LIST_ITEMS)에 대해 한글 기업소개 & 기업명 병렬 보강
+    top_52 = list_52[:MAX_LIST_ITEMS]
+    top_ath = list_ath[:MAX_LIST_ITEMS]
+    _enrich_company_overviews(top_52 + top_ath, market, desc_cache, us_descs)
+
     # 총 종목 수 (클린 필터 적용 후 실제 건수 반영)
     raw_52_total = raw_52.get("totalCount") or len(list_52)
     raw_ath_total = raw_ath.get("totalCount") or len(list_ath)
@@ -630,8 +775,8 @@ def collect_market_newhighs(market, us_names, us_descs, name_cache):
         "strongCloseAthCount": sum(1 for x in list_ath if x.get("strongClose")),
         "sectorBreakdown52": _sector_breakdown(list_52),
         "sectorBreakdownAth": _sector_breakdown(list_ath),
-        "high52": list_52[:MAX_LIST_ITEMS],
-        "ath": list_ath[:MAX_LIST_ITEMS],
+        "high52": top_52,
+        "ath": top_ath,
     }
 
 
@@ -639,6 +784,7 @@ def collect_global_newhighs(markets=("us", "jp"), here=HERE):
     """미국·일본 52주/역사적 신고가 수집 후 global_newhighs.json 저장."""
     existing = _load_existing()
     name_cache = dict(existing.get("nameCache") or {})
+    desc_cache = dict(existing.get("descCache") or {})
     history = dict(existing.get("history") or {})
     history.setdefault("us", {})
     history.setdefault("jp", {})
@@ -650,11 +796,12 @@ def collect_global_newhighs(markets=("us", "jp"), here=HERE):
         "jp": existing.get("jp") or {},
         "history": history,
         "nameCache": name_cache,
+        "descCache": desc_cache,
     }
 
     for mkt in markets:
         try:
-            snap = collect_market_newhighs(mkt, us_names, us_descs, name_cache)
+            snap = collect_market_newhighs(mkt, us_names, us_descs, name_cache, desc_cache)
             # 연속 신고가 일수 계산
             _apply_streaks(snap["high52"], history[mkt], snap["tradeDate"], "high52")
             _apply_streaks(snap["ath"], history[mkt], snap["tradeDate"], "ath")
@@ -685,6 +832,7 @@ def collect_global_newhighs(markets=("us", "jp"), here=HERE):
 
     out["history"] = history
     out["nameCache"] = name_cache
+    out["descCache"] = desc_cache
 
     out_path = os.path.join(here, "global_newhighs.json")
     with open(out_path, "w", encoding="utf-8") as f:

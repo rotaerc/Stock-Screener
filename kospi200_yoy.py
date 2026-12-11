@@ -6442,6 +6442,78 @@ def build_web_dashboard(here):
       font-weight: 800;
       cursor: pointer;
     }}
+    .nh-hover-card {{
+      position: fixed;
+      z-index: 9999;
+      pointer-events: none;
+      width: 345px;
+      max-width: calc(100vw - 24px);
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      box-shadow: 0 14px 34px rgba(15,23,42,0.18), 0 2px 8px rgba(15,23,42,0.08);
+      padding: 12px 14px;
+      display: none;
+      color: #0f172a;
+      font-size: 12px;
+      line-height: 1.45;
+    }}
+    .nh-hover-card.show {{ display: block; }}
+    .nh-hv-head {{
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+    }}
+    .nh-hv-sym {{
+      font-size: 14px;
+      font-weight: 900;
+      color: #0f172a;
+    }}
+    .nh-hv-sub {{
+      font-size: 11px;
+      color: #64748b;
+      font-weight: 600;
+      margin-top: 1px;
+    }}
+    .nh-hv-desc {{
+      background: #f8fafc;
+      border-left: 3px solid #2563eb;
+      border-radius: 6px;
+      padding: 7px 9px;
+      font-size: 11.8px;
+      line-height: 1.52;
+      color: #1e293b;
+      margin: 7px 0 9px;
+      word-break: keep-all;
+    }}
+    .nh-hv-desc.ath {{
+      border-left-color: #d97706;
+      background: #fffdf5;
+    }}
+    .nh-hv-grid {{
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      border-top: 1px solid #e2e8f0;
+      padding-top: 8px;
+      font-variant-numeric: tabular-nums;
+    }}
+    .nh-hv-cell-lbl {{
+      font-size: 10px;
+      font-weight: 700;
+      color: #64748b;
+    }}
+    .nh-hv-cell-val {{
+      font-size: 11.8px;
+      font-weight: 800;
+      color: #0f172a;
+      margin-top: 1px;
+    }}
+    @media (hover: none) {{
+      .nh-hover-card {{ display: none !important; }}
+    }}
     @media (max-width: 980px) {{
       .nh-dual-grid {{ grid-template-columns: minmax(0, 1fr); }}
       .nh-mob-jump {{ display: flex; }}
@@ -10957,6 +11029,89 @@ def build_web_dashboard(here):
       return n >= 10000 ? `¥${{(n / 10000).toFixed(2)}}조` : `¥${{Math.round(n).toLocaleString('ko-KR')}}억`;
     }}
 
+    let _nhHoverMap = {{}};
+
+    function _ensureNhHoverEl() {{
+      let el = document.getElementById('nhHoverCard');
+      if (!el) {{
+        el = document.createElement('div');
+        el.id = 'nhHoverCard';
+        el.className = 'nh-hover-card';
+        document.body.appendChild(el);
+      }}
+      return el;
+    }}
+
+    function _positionNhHover(e, el) {{
+      const pad = 14;
+      const w = el.offsetWidth || 345;
+      const h = el.offsetHeight || 190;
+      let x = (e.clientX || 0) + 16;
+      let y = (e.clientY || 0) + 14;
+      if (x + w + pad > window.innerWidth) x = Math.max(pad, (e.clientX || 0) - w - 16);
+      if (y + h + pad > window.innerHeight) y = Math.max(pad, window.innerHeight - h - pad);
+      el.style.left = `${{x}}px`;
+      el.style.top = `${{y}}px`;
+    }}
+
+    function showNhHover(e, key) {{
+      const entry = _nhHoverMap[key];
+      if (!entry) return;
+      const {{ x, mkt }} = entry;
+      const isJp = (mkt === 'jp');
+      const el = _ensureNhHoverEl();
+      const titleName = isJp
+        ? (x.nameKo || x.nameJa || x.name)
+        : (x.nameKo ? `${{x.nameKo}}` : x.name);
+      const subOrig = isJp
+        ? [x.nameJa, x.name].filter(Boolean).join(' · ')
+        : (x.nameKo && x.nameKo !== x.name ? x.name : '');
+      const secTxt = [x.sectorKo, x.industryKo].filter(Boolean).join(' · ');
+      const typePill = x.isAth
+        ? `<span class="nh-badge ath">👑 역사적 신고가</span>`
+        : `<span class="nh-badge w52">52주 신고가</span>`;
+      const descHtml = x.descKo
+        ? `<div class="nh-hv-desc ${{x.isAth ? 'ath' : ''}}">📝 ${{escapeHtml(x.descKo)}}</div>`
+        : `<div class="nh-hv-desc" style="color:#64748b;">${{escapeHtml(secTxt || '상장 기업')}}</div>`;
+      const athTxt = x.isAth
+        ? `<span style="color:#b45309;">👑 사상 최고</span>`
+        : (x.ath ? `${{_nhFmtPrice(x.ath, mkt)}} (${{x.fromAthPct !== null && x.fromAthPct !== undefined ? x.fromAthPct.toFixed(0) + '%' : '-'}})` : '-');
+      el.innerHTML = `
+        <div class="nh-hv-head">
+          <div style="min-width:0;">
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <span class="nh-hv-sym">${{escapeHtml(x.symbol)}}</span>
+              <span style="font-weight:800; color:#1e293b;">${{escapeHtml(titleName)}}</span>
+            </div>
+            ${{subOrig ? `<div class="nh-hv-sub">${{escapeHtml(subOrig)}}</div>` : ''}}
+            <div class="nh-hv-sub">${{escapeHtml(x.exchange || (isJp ? 'TSE' : 'US'))}} · ${{escapeHtml(secTxt)}}</div>
+          </div>
+          ${{typePill}}
+        </div>
+        ${{descHtml}}
+        <div class="nh-hv-grid">
+          <div><div class="nh-hv-cell-lbl">종가 / 고가</div><div class="nh-hv-cell-val">${{_nhFmtPrice(x.close, mkt)}}<div style="font-size:10px; color:#64748b; font-weight:600;">고 ${{_nhFmtPrice(x.high, mkt)}}</div></div></div>
+          <div><div class="nh-hv-cell-lbl">1일 / 1개월</div><div class="nh-hv-cell-val"><span class="${{_usPctCls(x.chg1d)}}">${{_usFmtPct(x.chg1d)}}</span><div style="font-size:10px; font-weight:700;" class="${{_usPctCls(x.perf1m)}}">1M ${{_usFmtPct(x.perf1m)}}</div></div></div>
+          <div><div class="nh-hv-cell-lbl">거래대금 / RVOL</div><div class="nh-hv-cell-val">${{_nhFmtVal(x.valTraded, mkt)}}<div style="font-size:10px; color:#64748b; font-weight:700;">RVOL ${{x.rvol ? x.rvol.toFixed(2) + 'x' : '-'}}</div></div></div>
+          <div><div class="nh-hv-cell-lbl">시가총액</div><div class="nh-hv-cell-val">${{_nhFmtMcap(x.mcap, mkt)}}</div></div>
+          <div><div class="nh-hv-cell-lbl">연초대비(YTD)</div><div class="nh-hv-cell-val ${{_usPctCls(x.perfYtd)}}">${{_usFmtPct(x.perfYtd)}}</div></div>
+          <div><div class="nh-hv-cell-lbl">역사적 고점</div><div class="nh-hv-cell-val" style="font-size:11px;">${{athTxt}}</div></div>
+        </div>
+      `;
+      el.classList.add('show');
+      _positionNhHover(e, el);
+    }}
+
+    function moveNhHover(e) {{
+      const el = document.getElementById('nhHoverCard');
+      if (el && el.classList.contains('show')) _positionNhHover(e, el);
+    }}
+
+    function hideNhHover() {{
+      const el = document.getElementById('nhHoverCard');
+      if (el) el.classList.remove('show');
+    }}
+
     function _nhBuildMarketPanel(mkt, snap, tp, q) {{
       const isJp = (mkt === 'jp');
       const rawList = (snap && snap[tp]) ? snap[tp] : [];
@@ -10997,24 +11152,15 @@ def build_web_dashboard(here):
               const dispName = isJp
                 ? (x.nameKo || x.nameJa || x.name)
                 : (x.nameKo ? `${{x.nameKo}} (${{x.name}})` : x.name);
-              const tipParts = [
-                `${{x.symbol}} · ${{x.name}}`,
-                isJp && x.nameJa ? `일본명: ${{x.nameJa}}` : '',
-                x.industryKo ? `업종: ${{x.industryKo}}` : '',
-                `시가총액: ${{_nhFmtMcap(x.mcap, mkt)}}`,
-                `장중고가: ${{_nhFmtPrice(x.high, mkt)}}`,
-                x.rvol ? `RVOL: ${{x.rvol.toFixed(2)}}x` : '',
-                x.perf1m !== null && x.perf1m !== undefined ? `1개월: ${{_usFmtPct(x.perf1m)}}` : '',
-                x.perfYtd !== null && x.perfYtd !== undefined ? `YTD: ${{_usFmtPct(x.perfYtd)}}` : '',
-                x.isAth ? '👑 역사적 신고가' : (x.ath ? `ATH ${{_nhFmtPrice(x.ath, mkt)}} (${{x.fromAthPct !== null ? x.fromAthPct.toFixed(1) + '%' : ''}})` : ''),
-              ].filter(Boolean).join(' | ');
+              const hKey = `${{mkt}}_${{x.symbol}}`;
+              _nhHoverMap[hKey] = {{ x, mkt }};
               const typeBadge = x.isAth
                 ? `<span class="nh-badge ath">👑 역사적</span>`
                 : `<span class="nh-badge w52">52주</span>`;
               const streakBadge = (x.streak || 1) >= 2
                 ? `<span class="nh-badge streak">⚡${{x.streak}}일</span>`
                 : '';
-              return `<div class="nh-row ${{x.isAth ? 'is-ath' : ''}}" title="${{escapeHtml(tipParts)}}">
+              return `<div class="nh-row ${{x.isAth ? 'is-ath' : ''}}" onmouseenter="showNhHover(event, '${{escapeHtml(hKey)}}')" onmousemove="moveNhHover(event)" onmouseleave="hideNhHover()">
                 <div class="nh-row-left">
                   <a class="nh-sym-link" href="${{tvUrl}}" target="_blank" rel="noopener noreferrer">${{escapeHtml(x.symbol)}}</a>
                   <span class="nh-name">${{escapeHtml(dispName)}}</span>
@@ -11120,6 +11266,8 @@ def build_web_dashboard(here):
         </div>
       `;
 
+      _nhHoverMap = {{}};
+      hideNhHover();
       const q = (currentNhQuery || '').trim().toLowerCase();
       const usPanelHtml = _nhBuildMarketPanel('us', usSnap, tp, q);
       const jpPanelHtml = _nhBuildMarketPanel('jp', jpSnap, tp, q);
