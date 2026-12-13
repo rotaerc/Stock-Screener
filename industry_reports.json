@@ -1,6 +1,6 @@
 {
   "latestDate": "2026-12-11",
-  "updatedAt": "2026-12-13 22:32",
+  "updatedAt": "2026-12-14 07:45",
   "retentionDays": 30,
   "scheduleInfo": "매일 2회 자동 업데이트 (09:15 · 16:03 KST)",
   "sources": {
@@ -35,7 +35,7 @@
         "report_idx": "nv_ind_47502",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261211_industry_30560000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47502",
-        "readCount": 2460,
+        "readCount": 2618,
         "pageCount": 10,
         "summary": [
           "다음주 투자 전략 및 이슈 점검",
@@ -172,7 +172,7 @@
         "report_idx": "nv_ind_47506",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261211_industry_302958000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47506",
-        "readCount": 2602,
+        "readCount": 2767,
         "pageCount": 4,
         "summary": [
           "AI 투자 우려에도 견조한 수요 확인",
@@ -212,7 +212,7 @@
         "importanceReasons": [
           "🎯 탑픽 2",
           "업황모멘텀",
-          "조회 2,602"
+          "조회 2,767"
         ],
         "isRoutine": false
       },
@@ -226,7 +226,7 @@
         "report_idx": "nv_ind_47496",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/61/20261211_industry_139410000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47496",
-        "readCount": 1507,
+        "readCount": 1623,
         "pageCount": 5,
         "summary": [
           "금융 (Overweight) 기업은행-KDB생명 이슈 Comment Overweight IBK연금보험과 KDB생명의 합병 검토 보도 최근 KDB생명과 IBK연금보험의 합병 추진에 대한 언론 보도가 나오고 있다.",
@@ -257,7 +257,7 @@
         "importanceReasons": [
           "최선호·비중확대",
           "한경+네이버",
-          "조회 1,507"
+          "조회 1,623"
         ],
         "isRoutine": false
       },
@@ -317,13 +317,13 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47497",
         "naverCategory": "기타",
-        "readCount": 1695,
+        "readCount": 1815,
         "importanceScore": 83,
         "importanceGrade": "CORE",
         "importanceReasons": [
           "업황모멘텀",
           "한경+네이버",
-          "조회 1,695"
+          "조회 1,815"
         ],
         "isRoutine": false
       },
@@ -373,7 +373,7 @@
         "report_idx": "nv_ind_47504",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261211_industry_512226000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47504",
-        "readCount": 1963,
+        "readCount": 2091,
         "pageCount": 9,
         "summary": [
           "주간 커버리지 합산 수익률은 시장을 3.61% 상회했다. 9일 종가 기준 WTI 83.9달러/배럴(WoW -5.8%), 미국 천연가스 3.7달러/mmbtu(+4.8%), 아시아 LNG 현물 26.5달러/mmbtu(-3.3%), 호주산 유연탄 159.0달러/톤(+1.4%), 원/달러 환율 1,318.6원(-0.5%)을 기록했다. 온화한 기온이 이어지면서 아시아 LNG 가격은 완만한 약세를...",
@@ -402,7 +402,7 @@
         "importanceReasons": [
           "🎯 탑픽 2",
           "업황모멘텀",
-          "조회 1,963"
+          "조회 2,091"
         ],
         "isRoutine": false
       },
@@ -416,7 +416,7 @@
         "report_idx": "nv_ind_47503",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261211_industry_328504000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47503",
-        "readCount": 5622,
+        "readCount": 6303,
         "pageCount": 13,
         "summary": [
           "Key Insight: 중국 내수 8개월째 20%대 감소, 수출은 정책 따라 출렁여도 해외 생산이 더해지며 글로벌 경쟁 지속",
@@ -442,7 +442,7 @@
         "importanceGrade": "CORE",
         "importanceReasons": [
           "13p",
-          "조회 5,622"
+          "조회 6,303"
         ],
         "isRoutine": false
       },
@@ -473,12 +473,12 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47499",
         "naverCategory": "기타",
-        "readCount": 1898,
+        "readCount": 2036,
         "importanceScore": 77,
         "importanceGrade": "CORE",
         "importanceReasons": [
           "한경+네이버",
-          "조회 1,898"
+          "조회 2,036"
         ],
         "isRoutine": false
       },
@@ -492,7 +492,7 @@
         "report_idx": "nv_ind_47508",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/16/20261211_industry_5596000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47508",
-        "readCount": 5708,
+        "readCount": 6406,
         "pageCount": 7,
         "summary": [
           "과거 두 사례에서 일반주주 가격은 인수가격의 절반 이하",
@@ -519,7 +519,7 @@
         "importanceScore": 75,
         "importanceGrade": "CORE",
         "importanceReasons": [
-          "조회 5,708",
+          "조회 6,406",
           "오늘 4건 집중"
         ],
         "isRoutine": false
@@ -534,7 +534,7 @@
         "report_idx": "nv_ind_47494",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/64/20261211_industry_601225000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47494",
-        "readCount": 2065,
+        "readCount": 2201,
         "pageCount": 6,
         "summary": [
           "12 월 지주회사 주가 강세 지속",
@@ -570,7 +570,7 @@
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
           "🎯 탑픽 3",
-          "조회 2,065",
+          "조회 2,201",
           "오늘 4건 집중"
         ],
         "isRoutine": false
@@ -585,7 +585,7 @@
         "report_idx": "nv_ind_47501",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261211_industry_421433000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47501",
-        "readCount": 2226,
+        "readCount": 2374,
         "pageCount": 3,
         "summary": [
           "ESS 기업들 신규 수주 및 설치 가파른 증가세",
@@ -611,7 +611,7 @@
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
           "🎯 탑픽 2",
-          "조회 2,226"
+          "조회 2,374"
         ],
         "isRoutine": false
       },
@@ -653,7 +653,7 @@
         "report_idx": "nv_ind_47505",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/18/20261211_industry_436205000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47505",
-        "readCount": 5341,
+        "readCount": 6013,
         "pageCount": 0,
         "summary": [
           "[시장] 비트코인 $47K 로 급락, 위험자산 동반 리스크오프",
@@ -668,7 +668,7 @@
         "importanceScore": 67,
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
-          "조회 5,341"
+          "조회 6,013"
         ],
         "isRoutine": false
       },
@@ -708,7 +708,7 @@
         "report_idx": "nv_ind_47500",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261211_industry_762287000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47500",
-        "readCount": 1657,
+        "readCount": 1783,
         "pageCount": 1,
         "summary": [
           "[음악] SM, 스테이씨·언차일드 소속사 하이업엔터테인먼트 인수 발표 (SM)",
@@ -733,7 +733,7 @@
         "importanceScore": 62,
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
-          "조회 1,657"
+          "조회 1,783"
         ],
         "isRoutine": false
       },
@@ -747,7 +747,7 @@
         "report_idx": "nv_ind_47495",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/40/20261211_industry_734383000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47495",
-        "readCount": 5459,
+        "readCount": 6132,
         "pageCount": 1,
         "summary": [
           "네이버가 내년 말까지 서울 전역으로 당일·새벽배송 서비스를 확대하고, 2030년까지 대형 물류센 터 10여 곳을 구축할 계획이라고 밝힘",
@@ -785,7 +785,7 @@
         "importanceGrade": "NORMAL",
         "importanceReasons": [
           "한경+네이버",
-          "조회 5,459"
+          "조회 6,132"
         ],
         "isRoutine": true
       },
@@ -829,12 +829,12 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47498",
         "naverCategory": "기타",
-        "readCount": 5351,
+        "readCount": 6032,
         "importanceScore": 44,
         "importanceGrade": "NORMAL",
         "importanceReasons": [
           "한경+네이버",
-          "조회 5,351"
+          "조회 6,032"
         ],
         "isRoutine": true
       },
@@ -848,7 +848,7 @@
         "report_idx": "nv_ind_47507",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/21/20261211_industry_990713000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47507",
-        "readCount": 5663,
+        "readCount": 6367,
         "pageCount": 5,
         "summary": [
           "중국 내 조사 대상 제강사 월별 수출 계획 ◆ 2027년 분기별 구리 가격 전망 경로",
@@ -862,7 +862,7 @@
         "importanceScore": 42,
         "importanceGrade": "NORMAL",
         "importanceReasons": [
-          "조회 5,663"
+          "조회 6,367"
         ],
         "isRoutine": true
       },
