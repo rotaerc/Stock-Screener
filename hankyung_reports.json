@@ -1,9 +1,10 @@
 {
-  "date": "2026-12-11",
-  "updatedAt": "2026-12-14 07:45",
+  "date": "2026-12-14",
+  "updatedAt": "2026-12-14 08:01",
   "retentionDays": 60,
   "sourceUrl": "https://consensus.hankyung.com/analysis/list?skinType=business",
   "dates": [
+    "2026-12-14",
     "2026-12-11",
     "2026-12-10",
     "2026-12-09",
@@ -10668,696 +10669,52 @@
           "스마트 조명 솔루션 중심의 사업 확대와 수익성 개선 추진"
         ]
       }
+    ],
+    "2026-12-14": [
+      {
+        "date": "2026-12-14",
+        "stock_name": "SJG세종",
+        "stock_code": "033530",
+        "title": "IR 後記: HEV 확대, 신차 출시 수혜. 절대 저평가주.",
+        "target_price": "0",
+        "opinion": "nr",
+        "analyst": "박종선",
+        "broker": "유진투자증권",
+        "report_idx": "654917",
+        "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=654917",
+        "current_price": 6480.0,
+        "target_change": "없음",
+        "summary": [
+          "IR 후기: 북미를 중심으로 하이브리드 시장 확대 및 신차 효과 기대. (1) 3Q26 Review: 북미 지역 성장 견인하면서 6분기 연속 매출 증가 지속. 동사의 3분기 실적(연결 기준)은 매출액 5,080억원, 영업이익 258억원으 로 전년동기 대비 각각 8.4%, 4.6% 증가하면서 안정적인 실적 성장을 지속 함. 긍정적인 것은 6분기 연속 전년동기 대비 안정적인 매출 성장에 성...",
+          "4Q26 Preview: 북미 중심 안정적인 매출 및 수익성 개선 기대. 당사추정 4분기 예상실적(연결 기준)은 매출액 5,189억원, 영업이익 128 억원으로 전년동기 대비 각각 5.2%, 898.1% 증가할 것으로 예상함. 북미 를 중심으로 안정적인 매출 증가 및 수익성 개선이 지속될 것으로 기대함.",
+          "Valuation: 현재주가는 ‘26년 실적 기준 PER 2.2배로, 국내 유사업체 및 고 객사 평균 PER 8.1배 대비 높은 Valuation 매력을 보유. 시가총액(십억원) 175 발행주식수(천주) 27,052 52 주 최고 12,640 원 최저 5,240 원 52 주 일단 Beta 0.29 60 일 평균 거래대금 2 억원 외국인 지분율 7.8% 배당수익률(26E) 3.1% 주주구..."
+        ],
+        "source": "한경",
+        "curated": false
+      }
     ]
   },
   "reports": [
     {
-      "date": "2026-12-11",
-      "stock_name": "현대모비스",
-      "stock_code": "012330",
-      "title": "이제는 전동화 회복과 로보틱스 확장이 부각될 시점",
-      "target_price": "382,000",
-      "opinion": "Buy",
-      "analyst": "김성래",
-      "broker": "한화투자증권",
-      "report_idx": "654897",
-      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=654897",
-      "target_change": "유지",
-      "target_change_pct": 0.0,
+      "date": "2026-12-14",
+      "stock_name": "SJG세종",
+      "stock_code": "033530",
+      "title": "IR 後記: HEV 확대, 신차 출시 수혜. 절대 저평가주.",
+      "target_price": "0",
+      "opinion": "nr",
+      "analyst": "박종선",
+      "broker": "유진투자증권",
+      "report_idx": "654917",
+      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=654917",
+      "current_price": 6480.0,
+      "target_change": "없음",
       "summary": [
-        "동사는 지난 11월 24일 램프사업 물적분할에 대한 안건이 임시주주총회에서 가결된 이후, 분할에 반대한 주주 가운 데 보유 및 반대 의사 통지 요건을 갖춘 주주들에 한해 부여한 주식매수청구권을 12월 14일까지 접수 중인 상황이다.",
-        "주식매수청구에 따른 동사의 매수가격은 주당 408,394원이며, 증권거래세 0.35%와 양도 차익에 대한 22% 과세율 적용된 양도소득세를 제외한 값이 주주의 실질 차익이 된다. 12/10 종가 기준 동사 주가는 382,000원이었다. 이제는 실적 개선과 성장 흐름에 주목: 1) 전동화 회복",
-        "원자재 상승분 반영과 중국발 가격 인하 경쟁 등으로 완성차/부품 수익성 악화 우려가 지속되고 있으나, 부품사에 있 어 중요한 것은 결국 ‘물량’으로 최근 경제형EV 수요 대응을 위한 고객사 신차 확대는 그동안 선투자 규모 대비 가동 물량이 상대적으로 저조했던 동사의 전동화 사업 실적 회복에 있어 긍정적인 국면 전환이라 할 수 있다.",
-        "글로벌 BEV 수요 확대는 유럽 중심으로 강세를 나타내고 있고, 미국도 지난 11월 BEV 수요는 7.4만대로 전년 동기 대비 35.9% 증가했다. 지난해 IRA 보조금 폐지 이후 수요 급감에 따른 낮은 기저 영향이 있었으나, 중동 전쟁 이후 상승한 유류비 부담 영향 지속으로 미국 BEV 수요는 바닥은 통과한 것으로 판단한다."
+        "IR 후기: 북미를 중심으로 하이브리드 시장 확대 및 신차 효과 기대. (1) 3Q26 Review: 북미 지역 성장 견인하면서 6분기 연속 매출 증가 지속. 동사의 3분기 실적(연결 기준)은 매출액 5,080억원, 영업이익 258억원으 로 전년동기 대비 각각 8.4%, 4.6% 증가하면서 안정적인 실적 성장을 지속 함. 긍정적인 것은 6분기 연속 전년동기 대비 안정적인 매출 성장에 성...",
+        "4Q26 Preview: 북미 중심 안정적인 매출 및 수익성 개선 기대. 당사추정 4분기 예상실적(연결 기준)은 매출액 5,189억원, 영업이익 128 억원으로 전년동기 대비 각각 5.2%, 898.1% 증가할 것으로 예상함. 북미 를 중심으로 안정적인 매출 증가 및 수익성 개선이 지속될 것으로 기대함.",
+        "Valuation: 현재주가는 ‘26년 실적 기준 PER 2.2배로, 국내 유사업체 및 고 객사 평균 PER 8.1배 대비 높은 Valuation 매력을 보유. 시가총액(십억원) 175 발행주식수(천주) 27,052 52 주 최고 12,640 원 최저 5,240 원 52 주 일단 Beta 0.29 60 일 평균 거래대금 2 억원 외국인 지분율 7.8% 배당수익률(26E) 3.1% 주주구..."
       ],
       "source": "한경",
       "curated": false
-    },
-    {
-      "date": "2026-12-11",
-      "stock_name": "HK이노엔",
-      "stock_code": "195940",
-      "title": "2027년, K-CAB의 전환점",
-      "target_price": "60,000",
-      "opinion": "Buy",
-      "analyst": "홍가혜,성하원",
-      "broker": "대신증권",
-      "report_idx": "654891",
-      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=654891",
-      "target_change": "신규",
-      "summary": [
-        "케이캡 국내 판매 정상화와 중국 로열티 및 완제품 수출 확대 에 따른 이익 성장이 전망되며, 2027년 초 예상되는 케이캡의 미국 FDA 허가와 유럽 기술수출 계약 체결 여부가 주요 모멘텀으로 작용할 전망. 케이캡 매출 성장 회복과 수익성 개선 전망 2027년 매출액 1조 866억원(+1.4% yoy), 영업이익 1,792억원(+39.2% yoy, OPM 16.5%)을 전망함.",
-        "약가 환급금의 회계처리 변경에 따른 기저 부담 해 소와 유통재고 정상화로 케이캡 국내 매출 성장률 회복이 예상됨. 중국 로 열티 및 완제품 수출 확대에 따른 수익성 개선이 지속되는 가운데, 수액제 감가상각 부담 완화와 H&B 사업의 손익 정상화도 증익에 기여할 전망 케이캡의 글로벌 성장성, 미국 상업화 성과가 관건 2027년 1분기 케이캡의 미국 FDA 허가가 예상되며, 유럽 기술수출...",
-        "미국 P-CAB 시장에 선진입한 경쟁약물 Voquezna의 처 방 및 매출 확대를 통해 현지 시장의 성장 잠재력이 확인되고 있음."
-      ],
-      "source": "한경",
-      "curated": false
-    },
-    {
-      "date": "2026-12-11",
-      "stock_name": "녹십자",
-      "stock_code": "006280",
-      "title": "달라지는 이익의 체질",
-      "target_price": "190,000",
-      "opinion": "Buy",
-      "analyst": "홍가혜,상하원",
-      "broker": "대신증권",
-      "report_idx": "654890",
-      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=654890",
-      "target_change": "신규",
-      "summary": [
-        "영업 가치는 12MF EBITDA 1,862억원에 Target EV/EBITDA 14.5배를 적용, 신 약가치는 BioMarin에 기술수출한 파브리병 치료제를 대상으로 rNPV 방식 알리글로의 이익 기여 확대 및 SCIG를 통한 중장기 성장 2027년 연결 매출액 2조 367억원(+5.1% yoy), 영업이익 1,004억원(- 13.2% yoy) 전망. 자회사 매각 및 전년도 파브리병..."
-      ],
-      "source": "한경",
-      "curated": false
-    },
-    {
-      "date": "2026-12-11",
-      "stock_name": "SK바이오팜",
-      "stock_code": "326030",
-      "title": "XCOPRI의 성공, 다음 성장을 준비",
-      "target_price": "130,000",
-      "opinion": "Buy",
-      "analyst": "홍가혜,성하원",
-      "broker": "대신증권",
-      "report_idx": "654889",
-      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=654889",
-      "target_change": "신규",
-      "summary": [
-        "영업가치는 2027년 조정 EBITDA 4,916억원에 Target EV/EBITDA 18.5배를 적용함.",
-        "XCOPRI의 중장기 이익 성장성과 미 국 직접 판매 사업의 높은 수익성을 고려함.",
-        "신약가치는 오파칼림의 임상 성공확률 43.1%를 적용한 rNPV 방식으로 산정함."
-      ],
-      "source": "한경",
-      "curated": false
-    },
-    {
-      "date": "2026-12-11",
-      "stock_name": "대웅제약",
-      "stock_code": "069620",
-      "title": "회복의 조건",
-      "target_price": "140,000",
-      "opinion": "Buy",
-      "analyst": "홍가혜,성하원",
-      "broker": "대신증권",
-      "report_idx": "654888",
-      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=654888",
-      "target_change": "신규",
-      "summary": [
-        "영업가치는 2027년 조정 EBITDA 2,320억원에 Target EV/EBITDA 8.0배를 적용함.",
-        "주력 제품의 중장기 성장성은 유효, 2027년 실적 정상화 기대 2026년 펙수클루 판매 전략 변경에 따른 매출 감소와 나보타 관련 소송 불확실성 확대 등으로 주가 조정이 지속됨. 2027년 상반기 펙수클루 국내 직접판매 정상화, 하반기 미국 파트너사의 재고 소진에 따른 나보타 수출 회복을 기대함.",
-        "펙수클루의 중국 상업화 및 나보타의 중국 품목허가 역시 중장기 성장 요인임."
-      ],
-      "source": "한경",
-      "curated": false
-    },
-    {
-      "date": "2026-12-11",
-      "stock_name": "유한양행",
-      "stock_code": "000100",
-      "title": "이익 성장에 더해질 신약 모멘텀",
-      "target_price": "110,000",
-      "opinion": "Buy",
-      "analyst": "홍가헤,성하원",
-      "broker": "대신증권",
-      "report_idx": "654887",
-      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=654887",
-      "target_change": "신규",
-      "summary": [
-        "신약가치는 레시게르셉트(YH35324)를 대상으로 rNPV 방식으 로 6,520억원을 산정함.",
-        "원료의약품 수출 및 레이저티닙 로열티 확대에 따른 수익구조 개선 2027년 연결 매출액 2조 5,309억원(+7.8% yoy), 영업이익 1,946억원 (+42.9% yoy)을 전망함.",
-        "글로벌 제약사향 원료의약품 신규 수주 및 기존 고객사내 공급 비중 확대로 해외사업이 빠르게 성장 중이며, 유한화학의 생산능력 확대(+30%, 1H28 가동 목표)도 진행되고 있어 중장기 성장 여 력이 높음."
-      ],
-      "source": "한경",
-      "curated": false
-    },
-    {
-      "date": "2026-12-11",
-      "stock_name": "한미약품",
-      "stock_code": "128940",
-      "title": "입증된 역량, 신약가치 재평가 기대",
-      "target_price": "660,000",
-      "opinion": "Buy",
-      "analyst": "홍가혜,성하원",
-      "broker": "대신증권",
-      "report_idx": "654886",
-      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=654886",
-      "target_change": "신규",
-      "summary": [
-        "동사는 개발 수요가 높은 대사질환 영역 내 다수의 신약 포트폴리오를 보유, 임상 진전에 따라 2027년 신약가치 재평가 여력이 높은 것으로 판단해 업종 내 최선호주로 제시 경쟁력 있는 대사질환 포트폴리오, 추가적인 신약가치 상승 기대 2026년 비만 및 희귀질환 치료제의 다수 기술수출을 통해 R&D 경쟁력을 입증함.",
-        "글로벌 개발 수요가 높은 비만·MASH 분야에서 다양한 기전의 파 이프라인을 보유하고 있다는 점이 긍정적임.",
-        "2027년에는 MASH 치료제 2 종의 임상3상 진입과 인크레틴 기반 비만치료제 잔트루타이드 임상2상 종 료(1H27) 및 결과 확인, 신규 기전 비만치료제인 HM17321 임상1상 종료 (1H27) 및 HM500197 임상 진입이 주요 모멘텀이 될 전망. 2027년에도 본업 성장은 지속될 전망 2027년 연결 매출액 1조 7,172억원(-11.1% yoy), 영업이익 2,163억원(-..."
-      ],
-      "source": "한경",
-      "curated": false
-    },
-    {
-      "date": "2026-12-11",
-      "stock_name": "코리아에프티",
-      "stock_code": "123410",
-      "title": "100억원 받고, 50억원 더",
-      "target_price": "0",
-      "target_change": "없음",
-      "opinion": "없음",
-      "analyst": "",
-      "broker": "하나증권",
-      "report_idx": "naver_98742",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/57/20261211_company_526832000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98742",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "2026년 12월 11일 I 기업분석 코리아에프티 (123410) 100억원 받고, 50억원 더 100억원 상당의 자기주식 소각 코리아에프티는 100억원 규모 자기주식 소각을 결정했다.",
-        "11월 25일 취득을 완료한 자기 주식 177만주(발행주식수 대비 6.4%, 평균단가 5,650원)를 소각하는 것이고, 소각 예정일 은 12월 17일이다.",
-        "이번 소각으로 코리아에프티의 발행주식총수는 기존 2,784만주에서 신 규 2,607만주로 6.4% 감소하게 되고, 2026년 예상 주당순이익(EPS)은 1,347원에서 1,438 원으로 6.8% 상승하게 된다."
-      ],
-      "current_price": 5640.0
-    },
-    {
-      "date": "2026-12-11",
-      "stock_name": "달바글로벌",
-      "stock_code": "483650",
-      "title": "돋보이는 수익성 관리",
-      "target_price": "200,000",
-      "target_change": "상향",
-      "opinion": "Buy",
-      "analyst": "",
-      "broker": "하나증권",
-      "report_idx": "naver_98741",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/57/20261211_company_528544000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98741",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "4분기 영업이익 442억원(YoY 73%) 추정",
-        "4분기 연결 매출과 영업이익은 각각 전년 동기 대비 26%, 73% 성장한 2,064억원과 442억원 수준이 가능할 전망이다. 시장 기대치(OP 401억원)를 훨씬 넘어서는 수치다. 튜브 부족 영향 국내/일본/러시아 자외선차단제 공급 지연 문제는 해소되었다. 국내 사업(매출 YoY -3%, 이하 매출 추정치)만 올리브영 리뉴얼 매대 공백 영향 등으로 부진할 뿐 다른 지역은 호조세다. 일..."
-      ],
-      "current_price": 133600.0
-    },
-    {
-      "date": "2026-12-11",
-      "stock_name": "지아이이노베이션",
-      "stock_code": "358570",
-      "title": "NDR 후기: 근거 있는 자신감",
-      "target_price": "0",
-      "target_change": "없음",
-      "opinion": "없음",
-      "analyst": "",
-      "broker": "신한투자증권",
-      "report_idx": "naver_98740",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/21/20261211_company_512774000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98740",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "GI-101A 기술이전 성사 시, 기대 파이프라인 모두 재평가",
-        "2027년은 임상 결과 진전을 통해 파트너십 확대 등 중요한 해가 될 것으로 판단. 주요 에셋 3가지 GI-101A/102/301의 성과가 특히 이번 NDR에서 강조되었고, 그 외 폐동맥고혈압 치료제 GI-214와 삼중항체 GI-730을 차세대 성장동력으로 후속 파이프라인 구축하는 등 내년 주목 필요"
-      ],
-      "current_price": 9950.0
-    },
-    {
-      "date": "2026-12-11",
-      "stock_name": "노머스",
-      "stock_code": "473980",
-      "title": "2027년은 공연의 해",
-      "target_price": "16,500",
-      "target_change": "유지",
-      "opinion": "매수",
-      "analyst": "",
-      "broker": "신한투자증권",
-      "report_idx": "naver_98739",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/21/20261211_company_188086000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98739",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "2026년은 숨 고르기, 2027년은 해외 투어 복귀",
-        "주가는 연초 대비 56.3% 하락해 투어 공백과 일회성 비용을 선반영. 3분기는 투어 이연으로 공연이 비었으나 플랫폼이 분기 최대 매출로 상쇄해 이익 체력 훼손은 아닌 것으로 판단. 4분기 충당금은 비현금 비용으로, 관심은 2027년 투어 재개로 이동할 시점. 2027F PER 5.5배로 회복 미반영"
-      ],
-      "target_change_pct": 0.0,
-      "current_price": 12230.0
-    },
-    {
-      "date": "2026-12-11",
-      "stock_name": "피앤에스로보틱스",
-      "stock_code": "460940",
-      "title": "쉬어가는 국면, 장기적 관점에서 해외 성장 주목",
-      "target_price": "0",
-      "target_change": "없음",
-      "opinion": "없음",
-      "analyst": "",
-      "broker": "키움증권",
-      "report_idx": "naver_98738",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/39/20261211_company_996843000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98738",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "다소 아쉬웠던 상반기, 3분기부터 정상화 시작",
-        "동사의 3분기 실적은 매출액 23억원(YoY +191.9%), 영업이익 4억원(흑전, 영업이익률 16.9%)으로 전년 동기 대비 크게 개선됐다. 납품이 지연되었던 멕시코 텔레톤 재단과의 단일 판매 공급 계약이 체결되며 교체 물량이 공급된 것이 호실적의 주 요인이었다. 다만 상반기의 부진한 실적으로 인해 3Q 26 누적 기준 실적은 매출 50억원(YoY -10.3%), 영업이익 -4억원(..."
-      ],
-      "current_price": 6230.0
-    },
-    {
-      "date": "2026-12-11",
-      "stock_name": "LS에코에너지",
-      "stock_code": "229640",
-      "title": "해마다 더해질 성장 동력",
-      "target_price": "69,000",
-      "target_change": "하향",
-      "opinion": "매수",
-      "analyst": "",
-      "broker": "IBK투자증권",
-      "report_idx": "naver_98737",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/40/20261211_company_424558000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98737",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "4분기 영업이익, 컨센서스 7% 상회 전망",
-        "4분기 연결 매출액과 영업이익은 각각 3,283억원(+32.0% yoy), 210억원(+60.6% yoy)으로 컨센서스(3,461억원/196억원) 대비 매출은 소폭 하회하나 영업이익은 상회할 전망이다. 전기동 가격 하락으로 소재 부문의 판매단가가 낮아진 영향이다. 다만 전기동 가격 변동이 영업이익에 미치는 영향은 제한적이다. 연말 일회성 비용 부담이 크지 않은 가운데, 베트남 배전 케이...",
-        "초고압 케이블 연 매출 약 1,000억원 중 덴마크 비중은 60~70%다. 기존 계약이 12월 종료돼 4분기에도 출하 감소세가 이어질 전망이다. 후속 계약은 기존 175kV에 145kV를 추가하는 방향으로 협의 중이다. 내년 초 납품이 확대되면 초고압 케이블 매출 회복과 수익성 개선이 기대된다. 북미에서는 4분기부터 LSCUS(가온전선의 미국 자회사)를 통해 초고압 케이블 공급을 시작했..."
-      ],
-      "prev_target_price": 76000,
-      "target_change_pct": -9.2,
-      "current_price": 40600.0
-    },
-    {
-      "date": "2026-12-11",
-      "stock_name": "일양약품",
-      "stock_code": "007570",
-      "title": "전문의약품 기반 백신 및 해외사업을 확대하는 제약기업",
-      "target_price": "0",
-      "target_change": "없음",
-      "opinion": "없음",
-      "analyst": "",
-      "broker": "서울평가정보",
-      "report_idx": "naver_98736",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/75/20261211_company_747152000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98736",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "전문의약품을 중심으로 다각화된 사업기반 확보",
-        "국내 의약품 수요 증가와 글로벌 소화성궤양용제 시장의 제품 다변화",
-        "위장관질환 치료제 제품군 확대와 백신 완제 생산공정 내재화 추진"
-      ]
-    },
-    {
-      "date": "2026-12-11",
-      "stock_name": "노루홀딩스",
-      "stock_code": "000320",
-      "title": "도료사업 기반의 그룹 경쟁력과 친환경 바이오 소재 사업 확대",
-      "target_price": "0",
-      "target_change": "없음",
-      "opinion": "없음",
-      "analyst": "",
-      "broker": "서울평가정보",
-      "report_idx": "naver_98735",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/75/20261211_company_592327000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98735",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "도료사업 중심의 다각화된 사업체계 구축",
-        "도료 제조 및 친환경 소재 개발 기술경쟁력 확보",
-        "화이트 바이오 소재 상용화를 통한 중장기 성장동력 확대"
-      ]
-    },
-    {
-      "date": "2026-12-11",
-      "stock_name": "우리넷",
-      "stock_code": "115440",
-      "title": "광전송·양자보안·산업용 유무선통신 기술 기반으로 차세대 통신 인프라 시장으로 확장 중",
-      "target_price": "0",
-      "target_change": "없음",
-      "opinion": "없음",
-      "analyst": "",
-      "broker": "서울평가정보",
-      "report_idx": "naver_98734",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/75/20261211_company_19452000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98734",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "유무선 통신장비 공급을 바탕으로 보안·방산통신 등으로 확대 중",
-        "차세대 광전송 및 보안통신 기술을 통한 성장기회가 확대되는 시장",
-        "통신장비 중심의 사업구조 재편과 차세대 성장사업 확대"
-      ]
-    },
-    {
-      "date": "2026-12-11",
-      "stock_name": "포스뱅크",
-      "stock_code": "105760",
-      "title": "하드웨어 설계·제조 역량과 글로벌 판매망을 기반으로 매장 자동화 영역 확대 중",
-      "target_price": "0",
-      "target_change": "없음",
-      "opinion": "없음",
-      "analyst": "",
-      "broker": "서울평가정보",
-      "report_idx": "naver_98733",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/75/20261211_company_461836000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98733",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "POS 단말기 중심의 수출형 사업구조와 성장동력 다변화",
-        "매장 자동화 수요 확대 속 제품 차별화와 원가경쟁력이 중요한 시장",
-        "기존 사업 경쟁력 강화와 신규 사업 육성을 통한 성장 기반 확대 중"
-      ]
-    },
-    {
-      "date": "2026-12-11",
-      "stock_name": "비트플래닛",
-      "stock_code": "049470",
-      "title": "공공 IT서비스를 기반으로 디지털자산 사업으로 확장하는 기업",
-      "target_price": "0",
-      "target_change": "없음",
-      "opinion": "없음",
-      "analyst": "",
-      "broker": "NICE평가정보",
-      "report_idx": "naver_98732",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/69/20261211_company_764451000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98732",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "공공 정보시스템 구축 및 유지보수 사업 기반 확보",
-        "기존 IT서비스 기반과 디지털자산 신규 수익원 확보"
-      ]
-    },
-    {
-      "date": "2026-12-11",
-      "stock_name": "남해화학",
-      "stock_code": "025860",
-      "title": "국내 최대 비료 생산기반과 글로벌 수출 경쟁력을 갖춘 고기능성 농화학 전문기업",
-      "target_price": "0",
-      "target_change": "없음",
-      "opinion": "없음",
-      "analyst": "",
-      "broker": "NICE평가정보",
-      "report_idx": "naver_98731",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/69/20261211_company_105155000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98731",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "50년 업력의 국내 대표 비료·화학 전문기업",
-        "글로벌 복합비료 수출과 화학제품 공급망을 아우르는 사업구조",
-        "고기능성 비료 개발과 반도체용 소재사업으로 성장영역 확대"
-      ]
-    },
-    {
-      "date": "2026-12-11",
-      "stock_name": "동아지질",
-      "stock_code": "028100",
-      "title": "지반조사부터 시공까지, 땅속 인프라를 완성하는 토탈 지반 솔루션 기업",
-      "target_price": "0",
-      "target_change": "없음",
-      "opinion": "없음",
-      "analyst": "",
-      "broker": "NICE평가정보",
-      "report_idx": "naver_98730",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/69/20261211_company_140564000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98730",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "1971년 설립, 반세기 축적한 지반 전문 기업",
-        "5대 사업부문의 균형 잡힌 포트폴리오",
-        "글로벌 수주 기반과 TBM 자체제작 역량"
-      ]
-    },
-    {
-      "date": "2026-12-11",
-      "stock_name": "DRB동일",
-      "stock_code": "004840",
-      "title": "고무제품 제조사업을 기반으로 사업영역을 다각화한 지주회사",
-      "target_price": "0",
-      "target_change": "없음",
-      "opinion": "없음",
-      "analyst": "",
-      "broker": "서울평가정보",
-      "report_idx": "naver_98729",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/75/20261211_company_991570000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98729",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "종속기업을 통한 다각화된 사업 포트폴리오 구축",
-        "고기능성 고무소재와 정밀 구조설계 기술을 통한 제품 고도화",
-        "글로벌 러버트랙 사업 확대와 ESG 기반 성장동력 강화"
-      ]
-    },
-    {
-      "date": "2026-12-11",
-      "stock_name": "동일고무벨트",
-      "stock_code": "163560",
-      "title": "글로벌 공급망을 보유한 산업용 고무제품 제조 전문기업",
-      "target_price": "0",
-      "target_change": "없음",
-      "opinion": "없음",
-      "analyst": "",
-      "broker": "서울평가정보",
-      "report_idx": "naver_98728",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/75/20261211_company_196676000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98728",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "산업용 고무제품의 안정적 공급과 사업영역 다변화",
-        "고기능성 고무소재 및 정밀 구조설계 기술을 통한 제품 고도화",
-        "글로벌 러버트랙 사업 확대와 ESG 기반 성장동력 강화"
-      ]
-    },
-    {
-      "date": "2026-12-11",
-      "stock_name": "지아이에스",
-      "stock_code": "306620",
-      "title": "정밀 절단·위치제어 기술 기반으로 반도체·MLCC 제조장비와 디스플레이 검사장비 공급",
-      "target_price": "0",
-      "target_change": "없음",
-      "opinion": "없음",
-      "analyst": "",
-      "broker": "서울평가정보",
-      "report_idx": "naver_98727",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/75/20261211_company_588216000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98727",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "정밀 절단·제어기술을 기반으로 제조장비에서 신사업으로 다변화 중",
-        "고부가 부품 수요 확대와 정밀기술 고도화가 성장 기회인 시장",
-        "사업 통합을 통한 효율화와 신규 자동화·검사장비 사업 확대 추진"
-      ]
-    },
-    {
-      "date": "2026-12-11",
-      "stock_name": "케이쓰리아이",
-      "stock_code": "431190",
-      "title": "XR 미들웨어와 디지털트윈을 기반으로 한 산업용 Physical AI 전문기업",
-      "target_price": "0",
-      "target_change": "없음",
-      "opinion": "없음",
-      "analyst": "",
-      "broker": "NICE평가정보",
-      "report_idx": "naver_98726",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/69/20261211_company_989396000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98726",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "XR 미들웨어 기반의 실감형 콘텐츠 및 디지털트윈 전문기업",
-        "디지털트윈과 로봇 시뮬레이션을 결합한 플랫폼 기술 확보",
-        "Physical AI와 AI 돌봄을 축으로 신규시장 진출 추진"
-      ]
-    },
-    {
-      "date": "2026-12-11",
-      "stock_name": "화천기공",
-      "stock_code": "000850",
-      "title": "소재·부품 내재화와 정밀가공 기술을 기반으로 지능형·고부가가치 장비를 확대 중",
-      "target_price": "0",
-      "target_change": "없음",
-      "opinion": "없음",
-      "analyst": "",
-      "broker": "서울평가정보",
-      "report_idx": "naver_98725",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/75/20261211_company_223855000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98725",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "공작기계의 소재·부품 내재화를 통해 고정밀·복합가공 확대 중",
-        "고정밀·복합가공 및 자동화 수요가 확대되는 시장",
-        "고부가가치 공작기계 개발과 해외시장 확대 및 주주환원 강화 추진"
-      ]
-    },
-    {
-      "date": "2026-12-11",
-      "stock_name": "미래엔에듀파트너",
-      "stock_code": "208890",
-      "title": "공교육 속 방과후·돌봄 현장에서 미래 인재의 디지털 역량을 키우는 교육 파트너",
-      "target_price": "0",
-      "target_change": "없음",
-      "opinion": "없음",
-      "analyst": "",
-      "broker": "NICE평가정보",
-      "report_idx": "naver_98724",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/69/20261211_company_973085000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98724",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "방과후 컴퓨터교육에서 출발한 교육 전문기업",
-        "교재와 강사 운영 체계에 기반한 경쟁력",
-        "미래엔 시너지와 정책 수혜 기반 성장 동력"
-      ]
-    },
-    {
-      "date": "2026-12-11",
-      "stock_name": "이엠티",
-      "stock_code": "232530",
-      "title": "배치 기반 하이니켈 전구체로 글로벌 양극재 밸류체인의 고부가 소재를 공급하는 이차전지 소재 전문기업",
-      "target_price": "0",
-      "target_change": "없음",
-      "opinion": "없음",
-      "analyst": "",
-      "broker": "NICE평가정보",
-      "report_idx": "naver_98723",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/69/20261211_company_344800000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98723",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "이차전지 양극재용 전구체 분야의 기술 전문기업",
-        "하이니켈·초하이니켈 전구체 주력의 고부가 제품 포트폴리오",
-        "친환경 재생 공법과 품질 인증으로 확보한 원가·신뢰 경쟁력"
-      ]
-    },
-    {
-      "date": "2026-12-11",
-      "stock_name": "코나솔",
-      "stock_code": "176590",
-      "title": "분말야금과 HIP 기술로 철강의 한계를 넘어, 소재로 미래를 만드는 기업",
-      "target_price": "0",
-      "target_change": "없음",
-      "opinion": "없음",
-      "analyst": "",
-      "broker": "NICE평가정보",
-      "report_idx": "naver_98722",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/69/20261211_company_945899000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98722",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "철강·반도체·모빌리티·원전 소재를 아우르는 사업 포트폴리오",
-        "기술 주도 성장 기반의 소재 솔루션 기업"
-      ]
-    },
-    {
-      "date": "2026-12-11",
-      "stock_name": "윙입푸드",
-      "stock_code": "900340",
-      "title": "광동 전통소시지 4대 가업을 자동화 육가공으로 확장한 중국 내수 식품기업",
-      "target_price": "0",
-      "target_change": "없음",
-      "opinion": "없음",
-      "analyst": "",
-      "broker": "NICE평가정보",
-      "report_idx": "naver_98721",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/69/20261211_company_485265000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98721",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "광동 전통 육가공품을 생산하는 중국 육가공 기업",
-        "건조공정 설비와 공정 특허 기반의 생산 역량",
-        "증자 자금과 위탁생산으로 넓히는 판로"
-      ]
-    },
-    {
-      "date": "2026-12-11",
-      "stock_name": "한국제지",
-      "stock_code": "027970",
-      "title": "인쇄용지의 신뢰 위에 친환경 포장과 나노소재로 영역을 넓히는 종합제지 기업",
-      "target_price": "0",
-      "target_change": "없음",
-      "opinion": "없음",
-      "analyst": "",
-      "broker": "NICE평가정보",
-      "report_idx": "naver_98720",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/69/20261211_company_684640000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98720",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "1958년 창업 계보를 잇는 국내 대표 종합제지 기업",
-        "친환경 포장과 신소재로 확장하는 성장 동력"
-      ]
-    },
-    {
-      "date": "2026-12-11",
-      "stock_name": "우진아이엔에스",
-      "stock_code": "010400",
-      "title": "기계설비 시공 및 코팅·라이닝 기술 기반 산업시설 사업 확대",
-      "target_price": "0",
-      "target_change": "없음",
-      "opinion": "없음",
-      "analyst": "",
-      "broker": "서울평가정보",
-      "report_idx": "naver_98719",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/75/20261211_company_21860000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98719",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "일반설비 중심의 사업구조와 하이테크 부문의 매출 비중 확대",
-        "반도체·데이터센터 투자와 산업용 코팅 수요 증가에 따른 성장 전망",
-        "대형 산업시설 공사 수주 확대와 기존 기술의 적용 분야 확장 추진"
-      ]
-    },
-    {
-      "date": "2026-12-11",
-      "stock_name": "한신공영",
-      "stock_code": "004960",
-      "title": "76년간 축적한 시공 노하우와 기술력을 바탕으로 국내외 건설사업을 영위하는 종합건설기업",
-      "target_price": "0",
-      "target_change": "없음",
-      "opinion": "없음",
-      "analyst": "",
-      "broker": "서울평가정보",
-      "report_idx": "naver_98718",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/75/20261211_company_573214000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98718",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "장기간 축적된 시공경험을 바탕으로 종합건설 사업 영위",
-        "건설 시공기술 및 연구개발 역량 강화",
-        "공공 인프라 수주 확대 및 신사업 성장기반 확보"
-      ]
-    },
-    {
-      "date": "2026-12-11",
-      "stock_name": "금호전기",
-      "stock_code": "001210",
-      "title": "LED조명 제조·유통 기반과 스마트 메쉬 기술을 통한 사업 경쟁력 강화",
-      "target_price": "0",
-      "target_change": "없음",
-      "opinion": "없음",
-      "analyst": "",
-      "broker": "서울평가정보",
-      "report_idx": "naver_98717",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/75/20261211_company_44361000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98717",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "오랜 업력과 국내외 생산·유통 기반을 갖춘 LED조명 전문기업",
-        "형광램프의 LED 전환 가속화와 스마트 조명이 확대되는 시장",
-        "스마트 조명 솔루션 중심의 사업 확대와 수익성 개선 추진"
-      ]
     }
   ],
   "reportCounts3m": {
@@ -11476,6 +10833,7 @@
     "032640": 17,
     "033270": 1,
     "033500": 1,
+    "033530": 1,
     "033640": 2,
     "034120": 3,
     "034230": 7,
@@ -14718,6 +14076,13 @@
         "2026-11-18",
         "DS투자증권",
         "겨울이라 밤이 길어지는 것 뿐"
+      ]
+    ],
+    "033530": [
+      [
+        "2026-12-14",
+        "유진투자증권",
+        "IR 後記: HEV 확대, 신차 출시 수혜. 절대 저평가주."
       ]
     ],
     "033640": [
