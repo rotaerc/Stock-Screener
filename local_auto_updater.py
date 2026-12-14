@@ -50,6 +50,7 @@ PUBLISH_FILES = [
     "macro_realestate.json",
     "kb_realestate_regions.json",
     "us_macro_indicators.json",
+    "energy_spread.json",
     "us_market.json",
     "global_newhighs.json",
     "kr_market.json",
@@ -617,6 +618,10 @@ def run_update(mode, force=False, dry_run=False):
             rum = _run_cmd([py, "us_macro_indicators.py", "--no-build"], timeout=120)
             if rum.returncode != 0:
                 _log(f"  [경고] us_macro_indicators.py 오류(계속 진행): {rum.stderr.strip()[-180:]}")
+            _log("  -> [WTI·디젤 스프레드 · 08:10] energy_spread.py 실행")
+            ren = _run_cmd([py, "energy_spread.py", "--no-build"], timeout=90)
+            if ren.returncode != 0:
+                _log(f"  [경고] energy_spread.py 오류(계속 진행): {ren.stderr.strip()[-180:]}")
             _log("  -> [트렌드포스 주간 리포트 · 08:10] trendforce_weekly.py 실행")
             rtf = _run_cmd([py, "trendforce_weekly.py", "--no-build" if _has_kosis_key() else "--no-push"], timeout=240)
             if rtf.returncode != 0:

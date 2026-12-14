@@ -3120,6 +3120,22 @@ def _load_macro_realestate(here):
     return {"updatedAt": "", "startYm": "1995-01", "latestYm": "", "summary": {}, "regimes": [], "series": []}
 
 
+def _load_energy_spread(here):
+    json_path = os.path.join(here, "energy_spread.json")
+    if os.path.isfile(json_path):
+        try:
+            with open(json_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if isinstance(data, dict):
+                data.setdefault("summary", {})
+                data.setdefault("daily", [])
+                data.setdefault("monthly", [])
+                return data
+        except Exception:
+            pass
+    return {"updatedAt": "", "summary": {}, "daily": [], "monthly": []}
+
+
 def _load_kb_realestate_regions(here):
     json_path = os.path.join(here, "kb_realestate_regions.json")
     if os.path.isfile(json_path):
@@ -3275,6 +3291,10 @@ def build_web_dashboard(here):
     kb_reg_data = _load_kb_realestate_regions(here)
     print(f"  - [KB부동산지역] {len(kb_reg_data.get('regions', []))}개 지역 로드 ({kb_reg_data.get('startYm') or '-'} ~ {kb_reg_data.get('latestYm') or '-'})")
 
+    energy_data = _load_energy_spread(here)
+    _es = energy_data.get("summary") or {}
+    print(f"  - [WTI·디젤] WTI ${_es.get('wti') or '-'} / 디젤스프레드 ${_es.get('dCrack') or '-'} (일봉 {len(energy_data.get('daily', []))}일 · 월봉 {len(energy_data.get('monthly', []))}개월)")
+
     us_data = _load_us_market(here)
     print(f"  - [미국시장] 미국 거래대금·섹터 로드: {len(us_data.get('stocks', []))}종목 · 섹터ETF {len(us_data.get('sectorEtfs', []))}개 (거래일: {us_data.get('tradeDate') or '-'})")
 
@@ -3335,6 +3355,7 @@ def build_web_dashboard(here):
     realestate_payload = json.dumps(realestate_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     us_macro_payload = json.dumps(us_macro_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     kb_reg_payload = json.dumps(kb_reg_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    energy_payload = json.dumps(energy_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     us_payload = json.dumps(us_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     newhighs_payload = json.dumps(newhighs_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     kr_payload = json.dumps(kr_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
@@ -3384,6 +3405,7 @@ def build_web_dashboard(here):
         "reHash": _md5_short(realestate_payload),
         "usMacroHash": _md5_short(us_macro_payload),
         "kbRegHash": _md5_short(kb_reg_payload),
+        "energyHash": _md5_short(energy_payload),
         "repHash": _md5_short(reports_payload),
         "indHash": _md5_short(industry_reports_payload),
         "krAt": kr_data.get("updatedAt") or "",
@@ -8946,6 +8968,10 @@ def build_web_dashboard(here):
       <div class="semi-body-wrap" id="kbCompareBodyWrap"></div>
     </div>
 
+    <div class="semicon-view" id="energySpreadView">
+      <div class="semi-body-wrap" id="energySpreadBodyWrap"></div>
+    </div>
+
     <div class="us-view" id="usMarketView">
       <div class="controls-panel" style="margin-bottom:10px;">
         <div class="filter-left">
@@ -9065,6 +9091,7 @@ def build_web_dashboard(here):
     let REALESTATE_DATA = {realestate_payload};
     let US_MACRO_DATA = {us_macro_payload};
     let KB_REG_DATA = {kb_reg_payload};
+    let ENERGY_DATA = {energy_payload};
     let US_DATA = {us_payload};
     let GLOBAL_NH_DATA = {newhighs_payload};
     let KR_DATA = {kr_payload};
@@ -9363,6 +9390,7 @@ def build_web_dashboard(here):
       addTask('re', 'reHash', 'macro_realestate.json', '금리·부동산');
       addTask('usmacro', 'usMacroHash', 'us_macro_indicators.json', '미국 거시지표');
       addTask('kbreg', 'kbRegHash', 'kb_realestate_regions.json', 'KB 아파트 지역');
+      addTask('energy', 'energyHash', 'energy_spread.json', 'WTI·디젤 스프레드');
       addTask('rep', 'repHash', 'hankyung_reports.json', '기업리포트');
       addTask('ind', 'indHash', 'industry_reports.json', '산업리포트');
 
@@ -9421,6 +9449,8 @@ def build_web_dashboard(here):
             US_MACRO_DATA = data;
           }} else if (t.key === 'kbreg') {{
             KB_REG_DATA = data;
+          }} else if (t.key === 'energy') {{
+            ENERGY_DATA = data;
           }} else if (t.key === 'rep') {{
             REPORTS_DATA = data;
             _rebuildReportsIndex(true);
@@ -9454,6 +9484,7 @@ def build_web_dashboard(here):
             (vm === 'REALESTATE' && updatedKeys.has('re')) ||
             (vm === 'US_MACRO' && updatedKeys.has('usmacro')) ||
             (vm === 'KB_COMPARE' && updatedKeys.has('kbreg')) ||
+            (vm === 'ENERGY' && updatedKeys.has('energy')) ||
             (vm === 'REPORTS' && updatedKeys.has('rep')) ||
             (vm === 'IND_REPORTS' && updatedKeys.has('ind')) ||
             (vm === 'HOME' && (updatedKeys.has('kr') || updatedKeys.has('us') || updatedKeys.has('flow') || updatedKeys.has('rep') || updatedKeys.has('ind')));
@@ -9468,6 +9499,7 @@ def build_web_dashboard(here):
             else if (vm === 'REALESTATE') renderRealEstateView();
             else if (vm === 'US_MACRO') renderUsMacroView();
             else if (vm === 'KB_COMPARE') renderKbCompareView();
+            else if (vm === 'ENERGY') renderEnergySpreadView();
             else if (vm === 'REPORTS') {{
               if (typeof updateReportsHeaderAndBadges === 'function') updateReportsHeaderAndBadges();
               renderReportsGrid();
@@ -9799,6 +9831,8 @@ def build_web_dashboard(here):
           selectUsMacroView();
         }} else if (st.view === 'KB_COMPARE') {{
           selectKbCompareView();
+        }} else if (st.view === 'ENERGY') {{
+          selectEnergySpreadView();
         }} else if (st.view === 'US') {{
           selectUsMarketView(st.usTab || 'MORNING');
         }} else if (st.view === 'KR') {{
@@ -10185,6 +10219,15 @@ def build_web_dashboard(here):
             <span class="nav-item-left"><span>🇺🇸</span><span>미국 거시지표 (CPI·고용)</span></span>
             <span class="nav-badge">10대</span>
           </button>
+          <button class="nav-item ${{currentViewMode === 'ENERGY' ? 'active' : ''}}" onclick="selectEnergySpreadView()">
+            <span class="nav-item-left"><span>⛽</span><span>WTI · 디젤 스프레드</span></span>
+            ${{(() => {{
+              const dc = ENERGY_DATA && ENERGY_DATA.summary && ENERGY_DATA.summary.dCrack;
+              return (dc !== null && dc !== undefined)
+                ? `<span class="nav-badge" style="${{dc >= 40 ? 'background:#fee2e2; color:#b91c1c;' : ''}}">$${{Number(dc).toFixed(0)}}</span>`
+                : `<span class="nav-badge">유가</span>`;
+            }})()}}
+          </button>
         </div>
         <div class="nav-divider"></div>
         <div class="nav-section">
@@ -10236,6 +10279,7 @@ def build_web_dashboard(here):
       const showRe = (!showScreener && currentViewMode === 'REALESTATE');
       const showUm = (!showScreener && currentViewMode === 'US_MACRO');
       const showKb = (!showScreener && currentViewMode === 'KB_COMPARE');
+      const showEn = (!showScreener && currentViewMode === 'ENERGY');
       const showUs = (!showScreener && currentViewMode === 'US');
       const showKr = (!showScreener && currentViewMode === 'KR');
       document.getElementById('sheetTabs').style.display = showScreener ? 'flex' : 'none';
@@ -10261,6 +10305,8 @@ def build_web_dashboard(here):
       if (umv) umv.classList.toggle('active', showUm);
       const kbv = document.getElementById('kbCompareView');
       if (kbv) kbv.classList.toggle('active', showKb);
+      const env = document.getElementById('energySpreadView');
+      if (env) env.classList.toggle('active', showEn);
       const uv = document.getElementById('usMarketView');
       if (uv) uv.classList.toggle('active', showUs);
       const kv = document.getElementById('krMarketView');
@@ -14820,6 +14866,335 @@ def build_web_dashboard(here):
     let currentKbMode = 'BASE100'; // 'BASE100' | 'IDX' | 'YOY'
     let currentKbRange = '10Y'; // '3Y' | '5Y' | '10Y' | '20Y' | 'ALL'
     let currentKbRankSort = 'yoy1y';
+
+    let currentEnRange = '1Y'; // '3M' | '1Y' | '3Y' | '5Y' | 'MAX'
+    let currentEnSubTab = 'PRICE'; // 'PRICE' (디젤 vs WTI 절대값) | 'CRACKS' (디젤 vs 가솔린 vs 3-2-1)
+
+    function selectEnergySpreadView() {{
+      closeMobileNav();
+      currentViewMode = 'ENERGY';
+      setScreenerVisibility(false);
+      renderSidebar();
+      renderEnergySpreadView();
+      pushNavHistory();
+    }}
+    function setEnRange(rg) {{ currentEnRange = rg || '1Y'; renderEnergySpreadView(); }}
+    function setEnSubTab(t) {{ currentEnSubTab = (t === 'CRACKS') ? 'CRACKS' : 'PRICE'; renderEnergySpreadView(); }}
+
+    function _enSliceRows(ed, rg) {{
+      if (rg === 'MAX') return (ed.monthly || []);
+      const daily = ed.daily || [];
+      const limMap = {{ '3M': 65, '1Y': 252, '3Y': 756, '5Y': 1300 }};
+      const lim = limMap[rg] || 252;
+      return daily.length > lim ? daily.slice(-lim) : daily;
+    }}
+
+    function _drawEnergyMainChart(container, rows, avgCrack) {{
+      if (!container || !rows.length) return;
+      const W = 1040, H = 350;
+      const padL = 54, padR = 54, padT = 24, padB = 34;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const n = rows.length;
+      const xOf = (i) => padL + (n <= 1 ? plotW / 2 : (i / (n - 1)) * plotW);
+
+      const spVals = rows.map(r => r.dCrack).filter(v => v !== null && v !== undefined);
+      const wtiVals = rows.map(r => r.wti).filter(v => v !== null && v !== undefined);
+      let lMin = spVals.length ? Math.min(...spVals, avgCrack || 20) : 0;
+      let lMax = spVals.length ? Math.max(...spVals, avgCrack || 20) : 60;
+      const lSpan = Math.max(8, lMax - lMin);
+      lMin = Math.floor((lMin - lSpan * 0.08) / 5) * 5;
+      lMax = Math.ceil((lMax + lSpan * 0.1) / 5) * 5;
+
+      let rMin = wtiVals.length ? Math.min(...wtiVals) : 40;
+      let rMax = wtiVals.length ? Math.max(...wtiVals) : 100;
+      const rSpan = Math.max(10, rMax - rMin);
+      rMin = Math.max(0, Math.floor((rMin - rSpan * 0.08) / 5) * 5);
+      rMax = Math.ceil((rMax + rSpan * 0.1) / 5) * 5;
+
+      const yL = (v) => padT + (1 - (v - lMin) / Math.max(1e-6, lMax - lMin)) * plotH;
+      const yR = (v) => padT + (1 - (v - rMin) / Math.max(1e-6, rMax - rMin)) * plotH;
+
+      const bp = (getter, yFn) => {{
+        let d = '', op = false;
+        for (let i = 0; i < n; i++) {{
+          const v = getter(rows[i]);
+          if (v === null || v === undefined || isNaN(v)) {{ op = false; continue; }}
+          d += `${{op ? 'L' : 'M'}}${{xOf(i).toFixed(1)}},${{yFn(v).toFixed(1)}}`; op = true;
+        }}
+        return d;
+      }};
+
+      // 디젤 스프레드 면적 채우기
+      let spPts = [];
+      for (let i = 0; i < n; i++) {{
+        if (rows[i].dCrack !== null && rows[i].dCrack !== undefined) spPts.push([xOf(i), yL(rows[i].dCrack)]);
+      }}
+      const baseSpY = yL(Math.max(lMin, 0));
+      const dArea = spPts.length >= 2
+        ? `M${{spPts[0][0].toFixed(1)}},${{baseSpY.toFixed(1)}} ` + spPts.map(p => `L${{p[0].toFixed(1)}},${{p[1].toFixed(1)}}`).join(' ') + ` L${{spPts[spPts.length - 1][0].toFixed(1)}},${{baseSpY.toFixed(1)}} Z`
+        : '';
+
+      let gHtml = '';
+      for (let t = 0; t <= 4; t++) {{
+        const y = padT + plotH * t / 4;
+        const lv = lMax - (lMax - lMin) * t / 4;
+        const rv = rMax - (rMax - rMin) * t / 4;
+        gHtml += `<line x1="${{padL}}" y1="${{y.toFixed(1)}}" x2="${{padL + plotW}}" y2="${{y.toFixed(1)}}" stroke="#e2e8f0" stroke-width="1"/>`;
+        gHtml += `<text x="${{padL - 7}}" y="${{(y + 3.5).toFixed(1)}}" text-anchor="end" font-size="10.5" font-weight="700" fill="#dc2626">$${{lv.toFixed(0)}}</text>`;
+        gHtml += `<text x="${{padL + plotW + 7}}" y="${{(y + 3.5).toFixed(1)}}" text-anchor="start" font-size="10.5" font-weight="700" fill="#1d4ed8">$${{rv.toFixed(0)}}</text>`;
+      }}
+
+      let avgLineHtml = '';
+      if (avgCrack && avgCrack >= lMin && avgCrack <= lMax) {{
+        const ay = yL(avgCrack);
+        avgLineHtml = `<line x1="${{padL}}" y1="${{ay.toFixed(1)}}" x2="${{padL + plotW}}" y2="${{ay.toFixed(1)}}" stroke="#d97706" stroke-width="1.2" stroke-dasharray="5 3"/>
+          <text x="${{padL + 6}}" y="${{(ay - 5).toFixed(1)}}" font-size="10" font-weight="800" fill="#b45309">장기 평균 스프레드 $${{avgCrack.toFixed(1)}}/bbl</text>`;
+      }}
+
+      let xHtml = '';
+      const step = Math.max(1, Math.floor((n - 1) / 8));
+      const seen = new Set();
+      for (let i = 0; i < n; i += step) {{
+        const raw = rows[i].d || '';
+        const lbl = currentEnRange === '3M' ? raw.slice(5) : (currentEnRange === '1Y' ? raw.slice(2, 7) : raw.slice(0, 4));
+        if (!seen.has(lbl)) {{
+          seen.add(lbl);
+          xHtml += `<text x="${{xOf(i).toFixed(1)}}" y="${{padT + plotH + 18}}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#475569">${{lbl}}</text>`;
+        }}
+      }}
+
+      container.innerHTML = `<svg viewBox="0 0 ${{W}} ${{H}}" style="width:100%; height:auto; display:block;">
+        ${{gHtml}}${{avgLineHtml}}
+        ${{dArea ? `<path d="${{dArea}}" fill="rgba(220,38,38,0.11)"/>` : ''}}
+        <path d="${{bp(r => r.wti, yR)}}" fill="none" stroke="#1d4ed8" stroke-width="2.1"/>
+        <path d="${{bp(r => r.dCrack, yL)}}" fill="none" stroke="#dc2626" stroke-width="2.5"/>
+        ${{xHtml}}
+        <text x="${{padL}}" y="14" font-size="10.5" font-weight="800" fill="#dc2626">좌축: 디젤 크랙 스프레드 ($/bbl = 디젤×42 - WTI)</text>
+        <text x="${{padL + plotW}}" y="14" text-anchor="end" font-size="10.5" font-weight="800" fill="#1d4ed8">우축: WTI 원유 ($/bbl)</text>
+        <line id="enCross" x1="0" y1="${{padT}}" x2="0" y2="${{padT + plotH}}" stroke="#334155" stroke-width="1" stroke-dasharray="3 3" style="display:none;"/>
+        <circle id="enDotSp" cx="0" cy="0" r="4.5" fill="#dc2626" stroke="#fff" stroke-width="2" style="display:none;"/>
+        <circle id="enDotWti" cx="0" cy="0" r="4.5" fill="#1d4ed8" stroke="#fff" stroke-width="2" style="display:none;"/>
+        <rect id="enHit" x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{plotH}}" fill="transparent" style="cursor:crosshair;"/>
+      </svg>`;
+
+      const svg = container.querySelector('svg');
+      const hit = container.querySelector('#enHit');
+      const cross = container.querySelector('#enCross');
+      const dotSp = container.querySelector('#enDotSp');
+      const dotWti = container.querySelector('#enDotWti');
+      const tipBox = document.getElementById('tooltipBox');
+      hit.onmousemove = (e) => {{
+        const rect = svg.getBoundingClientRect();
+        const relX = (e.clientX - rect.left) / rect.width * W;
+        const idx = Math.max(0, Math.min(n - 1, Math.round((relX - padL) / plotW * (n - 1))));
+        const r = rows[idx];
+        const cx = xOf(idx);
+        cross.setAttribute('x1', cx); cross.setAttribute('x2', cx); cross.style.display = '';
+        dotSp.setAttribute('cx', cx); dotSp.setAttribute('cy', yL(r.dCrack)); dotSp.style.display = '';
+        dotWti.setAttribute('cx', cx); dotWti.setAttribute('cy', yR(r.wti)); dotWti.style.display = '';
+        const ls = [
+          `[${{r.d}}] WTI · 디젤 스프레드`,
+          `• 디젤 크랙 스프레드: $${{r.dCrack >= 0 ? '+' : ''}}${{r.dCrack.toFixed(2)}}/bbl`,
+          `• WTI 원유 (CL=F): $${{r.wti.toFixed(2)}}/bbl`,
+          `• ULSD 디젤 (HO=F): $${{r.diesel.toFixed(2)}}/bbl ($${{r.hoGal.toFixed(3)}}/gal)`,
+          r.gCrack !== null && r.gCrack !== undefined ? `• 가솔린 크랙: $${{r.gCrack.toFixed(2)}}/bbl · 3-2-1 마진: $${{r.c321 !== null ? r.c321.toFixed(2) : '-'}}/bbl` : '',
+        ].filter(Boolean);
+        tipBox.textContent = ls.join('\\n'); tipBox.style.display = 'block'; positionTip(e);
+      }};
+      hit.onmouseleave = () => {{
+        cross.style.display = 'none'; dotSp.style.display = 'none'; dotWti.style.display = 'none';
+        tipBox.style.display = 'none';
+      }};
+    }}
+
+    function _drawEnergySubChart(container, rows) {{
+      if (!container || !rows.length) return;
+      const W = 1040, H = 250;
+      const padL = 54, padR = 24, padT = 22, padB = 30;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const n = rows.length;
+      const xOf = (i) => padL + (n <= 1 ? plotW / 2 : (i / (n - 1)) * plotW);
+      const isPrice = (currentEnSubTab === 'PRICE');
+
+      let vals = isPrice
+        ? rows.flatMap(r => [r.diesel, r.wti]).filter(v => v !== null && v !== undefined)
+        : rows.flatMap(r => [r.dCrack, r.gCrack, r.c321]).filter(v => v !== null && v !== undefined);
+      let mn = vals.length ? Math.min(...vals) : 0;
+      let mx = vals.length ? Math.max(...vals) : 120;
+      const sp = Math.max(8, mx - mn);
+      mn = Math.floor((mn - sp * 0.08) / 5) * 5;
+      mx = Math.ceil((mx + sp * 0.1) / 5) * 5;
+      const yOf = (v) => padT + (1 - (v - mn) / Math.max(1e-6, mx - mn)) * plotH;
+
+      const bp = (k) => {{
+        let d = '', op = false;
+        for (let i = 0; i < n; i++) {{
+          const v = rows[i][k];
+          if (v === null || v === undefined || isNaN(v)) {{ op = false; continue; }}
+          d += `${{op ? 'L' : 'M'}}${{xOf(i).toFixed(1)}},${{yOf(v).toFixed(1)}}`; op = true;
+        }}
+        return d;
+      }};
+
+      let gHtml = '';
+      for (let t = 0; t <= 4; t++) {{
+        const y = padT + plotH * t / 4;
+        const v = mx - (mx - mn) * t / 4;
+        gHtml += `<line x1="${{padL}}" y1="${{y.toFixed(1)}}" x2="${{padL + plotW}}" y2="${{y.toFixed(1)}}" stroke="#e2e8f0" stroke-width="1"/>`;
+        gHtml += `<text x="${{padL - 7}}" y="${{(y + 3.5).toFixed(1)}}" text-anchor="end" font-size="10" font-weight="700" fill="#475569">$${{v.toFixed(0)}}</text>`;
+      }}
+      let xHtml = '';
+      const step = Math.max(1, Math.floor((n - 1) / 8));
+      const seen = new Set();
+      for (let i = 0; i < n; i += step) {{
+        const raw = rows[i].d || '';
+        const lbl = currentEnRange === '3M' ? raw.slice(5) : (currentEnRange === '1Y' ? raw.slice(2, 7) : raw.slice(0, 4));
+        if (!seen.has(lbl)) {{
+          seen.add(lbl);
+          xHtml += `<text x="${{xOf(i).toFixed(1)}}" y="${{padT + plotH + 17}}" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">${{lbl}}</text>`;
+        }}
+      }}
+
+      let bodySvg = '';
+      if (isPrice) {{
+        // 디젤선과 WTI선 사이 음영 면적 = 디젤 스프레드!
+        const topPts = rows.map((r, i) => [xOf(i), yOf(r.diesel)]);
+        const botPts = rows.map((r, i) => [xOf(i), yOf(r.wti)]).reverse();
+        const poly = `M${{topPts[0][0].toFixed(1)}},${{topPts[0][1].toFixed(1)}} ` +
+          topPts.slice(1).map(p => `L${{p[0].toFixed(1)}},${{p[1].toFixed(1)}}`).join(' ') + ' ' +
+          botPts.map(p => `L${{p[0].toFixed(1)}},${{p[1].toFixed(1)}}`).join(' ') + ' Z';
+        bodySvg = `
+          <path d="${{poly}}" fill="rgba(239,68,68,0.12)"/>
+          <path d="${{bp('diesel')}}" fill="none" stroke="#dc2626" stroke-width="2.3"/>
+          <path d="${{bp('wti')}}" fill="none" stroke="#1d4ed8" stroke-width="2.2"/>
+          <text x="${{padL}}" y="13" font-size="10.5" font-weight="800" fill="#dc2626">■ ULSD 디젤 ($/bbl)</text>
+          <text x="${{padL + 140}}" y="13" font-size="10.5" font-weight="800" fill="#1d4ed8">■ WTI 원유 ($/bbl)</text>
+          <text x="${{padL + plotW}}" y="13" text-anchor="end" font-size="10" font-weight="700" fill="#b91c1c">※ 두 선 사이 음영 = 디젤 스프레드</text>
+        `;
+      }} else {{
+        bodySvg = `
+          <path d="${{bp('dCrack')}}" fill="none" stroke="#dc2626" stroke-width="2.3"/>
+          <path d="${{bp('c321')}}" fill="none" stroke="#0f766e" stroke-width="2.2"/>
+          <path d="${{bp('gCrack')}}" fill="none" stroke="#f59e0b" stroke-width="1.9" stroke-dasharray="4 2.5"/>
+          <text x="${{padL}}" y="13" font-size="10.5" font-weight="800" fill="#dc2626">■ 디젤 크랙</text>
+          <text x="${{padL + 90}}" y="13" font-size="10.5" font-weight="800" fill="#0f766e">■ 3-2-1 정제마진</text>
+          <text x="${{padL + 215}}" y="13" font-size="10.5" font-weight="800" fill="#d97706">■ 가솔린 크랙</text>
+        `;
+      }}
+
+      container.innerHTML = `<svg viewBox="0 0 ${{W}} ${{H}}" style="width:100%; height:auto; display:block;">
+        ${{gHtml}}${{bodySvg}}${{xHtml}}
+        <line id="enSubCross" x1="0" y1="${{padT}}" x2="0" y2="${{padT + plotH}}" stroke="#334155" stroke-width="1" stroke-dasharray="3 3" style="display:none;"/>
+        <rect id="enSubHit" x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{plotH}}" fill="transparent" style="cursor:crosshair;"/>
+      </svg>`;
+      const svg = container.querySelector('svg');
+      const hit = container.querySelector('#enSubHit');
+      const cross = container.querySelector('#enSubCross');
+      const tipBox = document.getElementById('tooltipBox');
+      hit.onmousemove = (e) => {{
+        const rect = svg.getBoundingClientRect();
+        const relX = (e.clientX - rect.left) / rect.width * W;
+        const idx = Math.max(0, Math.min(n - 1, Math.round((relX - padL) / plotW * (n - 1))));
+        const r = rows[idx];
+        cross.setAttribute('x1', xOf(idx)); cross.setAttribute('x2', xOf(idx)); cross.style.display = '';
+        const ls = isPrice
+          ? [`[${{r.d}}] 디젤 vs WTI (배럴당)`, `• ULSD 디젤: $${{r.diesel.toFixed(2)}}/bbl`, `• WTI 원유: $${{r.wti.toFixed(2)}}/bbl`, `• 디젤 스프레드: $${{r.dCrack.toFixed(2)}}/bbl`]
+          : [`[${{r.d}}] 정제마진 크랙 비교`, `• 디젤 크랙: $${{r.dCrack.toFixed(2)}}/bbl`, `• 3-2-1 정제마진: $${{r.c321 !== null ? r.c321.toFixed(2) : '-'}}/bbl`, `• 가솔린 크랙: $${{r.gCrack !== null ? r.gCrack.toFixed(2) : '-'}}/bbl`];
+        tipBox.textContent = ls.join('\\n'); tipBox.style.display = 'block'; positionTip(e);
+      }};
+      hit.onmouseleave = () => {{ cross.style.display = 'none'; tipBox.style.display = 'none'; }};
+    }}
+
+    function renderEnergySpreadView() {{
+      const wrap = document.getElementById('energySpreadBodyWrap');
+      if (!wrap) return;
+      const ed = ENERGY_DATA || {{ summary: {{}}, daily: [], monthly: [] }};
+      const s = ed.summary || {{}};
+      const rows = _enSliceRows(ed, currentEnRange);
+
+      document.getElementById('pageTitle').textContent = '⛽ WTI 원유 · 디젤 크랙 스프레드 (인플레·실물경기 선행)';
+      document.getElementById('pageSubtitle').textContent = 'WTI 원유(CL=F) vs NY Harbor ULSD 디젤(HO=F × 42갤런) 스프레드 & 3-2-1 정제마진 — 실물 물류·인플레이션·정유주 마진 추적';
+      document.getElementById('metaBadges').innerHTML = `
+        <span class="meta-pill">📅 기준일: ${{s.latestDate || '-'}}</span>
+        <span class="meta-pill">🛢️ WTI $${{s.wti !== null && s.wti !== undefined ? s.wti.toFixed(2) : '-'}}</span>
+        <span class="meta-pill ${{s.statusCode === 'HOT' || s.statusCode === 'STRONG' ? 'up' : ''}}">🔥 디젤 스프레드 $${{s.dCrack !== null && s.dCrack !== undefined ? s.dCrack.toFixed(2) : '-'}}/bbl (${{escapeHtml(s.statusLabel || '-')}})</span>
+        <span class="meta-pill">🕒 ${{ed.updatedAt || '-'}}</span>
+      `;
+
+      if (!rows.length) {{
+        wrap.innerHTML = `<div class="flow-empty-guide"><h3>⛽ WTI · 디젤 스프레드 데이터가 아직 수집되지 않았습니다</h3><p><code>python energy_spread.py</code> 실행 시 WTI·ULSD 디젤·가솔린 스프레드가 자동 수집됩니다.</p></div>`;
+        return;
+      }}
+
+      const _fp = (v) => (v === null || v === undefined) ? '-' : `${{v > 0 ? '+' : ''}}${{v.toFixed(1)}}%`;
+      const _fd = (v) => (v === null || v === undefined) ? '-' : `${{v > 0 ? '+' : ''}}$${{Math.abs(v).toFixed(2)}}`;
+
+      const kpiHtml = `
+        <div class="re-kpi-grid">
+          <div class="re-kpi-card">
+            <div class="re-kpi-lbl"><span>🛢️ WTI 원유 (CL=F)</span><span class="re-kpi-dt">${{escapeHtml(s.latestDate || '-')}}</span></div>
+            <div class="re-kpi-val" style="color:#1d4ed8;">$${{s.wti !== null ? s.wti.toFixed(2) : '-'}} <span style="font-size:13px;" class="${{_usPctCls(s.wtiChg1d)}}">(${{_fp(s.wtiChg1d)}})</span></div>
+            <div class="re-kpi-sub">1개월 <b class="${{_usPctCls(s.wtiChg1m)}}">${{_fp(s.wtiChg1m)}}</b> · 1년 <b class="${{_usPctCls(s.wtiChg1y)}}">${{_fp(s.wtiChg1y)}}</b></div>
+          </div>
+          <div class="re-kpi-card">
+            <div class="re-kpi-lbl"><span>🚛 ULSD 디젤 (HO=F)</span><span class="re-kpi-dt">×42갤런</span></div>
+            <div class="re-kpi-val" style="color:#0f172a;">$${{s.diesel !== null ? s.diesel.toFixed(2) : '-'}} <span style="font-size:12px; color:#64748b;">/bbl</span></div>
+            <div class="re-kpi-sub">갤런당 <b>$${{s.hoGal !== null ? s.hoGal.toFixed(3) : '-'}}</b> · 1개월 <b class="${{_usPctCls(s.dieselChg1m)}}">${{_fp(s.dieselChg1m)}}</b></div>
+          </div>
+          <div class="re-kpi-card" style="border-color:${{s.statusCode === 'HOT' ? '#fca5a5' : '#cbd5e1'}}; background:${{s.statusCode === 'HOT' ? '#fffbfb' : '#fff'}};">
+            <div class="re-kpi-lbl"><span>🔥 디젤 크랙 스프레드</span><span class="re-kpi-dt" style="${{s.statusCode === 'HOT' ? 'background:#fee2e2; color:#b91c1c;' : ''}}">${{escapeHtml(s.statusLabel || '-')}}</span></div>
+            <div class="re-kpi-val" style="color:#dc2626;">$${{s.dCrack !== null ? s.dCrack.toFixed(2) : '-'}} <span style="font-size:12px; color:#64748b;">/bbl</span></div>
+            <div class="re-kpi-sub">장기평균 <b>$${{s.avgCrackAll || '-'}}</b> 대비 <b>${{s.dCrack && s.avgCrackAll ? (s.dCrack / s.avgCrackAll).toFixed(2) + '배' : '-'}}</b> · 1M ${{_fd(s.dCrackDiff1m)}}</div>
+          </div>
+          <div class="re-kpi-card">
+            <div class="re-kpi-lbl"><span>⛽ 3-2-1 정제마진 · 가솔린</span><span class="re-kpi-dt">정유주 지표</span></div>
+            <div class="re-kpi-val" style="color:#0f766e;">$${{s.c321 !== null && s.c321 !== undefined ? s.c321.toFixed(2) : '-'}} <span style="font-size:12px; color:#64748b;">/bbl</span></div>
+            <div class="re-kpi-sub">가솔린 크랙 <b>$${{s.gCrack !== null && s.gCrack !== undefined ? s.gCrack.toFixed(2) : '-'}}</b> · (2가솔린+1디젤)/3-WTI</div>
+          </div>
+        </div>
+      `;
+
+      const mainCardHtml = `
+        <div class="semi-chart-card">
+          <div class="re-ctrl-bar">
+            <div class="semi-chart-title">📈 WTI 원유 vs 디젤 크랙 스프레드 (${{rows[0].d}} ~ ${{rows[rows.length - 1].d}})</div>
+            <div class="flow-mode-group">
+              <button class="flow-mode-btn ${{currentEnRange === '3M' ? 'active' : ''}}" onclick="setEnRange('3M')">3개월</button>
+              <button class="flow-mode-btn ${{currentEnRange === '1Y' ? 'active' : ''}}" onclick="setEnRange('1Y')">1년</button>
+              <button class="flow-mode-btn ${{currentEnRange === '3Y' ? 'active' : ''}}" onclick="setEnRange('3Y')">3년</button>
+              <button class="flow-mode-btn ${{currentEnRange === '5Y' ? 'active' : ''}}" onclick="setEnRange('5Y')">5년</button>
+              <button class="flow-mode-btn ${{currentEnRange === 'MAX' ? 'active' : ''}}" onclick="setEnRange('MAX')">최대 (${{s.startYm ? s.startYm.slice(0, 4) + '~' : '전체'}})</button>
+            </div>
+          </div>
+          <div id="enMainChartBox"></div>
+        </div>
+      `;
+
+      const subCardHtml = `
+        <div class="semi-chart-card">
+          <div class="re-ctrl-bar">
+            <div class="semi-chart-title">${{currentEnSubTab === 'PRICE' ? '🚛 디젤($/bbl) vs WTI($/bbl) 배럴당 가격 & 스프레드 면적' : '⛽ 디젤 크랙 vs 가솔린 크랙 vs 3-2-1 정제마진 비교'}}</div>
+            <div class="flow-mode-group">
+              <button class="flow-mode-btn ${{currentEnSubTab === 'PRICE' ? 'active' : ''}}" onclick="setEnSubTab('PRICE')">🚛 디젤 vs WTI 가격</button>
+              <button class="flow-mode-btn ${{currentEnSubTab === 'CRACKS' ? 'active' : ''}}" onclick="setEnSubTab('CRACKS')">⛽ 3-2-1 · 가솔린 크랙</button>
+            </div>
+          </div>
+          <div id="enSubChartBox"></div>
+          <div class="re-takeaway-box">
+            <div class="re-takeaway-title">💡 WTI · 디젤 크랙 스프레드 실전 해석 가이드</div>
+            <div class="re-takeaway-grid">
+              <div class="re-takeaway-card"><b>① 인플레이션·물류비 선행 지표</b><br/>디젤은 화물트럭·해운·철도·농기계의 핵심 연료입니다. 디젤 스프레드가 장기 평균($20~25)을 크게 상회($40↑)하면 실물 물류비·CPI/PPI 인플레 압력이 높아집니다.</div>
+              <div class="re-takeaway-card"><b>② OPEC 노이즈를 거른 실물 경기 온도계</b><br/>WTI 원유는 감산·지정학에 흔들리지만, 디젤 스프레드는 실제 공장·물류 수요와 정제 설비 타이트 정도를 반영합니다. 침체 직전에는 디젤 스프레드가 먼저 꺾입니다.</div>
+              <div class="re-takeaway-card"><b>③ 정유주 수익성 (정제마진) 핵심 동력</b><br/>SK이노베이션·S-Oil·GS 등 국내 정유사는 원유(WTI)를 사서 경유(디젤)·휘발유를 판매합니다. 디젤 크랙과 3-2-1 마진 강세는 정유사 실적 개선의 직접 신호입니다.</div>
+            </div>
+          </div>
+        </div>
+      `;
+
+      wrap.innerHTML = kpiHtml + mainCardHtml + subCardHtml;
+      _drawEnergyMainChart(document.getElementById('enMainChartBox'), rows, s.avgCrackAll);
+      _drawEnergySubChart(document.getElementById('enSubChartBox'), rows);
+    }}
 
     function selectKbCompareView(regA = null, regB = null) {{
       closeMobileNav();
@@ -21402,6 +21777,7 @@ def auto_push_to_github(here, commit_msg=None):
             "macro_realestate.py",
             "us_macro_indicators.py",
             "kb_realestate_regions.py",
+            "energy_spread.py",
             "us_market.py",
             "global_newhighs.py",
             "kr_market.py",
@@ -21418,6 +21794,7 @@ def auto_push_to_github(here, commit_msg=None):
             "macro_realestate.json",
             "us_macro_indicators.json",
             "kb_realestate_regions.json",
+            "energy_spread.json",
             "us_market.json",
             "global_newhighs.json",
             "kr_market.json",
