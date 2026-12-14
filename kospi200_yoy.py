@@ -1364,6 +1364,8 @@ def run_market(market, sess, here):
     
     # OP_YYYY/09 확정 실적 <-> OP_YYYY/09(E) 예상실적 양방향 보완
     full = fill_missing_base_from_estimate(full)
+    # 과거 확정 분기 영업이익(OP_2025/06 등) 영구 누적 저장 및 누락 과거 분기 자동 복원
+    full = _update_and_merge_quarterly_op_archive(here, full)
 
     stamp = datetime.now().strftime("%Y%m%d_%H%M")
 
@@ -2113,6 +2115,82 @@ def _extract_market_excel_for_web(here, market):
     base_data_all = _build_or_load_op_baseline(here, OP_BASELINE_DATE)
     base_est_by_code = ((base_data_all.get("markets") or {}).get(prefix) or {}).get("estimates") or {}
     prev_date_str, prev_est_by_code = _load_prev_day_estimates(here, prefix, cur_date_str, cur_est_map=cur_snap_map)
+
+    # 아카이브(quarterly_op_archive.json) 동기화 및 혹시 엑셀에서 빠진 과거 확정 분기 자동 복원
+    try:
+        arc = _load_quarterly_op_archive(here)
+        arc_stocks = arc.setdefault("stocks", {})
+        cur_op_act = []
+        for ci, cn in enumerate(raw_cols):
+            m_q = re.match(r"^OP_(\d{4}/\d{2})$", str(cn))
+            if m_q:
+                cur_op_act.append((ci, m_q.group(1)))
+        if all_sheet and code_col_idx >= 0 and cur_op_act:
+            arc_changed = False
+            mkt_codes = set()
+            for r in all_sheet["rows"]:
+                cd = str(r["v"][code_col_idx] or "").strip()
+                if not cd:
+                    continue
+                mkt_codes.add(cd)
+                ent = arc_stocks.setdefault(cd, {})
+                for ci, ym in cur_op_act:
+                    vn = _num(r["v"][ci]) if ci < len(r["v"]) else None
+                    if vn is not None:
+                        vr = round(float(vn), 2)
+                        if ent.get(ym) != vr:
+                            ent[ym] = vr
+                            arc_changed = True
+            if arc_changed:
+                arc = _save_quarterly_op_archive(here, arc)
+                arc_stocks = arc.get("stocks") or {}
+
+            cur_yms = {ym for _, ym in cur_op_act}
+            max_act_ym = max(cur_yms)
+            missing_yms = sorted({
+                ym for cd in mkt_codes for ym in (arc_stocks.get(cd) or {}).keys()
+                if ym not in cur_yms and ym < max_act_ym
+            })
+            if missing_yms:
+                first_op_i = next((i for i, c in enumerate(raw_cols) if str(c).startswith("OP_")), -1)
+                if first_op_i >= 0:
+                    insert_n = len(missing_yms)
+                    for offset, ym in enumerate(missing_yms):
+                        raw_cols.insert(first_op_i + offset, f"OP_{ym}")
+                    # Rebuild columns_meta borders cleanly
+                    new_ykeys = [get_year_key(c) for c in raw_cols]
+                    new_cols_meta = []
+                    old_meta_by_name = {cm["name"]: cm for cm in columns_meta}
+                    for idx_c, cn in enumerate(raw_cols):
+                        yk = new_ykeys[idx_c]
+                        prev_yk = new_ykeys[idx_c - 1] if idx_c > 0 else None
+                        next_yk = new_ykeys[idx_c + 1] if idx_c + 1 < len(new_ykeys) else None
+                        prev_cm = old_meta_by_name.get(cn) or {}
+                        new_cols_meta.append({
+                            "name": cn,
+                            "group": get_col_group(cn),
+                            "comment": prev_cm.get("comment", ""),
+                            "borderL": bool(yk is not None and prev_yk != yk),
+                            "borderR": bool(yk is not None and next_yk != yk),
+                        })
+                    columns_meta = new_cols_meta
+                    for s_obj in sheets_data:
+                        for r_obj in s_obj["rows"]:
+                            cd = str(r_obj["v"][code_col_idx] or "").strip() if code_col_idx < len(r_obj["v"]) else ""
+                            ins_vals = [((arc_stocks.get(cd) or {}).get(ym) if cd else None) for ym in missing_yms]
+                            r_obj["v"] = r_obj["v"][:first_op_i] + ins_vals + r_obj["v"][first_op_i:]
+                            if r_obj.get("t"):
+                                r_obj["t"] = {
+                                    str(int(k) + insert_n if int(k) >= first_op_i else int(k)): v
+                                    for k, v in r_obj["t"].items()
+                                }
+                            if r_obj.get("n"):
+                                r_obj["n"] = {
+                                    str(int(k) + insert_n if int(k) >= first_op_i else int(k)): v
+                                    for k, v in r_obj["n"].items()
+                                }
+    except Exception as _arc_e:
+        print(f"  [알림] 분기OP 아카이브 웹 병합 경고: {_arc_e}")
 
     return {
         "market": market,
@@ -3136,6 +3214,127 @@ def _load_energy_spread(here):
     return {"updatedAt": "", "summary": {}, "daily": [], "monthly": []}
 
 
+def _load_kr_stock_valuations(here):
+    json_path = os.path.join(here, "kr_stock_valuations.json")
+    if os.path.isfile(json_path):
+        try:
+            with open(json_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if isinstance(data, dict):
+                data.setdefault("stocks", {})
+                return data
+        except Exception:
+            pass
+    return {"updatedAt": "", "count": 0, "stocks": {}}
+
+
+def _load_quarterly_op_archive(here):
+    json_path = os.path.join(here, "quarterly_op_archive.json")
+    if os.path.isfile(json_path):
+        try:
+            with open(json_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if isinstance(data, dict) and isinstance(data.get("stocks"), dict):
+                data.setdefault("quarters", [])
+                return data
+        except Exception:
+            pass
+    return {"updatedAt": "", "quarters": [], "stocks": {}}
+
+
+def _save_quarterly_op_archive(here, data):
+    json_path = os.path.join(here, "quarterly_op_archive.json")
+    stocks = data.get("stocks") or {}
+    q_set = set()
+    sorted_stocks = {}
+    for cd in sorted(stocks.keys()):
+        ent = stocks.get(cd) or {}
+        clean_ent = {q: round(float(v), 2) for q, v in sorted(ent.items()) if v is not None}
+        if clean_ent:
+            sorted_stocks[cd] = clean_ent
+            q_set.update(clean_ent.keys())
+    payload = {
+        "updatedAt": datetime.now(timezone(timedelta(hours=9))).strftime("%Y-%m-%d %H:%M"),
+        "quarters": sorted(q_set),
+        "stocks": sorted_stocks,
+    }
+    try:
+        with open(json_path, "w", encoding="utf-8") as f:
+            json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
+    except Exception as e:
+        print(f"  [알림] quarterly_op_archive.json 저장 실패: {e}")
+    return payload
+
+
+def _update_and_merge_quarterly_op_archive(here, df):
+    """
+    1) 현재 수집된 확정 분기 영업이익(OP_YYYY/MM)을 quarterly_op_archive.json 에 영구 누적 저장
+    2) FnGuide 롤링 윈도우에서 밀려난 과거 확정 분기(예: OP_2025/06 등)를 DataFrame 에 자동 복원·병합
+    """
+    if df is None or df.empty or "종목코드" not in df.columns:
+        return df
+    archive = _load_quarterly_op_archive(here)
+    stocks_arc = archive.setdefault("stocks", {})
+
+    cur_actual_cols = []
+    for c in df.columns:
+        m = re.match(r"^OP_(\d{4}/\d{2})$", str(c))
+        if m:
+            cur_actual_cols.append((str(c), m.group(1)))
+
+    # 1) 신규/갱신 확정 분기 실적 누적 저장
+    changed = False
+    df_codes = []
+    for idx, row in df.iterrows():
+        raw_cd = str(row.get("종목코드", "") or "").strip()
+        if not raw_cd:
+            df_codes.append("")
+            continue
+        cd = raw_cd.split(".")[0].zfill(6)
+        df_codes.append(cd)
+        ent = stocks_arc.setdefault(cd, {})
+        for col_name, ym in cur_actual_cols:
+            v = _num(row.get(col_name))
+            if v is not None:
+                vr = round(float(v), 2)
+                if ent.get(ym) != vr:
+                    ent[ym] = vr
+                    changed = True
+
+    if changed:
+        archive = _save_quarterly_op_archive(here, archive)
+        stocks_arc = archive.get("stocks") or {}
+
+    # 2) 아카이브에 누적된 과거 확정 분기 중 현재 DataFrame에 없거나 누락된 값을 복원
+    cur_actual_yms = [ym for _, ym in cur_actual_cols]
+    max_cur_ym = max(cur_actual_yms) if cur_actual_yms else "9999/99"
+    all_arc_yms = sorted({ym for cd in df_codes if cd for ym in (stocks_arc.get(cd) or {}).keys()})
+
+    restored_cols = []
+    for ym in all_arc_yms:
+        if ym > max_cur_ym:
+            continue
+        col_name = f"OP_{ym}"
+        if col_name not in df.columns:
+            vals = [((stocks_arc.get(cd) or {}).get(ym) if cd else None) for cd in df_codes]
+            if any(v is not None for v in vals):
+                df[col_name] = vals
+                restored_cols.append(col_name)
+        else:
+            # 컬럼이 있더라도 개별 종목이 비어 있으면 아카이브로 보완
+            for row_i, cd in enumerate(df_codes):
+                if not cd:
+                    continue
+                if pd.isna(df.iloc[row_i][col_name]):
+                    av = (stocks_arc.get(cd) or {}).get(ym)
+                    if av is not None:
+                        df.iat[row_i, df.columns.get_loc(col_name)] = av
+
+    if restored_cols:
+        print(f"  - [분기OP 누적보존] 과거 확정 분기 복원 완료: {', '.join(restored_cols)}")
+    return df
+
+
 def _load_kb_realestate_regions(here):
     json_path = os.path.join(here, "kb_realestate_regions.json")
     if os.path.isfile(json_path):
@@ -3306,6 +3505,9 @@ def build_web_dashboard(here):
     kr_data = _load_kr_market(here)
     print(f"  - [국내시장] 국내 브리핑·NXT·섹터 로드: NXT {kr_data.get('nxtActiveCount', 0)}종목 · 국내 {len(kr_data.get('sectorStrength', []))}테마 ({kr_data.get('sessionLabel') or '-'})")
 
+    val_data = _load_kr_stock_valuations(here)
+    print(f"  - [밸류에이션] 종목 시총·PER·12F PER·목표가 로드: {len(val_data.get('stocks') or {})}종목 (업데이트: {val_data.get('updatedAt') or '-'})")
+
     op_hist_raw = _load_op_estimate_history(here)
     op_hist_compact = {
         "quarter": op_hist_raw.get("quarter", _current_quarter_ym()),
@@ -3359,6 +3561,7 @@ def build_web_dashboard(here):
     us_payload = json.dumps(us_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     newhighs_payload = json.dumps(newhighs_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     kr_payload = json.dumps(kr_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    val_payload = json.dumps(val_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     industry_reports_payload = json.dumps(industry_reports_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     _now_kst = datetime.now(timezone(timedelta(hours=9)))
     page_build_id = _now_kst.strftime("%Y%m%d_%H%M%S")
@@ -3406,6 +3609,7 @@ def build_web_dashboard(here):
         "usMacroHash": _md5_short(us_macro_payload),
         "kbRegHash": _md5_short(kb_reg_payload),
         "energyHash": _md5_short(energy_payload),
+        "valHash": _md5_short(val_payload),
         "repHash": _md5_short(reports_payload),
         "indHash": _md5_short(industry_reports_payload),
         "krAt": kr_data.get("updatedAt") or "",
@@ -4519,14 +4723,68 @@ def build_web_dashboard(here):
       position: fixed;
       z-index: 10100;
       display: none;
-      width: 248px;
+      width: 292px;
       background: #ffffff;
       border: 1px solid #cbd5e1;
       border-radius: 10px;
-      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.18);
+      box-shadow: 0 10px 28px rgba(15, 23, 42, 0.20);
       padding: 10px 12px;
       pointer-events: none;
       color: #0f172a;
+    }}
+    .lq-val-grid {{
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 4px 6px;
+      margin: 4px 0 6px;
+      padding: 6px 7px;
+      border-radius: 7px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+    }}
+    .lq-val-item {{
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+      min-width: 0;
+    }}
+    .lq-val-k {{
+      font-size: 9.5px;
+      font-weight: 700;
+      color: #64748b;
+      line-height: 1.2;
+    }}
+    .lq-val-v {{
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #0f172a;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      line-height: 1.25;
+    }}
+    .lq-val-v.f12 {{ color: #4338ca; }}
+    .lq-val-gap {{
+      font-size: 10px;
+      font-weight: 800;
+      margin-left: 2px;
+    }}
+    .lq-val-gap.up {{ color: #dc2626; }}
+    .lq-val-gap.dn {{ color: #2563eb; }}
+    .lq-op-hist {{
+      margin-top: 6px;
+      padding: 6px 8px;
+      border-radius: 6px;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      font-size: 10px;
+      line-height: 1.45;
+      color: #334155;
+      white-space: pre-wrap;
+      word-break: keep-all;
+      max-height: 130px;
+      overflow: hidden;
     }}
     .lq-head {{
       display: flex;
@@ -9095,6 +9353,8 @@ def build_web_dashboard(here):
     let US_DATA = {us_payload};
     let GLOBAL_NH_DATA = {newhighs_payload};
     let KR_DATA = {kr_payload};
+    let STOCK_VALUATIONS_DATA = {val_payload};
+    let STOCK_VALUATIONS = (STOCK_VALUATIONS_DATA && STOCK_VALUATIONS_DATA.stocks) ? STOCK_VALUATIONS_DATA.stocks : {{}};
     let INDUSTRY_REPORTS_DATA = {industry_reports_payload};
     let IND_BY_DATE = (INDUSTRY_REPORTS_DATA && INDUSTRY_REPORTS_DATA.byDate) ? INDUSTRY_REPORTS_DATA.byDate : {{}};
     let IND_DATES = Object.keys(IND_BY_DATE).sort().reverse();
@@ -9391,6 +9651,7 @@ def build_web_dashboard(here):
       addTask('usmacro', 'usMacroHash', 'us_macro_indicators.json', '미국 거시지표');
       addTask('kbreg', 'kbRegHash', 'kb_realestate_regions.json', 'KB 아파트 지역');
       addTask('energy', 'energyHash', 'energy_spread.json', 'WTI·디젤 스프레드');
+      addTask('val', 'valHash', 'kr_stock_valuations.json', '종목 밸류에이션');
       addTask('rep', 'repHash', 'hankyung_reports.json', '기업리포트');
       addTask('ind', 'indHash', 'industry_reports.json', '산업리포트');
 
@@ -9451,6 +9712,9 @@ def build_web_dashboard(here):
             KB_REG_DATA = data;
           }} else if (t.key === 'energy') {{
             ENERGY_DATA = data;
+          }} else if (t.key === 'val') {{
+            STOCK_VALUATIONS_DATA = data;
+            STOCK_VALUATIONS = (data && data.stocks) ? data.stocks : {{}};
           }} else if (t.key === 'rep') {{
             REPORTS_DATA = data;
             _rebuildReportsIndex(true);
@@ -20909,9 +21173,7 @@ def build_web_dashboard(here):
           const repTip = `[오늘의 기업 리포트 · ${{r0.broker}}]\\n${{r0.title}}\\n• 목표가: ${{r0.target_price}}원 (${{r0.target_change || r0.opinion}})\\n(클릭 시 리포트 요약 보기)`;
           repBtn = `<span class="rep-badge-link" onclick="selectReportsView('${{code}}')" data-tip="${{escapeHtml(repTip)}}">📄</span>`;
         }}
-        const oh = OP_HIST_STOCKS[code];
-        const titleAttr = (oh && oh.m) ? '' : `title="${{escapeHtml(String(val))}}"`;
-        return `<strong ${{titleAttr}}>${{escapeHtml(String(val))}}</strong>
+        return `<strong>${{escapeHtml(String(val))}}</strong>
           <a class="ext-link" href="${{naverUrl}}" target="_blank" title="네이버 금융 열기">N</a>
           <a class="ext-link" href="${{fnUrl}}" target="_blank" title="에프앤가이드 열기">Fn</a>${{repBtn}}`;
       }}
@@ -21101,13 +21363,19 @@ def build_web_dashboard(here):
           if (tone) classes.push(`tone-${{tone}}`);
 
           let note = r.n ? r.n[String(idx)] : null;
+          let liveAttr = '';
           if (c.name === '종목명') {{
             const cd = String(r.v[0] || '').trim().padStart(6, '0');
+            const nmTxt = String(val || '').trim();
             const oh = OP_HIST_STOCKS[cd];
             if (oh) {{
               if (oh.lv >= 1) classes.push(`name-up${{oh.lv}}`);
               else if (oh.lv <= -1) classes.push(`name-down${{Math.abs(oh.lv)}}`);
-              if (oh.m) note = oh.m;
+            }}
+            // 스크리너 종목명 셀은 통합 호버카드(#liveQuoteBox: 실시간 시세·시총·PER·12F PER·목표가·OP이력)로 표시
+            note = null;
+            if (/^\\d{{6}}$/.test(cd)) {{
+              liveAttr = `data-live-code="${{cd}}" data-live-name="${{escapeHtml(nmTxt)}}" data-show-op-hist="1" data-no-wl-star="1"`;
             }}
           }}
           const tipAttr = note ? `data-tip="${{escapeHtml(note)}}"` : '';
@@ -21122,7 +21390,7 @@ def build_web_dashboard(here):
             }}
           }}
 
-          cells += `<td class="${{classes.join(' ')}}" ${{tipAttr}}>${{wlStarHtml}}${{formatCell(c.name, val, r.v, idx)}}${{arrow}}</td>`;
+          cells += `<td class="${{classes.join(' ')}}" ${{tipAttr}} ${{liveAttr}}>${{wlStarHtml}}${{formatCell(c.name, val, r.v, idx)}}${{arrow}}</td>`;
         }});
         cells += '</tr>';
         return cells;
@@ -21135,7 +21403,58 @@ def build_web_dashboard(here):
     const LIVE_QUOTE_CACHE = {{}};
     let liveQuoteTimer = null;
     let activeLiveCode = '';
+    let activeLiveShowOpHist = false;
+    let lastLiveMouseEvent = null;
     let liveJsonpSeq = 0;
+
+    function _renderLqValHtml(cd, curPrice) {{
+      const v = (STOCK_VALUATIONS && STOCK_VALUATIONS[cd]) ? STOCK_VALUATIONS[cd] : null;
+      if (!v) return '';
+      const mcStr = v.mc ? escapeHtml(String(v.mc)) : '-';
+      const perStr = (v.per !== null && v.per !== undefined && !isNaN(Number(v.per)))
+        ? `${{Number(v.per).toFixed(2)}}배`
+        : '-';
+      const perSub = (v.perDt && perStr !== '-')
+        ? ` <span style="font-size:9px; color:#94a3b8; font-weight:600;">(${{escapeHtml(String(v.perDt).replace(/^20/, ''))}})</span>`
+        : '';
+      const f12Str = (v.f12 !== null && v.f12 !== undefined && !isNaN(Number(v.f12)))
+        ? `${{Number(v.f12).toFixed(2)}}배`
+        : '-';
+      const f12Sub = (v.f12Src === 'nv' && f12Str !== '-')
+        ? ` <span style="font-size:9px; color:#94a3b8; font-weight:600;">(추정)</span>`
+        : '';
+      let tpHtml = '-';
+      if (v.tp !== null && v.tp !== undefined && Number(v.tp) > 0) {{
+        const tpNum = Math.round(Number(v.tp));
+        const info = STOCK_LOOKUP[cd];
+        const refP = (curPrice && Number(curPrice) > 0)
+          ? Number(curPrice)
+          : ((v.p && Number(v.p) > 0) ? Number(v.p) : ((info && info.price) ? Number(info.price) : 0));
+        let gapHtml = '';
+        if (refP > 0) {{
+          const gap = ((tpNum - refP) / refP) * 100;
+          const gCls = gap > 0 ? 'up' : (gap < 0 ? 'dn' : '');
+          gapHtml = `<span class="lq-val-gap ${{gCls}}">(${{gap > 0 ? '+' : ''}}${{gap.toFixed(1)}}%)</span>`;
+        }}
+        tpHtml = `${{tpNum.toLocaleString('ko-KR')}}원${{gapHtml}}`;
+      }}
+      return `
+        <div class="lq-val-grid">
+          <div class="lq-val-item"><span class="lq-val-k">시가총액</span><span class="lq-val-v">${{mcStr}}</span></div>
+          <div class="lq-val-item"><span class="lq-val-k">현재 PER</span><span class="lq-val-v">${{perStr}}${{perSub}}</span></div>
+          <div class="lq-val-item"><span class="lq-val-k">12F PER</span><span class="lq-val-v f12">${{f12Str}}${{f12Sub}}</span></div>
+          <div class="lq-val-item"><span class="lq-val-k">목표가</span><span class="lq-val-v">${{tpHtml}}</span></div>
+        </div>
+      `;
+    }}
+
+    function _renderLqOpHistHtml(cd, showOpHist) {{
+      if (!showOpHist) return '';
+      const oh = OP_HIST_STOCKS[cd];
+      if (!oh || !oh.m) return '';
+      const lines = String(oh.m).split('\\n').slice(0, 7).join('\\n');
+      return `<div class="lq-op-hist">${{escapeHtml(lines)}}</div>`;
+    }}
 
     function fetchNaverLiveQuote(code) {{
       const cd = String(code || '').trim().padStart(6, '0');
@@ -21214,11 +21533,13 @@ def build_web_dashboard(here):
 
     function positionLiveQuote(e) {{
       const box = document.getElementById('liveQuoteBox');
-      if (!box) return;
+      if (!box || !e) return;
+      const bw = Math.max(box.offsetWidth || 0, 294);
+      const bh = Math.max(box.offsetHeight || 0, 280);
       let x = e.clientX + 16;
       let y = e.clientY + 14;
-      if (x + 260 > window.innerWidth) x = Math.max(10, e.clientX - 264);
-      if (y + 220 > window.innerHeight) y = Math.max(10, e.clientY - 224);
+      if (x + bw + 8 > window.innerWidth) x = Math.max(8, e.clientX - bw - 14);
+      if (y + bh + 8 > window.innerHeight) y = Math.max(8, window.innerHeight - bh - 10);
       box.style.left = x + 'px';
       box.style.top = y + 'px';
     }}
@@ -21234,21 +21555,26 @@ def build_web_dashboard(here):
     function renderLiveQuoteBox(cd, fallbackName, q) {{
       const box = document.getElementById('liveQuoteBox');
       if (!box || activeLiveCode !== cd) return;
+      const opHistHtml = _renderLqOpHistHtml(cd, activeLiveShowOpHist);
       if (!q) {{
         const info = STOCK_LOOKUP[cd];
+        const valHtml = _renderLqValHtml(cd, info && info.price ? info.price : 0);
         if (info && info.price) {{
           const rt = Number(info.rate);
           const cls = !isNaN(rt) ? (rt > 0 ? 'lq-up' : (rt < 0 ? 'lq-down' : 'lq-flat')) : 'lq-flat';
           const rtStr = !isNaN(rt) ? `${{rt > 0 ? '+' : ''}}${{rt.toFixed(2)}}%` : '';
           box.innerHTML = `
-            <div class="lq-head"><span class="lq-name">${{escapeHtml(fallbackName || cd)}} (${{cd}})</span><span class="lq-stat closed">저장시세</span></div>
+            <div class="lq-head"><span class="lq-name">${{escapeHtml(fallbackName || cd)}} <span style="font-size:10.5px; color:#94a3b8; font-weight:600;">${{cd}}</span></span><span class="lq-stat closed">저장시세</span></div>
             <div class="lq-price-row"><span class="lq-price ${{cls}}">${{Math.round(info.price).toLocaleString('ko-KR')}}원</span><span class="lq-chg ${{cls}}">${{rtStr}}</span></div>
+            ${{valHtml}}
             <img class="lq-chart" src="https://ssl.pstatic.net/imgfinance/chart/item/area/day/${{cd}}.png" alt="일봉차트" />
-            <div class="lq-foot">클릭 시 네이버 금융 열기</div>
+            ${{opHistHtml}}
+            <div class="lq-foot">네이버 금융 · FnGuide 12F 기준</div>
           `;
         }} else {{
-          box.innerHTML = `<div class="lq-head"><span class="lq-name">${{escapeHtml(fallbackName || cd)}} (${{cd}})</span></div><div style="font-size:11.5px; color:#64748b;">실시간 시세를 불러오지 못했습니다.</div><div class="lq-foot">클릭 시 네이버 금융 열기</div>`;
+          box.innerHTML = `<div class="lq-head"><span class="lq-name">${{escapeHtml(fallbackName || cd)}} (${{cd}})</span></div>${{valHtml}}<div style="font-size:11.5px; color:#64748b;">실시간 시세를 불러오지 못했습니다.</div>${{opHistHtml}}<div class="lq-foot">클릭 시 네이버 금융 열기</div>`;
         }}
+        if (lastLiveMouseEvent) positionLiveQuote(lastLiveMouseEvent);
         return;
       }}
       const isKrxOpen = (q.ms === 'OPEN');
@@ -21261,6 +21587,7 @@ def build_web_dashboard(here):
 
       if (useNxtMode) {{
         const n = q.nxt;
+        const valHtml = _renderLqValHtml(cd, n.nv || q.nv || 0);
         const cls = n.cr > 0 ? 'lq-up' : (n.cr < 0 ? 'lq-down' : 'lq-flat');
         const imgTone = n.cr > 0 ? 'up' : (n.cr < 0 ? 'down' : '');
         const arrow = n.rf === '1' ? '▲▲' : (n.rf === '2' ? '▲' : (n.rf === '4' ? '▼▼' : (n.rf === '5' ? '▼' : '-')));
@@ -21282,6 +21609,7 @@ def build_web_dashboard(here):
             <span class="lq-price ${{cls}}">${{n.nv.toLocaleString('ko-KR')}}원</span>
             <span class="lq-chg ${{cls}}">${{cvStr}} ${{crStr}}</span>
           </div>
+          ${{valHtml}}
           <div class="lq-ohl">
             <span>시 ${{n.ov ? n.ov.toLocaleString('ko-KR') : '-'}}</span>
             <span style="color:#dc2626;">고 ${{n.hv ? n.hv.toLocaleString('ko-KR') : '-'}}</span>
@@ -21297,11 +21625,14 @@ def build_web_dashboard(here):
             </div>
             <div class="lq-nxt-axis"><span>08:00</span><span>12:00</span><span>16:00</span><span>20:00</span></div>
           </div>
+          ${{opHistHtml}}
           <div class="lq-foot">${{footTxt}}</div>
         `;
+        if (lastLiveMouseEvent) positionLiveQuote(lastLiveMouseEvent);
         return;
       }}
 
+      const valHtml = _renderLqValHtml(cd, q.nv || 0);
       const cls = q.cr > 0 ? 'lq-up' : (q.cr < 0 ? 'lq-down' : 'lq-flat');
       const arrow = q.rf === '1' ? '▲▲' : (q.rf === '2' ? '▲' : (q.rf === '4' ? '▼▼' : (q.rf === '5' ? '▼' : '-')));
       const cvStr = `${{arrow}} ${{Math.abs(q.cv).toLocaleString('ko-KR')}}`;
@@ -21313,14 +21644,17 @@ def build_web_dashboard(here):
           <span class="lq-price ${{cls}}">${{q.nv.toLocaleString('ko-KR')}}원</span>
           <span class="lq-chg ${{cls}}">${{cvStr}} ${{crStr}}</span>
         </div>
+        ${{valHtml}}
         <div class="lq-ohl">
           <span>시 ${{q.ov ? q.ov.toLocaleString('ko-KR') : '-'}}</span>
           <span style="color:#dc2626;">고 ${{q.hv ? q.hv.toLocaleString('ko-KR') : '-'}}</span>
           <span style="color:#2563eb;">저 ${{q.lv ? q.lv.toLocaleString('ko-KR') : '-'}}</span>
         </div>
         <img class="lq-chart" src="https://ssl.pstatic.net/imgfinance/chart/item/area/day/${{cd}}.png?t=${{chartTs}}" alt="실시간 차트" />
-        <div class="lq-foot">네이버 금융 실시간 · 클릭 시 새 탭 열기</div>
+        ${{opHistHtml}}
+        <div class="lq-foot">네이버 금융 · FnGuide 12F 기준</div>
       `;
+      if (lastLiveMouseEvent) positionLiveQuote(lastLiveMouseEvent);
     }}
 
     let _lastTouchTs = 0;
@@ -21373,32 +21707,47 @@ def build_web_dashboard(here):
         el._lqBound = true;
         el.addEventListener('mouseenter', (e) => {{
           if (isTouchHoverSuppressed()) return;
-          const cd = String(el.getAttribute('data-live-code') || '').trim();
-          if (!cd) return;
+          const cdRaw = String(el.getAttribute('data-live-code') || '').trim();
+          if (!cdRaw) return;
+          const cd = cdRaw.padStart(6, '0');
           activeLiveCode = cd;
+          activeLiveShowOpHist = (el.getAttribute('data-show-op-hist') === '1');
+          lastLiveMouseEvent = e;
           const nm = (el.getAttribute('data-live-name') || '').trim() || (el.textContent || '').trim().split(' ')[0];
           clearTimeout(liveQuoteTimer);
-          const cached = LIVE_QUOTE_CACHE[cd.padStart(6, '0')];
+          const cached = LIVE_QUOTE_CACHE[cd];
           if (cached && (Date.now() - cached.ts) < 20000) {{
             box.style.display = 'block';
+            renderLiveQuoteBox(cd, nm, cached.data);
             positionLiveQuote(e);
-            renderLiveQuoteBox(cd.padStart(6, '0'), nm, cached.data);
           }} else {{
             liveQuoteTimer = setTimeout(() => {{
               if (activeLiveCode !== cd) return;
-              box.innerHTML = `<div class="lq-head"><span class="lq-name">${{escapeHtml(nm || cd)}} (${{cd}})</span><span class="lq-stat closed">조회중...</span></div><div style="font-size:11.5px; color:#64748b; padding:6px 0;">네이버 금융 실시간 시세 불러오는 중...</div>`;
+              const info = STOCK_LOOKUP[cd];
+              const initValHtml = _renderLqValHtml(cd, info && info.price ? info.price : 0);
+              const initOpHtml = _renderLqOpHistHtml(cd, activeLiveShowOpHist);
+              const initPriceHtml = (info && info.price)
+                ? `<div class="lq-price-row"><span class="lq-price lq-flat">${{Math.round(info.price).toLocaleString('ko-KR')}}원</span><span class="lq-chg lq-flat" style="font-size:11px;">시세 확인중...</span></div>`
+                : `<div style="font-size:11.5px; color:#64748b; padding:3px 0;">실시간 시세 불러오는 중...</div>`;
+              box.innerHTML = `<div class="lq-head"><span class="lq-name">${{escapeHtml(nm || cd)}} <span style="font-size:10.5px; color:#94a3b8; font-weight:600;">${{cd}}</span></span><span class="lq-stat closed">조회중...</span></div>${{initPriceHtml}}${{initValHtml}}${{initOpHtml}}`;
               box.style.display = 'block';
-              positionLiveQuote(e);
-              fetchNaverLiveQuote(cd).then(q => renderLiveQuoteBox(cd.padStart(6, '0'), nm, q));
-            }}, 110);
+              positionLiveQuote(lastLiveMouseEvent || e);
+              fetchNaverLiveQuote(cd).then(q => renderLiveQuoteBox(cd, nm, q));
+            }}, 80);
           }}
         }});
         el.addEventListener('mousemove', (e) => {{
+          lastLiveMouseEvent = e;
+          if (e.target && e.target.closest && e.target.closest('.rep-badge-link')) {{
+            box.style.display = 'none';
+            return;
+          }}
           if (box.style.display === 'block') positionLiveQuote(e);
         }});
         el.addEventListener('mouseleave', () => {{
           clearTimeout(liveQuoteTimer);
           activeLiveCode = '';
+          activeLiveShowOpHist = false;
           box.style.display = 'none';
         }});
       }});
@@ -21577,7 +21926,7 @@ def build_web_dashboard(here):
 
     function bindWatchlistStars() {{
       document.querySelectorAll('[data-live-code]').forEach(el => {{
-        if (el.closest('.wl-modal') || el.classList.contains('rep-btn')) return;
+        if (el.closest('.wl-modal') || el.classList.contains('rep-btn') || el.hasAttribute('data-no-wl-star') || el.closest('#tableBody')) return;
         if (el._wlStarBound) return;
         el._wlStarBound = true;
         const cd = String(el.getAttribute('data-live-code') || '').trim().padStart(6, '0');
@@ -21778,6 +22127,7 @@ def auto_push_to_github(here, commit_msg=None):
             "us_macro_indicators.py",
             "kb_realestate_regions.py",
             "energy_spread.py",
+            "kr_stock_valuations.py",
             "us_market.py",
             "global_newhighs.py",
             "kr_market.py",
@@ -21789,6 +22139,8 @@ def auto_push_to_github(here, commit_msg=None):
             "industry_reports.json",
             "op_estimate_history.json",
             "op_baseline.json",
+            "quarterly_op_archive.json",
+            "kr_stock_valuations.json",
             "investor_flow.json",
             "semicon_cycle.json",
             "macro_realestate.json",
@@ -21928,6 +22280,13 @@ def main():
     for mkt, path in saved_files:
         print(f"  - [{mkt}] {os.path.basename(path)}")
     print(f"{'='*80}")
+
+    # 종목 밸류에이션(시총 · 현재 PER · 12F PER · 목표가) 최신화
+    try:
+        import kr_stock_valuations
+        kr_stock_valuations.update_valuations()
+    except Exception as _ve:
+        print(f"  [경고] 종목 밸류에이션 갱신 오류(계속 진행): {_ve}")
 
     # 크롤링 및 엑셀 생성 완료 후 (--screener 단독 실행이 아니면) 오늘자 기업 리포트 수집 + 웹페이지(index.html) 최신화 + GitHub 자동 업로드
     if not screener_only:

@@ -44,6 +44,8 @@ PUBLISH_FILES = [
     "industry_reports.json",
     "op_estimate_history.json",
     "op_baseline.json",
+    "quarterly_op_archive.json",
+    "kr_stock_valuations.json",
     "investor_flow.json",
     "semicon_cycle.json",
     "trendforce_weekly.json",
