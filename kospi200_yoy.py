@@ -3120,6 +3120,21 @@ def _load_macro_realestate(here):
     return {"updatedAt": "", "startYm": "1995-01", "latestYm": "", "summary": {}, "regimes": [], "series": []}
 
 
+def _load_kb_realestate_regions(here):
+    json_path = os.path.join(here, "kb_realestate_regions.json")
+    if os.path.isfile(json_path):
+        try:
+            with open(json_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if isinstance(data, dict):
+                data.setdefault("yms", [])
+                data.setdefault("regions", [])
+                return data
+        except Exception:
+            pass
+    return {"updatedAt": "", "kbUpdateDate": "", "startYm": "1995-01", "latestYm": "", "yms": [], "regions": []}
+
+
 def _load_us_macro_indicators(here):
     json_path = os.path.join(here, "us_macro_indicators.json")
     if os.path.isfile(json_path):
@@ -3257,6 +3272,9 @@ def build_web_dashboard(here):
     us_macro_data = _load_us_macro_indicators(here)
     print(f"  - [미국거시지표] 10대 핵심지표 로드: {len(us_macro_data.get('indicators', []))}개 · 예정일정 {len(us_macro_data.get('upcomingFeed', []))}건 (업데이트: {us_macro_data.get('updatedAt') or '-'})")
 
+    kb_reg_data = _load_kb_realestate_regions(here)
+    print(f"  - [KB부동산지역] {len(kb_reg_data.get('regions', []))}개 지역 로드 ({kb_reg_data.get('startYm') or '-'} ~ {kb_reg_data.get('latestYm') or '-'})")
+
     us_data = _load_us_market(here)
     print(f"  - [미국시장] 미국 거래대금·섹터 로드: {len(us_data.get('stocks', []))}종목 · 섹터ETF {len(us_data.get('sectorEtfs', []))}개 (거래일: {us_data.get('tradeDate') or '-'})")
 
@@ -3316,6 +3334,7 @@ def build_web_dashboard(here):
     trendforce_payload = json.dumps(trendforce_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     realestate_payload = json.dumps(realestate_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     us_macro_payload = json.dumps(us_macro_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    kb_reg_payload = json.dumps(kb_reg_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     us_payload = json.dumps(us_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     newhighs_payload = json.dumps(newhighs_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     kr_payload = json.dumps(kr_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
@@ -3364,6 +3383,7 @@ def build_web_dashboard(here):
         "tfHash": _md5_short(trendforce_payload),
         "reHash": _md5_short(realestate_payload),
         "usMacroHash": _md5_short(us_macro_payload),
+        "kbRegHash": _md5_short(kb_reg_payload),
         "repHash": _md5_short(reports_payload),
         "indHash": _md5_short(industry_reports_payload),
         "krAt": kr_data.get("updatedAt") or "",
@@ -6256,6 +6276,122 @@ def build_web_dashboard(here):
       overflow: hidden;
       display: flex;
     }}
+    /* ===== KB 아파트 2개 지역 비교 대시보드 ===== */
+    .kb-sel-bar {{
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 11px 14px;
+      margin-bottom: 12px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: 0 1px 4px rgba(15,23,42,0.04);
+    }}
+    .kb-sel-pair {{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }}
+    .kb-sel-box {{
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #f8fafc;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 9px;
+      padding: 4px 8px;
+    }}
+    .kb-sel-box.a {{ border-color: #fca5a5; background: #fef2f2; }}
+    .kb-sel-box.b {{ border-color: #93c5fd; background: #eff6ff; }}
+    .kb-sel-dot {{
+      width: 9px;
+      height: 9px;
+      border-radius: 999px;
+      flex-shrink: 0;
+    }}
+    .kb-sel-box select {{
+      border: none;
+      background: transparent;
+      font-size: 13px;
+      font-weight: 800;
+      color: #0f172a;
+      outline: none;
+      cursor: pointer;
+    }}
+    .kb-swap-btn {{
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      color: #334155;
+      border-radius: 8px;
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+    }}
+    .kb-swap-btn:hover {{ background: #f1f5f9; }}
+    .kb-kpi-grid {{
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }}
+    .kb-kpi-card {{
+      background: #fff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      box-shadow: 0 1px 4px rgba(15,23,42,0.04);
+    }}
+    .kb-kpi-card.a {{ border-top: 3px solid #dc2626; }}
+    .kb-kpi-card.b {{ border-top: 3px solid #2563eb; }}
+    .kb-kpi-card.diff {{ border-top: 3px solid #0f766e; background: linear-gradient(180deg, #f8fafc 0%, #ffffff 100%); }}
+    .kb-rank-tbl {{
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }}
+    .kb-rank-tbl th {{
+      background: #f8fafc;
+      color: #475569;
+      font-weight: 800;
+      font-size: 11px;
+      padding: 7px 9px;
+      border-bottom: 1px solid #cbd5e1;
+      text-align: right;
+      white-space: nowrap;
+    }}
+    .kb-rank-tbl th.left, .kb-rank-tbl td.left {{ text-align: left; }}
+    .kb-rank-tbl td {{
+      padding: 7px 9px;
+      border-bottom: 1px solid #f1f5f9;
+      text-align: right;
+      color: #0f172a;
+      white-space: nowrap;
+    }}
+    .kb-rank-tbl tbody tr {{ cursor: pointer; }}
+    .kb-rank-tbl tbody tr:hover td {{ background: #f8fafc; }}
+    .kb-rank-tbl tbody tr.is-a td {{ background: #fef2f2; }}
+    .kb-rank-tbl tbody tr.is-b td {{ background: #eff6ff; }}
+    @media (max-width: 900px) {{
+      .kb-kpi-grid {{ grid-template-columns: minmax(0, 1fr); gap: 8px; }}
+    }}
+    @media (max-width: 640px) {{
+      .kb-sel-bar {{ padding: 9px 10px; }}
+      .kb-sel-pair {{ width: 100%; }}
+      .kb-sel-box {{ flex: 1; min-width: 0; }}
+      .kb-sel-box select {{ width: 100%; font-size: 12px; }}
+      .kb-rank-tbl {{ font-size: 11px; }}
+      .kb-rank-tbl th, .kb-rank-tbl td {{ padding: 6px 5px; }}
+      .kb-hide-mob {{ display: none; }}
+    }}
     /* ===== 미국 10대 핵심 거시지표 (예상 vs 실제 · 1년/3년/10년/최대) ===== */
     .um-grid {{
       display: grid;
@@ -8806,6 +8942,10 @@ def build_web_dashboard(here):
       <div class="semi-body-wrap" id="usMacroBodyWrap"></div>
     </div>
 
+    <div class="semicon-view" id="kbCompareView">
+      <div class="semi-body-wrap" id="kbCompareBodyWrap"></div>
+    </div>
+
     <div class="us-view" id="usMarketView">
       <div class="controls-panel" style="margin-bottom:10px;">
         <div class="filter-left">
@@ -8924,6 +9064,7 @@ def build_web_dashboard(here):
     let TRENDFORCE_DATA = {trendforce_payload};
     let REALESTATE_DATA = {realestate_payload};
     let US_MACRO_DATA = {us_macro_payload};
+    let KB_REG_DATA = {kb_reg_payload};
     let US_DATA = {us_payload};
     let GLOBAL_NH_DATA = {newhighs_payload};
     let KR_DATA = {kr_payload};
@@ -9221,6 +9362,7 @@ def build_web_dashboard(here):
       addTask('tf', 'tfHash', 'trendforce_weekly.json', '트렌드포스');
       addTask('re', 'reHash', 'macro_realestate.json', '금리·부동산');
       addTask('usmacro', 'usMacroHash', 'us_macro_indicators.json', '미국 거시지표');
+      addTask('kbreg', 'kbRegHash', 'kb_realestate_regions.json', 'KB 아파트 지역');
       addTask('rep', 'repHash', 'hankyung_reports.json', '기업리포트');
       addTask('ind', 'indHash', 'industry_reports.json', '산업리포트');
 
@@ -9277,6 +9419,8 @@ def build_web_dashboard(here):
             REALESTATE_DATA = data;
           }} else if (t.key === 'usmacro') {{
             US_MACRO_DATA = data;
+          }} else if (t.key === 'kbreg') {{
+            KB_REG_DATA = data;
           }} else if (t.key === 'rep') {{
             REPORTS_DATA = data;
             _rebuildReportsIndex(true);
@@ -9309,6 +9453,7 @@ def build_web_dashboard(here):
             (vm === 'TRENDFORCE' && updatedKeys.has('tf')) ||
             (vm === 'REALESTATE' && updatedKeys.has('re')) ||
             (vm === 'US_MACRO' && updatedKeys.has('usmacro')) ||
+            (vm === 'KB_COMPARE' && updatedKeys.has('kbreg')) ||
             (vm === 'REPORTS' && updatedKeys.has('rep')) ||
             (vm === 'IND_REPORTS' && updatedKeys.has('ind')) ||
             (vm === 'HOME' && (updatedKeys.has('kr') || updatedKeys.has('us') || updatedKeys.has('flow') || updatedKeys.has('rep') || updatedKeys.has('ind')));
@@ -9322,6 +9467,7 @@ def build_web_dashboard(here):
             else if (vm === 'TRENDFORCE') renderTrendforceView();
             else if (vm === 'REALESTATE') renderRealEstateView();
             else if (vm === 'US_MACRO') renderUsMacroView();
+            else if (vm === 'KB_COMPARE') renderKbCompareView();
             else if (vm === 'REPORTS') {{
               if (typeof updateReportsHeaderAndBadges === 'function') updateReportsHeaderAndBadges();
               renderReportsGrid();
@@ -9651,6 +9797,8 @@ def build_web_dashboard(here):
           selectRealEstateView();
         }} else if (st.view === 'US_MACRO') {{
           selectUsMacroView();
+        }} else if (st.view === 'KB_COMPARE') {{
+          selectKbCompareView();
         }} else if (st.view === 'US') {{
           selectUsMarketView(st.usTab || 'MORNING');
         }} else if (st.view === 'KR') {{
@@ -10033,13 +10181,21 @@ def build_web_dashboard(here):
                 : `<span class="nav-badge">${{ti.totalCount}}</span>`;
             }})()}}
           </button>
-          <button class="nav-item ${{currentViewMode === 'REALESTATE' ? 'active' : ''}}" onclick="selectRealEstateView()">
-            <span class="nav-item-left"><span>🏠</span><span>미 금리 · 한국 부동산</span></span>
-            <span class="nav-badge">95~</span>
-          </button>
           <button class="nav-item ${{currentViewMode === 'US_MACRO' ? 'active' : ''}}" onclick="selectUsMacroView()">
             <span class="nav-item-left"><span>🇺🇸</span><span>미국 거시지표 (CPI·고용)</span></span>
             <span class="nav-badge">10대</span>
+          </button>
+        </div>
+        <div class="nav-divider"></div>
+        <div class="nav-section">
+          <div class="nav-section-title">부동산 (KB 아파트)</div>
+          <button class="nav-item ${{currentViewMode === 'KB_COMPARE' ? 'active' : ''}}" onclick="selectKbCompareView()">
+            <span class="nav-item-left"><span>🏘️</span><span>KB 아파트 지역 비교</span></span>
+            <span class="nav-badge">18지역</span>
+          </button>
+          <button class="nav-item ${{currentViewMode === 'REALESTATE' ? 'active' : ''}}" onclick="selectRealEstateView()">
+            <span class="nav-item-left"><span>🏠</span><span>미 금리 · 한국 부동산</span></span>
+            <span class="nav-badge">95~</span>
           </button>
         </div>
         <div class="nav-divider"></div>
@@ -10079,6 +10235,7 @@ def build_web_dashboard(here):
       const showTf = (!showScreener && currentViewMode === 'TRENDFORCE');
       const showRe = (!showScreener && currentViewMode === 'REALESTATE');
       const showUm = (!showScreener && currentViewMode === 'US_MACRO');
+      const showKb = (!showScreener && currentViewMode === 'KB_COMPARE');
       const showUs = (!showScreener && currentViewMode === 'US');
       const showKr = (!showScreener && currentViewMode === 'KR');
       document.getElementById('sheetTabs').style.display = showScreener ? 'flex' : 'none';
@@ -10102,6 +10259,8 @@ def build_web_dashboard(here):
       if (rev) rev.classList.toggle('active', showRe);
       const umv = document.getElementById('usMacroView');
       if (umv) umv.classList.toggle('active', showUm);
+      const kbv = document.getElementById('kbCompareView');
+      if (kbv) kbv.classList.toggle('active', showKb);
       const uv = document.getElementById('usMarketView');
       if (uv) uv.classList.toggle('active', showUs);
       const kv = document.getElementById('krMarketView');
@@ -14654,6 +14813,421 @@ def build_web_dashboard(here):
 
     let currentUmId = 'cpi_yoy';
     let currentUmRange = '3Y'; // '1Y' | '3Y' | '10Y' | 'MAX'
+
+    let currentKbRegA = 'seoul';
+    let currentKbRegB = 'gg_south';
+    let currentKbKind = 'sale'; // 'sale' | 'jeonse'
+    let currentKbMode = 'BASE100'; // 'BASE100' | 'IDX' | 'YOY'
+    let currentKbRange = '10Y'; // '3Y' | '5Y' | '10Y' | '20Y' | 'ALL'
+    let currentKbRankSort = 'yoy1y';
+
+    function selectKbCompareView(regA = null, regB = null) {{
+      closeMobileNav();
+      currentViewMode = 'KB_COMPARE';
+      if (regA) currentKbRegA = regA;
+      if (regB) currentKbRegB = regB;
+      setScreenerVisibility(false);
+      renderSidebar();
+      renderKbCompareView();
+      pushNavHistory();
+    }}
+    function setKbRegA(id) {{ currentKbRegA = id || 'seoul'; renderKbCompareView(); }}
+    function setKbRegB(id) {{ currentKbRegB = id || 'gg_south'; renderKbCompareView(); }}
+    function swapKbRegions() {{ const t = currentKbRegA; currentKbRegA = currentKbRegB; currentKbRegB = t; renderKbCompareView(); }}
+    function setKbKind(k) {{ currentKbKind = (k === 'jeonse') ? 'jeonse' : 'sale'; renderKbCompareView(); }}
+    function setKbMode(m) {{ currentKbMode = (m === 'IDX' || m === 'YOY') ? m : 'BASE100'; renderKbCompareView(); }}
+    function setKbRange(rg) {{ currentKbRange = rg || '10Y'; renderKbCompareView(); }}
+    function setKbRankSort(s) {{ currentKbRankSort = s || 'yoy1y'; renderKbCompareView(); }}
+
+    function _kbBuildPairRows(yms, regA, regB, kind, rangeKey) {{
+      const arrA = (regA && regA[kind]) || [];
+      const arrB = (regB && regB[kind]) || [];
+      const n = yms.length;
+      const rows = [];
+      for (let i = 0; i < n; i++) {{
+        const va = arrA[i], vb = arrB[i];
+        if (va === null || va === undefined || vb === null || vb === undefined) continue;
+        const pa = i >= 12 ? arrA[i - 12] : null;
+        const pb = i >= 12 ? arrB[i - 12] : null;
+        const yoyA = (pa && pa > 0) ? ((va / pa - 1) * 100) : null;
+        const yoyB = (pb && pb > 0) ? ((vb / pb - 1) * 100) : null;
+        rows.push({{ ym: yms[i], va, vb, yoyA, yoyB }});
+      }}
+      if (!rows.length) return [];
+      const monthsMap = {{ '3Y': 36, '5Y': 60, '10Y': 120, '20Y': 240, 'ALL': 9999 }};
+      const lim = monthsMap[rangeKey] || 120;
+      if (lim < 9000 && rows.length > lim) {{
+        return rows.slice(-lim);
+      }}
+      return rows;
+    }}
+
+    function _drawKbCompareMainChart(container, rows, regA, regB) {{
+      if (!container || !rows.length) {{
+        if (container) container.innerHTML = `<div style="padding:28px; text-align:center; color:#64748b;">비교 가능한 공통 기간 데이터가 없습니다.</div>`;
+        return;
+      }}
+      const W = 1040, H = 340;
+      const padL = 54, padR = 54, padT = 24, padB = 34;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const n = rows.length;
+      const xOf = (i) => padL + (n <= 1 ? plotW / 2 : (i / (n - 1)) * plotW);
+
+      const mode = currentKbMode || 'BASE100';
+      const baseA = rows[0].va || 1;
+      const baseB = rows[0].vb || 1;
+      const valsA = rows.map(r => mode === 'BASE100' ? (r.va / baseA * 100) : (mode === 'YOY' ? r.yoyA : r.va));
+      const valsB = rows.map(r => mode === 'BASE100' ? (r.vb / baseB * 100) : (mode === 'YOY' ? r.yoyB : r.vb));
+      const allV = [...valsA, ...valsB].filter(v => v !== null && v !== undefined && !isNaN(v));
+      let mn = allV.length ? Math.min(...allV) : 0;
+      let mx = allV.length ? Math.max(...allV) : 120;
+      const span = Math.max(4, mx - mn);
+      mn = mn - span * 0.08;
+      mx = mx + span * 0.08;
+      const yOf = (v) => padT + (1 - (v - mn) / Math.max(1e-6, mx - mn)) * plotH;
+
+      const bp = (arr) => {{
+        let d = '', op = false;
+        for (let i = 0; i < n; i++) {{
+          const v = arr[i];
+          if (v === null || v === undefined || isNaN(v)) {{ op = false; continue; }}
+          d += `${{op ? 'L' : 'M'}}${{xOf(i).toFixed(1)}},${{yOf(v).toFixed(1)}}`; op = true;
+        }}
+        return d;
+      }};
+
+      let gHtml = '';
+      for (let t = 0; t <= 4; t++) {{
+        const y = padT + plotH * t / 4;
+        const v = mx - (mx - mn) * t / 4;
+        gHtml += `<line x1="${{padL}}" y1="${{y.toFixed(1)}}" x2="${{padL + plotW}}" y2="${{y.toFixed(1)}}" stroke="#e2e8f0" stroke-width="1"/>`;
+        const lTxt = mode === 'YOY' ? `${{v > 0 ? '+' : ''}}${{v.toFixed(0)}}%` : v.toFixed(0);
+        const rTxt = mode === 'BASE100' ? `${{(v - 100) > 0 ? '+' : ''}}${{(v - 100).toFixed(0)}}%` : lTxt;
+        gHtml += `<text x="${{padL - 7}}" y="${{(y + 3.5).toFixed(1)}}" text-anchor="end" font-size="10.5" font-weight="700" fill="#475569">${{lTxt}}</text>`;
+        gHtml += `<text x="${{padL + plotW + 7}}" y="${{(y + 3.5).toFixed(1)}}" text-anchor="start" font-size="10.5" font-weight="700" fill="#64748b">${{rTxt}}</text>`;
+      }}
+      let refHtml = '';
+      const refVal = mode === 'BASE100' ? 100 : (mode === 'YOY' ? 0 : null);
+      if (refVal !== null && mn < refVal && mx > refVal) {{
+        const ry = yOf(refVal);
+        refHtml = `<line x1="${{padL}}" y1="${{ry.toFixed(1)}}" x2="${{padL + plotW}}" y2="${{ry.toFixed(1)}}" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 3"/>`;
+      }}
+
+      let xHtml = '';
+      const tickCnt = Math.min(n, 9);
+      const step = Math.max(1, Math.floor((n - 1) / Math.max(1, tickCnt - 1)));
+      const seen = new Set();
+      for (let i = 0; i < n; i += step) {{
+        const lbl = n <= 40 ? rows[i].ym : rows[i].ym.slice(0, 4);
+        if (!seen.has(lbl)) {{
+          seen.add(lbl);
+          xHtml += `<text x="${{xOf(i).toFixed(1)}}" y="${{padT + plotH + 18}}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#475569">${{lbl}}</text>`;
+        }}
+      }}
+
+      const kindLbl = currentKbKind === 'jeonse' ? '전세지수' : '매매지수';
+      const modeLbl = mode === 'BASE100' ? `시작월(${{rows[0].ym}})=100 누적` : (mode === 'YOY' ? '전년동월비(YoY %)' : `KB ${{kindLbl}}`);
+      container.innerHTML = `<svg viewBox="0 0 ${{W}} ${{H}}" style="width:100%; height:auto; display:block;">
+        ${{gHtml}}${{refHtml}}
+        <path d="${{bp(valsB)}}" fill="none" stroke="#2563eb" stroke-width="2.5"/>
+        <path d="${{bp(valsA)}}" fill="none" stroke="#dc2626" stroke-width="2.6"/>
+        ${{xHtml}}
+        <text x="${{padL}}" y="14" font-size="10.5" font-weight="800" fill="#dc2626">■ ${{escapeHtml(regA.label)}}</text>
+        <text x="${{padL + 165}}" y="14" font-size="10.5" font-weight="800" fill="#2563eb">■ ${{escapeHtml(regB.label)}}</text>
+        <text x="${{padL + plotW}}" y="14" text-anchor="end" font-size="10.5" font-weight="700" fill="#64748b">${{escapeHtml(modeLbl)}}</text>
+        <line id="kbCross" x1="0" y1="${{padT}}" x2="0" y2="${{padT + plotH}}" stroke="#334155" stroke-width="1" stroke-dasharray="3 3" style="display:none;"/>
+        <circle id="kbDotA" cx="0" cy="0" r="4.8" fill="#dc2626" stroke="#fff" stroke-width="2" style="display:none;"/>
+        <circle id="kbDotB" cx="0" cy="0" r="4.8" fill="#2563eb" stroke="#fff" stroke-width="2" style="display:none;"/>
+        <rect id="kbHit" x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{plotH}}" fill="transparent" style="cursor:crosshair;"/>
+      </svg>`;
+
+      const svg = container.querySelector('svg');
+      const hit = container.querySelector('#kbHit');
+      const cross = container.querySelector('#kbCross');
+      const dotA = container.querySelector('#kbDotA');
+      const dotB = container.querySelector('#kbDotB');
+      const tipBox = document.getElementById('tooltipBox');
+      hit.onmousemove = (e) => {{
+        const rect = svg.getBoundingClientRect();
+        const relX = (e.clientX - rect.left) / rect.width * W;
+        const idx = Math.max(0, Math.min(n - 1, Math.round((relX - padL) / plotW * (n - 1))));
+        const r = rows[idx];
+        const cx = xOf(idx);
+        cross.setAttribute('x1', cx); cross.setAttribute('x2', cx); cross.style.display = '';
+        if (valsA[idx] !== null && valsA[idx] !== undefined) {{
+          dotA.setAttribute('cx', cx); dotA.setAttribute('cy', yOf(valsA[idx])); dotA.style.display = '';
+        }} else dotA.style.display = 'none';
+        if (valsB[idx] !== null && valsB[idx] !== undefined) {{
+          dotB.setAttribute('cx', cx); dotB.setAttribute('cy', yOf(valsB[idx])); dotB.style.display = '';
+        }} else dotB.style.display = 'none';
+        const cumA = (r.va / baseA - 1) * 100;
+        const cumB = (r.vb / baseB - 1) * 100;
+        const gap = cumB - cumA;
+        const ls = [
+          `[${{r.ym}}] KB ${{kindLbl}} 비교`,
+          `• ${{regA.label}}: ${{r.va.toFixed(1)}} (기간누적 ${{cumA >= 0 ? '+' : ''}}${{cumA.toFixed(1)}}% · YoY ${{r.yoyA !== null ? (r.yoyA >= 0 ? '+' : '') + r.yoyA.toFixed(1) + '%' : '-'}})`,
+          `• ${{regB.label}}: ${{r.vb.toFixed(1)}} (기간누적 ${{cumB >= 0 ? '+' : ''}}${{cumB.toFixed(1)}}% · YoY ${{r.yoyB !== null ? (r.yoyB >= 0 ? '+' : '') + r.yoyB.toFixed(1) + '%' : '-'}})`,
+          `• 누적 격차 (${{regB.label}} - ${{regA.label}}): ${{gap >= 0 ? '+' : ''}}${{gap.toFixed(1)}}%p`,
+        ];
+        tipBox.textContent = ls.join('\\n'); tipBox.style.display = 'block'; positionTip(e);
+      }};
+      hit.onmouseleave = () => {{
+        cross.style.display = 'none'; dotA.style.display = 'none'; dotB.style.display = 'none';
+        tipBox.style.display = 'none';
+      }};
+    }}
+
+    function _drawKbRatioChart(container, rows, regA, regB) {{
+      if (!container || rows.length < 2) return;
+      const W = 1040, H = 210;
+      const padL = 54, padR = 24, padT = 22, padB = 28;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const n = rows.length;
+      const xOf = (i) => padL + (n <= 1 ? plotW / 2 : (i / (n - 1)) * plotW);
+
+      const baseRatio = (rows[0].vb / rows[0].va) || 1;
+      const ratios = rows.map(r => (r.vb / r.va) / baseRatio * 100);
+      const avg = ratios.reduce((a, b) => a + b, 0) / ratios.length;
+      let mn = Math.min(...ratios, 100, avg);
+      let mx = Math.max(...ratios, 100, avg);
+      const span = Math.max(4, mx - mn);
+      mn -= span * 0.12; mx += span * 0.12;
+      const yOf = (v) => padT + (1 - (v - mn) / Math.max(1e-6, mx - mn)) * plotH;
+
+      let dLine = '', pts = [];
+      for (let i = 0; i < n; i++) {{
+        const x = xOf(i), y = yOf(ratios[i]);
+        dLine += `${{i === 0 ? 'M' : 'L'}}${{x.toFixed(1)}},${{y.toFixed(1)}}`;
+        pts.push([x, y]);
+      }}
+      const y100 = yOf(100);
+      const yAvg = yOf(avg);
+      const dArea = `M${{pts[0][0].toFixed(1)}},${{y100.toFixed(1)}} ` + pts.map(p => `L${{p[0].toFixed(1)}},${{p[1].toFixed(1)}}`).join(' ') + ` L${{pts[pts.length - 1][0].toFixed(1)}},${{y100.toFixed(1)}} Z`;
+
+      let gHtml = '';
+      for (let t = 0; t <= 3; t++) {{
+        const y = padT + plotH * t / 3;
+        const v = mx - (mx - mn) * t / 3;
+        gHtml += `<line x1="${{padL}}" y1="${{y.toFixed(1)}}" x2="${{padL + plotW}}" y2="${{y.toFixed(1)}}" stroke="#e2e8f0" stroke-width="1"/>`;
+        gHtml += `<text x="${{padL - 7}}" y="${{(y + 3.5).toFixed(1)}}" text-anchor="end" font-size="10" font-weight="700" fill="#475569">${{v.toFixed(0)}}</text>`;
+      }}
+      let xHtml = '';
+      const step = Math.max(1, Math.floor((n - 1) / 8));
+      const seen = new Set();
+      for (let i = 0; i < n; i += step) {{
+        const lbl = n <= 40 ? rows[i].ym : rows[i].ym.slice(0, 4);
+        if (!seen.has(lbl)) {{
+          seen.add(lbl);
+          xHtml += `<text x="${{xOf(i).toFixed(1)}}" y="${{padT + plotH + 16}}" text-anchor="middle" font-size="10" font-weight="700" fill="#475569">${{lbl}}</text>`;
+        }}
+      }}
+      container.innerHTML = `<svg viewBox="0 0 ${{W}} ${{H}}" style="width:100%; height:auto; display:block;">
+        ${{gHtml}}
+        <line x1="${{padL}}" y1="${{y100.toFixed(1)}}" x2="${{padL + plotW}}" y2="${{y100.toFixed(1)}}" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="4 3"/>
+        <line x1="${{padL}}" y1="${{yAvg.toFixed(1)}}" x2="${{padL + plotW}}" y2="${{yAvg.toFixed(1)}}" stroke="#d97706" stroke-width="1.1" stroke-dasharray="3 3"/>
+        <path d="${{dArea}}" fill="rgba(15,118,110,0.12)"/>
+        <path d="${{dLine}}" fill="none" stroke="#0f766e" stroke-width="2.2"/>
+        ${{xHtml}}
+        <text x="${{padL}}" y="13" font-size="10.5" font-weight="800" fill="#0f766e">상대강도 (${{escapeHtml(regB.label)}} ÷ ${{escapeHtml(regA.label)}}, 시작월=100 · 100↑: ${{escapeHtml(regB.label)}} 우위)</text>
+        <text x="${{padL + plotW}}" y="13" text-anchor="end" font-size="10" font-weight="800" fill="#b45309">기간평균 ${{avg.toFixed(1)}} · 현재 ${{ratios[n - 1].toFixed(1)}}</text>
+        <line id="kbRatCross" x1="0" y1="${{padT}}" x2="0" y2="${{padT + plotH}}" stroke="#334155" stroke-width="1" stroke-dasharray="3 3" style="display:none;"/>
+        <rect id="kbRatHit" x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{plotH}}" fill="transparent" style="cursor:crosshair;"/>
+      </svg>`;
+
+      const svg = container.querySelector('svg');
+      const hit = container.querySelector('#kbRatHit');
+      const cross = container.querySelector('#kbRatCross');
+      const tipBox = document.getElementById('tooltipBox');
+      hit.onmousemove = (e) => {{
+        const rect = svg.getBoundingClientRect();
+        const relX = (e.clientX - rect.left) / rect.width * W;
+        const idx = Math.max(0, Math.min(n - 1, Math.round((relX - padL) / plotW * (n - 1))));
+        const rv = ratios[idx];
+        cross.setAttribute('x1', xOf(idx)); cross.setAttribute('x2', xOf(idx)); cross.style.display = '';
+        const diffAvg = rv - avg;
+        const ls = [
+          `[${{rows[idx].ym}}] 상대강도 (${{regB.label}} ÷ ${{regA.label}})`,
+          `• 상대지수: ${{rv.toFixed(1)}} (시작월=100 기준 ${{rv >= 100 ? '+' : ''}}${{(rv - 100).toFixed(1)}}%)`,
+          `• 기간평균(${{avg.toFixed(1)}}) 대비: ${{diffAvg >= 0 ? '+' : ''}}${{diffAvg.toFixed(1)}}pt`,
+        ];
+        tipBox.textContent = ls.join('\\n'); tipBox.style.display = 'block'; positionTip(e);
+      }};
+      hit.onmouseleave = () => {{ cross.style.display = 'none'; tipBox.style.display = 'none'; }};
+    }}
+
+    function renderKbCompareView() {{
+      const wrap = document.getElementById('kbCompareBodyWrap');
+      if (!wrap) return;
+      const kd = KB_REG_DATA || {{ yms: [], regions: [] }};
+      const regs = kd.regions || [];
+      const yms = kd.yms || [];
+      const regA = regs.find(r => r.id === currentKbRegA) || regs[0] || null;
+      const regB = regs.find(r => r.id === currentKbRegB) || regs[6] || regs[1] || null;
+      if (regA) currentKbRegA = regA.id;
+      if (regB) currentKbRegB = regB.id;
+
+      document.getElementById('pageTitle').textContent = '🏘️ KB 아파트 매매·전세지수 지역 비교';
+      document.getElementById('pageSubtitle').textContent = 'KB부동산 공식 월간 주택가격동향 · 서울 · 수도권 · 경기남부 18개 핵심 지역 중 2개 지역을 자유롭게 선택해 누적 수익률·키맞추기 상대강도 비교';
+      document.getElementById('metaBadges').innerHTML = `
+        <span class="meta-pill">📅 최신월: ${{kd.latestYm || '-'}} (KB 기준 ${{kd.kbUpdateDate || '-'}})</span>
+        <span class="meta-pill">🗺️ 선택 가능 ${{regs.length}}개 지역</span>
+        <span class="meta-pill">🕒 업데이트: ${{kd.updatedAt || '-'}}</span>
+      `;
+
+      if (!regs.length || !regA || !regB) {{
+        wrap.innerHTML = `<div class="flow-empty-guide"><h3>🏘️ KB 지역별 아파트 지수 데이터가 아직 수집되지 않았습니다</h3><p><code>python kb_realestate_regions.py</code> 실행 시 서울·경기남부 18개 지역 데이터가 자동 생성됩니다.</p></div>`;
+        return;
+      }}
+
+      const _buildOpts = (selId) => {{
+        const grpOrder = ['서울·수도권', '경기남부'];
+        return grpOrder.map(g => {{
+          const items = regs.filter(r => r.group === g);
+          return `<optgroup label="${{escapeHtml(g)}}">${{items.map(r => `<option value="${{r.id}}" ${{r.id === selId ? 'selected' : ''}}>${{escapeHtml(r.label)}} (${{r.firstYm ? r.firstYm.slice(0, 4) + '~' : ''}})</option>`).join('')}}</optgroup>`;
+        }}).join('');
+      }};
+
+      const rows = _kbBuildPairRows(yms, regA, regB, currentKbKind, currentKbRange);
+      const kindLbl = currentKbKind === 'jeonse' ? '전세' : '매매';
+
+      const selBarHtml = `
+        <div class="kb-sel-bar">
+          <div class="kb-sel-pair">
+            <div class="kb-sel-box a">
+              <span class="kb-sel-dot" style="background:#dc2626;"></span>
+              <select onchange="setKbRegA(this.value)" title="비교 지역 A 선택">${{_buildOpts(regA.id)}}</select>
+            </div>
+            <button class="kb-swap-btn" onclick="swapKbRegions()" title="지역 A ↔ B 바꾸기">⇄</button>
+            <div class="kb-sel-box b">
+              <span class="kb-sel-dot" style="background:#2563eb;"></span>
+              <select onchange="setKbRegB(this.value)" title="비교 지역 B 선택">${{_buildOpts(regB.id)}}</select>
+            </div>
+            <div class="flow-mode-group">
+              <button class="flow-mode-btn ${{currentKbKind === 'sale' ? 'active' : ''}}" onclick="setKbKind('sale')">🏢 매매</button>
+              <button class="flow-mode-btn ${{currentKbKind === 'jeonse' ? 'active' : ''}}" onclick="setKbKind('jeonse')">🔑 전세</button>
+            </div>
+          </div>
+          <div class="kb-sel-pair">
+            <div class="flow-mode-group">
+              <button class="flow-mode-btn ${{currentKbMode === 'BASE100' ? 'active' : ''}}" onclick="setKbMode('BASE100')">시작월=100</button>
+              <button class="flow-mode-btn ${{currentKbMode === 'IDX' ? 'active' : ''}}" onclick="setKbMode('IDX')">원지수</button>
+              <button class="flow-mode-btn ${{currentKbMode === 'YOY' ? 'active' : ''}}" onclick="setKbMode('YOY')">YoY(%)</button>
+            </div>
+            <div class="flow-mode-group">
+              <button class="flow-mode-btn ${{currentKbRange === '3Y' ? 'active' : ''}}" onclick="setKbRange('3Y')">3년</button>
+              <button class="flow-mode-btn ${{currentKbRange === '5Y' ? 'active' : ''}}" onclick="setKbRange('5Y')">5년</button>
+              <button class="flow-mode-btn ${{currentKbRange === '10Y' ? 'active' : ''}}" onclick="setKbRange('10Y')">10년</button>
+              <button class="flow-mode-btn ${{currentKbRange === '20Y' ? 'active' : ''}}" onclick="setKbRange('20Y')">20년</button>
+              <button class="flow-mode-btn ${{currentKbRange === 'ALL' ? 'active' : ''}}" onclick="setKbRange('ALL')">전체</button>
+            </div>
+          </div>
+        </div>
+      `;
+
+      const cumA = rows.length >= 2 ? ((rows[rows.length - 1].va / rows[0].va - 1) * 100) : null;
+      const cumB = rows.length >= 2 ? ((rows[rows.length - 1].vb / rows[0].vb - 1) * 100) : null;
+      const gapCum = (cumA !== null && cumB !== null) ? (cumB - cumA) : null;
+      const pSpanTxt = rows.length ? `${{rows[0].ym}} ~ ${{rows[rows.length - 1].ym}}` : '-';
+      const _fmtP = (v) => (v === null || v === undefined) ? '-' : `${{v > 0 ? '+' : ''}}${{v.toFixed(1)}}%`;
+
+      const kpiHtml = `
+        <div class="kb-kpi-grid">
+          <div class="kb-kpi-card a">
+            <div class="re-kpi-lbl"><span style="color:#dc2626;">🔴 ${{escapeHtml(regA.label)}} (${{kindLbl}})</span><span class="re-kpi-dt">${{escapeHtml(regA.lastYm || '-')}}</span></div>
+            <div class="re-kpi-val">${{currentKbKind === 'jeonse' ? (regA.latestJeonse ?? '-') : (regA.latestSale ?? '-')}} <span style="font-size:13px;" class="${{_usPctCls(cumA)}}">(${{_fmtP(cumA)}})</span></div>
+            <div class="re-kpi-sub">1년 <b class="${{_usPctCls(currentKbKind === 'jeonse' ? regA.jeonseYoy1y : regA.yoy1y)}}">${{_fmtP(currentKbKind === 'jeonse' ? regA.jeonseYoy1y : regA.yoy1y)}}</b> · 3년 <b>${{_fmtP(regA.chg3y)}}</b> · 고점比 <b>${{_fmtP(regA.fromPeakPct)}}</b></div>
+          </div>
+          <div class="kb-kpi-card b">
+            <div class="re-kpi-lbl"><span style="color:#2563eb;">🔵 ${{escapeHtml(regB.label)}} (${{kindLbl}})</span><span class="re-kpi-dt">${{escapeHtml(regB.lastYm || '-')}}</span></div>
+            <div class="re-kpi-val">${{currentKbKind === 'jeonse' ? (regB.latestJeonse ?? '-') : (regB.latestSale ?? '-')}} <span style="font-size:13px;" class="${{_usPctCls(cumB)}}">(${{_fmtP(cumB)}})</span></div>
+            <div class="re-kpi-sub">1년 <b class="${{_usPctCls(currentKbKind === 'jeonse' ? regB.jeonseYoy1y : regB.yoy1y)}}">${{_fmtP(currentKbKind === 'jeonse' ? regB.jeonseYoy1y : regB.yoy1y)}}</b> · 3년 <b>${{_fmtP(regB.chg3y)}}</b> · 고점比 <b>${{_fmtP(regB.fromPeakPct)}}</b></div>
+          </div>
+          <div class="kb-kpi-card diff">
+            <div class="re-kpi-lbl"><span>⚖️ 기간 누적 격차 (B - A)</span><span class="re-kpi-dt">${{escapeHtml(pSpanTxt)}}</span></div>
+            <div class="re-kpi-val" style="color:${{gapCum !== null && gapCum >= 0 ? '#2563eb' : '#dc2626'}};">${{gapCum !== null ? `${{gapCum >= 0 ? '+' : ''}}${{gapCum.toFixed(1)}}%p` : '-'}}</div>
+            <div class="re-kpi-sub">${{gapCum !== null ? (gapCum >= 0 ? `${{escapeHtml(regB.label)}}이(가) ${{escapeHtml(regA.label)}} 대비 우위` : `${{escapeHtml(regA.label)}}이(가) ${{escapeHtml(regB.label)}} 대비 우위`) : '-'}}</div>
+          </div>
+        </div>
+      `;
+
+      const mainChartHtml = `
+        <div class="semi-chart-card">
+          <div class="semi-chart-head">
+            <div class="semi-chart-title">📈 ${{escapeHtml(regA.label)}} vs ${{escapeHtml(regB.label)}} — KB 아파트 ${{kindLbl}}지수 (${{escapeHtml(pSpanTxt)}})</div>
+            <div style="font-size:11px; color:#64748b; font-weight:600;">공통 데이터 시작일 기준 자동 정렬 · 마우스 오버 시 월별 격차 표시</div>
+          </div>
+          <div id="kbCmpMainChartBox"></div>
+        </div>
+      `;
+
+      const ratioChartHtml = `
+        <div class="semi-chart-card">
+          <div class="semi-chart-head">
+            <div class="semi-chart-title">⚖️ 키맞추기 상대강도 (${{escapeHtml(regB.label)}} ÷ ${{escapeHtml(regA.label)}})</div>
+            <div style="font-size:11px; color:#64748b; font-weight:600;">선이 아래로 내려갈수록 ${{escapeHtml(regB.label)}} 상대 저평가(키맞추기 여력)</div>
+          </div>
+          <div id="kbCmpRatioChartBox"></div>
+        </div>
+      `;
+
+      const sortedRegs = [...regs].sort((a, b) => (Number(b[currentKbRankSort]) || -999) - (Number(a[currentKbRankSort]) || -999));
+      const rankRowsHtml = sortedRegs.map((r, i) => {{
+        const cls = r.id === regA.id ? 'is-a' : (r.id === regB.id ? 'is-b' : '');
+        const tag = r.id === regA.id ? `<span class="nh-badge" style="background:#fee2e2; color:#b91c1c;">지역A</span>`
+          : (r.id === regB.id ? `<span class="nh-badge" style="background:#dbeafe; color:#1d4ed8;">지역B</span>` : '');
+        return `<tr class="${{cls}}" onclick="setKbRegB('${{r.id}}')" title="클릭 시 지역 B로 즉시 비교">
+          <td class="left" style="color:#94a3b8; font-weight:700;">${{i + 1}}</td>
+          <td class="left" style="font-weight:800;">${{escapeHtml(r.label)}} ${{tag}}</td>
+          <td class="left kb-hide-mob" style="color:#64748b; font-size:11px;">${{escapeHtml(r.group)}}</td>
+          <td style="font-weight:800;">${{r.latestSale !== null ? r.latestSale.toFixed(1) : '-'}}</td>
+          <td class="${{_usPctCls(r.yoy1y)}}" style="font-weight:900;">${{_fmtP(r.yoy1y)}}</td>
+          <td class="${{_usPctCls(r.chg3y)}}" style="font-weight:700;">${{_fmtP(r.chg3y)}}</td>
+          <td class="kb-hide-mob ${{_usPctCls(r.chg5y)}}">${{_fmtP(r.chg5y)}}</td>
+          <td class="kb-hide-mob ${{_usPctCls(r.chg10y)}}">${{_fmtP(r.chg10y)}}</td>
+          <td style="font-weight:700; color:${{(r.fromPeakPct || 0) === 0 ? '#dc2626' : '#475569'}};">${{r.fromPeakPct === 0 ? '최고점' : _fmtP(r.fromPeakPct)}}</td>
+          <td class="kb-hide-mob ${{_usPctCls(r.jeonseYoy1y)}}">${{_fmtP(r.jeonseYoy1y)}}</td>
+        </tr>`;
+      }}).join('');
+
+      const rankCardHtml = `
+        <div class="semi-chart-card">
+          <div class="re-ctrl-bar">
+            <div class="semi-chart-title">🏆 서울 · 경기남부 18개 지역 KB 매매지수 한눈에 비교 (행 클릭 시 🔵 지역 B로 즉시 비교)</div>
+            <select class="select-box" style="font-weight:700; font-size:12px;" onchange="setKbRankSort(this.value)">
+              <option value="yoy1y" ${{currentKbRankSort === 'yoy1y' ? 'selected' : ''}}>정렬: 1년(YoY) 상승률순</option>
+              <option value="chg3y" ${{currentKbRankSort === 'chg3y' ? 'selected' : ''}}>정렬: 3년 누적순</option>
+              <option value="chg5y" ${{currentKbRankSort === 'chg5y' ? 'selected' : ''}}>정렬: 5년 누적순</option>
+              <option value="chg10y" ${{currentKbRankSort === 'chg10y' ? 'selected' : ''}}>정렬: 10년 누적순</option>
+              <option value="fromPeakPct" ${{currentKbRankSort === 'fromPeakPct' ? 'selected' : ''}}>정렬: 고점 대비 위치순</option>
+              <option value="jeonseYoy1y" ${{currentKbRankSort === 'jeonseYoy1y' ? 'selected' : ''}}>정렬: 전세 1년 상승률순</option>
+            </select>
+          </div>
+          <div style="overflow-x:auto;">
+            <table class="kb-rank-tbl">
+              <thead>
+                <tr>
+                  <th class="left" style="width:28px;">#</th>
+                  <th class="left">지역명</th>
+                  <th class="left kb-hide-mob">권역</th>
+                  <th>매매지수</th>
+                  <th>1년(YoY)</th>
+                  <th>3년</th>
+                  <th class="kb-hide-mob">5년</th>
+                  <th class="kb-hide-mob">10년</th>
+                  <th>20년~고점比</th>
+                  <th class="kb-hide-mob">전세 1년</th>
+                </tr>
+              </thead>
+              <tbody>${{rankRowsHtml}}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      wrap.innerHTML = selBarHtml + kpiHtml + mainChartHtml + ratioChartHtml + rankCardHtml;
+      _drawKbCompareMainChart(document.getElementById('kbCmpMainChartBox'), rows, regA, regB);
+      _drawKbRatioChart(document.getElementById('kbCmpRatioChartBox'), rows, regA, regB);
+    }}
 
     function selectUsMacroView(indId = null) {{
       closeMobileNav();
@@ -20827,6 +21401,7 @@ def auto_push_to_github(here, commit_msg=None):
             "kosis_semicon.py",
             "macro_realestate.py",
             "us_macro_indicators.py",
+            "kb_realestate_regions.py",
             "us_market.py",
             "global_newhighs.py",
             "kr_market.py",
@@ -20842,6 +21417,7 @@ def auto_push_to_github(here, commit_msg=None):
             "semicon_cycle.json",
             "macro_realestate.json",
             "us_macro_indicators.json",
+            "kb_realestate_regions.json",
             "us_market.json",
             "global_newhighs.json",
             "kr_market.json",
