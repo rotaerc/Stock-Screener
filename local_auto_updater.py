@@ -48,6 +48,7 @@ PUBLISH_FILES = [
     "semicon_cycle.json",
     "trendforce_weekly.json",
     "macro_realestate.json",
+    "kb_realestate_regions.json",
     "us_macro_indicators.json",
     "us_market.json",
     "global_newhighs.json",
@@ -608,6 +609,10 @@ def run_update(mode, force=False, dry_run=False):
             rre = _run_cmd([py, "macro_realestate.py", "--no-build"], timeout=120)
             if rre.returncode != 0:
                 _log(f"  [경고] macro_realestate.py 오류(계속 진행): {rre.stderr.strip()[-180:]}")
+            _log("  -> [KB 18개 지역 아파트 · 08:10] kb_realestate_regions.py 실행")
+            rkb = _run_cmd([py, "kb_realestate_regions.py", "--no-build"], timeout=120)
+            if rkb.returncode != 0:
+                _log(f"  [경고] kb_realestate_regions.py 오류(계속 진행): {rkb.stderr.strip()[-180:]}")
             _log("  -> [미국 10대 거시지표 · 08:10] us_macro_indicators.py 실행")
             rum = _run_cmd([py, "us_macro_indicators.py", "--no-build"], timeout=120)
             if rum.returncode != 0:
