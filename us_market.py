@@ -1844,6 +1844,11 @@ def collect_us_market(here=HERE):
         us_macro_indicators.collect_us_macro_indicators(here=here)
     except Exception as e:
         print(f"  [경고] 미국 10대 거시지표 수집 실패(계속 진행): {e}")
+    try:
+        import energy_spread
+        energy_spread.collect_energy_spread(here=here)
+    except Exception as e:
+        print(f"  [경고] WTI·디젤 스프레드 수집 실패(계속 진행): {e}")
     return payload
 
 
