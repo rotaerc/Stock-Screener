@@ -4724,6 +4724,7 @@ def build_web_dashboard(here):
       z-index: 10100;
       display: none;
       width: 292px;
+      max-width: calc(100vw - 16px);
       background: #ffffff;
       border: 1px solid #cbd5e1;
       border-radius: 10px;
@@ -4731,6 +4732,21 @@ def build_web_dashboard(here):
       padding: 10px 12px;
       pointer-events: none;
       color: #0f172a;
+    }}
+    .live-quote-box.lq-wide {{
+      width: 624px;
+    }}
+    .lq-split {{
+      display: grid;
+      grid-template-columns: 274px minmax(0, 1fr);
+      gap: 11px;
+      align-items: start;
+    }}
+    .lq-col-main {{ min-width: 0; }}
+    .lq-col-hist {{
+      min-width: 0;
+      border-left: 1px solid #e2e8f0;
+      padding-left: 10px;
     }}
     .lq-val-grid {{
       display: grid;
@@ -4773,19 +4789,24 @@ def build_web_dashboard(here):
     .lq-val-gap.up {{ color: #dc2626; }}
     .lq-val-gap.dn {{ color: #2563eb; }}
     .lq-op-hist {{
-      margin-top: 6px;
-      padding: 6px 8px;
-      border-radius: 6px;
-      background: #f1f5f9;
+      padding: 7px 9px;
+      border-radius: 7px;
+      background: #f8fafc;
       border: 1px solid #e2e8f0;
-      font-size: 10px;
-      line-height: 1.45;
+      font-size: 10.5px;
+      line-height: 1.5;
       color: #334155;
-      white-space: pre-wrap;
       word-break: keep-all;
-      max-height: 130px;
-      overflow: hidden;
+      max-height: 76vh;
+      overflow-y: auto;
+      font-variant-numeric: tabular-nums;
     }}
+    .lq-op-line {{ white-space: nowrap; }}
+    .lq-op-line.hd {{ font-weight: 800; color: #0f172a; margin-bottom: 3px; white-space: normal; }}
+    .lq-op-line.sum {{ font-weight: 700; color: #1e293b; white-space: normal; }}
+    .lq-op-line.sep {{ border-top: 1px dashed #cbd5e1; margin: 4px 0; height: 0; }}
+    .lq-op-line.up {{ color: #b91c1c; font-weight: 600; }}
+    .lq-op-line.dn {{ color: #1d4ed8; font-weight: 600; }}
     .lq-head {{
       display: flex;
       align-items: center;
@@ -21452,8 +21473,28 @@ def build_web_dashboard(here):
       if (!showOpHist) return '';
       const oh = OP_HIST_STOCKS[cd];
       if (!oh || !oh.m) return '';
-      const lines = String(oh.m).split('\\n').slice(0, 7).join('\\n');
-      return `<div class="lq-op-hist">${{escapeHtml(lines)}}</div>`;
+      const rawLines = String(oh.m).split('\\n').filter(ln => ln.trim().length > 0);
+      const htmlLines = rawLines.map((ln, idx) => {{
+        const t = ln.trim();
+        if (/^[─━-]{4,}$/.test(t)) return `<div class="lq-op-line sep"></div>`;
+        let cls = 'lq-op-line';
+        if (idx === 0) cls += ' hd';
+        else if (t.includes('누적 변동률')) cls += ' sum';
+        else if (t.includes('▲')) cls += ' up';
+        else if (t.includes('▼')) cls += ' dn';
+        return `<div class="${{cls}}">${{escapeHtml(t)}}</div>`;
+      }}).join('');
+      return `<div class="lq-op-hist">${{htmlLines}}</div>`;
+    }}
+
+    function _applyLqLayout(box, mainHtml, opHistHtml) {{
+      if (opHistHtml && window.innerWidth >= 700) {{
+        box.classList.add('lq-wide');
+        box.innerHTML = `<div class="lq-split"><div class="lq-col-main">${{mainHtml}}</div><div class="lq-col-hist">${{opHistHtml}}</div></div>`;
+      }} else {{
+        box.classList.remove('lq-wide');
+        box.innerHTML = mainHtml + (opHistHtml ? `<div style="margin-top:6px;">${{opHistHtml}}</div>` : '');
+      }}
     }}
 
     function fetchNaverLiveQuote(code) {{
@@ -21534,11 +21575,13 @@ def build_web_dashboard(here):
     function positionLiveQuote(e) {{
       const box = document.getElementById('liveQuoteBox');
       if (!box || !e) return;
-      const bw = Math.max(box.offsetWidth || 0, 294);
+      const fallbackW = box.classList.contains('lq-wide') ? 624 : 292;
+      const bw = Math.max(box.offsetWidth || 0, fallbackW);
       const bh = Math.max(box.offsetHeight || 0, 280);
       let x = e.clientX + 16;
       let y = e.clientY + 14;
       if (x + bw + 8 > window.innerWidth) x = Math.max(8, e.clientX - bw - 14);
+      if (x + bw + 8 > window.innerWidth) x = Math.max(8, window.innerWidth - bw - 8);
       if (y + bh + 8 > window.innerHeight) y = Math.max(8, window.innerHeight - bh - 10);
       box.style.left = x + 'px';
       box.style.top = y + 'px';
@@ -21559,21 +21602,22 @@ def build_web_dashboard(here):
       if (!q) {{
         const info = STOCK_LOOKUP[cd];
         const valHtml = _renderLqValHtml(cd, info && info.price ? info.price : 0);
+        let mainHtml = '';
         if (info && info.price) {{
           const rt = Number(info.rate);
           const cls = !isNaN(rt) ? (rt > 0 ? 'lq-up' : (rt < 0 ? 'lq-down' : 'lq-flat')) : 'lq-flat';
           const rtStr = !isNaN(rt) ? `${{rt > 0 ? '+' : ''}}${{rt.toFixed(2)}}%` : '';
-          box.innerHTML = `
+          mainHtml = `
             <div class="lq-head"><span class="lq-name">${{escapeHtml(fallbackName || cd)}} <span style="font-size:10.5px; color:#94a3b8; font-weight:600;">${{cd}}</span></span><span class="lq-stat closed">저장시세</span></div>
             <div class="lq-price-row"><span class="lq-price ${{cls}}">${{Math.round(info.price).toLocaleString('ko-KR')}}원</span><span class="lq-chg ${{cls}}">${{rtStr}}</span></div>
             ${{valHtml}}
             <img class="lq-chart" src="https://ssl.pstatic.net/imgfinance/chart/item/area/day/${{cd}}.png" alt="일봉차트" />
-            ${{opHistHtml}}
             <div class="lq-foot">네이버 금융 · FnGuide 12F 기준</div>
           `;
         }} else {{
-          box.innerHTML = `<div class="lq-head"><span class="lq-name">${{escapeHtml(fallbackName || cd)}} (${{cd}})</span></div>${{valHtml}}<div style="font-size:11.5px; color:#64748b;">실시간 시세를 불러오지 못했습니다.</div>${{opHistHtml}}<div class="lq-foot">클릭 시 네이버 금융 열기</div>`;
+          mainHtml = `<div class="lq-head"><span class="lq-name">${{escapeHtml(fallbackName || cd)}} (${{cd}})</span></div>${{valHtml}}<div style="font-size:11.5px; color:#64748b;">실시간 시세를 불러오지 못했습니다.</div><div class="lq-foot">클릭 시 네이버 금융 열기</div>`;
         }}
+        _applyLqLayout(box, mainHtml, opHistHtml);
         if (lastLiveMouseEvent) positionLiveQuote(lastLiveMouseEvent);
         return;
       }}
@@ -21603,7 +21647,7 @@ def build_web_dashboard(here):
         const footTxt = [valRef, krxRef, '클릭→네이버'].filter(Boolean).join(' · ');
         const nxtChartUrl = `https://financial-vn.pstatic.net/chart/mobile/mini/nxt/${{cd}}_transparent.png?t=${{chartTs}}`;
         const krxFallbackUrl = `https://ssl.pstatic.net/imgfinance/chart/item/area/day/${{cd}}.png?t=${{chartTs}}`;
-        box.innerHTML = `
+        const nxtMainHtml = `
           <div class="lq-head"><span class="lq-name">${{escapeHtml(q.nm || fallbackName || cd)}} <span style="font-size:10.5px; color:#94a3b8; font-weight:600;">${{cd}}</span></span><span class="lq-stat ${{stCls}}">${{stTxt}}</span></div>
           <div class="lq-price-row">
             <span class="lq-price ${{cls}}">${{n.nv.toLocaleString('ko-KR')}}원</span>
@@ -21625,9 +21669,9 @@ def build_web_dashboard(here):
             </div>
             <div class="lq-nxt-axis"><span>08:00</span><span>12:00</span><span>16:00</span><span>20:00</span></div>
           </div>
-          ${{opHistHtml}}
           <div class="lq-foot">${{footTxt}}</div>
         `;
+        _applyLqLayout(box, nxtMainHtml, opHistHtml);
         if (lastLiveMouseEvent) positionLiveQuote(lastLiveMouseEvent);
         return;
       }}
@@ -21638,7 +21682,7 @@ def build_web_dashboard(here):
       const cvStr = `${{arrow}} ${{Math.abs(q.cv).toLocaleString('ko-KR')}}`;
       const crStr = `(${{q.cr > 0 ? '+' : ''}}${{q.cr.toFixed(2)}}%)`;
       const stBadge = `<span class="lq-stat ${{isKrxOpen ? '' : 'closed'}}">${{isKrxOpen ? '● 장중 실시간' : '장마감'}}</span>`;
-      box.innerHTML = `
+      const krxMainHtml = `
         <div class="lq-head"><span class="lq-name">${{escapeHtml(q.nm || fallbackName || cd)}} <span style="font-size:10.5px; color:#94a3b8; font-weight:600;">${{cd}}</span></span>${{stBadge}}</div>
         <div class="lq-price-row">
           <span class="lq-price ${{cls}}">${{q.nv.toLocaleString('ko-KR')}}원</span>
@@ -21651,9 +21695,9 @@ def build_web_dashboard(here):
           <span style="color:#2563eb;">저 ${{q.lv ? q.lv.toLocaleString('ko-KR') : '-'}}</span>
         </div>
         <img class="lq-chart" src="https://ssl.pstatic.net/imgfinance/chart/item/area/day/${{cd}}.png?t=${{chartTs}}" alt="실시간 차트" />
-        ${{opHistHtml}}
         <div class="lq-foot">네이버 금융 · FnGuide 12F 기준</div>
       `;
+      _applyLqLayout(box, krxMainHtml, opHistHtml);
       if (lastLiveMouseEvent) positionLiveQuote(lastLiveMouseEvent);
     }}
 
@@ -21729,7 +21773,8 @@ def build_web_dashboard(here):
               const initPriceHtml = (info && info.price)
                 ? `<div class="lq-price-row"><span class="lq-price lq-flat">${{Math.round(info.price).toLocaleString('ko-KR')}}원</span><span class="lq-chg lq-flat" style="font-size:11px;">시세 확인중...</span></div>`
                 : `<div style="font-size:11.5px; color:#64748b; padding:3px 0;">실시간 시세 불러오는 중...</div>`;
-              box.innerHTML = `<div class="lq-head"><span class="lq-name">${{escapeHtml(nm || cd)}} <span style="font-size:10.5px; color:#94a3b8; font-weight:600;">${{cd}}</span></span><span class="lq-stat closed">조회중...</span></div>${{initPriceHtml}}${{initValHtml}}${{initOpHtml}}`;
+              const initMainHtml = `<div class="lq-head"><span class="lq-name">${{escapeHtml(nm || cd)}} <span style="font-size:10.5px; color:#94a3b8; font-weight:600;">${{cd}}</span></span><span class="lq-stat closed">조회중...</span></div>${{initPriceHtml}}${{initValHtml}}`;
+              _applyLqLayout(box, initMainHtml, initOpHtml);
               box.style.display = 'block';
               positionLiveQuote(lastLiveMouseEvent || e);
               fetchNaverLiveQuote(cd).then(q => renderLiveQuoteBox(cd, nm, q));
