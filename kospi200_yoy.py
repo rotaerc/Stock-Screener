@@ -688,15 +688,6 @@ def build_record(code, name, q, a, price_info):
         seq_type = "E0~E2(E3미집계)" if cond_q_op_seq else ""
         target_end_op = op_e2
 
-    # 통과 종목 중 직전 확정 분기(E0) 대비 이번 추정 분기(E1) 영업이익 QoQ 상향 여부
-    if op_e0 is not None and op_e1 is not None and op_e0 != 0:
-        rec["E1_QoQ(%)"] = round((op_e1 - op_e0) / abs(op_e0) * 100.0, 2)
-    else:
-        rec["E1_QoQ(%)"] = None
-    rec["통과+E1QoQ상향"] = bool(
-        rec["통과"] and op_e0 is not None and op_e1 is not None and op_e1 > op_e0 and op_e1 > 0
-    )
-
     rec["분기OP_연속성장"] = bool(cond_q_op_seq)
     rec["연속성장구간"] = seq_type
 
@@ -1344,8 +1335,6 @@ def run_market(market, sess, here):
                 "현재가": fallback_quote[0],
                 "오늘등락율(%)": fallback_quote[1],
                 "통과": False,
-                "E1_QoQ(%)": None,
-                "통과+E1QoQ상향": False,
                 "E3반등": False,
                 "통과+E3반등": False,
                 "연속이익성장(연간+분기)": False,
@@ -1384,7 +1373,7 @@ def run_market(market, sess, here):
         fixed_front = [
             '종목코드', '종목명', '섹터1', '섹터2', '현재가', '오늘등락율(%)', '52주최고가',
             '52주최고가대비하락률(%)', '52주최고가대비30%이상하락',
-            '통과', 'E1_QoQ(%)', '통과+E1QoQ상향', 'E3반등', '통과+E3반등', '연속이익성장(연간+분기)', '연속성장구간', '성장조건', 'E3반등사유'
+            '통과', 'E3반등', '통과+E3반등', '연속이익성장(연간+분기)', '연속성장구간', '성장조건', 'E3반등사유'
         ]
         # 그룹 A: 분기별 영업이익 상세(접힘) + 요약(표시)
         op_detail = sorted([c for c in cols if c.startswith("OP_")])
@@ -1470,16 +1459,6 @@ def run_market(market, sess, here):
                 "[E3(3번째 추정 분기) 반등 조건]\n"
                 "• E3 영업이익률 > E2 영업이익률 (분기 마진 상승) 이면서\n"
                 "• E3 YoY가 '흑자전환'이거나, E2 대비 +20%p 이상 급반등(이면서 E3 YoY ≥ 20%)"
-            ),
-            "E1_QoQ(%)": (
-                "[E0 → E1 분기 영업이익 QoQ 성장률(%)]\n"
-                "• 직전 기준 분기(E0) 영업이익 대비 이번 분기(E1) 예상 영업이익의 전분기 대비(QoQ) 증감률\n"
-                "• 계산식: (E1 OP - E0 OP) / |E0 OP| × 100"
-            ),
-            "통과+E1QoQ상향": (
-                "[통과 + E0→E1 QoQ 실적 상향]\n"
-                "메인 '통과' 조건(①+②+③)을 충족하면서 동시에 기준 분기(E0) 대비 이번 분기(E1) 영업이익이\n"
-                "전분기 대비(QoQ)로도 상향(E1 > E0 & E1 > 0)하는 핵심 모멘텀 종목"
             ),
             "통과+E3반등": (
                 "[통과 + E3 추가반등]\n"
@@ -1692,12 +1671,6 @@ def run_market(market, sess, here):
     if not df_pass.empty and acc_col in df_pass.columns:
         df_pass = df_pass.sort_values(acc_col, ascending=False, na_position="last")
     df_pass = df_pass.reset_index(drop=True)
-
-    # 2-1. 통과 종목 중 E0 대비 E1 영업이익 QoQ 상향 기업: E1_QoQ(%) 내림차순 정렬
-    df_pass_qoq = full[full["통과+E1QoQ상향"] == True].copy()
-    if not df_pass_qoq.empty and "E1_QoQ(%)" in df_pass_qoq.columns:
-        df_pass_qoq = df_pass_qoq.sort_values("E1_QoQ(%)", ascending=False, na_position="last")
-    df_pass_qoq = df_pass_qoq.reset_index(drop=True)
     
     # 3. E3반등 후보 (미통과 종목 중 E3 반등): 흑자전환 우선, 가속폭_E3-E2 내림차순 정렬
     if "E3반등" in full.columns:
@@ -1809,7 +1782,6 @@ def run_market(market, sess, here):
         sheets_to_write = [
             ("1_전체", df_all),
             ("2_통과", df_pass),
-            ("2-1_통과+E1QoQ상향", df_pass_qoq),
             ("3_E3반등", df_reb),
             ("4_30퍼하락", target_down30),
             ("5_통과후E3반등", df_pass_and_reb),
@@ -1836,7 +1808,6 @@ def run_market(market, sess, here):
         print("  - 비교할 이전 엑셀 파일이 없어 예상이익 변동 색채우기는 생략되었습니다.")
     print(f"  - 시트 1 [1_전체] 전체 종목 (시총순): {len(df_all)}개")
     print(f"  - 시트 2 [2_통과] 통과 종목: {len(df_pass)}개")
-    print(f"  - 시트 2-1 [2-1_통과+E1QoQ상향] 통과 + E0→E1 QoQ 상향: {len(df_pass_qoq)}개")
     print(f"  - 시트 3 [3_E3반등] E3반등 후보 (미통과 중): {len(df_reb)}개")
     print(f"  - 시트 4 [4_30퍼하락] 통과/반등 중 30% 하락: {len(target_down30)}개")
     print(f"  - 시트 5 [5_통과후E3반등] 통과 + E3 추가반등 기업: {len(df_pass_and_reb)}개")
@@ -2203,12 +2174,8 @@ def _extract_market_excel_for_web(here, market):
                             "borderR": bool(yk is not None and next_yk != yk),
                         })
                     columns_meta = new_cols_meta
-                    _seen_arc_rows = set()
                     for s_obj in sheets_data:
                         for r_obj in s_obj["rows"]:
-                            if id(r_obj) in _seen_arc_rows:
-                                continue
-                            _seen_arc_rows.add(id(r_obj))
                             cd = str(r_obj["v"][code_col_idx] or "").strip() if code_col_idx < len(r_obj["v"]) else ""
                             ins_vals = [((arc_stocks.get(cd) or {}).get(ym) if cd else None) for ym in missing_yms]
                             r_obj["v"] = r_obj["v"][:first_op_i] + ins_vals + r_obj["v"][first_op_i:]
@@ -2224,106 +2191,6 @@ def _extract_market_excel_for_web(here, market):
                                 }
     except Exception as _arc_e:
         print(f"  [알림] 분기OP 아카이브 웹 병합 경고: {_arc_e}")
-
-    # 기존 엑셀에 'E1_QoQ(%)', '통과+E1QoQ상향' 열이나 '2-1_통과+E1QoQ상향' 시트가 없으면 자동 산출·보완
-    try:
-        col_names_now = [cm["name"] for cm in columns_meta]
-        op_act_idxs = [
-            i for i, cn in enumerate(col_names_now)
-            if re.match(r"^OP_\d{4}/\d{2}$", str(cn))
-        ]
-        op_est_idxs = [
-            i for i, cn in enumerate(col_names_now)
-            if re.match(r"^OP_\d{4}/\d{2}\(E\)$", str(cn))
-        ]
-        pass_idx_now = col_names_now.index("통과") if "통과" in col_names_now else -1
-        if op_act_idxs and op_est_idxs and pass_idx_now >= 0:
-            e0_i = op_act_idxs[-1]
-            e1_i = op_est_idxs[0]
-            if "E1_QoQ(%)" not in col_names_now or "통과+E1QoQ상향" not in col_names_now:
-                ins_pos = pass_idx_now + 1
-                to_add = []
-                if "E1_QoQ(%)" not in col_names_now:
-                    to_add.append({
-                        "name": "E1_QoQ(%)",
-                        "group": "",
-                        "comment": (
-                            "[E0 → E1 분기 영업이익 QoQ 성장률(%)]\n"
-                            "• 직전 기준 분기(E0) 영업이익 대비 이번 분기(E1) 예상 영업이익의 전분기 대비(QoQ) 증감률\n"
-                            "• 계산식: (E1 OP - E0 OP) / |E0 OP| × 100"
-                        ),
-                        "borderL": False,
-                        "borderR": False,
-                    })
-                if "통과+E1QoQ상향" not in col_names_now:
-                    to_add.append({
-                        "name": "통과+E1QoQ상향",
-                        "group": "",
-                        "comment": (
-                            "[통과 + E0→E1 QoQ 실적 상향]\n"
-                            "메인 '통과' 조건(①+②+③)을 충족하면서 동시에 기준 분기(E0) 대비 이번 분기(E1) 영업이익이\n"
-                            "전분기 대비(QoQ)로도 상향(E1 > E0 & E1 > 0)하는 핵심 모멘텀 종목"
-                        ),
-                        "borderL": False,
-                        "borderR": False,
-                    })
-                ins_cnt = len(to_add)
-                columns_meta = columns_meta[:ins_pos] + to_add + columns_meta[ins_pos:]
-                _seen_qoq_rows = set()
-                for s_obj in sheets_data:
-                    for r_obj in s_obj["rows"]:
-                        if id(r_obj) in _seen_qoq_rows:
-                            continue
-                        _seen_qoq_rows.add(id(r_obj))
-                        vs = r_obj["v"]
-                        v_pass = bool(vs[pass_idx_now]) if pass_idx_now < len(vs) else False
-                        v_e0 = _num(vs[e0_i]) if e0_i < len(vs) else None
-                        v_e1 = _num(vs[e1_i]) if e1_i < len(vs) else None
-                        qoq_v = round((v_e1 - v_e0) / abs(v_e0) * 100.0, 2) if (v_e0 is not None and v_e1 is not None and v_e0 != 0) else None
-                        qoq_ok = bool(v_pass and v_e0 is not None and v_e1 is not None and v_e1 > v_e0 and v_e1 > 0)
-                        ins_vals = []
-                        for meta_a in to_add:
-                            ins_vals.append(qoq_v if meta_a["name"] == "E1_QoQ(%)" else qoq_ok)
-                        r_obj["v"] = vs[:ins_pos] + ins_vals + vs[ins_pos:]
-                        if r_obj.get("t"):
-                            r_obj["t"] = {
-                                str(int(k) + ins_cnt if int(k) >= ins_pos else int(k)): v
-                                for k, v in r_obj["t"].items()
-                            }
-                        if r_obj.get("n"):
-                            r_obj["n"] = {
-                                str(int(k) + ins_cnt if int(k) >= ins_pos else int(k)): v
-                                for k, v in r_obj["n"].items()
-                            }
-                col_names_now = [cm["name"] for cm in columns_meta]
-
-            if not any(s["name"] == "2-1_통과+E1QoQ상향" for s in sheets_data):
-                qoq_flag_i = col_names_now.index("통과+E1QoQ상향")
-                qoq_pct_i = col_names_now.index("E1_QoQ(%)")
-                base_all_s = next((s for s in sheets_data if s["name"] == "1_전체"), sheets_data[0] if sheets_data else None)
-                if base_all_s:
-                    qoq_rows = [
-                        r for r in base_all_s["rows"]
-                        if qoq_flag_i < len(r["v"]) and bool(r["v"][qoq_flag_i])
-                    ]
-                    qoq_rows.sort(
-                        key=lambda r: (
-                            0 if (qoq_pct_i < len(r["v"]) and _num(r["v"][qoq_pct_i]) is not None) else 1,
-                            -(float(_num(r["v"][qoq_pct_i])) if (qoq_pct_i < len(r["v"]) and _num(r["v"][qoq_pct_i]) is not None) else -1e18),
-                        )
-                    )
-                    qoq_sheet = {
-                        "name": "2-1_통과+E1QoQ상향",
-                        "count": len(qoq_rows),
-                        "rows": qoq_rows,
-                    }
-                    pass_s_idx = next((i for i, s in enumerate(sheets_data) if s["name"] == "2_통과"), -1)
-                    if pass_s_idx >= 0:
-                        sheets_data.insert(pass_s_idx + 1, qoq_sheet)
-                    else:
-                        sheets_data.append(qoq_sheet)
-    except Exception as _qoq_e:
-        print(f"  [알림] 통과+E1QoQ상향 자동 보완 경고: {_qoq_e}")
 
     return {
         "market": market,
@@ -9615,7 +9482,6 @@ def build_web_dashboard(here):
     const SHEET_LABELS = {{
       "1_전체": "1_전체 (시총순)",
       "2_통과": "2_통과 ★",
-      "2-1_통과+E1QoQ상향": "2-1_통과+E1 QoQ상향 🔥",
       "3_E3반등": "3_E3반등",
       "4_30퍼하락": "4_30%이상하락",
       "5_통과후E3반등": "5_통과+E3반등 ★★",
@@ -21281,8 +21147,6 @@ def build_web_dashboard(here):
       "52주최고가대비하락률(%)": "고점대비\\n하락(%)",
       "52주최고가대비30%이상하락": "30%↓",
       "통과": "통과",
-      "E1_QoQ(%)": "E1 QoQ\\n(%)",
-      "통과+E1QoQ상향": "통과+\\nQoQ",
       "E3반등": "E3\\n반등",
       "통과+E3반등": "통과+\\nE3",
       "연속이익성장(연간+분기)": "연속\\n성장",
@@ -21347,7 +21211,7 @@ def build_web_dashboard(here):
         if (colName === '현재가' || colName === '52주최고가') {{
           return Math.round(val).toLocaleString('ko-KR');
         }}
-        if (colName === '오늘등락율(%)' || colName === 'E1_QoQ(%)') {{
+        if (colName === '오늘등락율(%)') {{
           const cls = val > 0 ? 'pos' : (val < 0 ? 'neg' : '');
           const sign = val > 0 ? '+' : '';
           return `<span class="${{cls}}">${{sign}}${{val.toFixed(2)}}%</span>`;
