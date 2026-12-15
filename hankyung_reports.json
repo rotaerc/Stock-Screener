@@ -1,9 +1,10 @@
 {
-  "date": "2026-12-14",
-  "updatedAt": "2026-12-15 08:01",
+  "date": "2026-12-15",
+  "updatedAt": "2026-12-15 09:13",
   "retentionDays": 60,
   "sourceUrl": "https://consensus.hankyung.com/analysis/list?skinType=business",
   "dates": [
+    "2026-12-15",
     "2026-12-14",
     "2026-12-11",
     "2026-12-10",
@@ -11114,451 +11115,1118 @@
         ],
         "current_price": 5980.0
       }
+    ],
+    "2026-12-15": [
+      {
+        "date": "2026-12-15",
+        "stock_name": "KB금융",
+        "stock_code": "105560",
+        "title": "CET1 자본에 기반한 명확한 자본 배분 원칙",
+        "target_price": "205,000",
+        "opinion": "Buy",
+        "analyst": "설용진",
+        "broker": "iM증권",
+        "report_idx": "654962",
+        "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=654962",
+        "target_change": "유지",
+        "summary": [
+          "이 문서는 iM증권의 동의없이 수정, 변경 및 복사할 수 없습니다.",
+          "이 문서는 iM증권의 동의없이 수정, 변경 및 복사할 수 없습니다."
+        ],
+        "source": "한경",
+        "curated": false
+      },
+      {
+        "date": "2026-12-15",
+        "stock_name": "메리츠금융지주",
+        "stock_code": "138040",
+        "title": "원칙에 충실한 회사. 27년 이익 개선에 주목",
+        "target_price": "149,000",
+        "opinion": "Buy",
+        "analyst": "설용진",
+        "broker": "iM증권",
+        "report_idx": "654961",
+        "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=654961",
+        "target_change": "유지",
+        "summary": [
+          "이 문서는 iM증권의 동의없이 수정, 변경 및 복사할 수 없습니다.",
+          "이 문서는 iM증권의 동의없이 수정, 변경 및 복사할 수 없습니다."
+        ],
+        "source": "한경",
+        "curated": false
+      },
+      {
+        "date": "2026-12-15",
+        "stock_name": "다원넥스뷰",
+        "stock_code": "323350",
+        "title": "Corp day 후기: 프로브카드 슈퍼사이클의 숨겨진 주역 (Feat. CPO)",
+        "target_price": "0",
+        "opinion": "투자의견없음",
+        "analyst": "양승수,김지오",
+        "broker": "메리츠증권",
+        "report_idx": "654955",
+        "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=654955",
+        "target_change": "없음",
+        "summary": [
+          "다원넥스뷰는 2009년 설립된 레이저 기반 초정밀 접합 장비 전문기업으로, 반도체 테스트 및 첨단 패키징 공정에 적용되는 자동화 장비를 개발·공급하고 있다.",
+          "동사 의 장비는 레이저를 활용해 필요한 영역에만 선택적으로 에너지를 인가함으로써 주변 부품의 열 손상을 최소화하면서 초미세 피치 접합을 구현할 수 있다는 점이 특징이다.",
+          "주요 사업은 프로브카드 제조 공정용 초정밀 접합 장비(pLSMB), 반도 체 패키징용 솔더볼 접합 및 리페어 장비(sLSMB), 디스플레이 및 차세대 태양전 지용 정밀 가공 장비(dLSMB)로 구분된다."
+        ],
+        "source": "한경",
+        "curated": false
+      },
+      {
+        "date": "2026-12-15",
+        "stock_name": "",
+        "stock_code": "",
+        "title": "빅웨이브로보틱스(0035S0) 국내 유일 산업용 Physical AI 통합 플랫폼 기업",
+        "target_price": "0",
+        "opinion": "nr",
+        "analyst": "박종선",
+        "broker": "유진투자증권",
+        "report_idx": "654949",
+        "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=654949",
+        "current_price": 29250.0,
+        "target_change": "없음",
+        "summary": [
+          "기업 개요: 마로솔 및 솔링크 등 산업용 Physical AI 통합 플랫폼 보유 기업. ‘20년 빅웨이브로보틱스㈜ 설립. 동사는 국내 최대 규모의 로봇 자동화 플 랫폼 ‘마로솔’과 이기종 로봇 관제 AI Agent ‘솔링크’를 기반으로 차별화된 로봇 자동화 서비스 사업을 제공. 특히 다종의 로봇을 단일체계로 통합 운용 하는데 필수적인 미들웨어와 데이터 아키텍처, 시스템 엔지니어링 등 소...",
+          "투자포인트 ⑴: Physical AI 시대 도래에 따른 안정적인 실적 성장 기대. ① 글로벌 투자 및 우호적인 정책에 따른 AI 로봇 시장이 연평균(‘25~’30) 40.4% 성장할 것으로 전망함. ② 동사는 3대 지식축(Market Intelligence, Task Intelligence, Workflow Intelligence)과 5대 핵심역량(현장인지, 솔루 션구현, 오케스트레이션...",
+          "투자포인트 ⑵: 중장기 성장을 위한 RaaS 구현 및 Brownfield 진입 추진. ① 로봇 도입부터 자산 처분까지 전주기에서 차별화된 고객 가치를 제공하 는 RaaS(Robot as a Service) 모델 구현. ② 전제 제조 프로젝트 중 86% 를 차지하는 Brownfield에서도 완전한 다크팩토리 실현. 또한, 별도 재학습 및 튜닝 없이 신규 현장에 즉시 적용하는 Zero-Sh...",
+          "실적 전망: ‘26년, ‘27년은 전년 대비 높은 실적 성장을 기대. 당사추정 ‘26년 예상실적(연결 기준)은 매출액 334억원, 영업이익 15억원 으로, 전년 대비 각각 61.0%, 117.1% 증가하면서 지난해 흑자전환 이후 큰 폭의 실적 성장을 전망함. 상업용 로봇 및 제조용 로봇의 매출 성장과 함 께 휴머노이드 로봇의 큰 폭의 매출성장을 기대하고 있기 때문임. 또한, ‘27 년..."
+        ],
+        "source": "한경",
+        "curated": false
+      },
+      {
+        "date": "2026-12-15",
+        "stock_name": "디어유",
+        "stock_code": "376300",
+        "title": "K-Pop에서 나아가 글로벌로 확장",
+        "target_price": "33,000",
+        "target_change": "유지",
+        "opinion": "매수",
+        "analyst": "",
+        "broker": "DS투자증권",
+        "report_idx": "naver_98783",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/66/20261215_company_594797000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98783",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "버블하우스, 팬플랫폼 ‘버블’의 오프라인 확장",
+          "디어유는 지난 12/4 미국 뉴욕 맨해튼 유니언스퀘어에 ‘버블하우스 뉴욕’을 공식 개관했다. 버블하우스는 대형 메시지 월과 양방향 라이브 소통이 가능한 대형 홀로그램, 개인 맞춤형 체험 공간, 팬미팅과 소규모 공연이 가능한 아레나, 음반과 공식 굿즈를 판매하는 마트 등 팬들이 아티스트와 교감하고 다양한 콘텐츠를 체험할 수 있는 공간이다. 디어유는 뉴욕을 시작으로 글로벌 거점을 확대할 계..."
+        ],
+        "prev_target_price": 33000,
+        "target_change_pct": 0.0,
+        "current_price": 21550.0
+      },
+      {
+        "date": "2026-12-15",
+        "stock_name": "삼성에스디에스",
+        "stock_code": "018260",
+        "title": "보안은 단순 테마가 아니다",
+        "target_price": "320,000",
+        "target_change": "상향",
+        "opinion": "Buy",
+        "analyst": "",
+        "broker": "하나증권",
+        "report_idx": "naver_98782",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/57/20261215_company_517155000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98782",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "2026년 12월 15일 I 기업분석_Review 삼성에스디에스 (018260) 보안은 단순 테마가 아니다 AI발 보안 우려 확대, 수혜 기대 11월 말 글로벌 AI 기업이 기존 암호체계를 파훼했다는 소문이 확산되면서, 금융·통신·클라 우드 인프라에 쓰이는 암호를 양자내성암호(PQC, Post-Quantum Cryptography) 표준으로 조기에 전환할 필요성이 부각됐다.",
+          "12월 5일 오픈AI와 앤트로픽은 미공개 모델을 시험하던 중 현재 사용되는 일부 암호의 수학적 약점을 각각 발견했으나 이번 발견이 대중에게 즉각 적인 위협을 주지 않고 미국 국립표준기술연구소(NIST)의 PQC 표준에도 영향을 미치지 않 는다고 평가했다.",
+          "그럼에도 수년 뒤로 예정했던 자체 시스템의 전환 시점을 2027년 상반기 로 앞당겼다."
+        ],
+        "current_price": 278000.0
+      },
+      {
+        "date": "2026-12-15",
+        "stock_name": "아이씨티케이",
+        "stock_code": "456010",
+        "title": "하드웨어를 겸비해야 진짜 양자암호통신주입니다",
+        "target_price": "60,000",
+        "target_change": "유지",
+        "opinion": "Buy",
+        "analyst": "",
+        "broker": "하나증권",
+        "report_idx": "naver_98781",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/57/20261215_company_461638000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98781",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "투자의견 매수/목표주가 60,000원 유지, 매수 시점 앞당길 것을 추천",
+          "ICTK에 대한 투자의견 매수와 목표주가 60,000원을 유지한다. 추천 사유는 1) 글로벌 빅테크향 매출 증가 및 국내 통신사 매출 확대로 2027~2028년 급격한 실적 호전이 예상되고, 2) 위드네트워크 인수로 국내 통신 3사 유통 채널 확보가 기대되며, 3) 로컬 커스터마이징을 통해 2027년 일본 시장에서의 매출 발생이 예상되고, 4) 글로벌 해킹 이슈 급부상으로 인해 양자암호..."
+        ],
+        "target_change_pct": 0.0,
+        "current_price": 31300.0
+      },
+      {
+        "date": "2026-12-15",
+        "stock_name": "롯데쇼핑",
+        "stock_code": "023530",
+        "title": "가볍지 않은 업황 부진의 무게",
+        "target_price": "97,000",
+        "target_change": "하향",
+        "opinion": "Buy",
+        "analyst": "",
+        "broker": "하나증권",
+        "report_idx": "naver_98780",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/57/20261215_company_415750000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98780",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "4분기 영업이익 1,320억원(YoY -42%) 추정",
+          "4분기 연결 매출 3조 4,824억원(YoY -1%), 영업이익 1,320억원(YoY -42%, OPM 3.8%)으로 시장 기대치(OP 2,447억원)에 크기 못미칠 것으로 예상한다. 국내 백화점 기존점 매출이 YoY -4%로 역신장하면서 실적 부진의 주 요인으로 작용할 전망이다. 11월까지 백화점 기존점 성장률은 YoY -1%, 12월 들어 따뜻한 날씨와 전년도 높은 베이스로 YoY..."
+        ],
+        "current_price": 80400.0
+      },
+      {
+        "date": "2026-12-15",
+        "stock_name": "빅웨이브로보틱스",
+        "stock_code": "0035S0",
+        "title": "국내 유일 산업용 Physical AI 통합 플랫폼 기업",
+        "target_price": "0",
+        "target_change": "없음",
+        "opinion": "없음",
+        "analyst": "",
+        "broker": "유진투자증권",
+        "report_idx": "naver_98779",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/63/20261215_company_346139000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98779",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "기업 개요: 마로솔 및 솔링크 등 산업용 Physical AI 통합 플랫폼 보유 기업.",
+          "‘20년 빅웨이브로보틱스㈜ 설립. 동사는 국내 최대 규모의 로봇 자동화 플랫폼 ‘마로솔’과 이기종 로봇 관제 AI Agent ‘솔링크’를 기반으로 차별화된 로봇 자동화 서비스 사업을 제공. 특히 다종의 로봇을 단일체계로 통합 운용하는데 필수적인 미들웨어와 데이터 아키텍처, 시스템 엔지니어링 등 소프트웨어 전(全) 분야의 핵심기술을 내재화, 강력한 기술적 해자를 구축함.",
+          "투자포인트 ⑴: Physical AI 시대 도래에 따른 안정적인 실적 성장 기대.",
+          "① 글로벌 투자 및 우호적인 정책에 따른 AI 로봇 시장이 연평균(‘25~’30) 40.4% 성장할 것으로 전망함. ② 동사는 3대 지식축(Market Intelligence, Task Intelligence, Workflow Intelligence)과 5대 핵심역량(현장인지, 솔루션구현, 오케스트레이션, 운영판단, 적응형 최적화)의 유기적인 결합을 통해 국내 유일의 산업용 Physic..."
+        ],
+        "current_price": 29250.0
+      },
+      {
+        "date": "2026-12-15",
+        "stock_name": "네오오토",
+        "stock_code": "212560",
+        "title": "진흙 속의 진주",
+        "target_price": "19,000",
+        "target_change": "신규",
+        "opinion": "매수",
+        "analyst": "",
+        "broker": "IBK투자증권",
+        "report_idx": "naver_98778",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/40/20261215_company_322922000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98778",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "휴머노이드 부품 공급망에서 주목할 정밀 기어 업체",
+          "네오오토의 로봇 기어 시장 진출 가능성에 주목한다. 네오오토는 현대차그룹의 정밀기어 전문 협력사로, 현대트랜시스를 통해 현대차/기아에 공급하는 변속기/감속기용 기어가 매출의 80%를 차지한다. 최근 로봇 분야에서 협력을 모색하는 현대차그룹과 삼성그룹의 공통 과제는 미국 시장에서 중국산 부품 의존도를 낮추면서 원가 경쟁력을 확보하는 것이다. 휴머노이드 관절용 감속기는 자동차 변속기와 기어..."
+        ],
+        "current_price": 14990.0
+      },
+      {
+        "date": "2026-12-15",
+        "stock_name": "삼성에스디에스",
+        "stock_code": "018260",
+        "title": "보안 테마의 찐 수혜주",
+        "target_price": "320,000",
+        "target_change": "상향",
+        "opinion": "Buy",
+        "analyst": "",
+        "broker": "메리츠증권",
+        "report_idx": "naver_98777",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/17/20261215_company_262601000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98777",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "코로나가 DX 촉매제라면 AI 發 해킹 증가는 AX 전환 이끌 것",
+          "지난 4일, 오픈AI와 앤트로픽, 구글 등 미국 주요 기술 기업 8곳은 양자내성암호(PQC)로의 신속한 전환을 촉구하는 공동 성명을 발표했다. 이들이 현재 사용 중인 일부 암호화 시스템 보안에 영향을 미치는 연구 성과를 전달했다는 점과 연계해 해석된다. 우리는 2027년 ‘보안’이 키워드가 될 것이며 코로나가 DX 전환을 촉진했듯 AI 發 해킹 사고가 AX 전환을 촉진할 것이란 전망에...",
+          "특히 단순 테마성이 아닌, 이미 실적에서 tipping point가 확인되었다는 점에서 중요하다. 지난 3분기 MSP 대외 매출은 110% YoY 성장했는데 동사는 1) 최근 금융사 중심으로 보안 수요가 견인한 성장이며 2) 이연 매출이 존재함에도 세 자릿수 성장을 기록했다고 밝혔다. 2027년 주요 시중 은행들의 정보보호 예산은 올해 대비 약 60% 증가해 편성될 전망으로, AX 성장...",
+          "MIT 연구에 따르면, 지난 3년간 전세계 기업이 생성 AI에 300~400억 달러를 투자했음에도 엔터프라이즈 AI 파일럿 95%가 측정 가능한 손익 효과를 전혀 만들지 못하고 있다. 이를 해결하고자 FDE(Forward Deployed Engineering) 모델이 산업 현장에서 도입이 확산되고 있다. 과거 CIA 등 특수 조직을 위해 도입했던 FDE 시스템은 AI 시대 엔터프라이즈..."
+        ],
+        "prev_target_price": 290000,
+        "target_change_pct": 10.3,
+        "current_price": 262000.0
+      },
+      {
+        "date": "2026-12-15",
+        "stock_name": "아우토크립트",
+        "stock_code": "331740",
+        "title": "피지컬AI 보안의 대표 수혜주",
+        "target_price": "0",
+        "target_change": "없음",
+        "opinion": "없음",
+        "analyst": "",
+        "broker": "SK증권",
+        "report_idx": "naver_98776",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/64/20261215_company_207614000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98776",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "차량 보안 강자, 피지컬 AI 보안으로 확장",
+          "아우토크립트는 19년 설립, 25년 코스닥 시장에 상장한 차량용 사이버 보안 솔루션 기업이다. 동사는 차량의 설계부터 양산까지 전 주기에 걸쳐 보안 서비스를 제공하고, 각 단계에서 용역 및 솔루션 수익을 창출한다. 양산 진입 이후에는 보안 SW 가 탑재된 ECU(전자제어장치) 생산 대수에 연동해 로열티 매출을 인식한다. 26 년 기준 주요 고객사로는 현대차그룹, 폭스바겐, 스텔란티스 등...",
+          "지금 아우토크립트에 주목할만한 이유는 ①AI 를 활용한 해킹 피해가 급증하는 가운데 보안 수요가 기존 기업 IT를 넘어 자율주행차·로봇·스마트팩토리 등 피지컬 AI 영역으로 확대될 가능성이 높고 ②동사는 차량 분야에서 공격(화이트해킹)과 방어(양자내성암호) 레퍼런스를 모두 확보했기 때문이다. 자율주행차 해킹은 인명 피해로, 무인화 공장의 로봇 해킹은 생산라인 가동 중단으로 이어질 수 있..."
+        ],
+        "current_price": 9200.0
+      },
+      {
+        "date": "2026-12-15",
+        "stock_name": "NAVER",
+        "stock_code": "035420",
+        "title": "1조 원 물류 투자, 커머스 성장의 지속성을 높인다",
+        "target_price": "0",
+        "target_change": "없음",
+        "opinion": "없음",
+        "analyst": "",
+        "broker": "IBK투자증권",
+        "report_idx": "naver_98775",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/40/20261215_company_255546000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98775",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "2020~2021년: CJ대한통운(3,000억 원, 지분 7.85%), 신세계그룹(2,500억 원)과 지분을 교환",
+          "2025년: 도착보장을 'N배송'으로 개편. 하반기 CJ대한통운·컬리와 새벽배송을 도입하고 컬리N마트를 출시",
+          "2026년 7월: 판매자용 풀필먼트 서비스 'N배송 FBN(Fulfillment by Naver)' 오픈 베타 시작. 판매자가 물류사와 별도 계약 없이 NAVER를 통해 서비스 이용",
+          "2026년 11월 12일: 3분기 실적 발표에서 물류 자회사 설립과 2030년까지 약 1조 원 투자 구상을 공식화. 같은 분기 N배송 도착보장 거래액은 전년 동기 대비 38% 증가했고, 새벽배송 거점은 상반기 3곳에서 9곳으로 확대"
+        ]
+      },
+      {
+        "date": "2026-12-15",
+        "stock_name": "CJ CGV",
+        "stock_code": "079160",
+        "title": "긴 터널의 끝에서",
+        "target_price": "0",
+        "target_change": "없음",
+        "opinion": "없음",
+        "analyst": "",
+        "broker": "키움증권",
+        "report_idx": "naver_98774",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/39/20261215_company_802923000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98774",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "2026.12.15 기업 Brief 주가(12/14): 5,840원 시가총액: 9,670억원 엔터/레저/미디어 Analyst 임수진 KOSPI(12/14) 5,131.24pt 52주 주가동향 최고가 최저가 6,250원 4,220원 최고/최저가 대비 등락 -6.6% 38.4% 1M 15.0% 18.5% 6M 29.6% 105.2% 1Y -6.6% -24.1% 발행주식수 165,583천주...",
+          "그러나 3분기 연결 영업이익 736억원(YoY +215%)으로 2019년 이후 분기 최대를 기록했고, 국내 극장도 효율화 효과로 280억원 흑자로 돌아서며 대작 개봉기 이익 레버리지를 확인했습니다.",
+          "2027년 대작 라인업과 4DPLEX 전용 촬영 확대가 맞물리며 실적 개선과 재무구조 회복이 함께 진행될 전망입니다."
+        ],
+        "current_price": 5840.0
+      },
+      {
+        "date": "2026-12-15",
+        "stock_name": "한선엔지니어링",
+        "stock_code": "452280",
+        "title": "이유 있는 실적 성장, 더 기대되는 내일",
+        "target_price": "0",
+        "target_change": "없음",
+        "opinion": "없음",
+        "analyst": "",
+        "broker": "SK증권",
+        "report_idx": "naver_98773",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/64/20261215_company_837390000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98773",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "작년 실적, 올해 3 분기만에 가뿐하게 돌파",
+          "한선엔지니어링은 2012 년 설립된 계장용 피팅/밸브 전문 업체로, 2023 년 코스닥 시장에 상장했다. 유체 또는 기체가 흐르는 배관에서 계측과 제어를 담당하는 소구경 제품이 주력 분야다. 조선/석유화학/방산/우주항공 분야 등을 중심으로 성장했으며, 수소연료전지/ESS/데이터센터/반도체 등으로 성장 영역을 확대하고 있다. 해마다 성장을 거듭했지만 올해 성장 속도는 더욱 눈에 띈다. 3..."
+        ],
+        "current_price": 11500.0
+      },
+      {
+        "date": "2026-12-15",
+        "stock_name": "유라클",
+        "stock_code": "088340",
+        "title": "외형보다 중요한 변화된 내면",
+        "target_price": "0",
+        "target_change": "없음",
+        "opinion": "없음",
+        "analyst": "",
+        "broker": "키움증권",
+        "report_idx": "naver_98772",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/39/20261215_company_868614000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98772",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "외형보다 중요한 변화된 내면"
+        ],
+        "current_price": 5420.0
+      },
+      {
+        "date": "2026-12-15",
+        "stock_name": "주성엔지니어링",
+        "stock_code": "036930",
+        "title": "[AI] 반도체 증착장비 중심의 전공정 장비기업",
+        "target_price": "0",
+        "target_change": "없음",
+        "opinion": "없음",
+        "analyst": "",
+        "broker": "한국IR협의회",
+        "report_idx": "naver_98771",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/74/20261215_company_784867000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98771",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "주성엔지니어링은 반도체, 태양광, 디스플레이 제조장비 등의 R&D, 제조 및 판매 사업을 영위한다. 반도체 제조장비는 SD System(ALD, HDPCVD, Dry Etch, MOCVD, UHVCVD), ALMO, SDP System, Guidance Series, Eureka(Epi)로 구성된다. 태양전지 제조장비는 박막형(Thin film Si), 결정형(c-Si), 페로브스카이트...",
+          "연혁 측면에서 주성엔지니어링은 1995년 4월에 설립되어 1999년 12월 24일 코스닥에 상장했다. 1993년 반도체 핵심 전공정 장비를 전량 수입에 의존하던 상황에서 반도체 증착 제조 장비 및 부품 개발에 성공했다. 1995년에는 반도체 DRAM 제조의 핵심인 커패시터 전용 증착 장비를 세계 최초로 개발했다. 이어 1997년 세계 최초로 ALD(Atomic Layer Depositi..."
+        ],
+        "current_price": 154900.0
+      },
+      {
+        "date": "2026-12-15",
+        "stock_name": "창해에탄올",
+        "stock_code": "004650",
+        "title": "[AI] 소주 원료 주정을 제조하는 국내 생산업체",
+        "target_price": "0",
+        "target_change": "없음",
+        "opinion": "없음",
+        "analyst": "",
+        "broker": "한국IR협의회",
+        "report_idx": "naver_98770",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/74/20261215_company_118340000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98770",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "창해에탄올은 주정, 엔지니어링, 무역, 에너지, 기타의 5개 부문으로 사업을 구성하고 있다. 주력 부문인 주정사업부는 발효주정과 정제주정을 소주 등의 원료로 공급한다. 2026년 3분기 공시 기준 제품별 순매출액은 정제주정이 381억원으로 전체의 43.81%, 발효주정이 371억원으로 42.59%를 차지하며, 주정 부문 기타 품목이 14억원으로 1.58%를 구성한다. 이어 엔지니어링사업...",
+          "창해에탄올은 1966년 6월 16일 설립되어 주정제조판매 등을 주요 사업으로 하고 있으며, 2014년 7월 30일 코스닥시장에 상장했다. 본점은 전북특별자치도 전주시 덕진구 원만성로 15에 소재한다. 2016년 7월 전라주정을 인수하고 2017년 2월 흡수합병을 완료해 약 20%의 업계 1위 점유율을 확보했다. 연구개발 측면에서는 2006년부터 국내 최대 규모의 바이오에탄올 증류·탈수(..."
+        ],
+        "current_price": 9470.0
+      },
+      {
+        "date": "2026-12-15",
+        "stock_name": "탑머티리얼",
+        "stock_code": "360070",
+        "title": "[AI] 이차전지 장비 턴키와 전극소재 기업",
+        "target_price": "0",
+        "target_change": "없음",
+        "opinion": "없음",
+        "analyst": "",
+        "broker": "한국IR협의회",
+        "report_idx": "naver_98769",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/74/20261215_company_982737000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98769",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "탑머티리얼은 이차전지 산업 소부장 분야에서 시스템 엔지니어링 사업과 전극소재 제조 사업을 주된 사업으로 영위하고 있으며, 신규사업으로 양극재 사업을 추진하고 있다. 시스템 엔지니어링은 이차전지 개발 및 제조 기업을 고객으로 맞춤형 컨설팅을 제공하고, 생산라인 전체 공정에 대한 장비를 공급 및 설치하는 턴키(Turn-key, 일괄 수주·공급 방식) 프로젝트 사업이다. 전극 소재 사업은 이...",
+          "탑머티리얼은 2012년 2월 21일 경기도 성남시에서 축전지 제조 및 도소매, 전지장비 제작 및 판매, 이차전지 제조 및 판매, 전지 및 관련 재료 무역업 등을 목적으로 설립됐고, 2012년 10월 본점을 경기도 이천시 호법면 덕평로 554-30으로 이전했다. 설립 당시 자본금은 1억원이었다. 이후 법인명을 주식회사 탑전지에서 주식회사 탑머티리얼로 변경했다. 2022년 10월 11일 코..."
+        ],
+        "current_price": 7560.0
+      },
+      {
+        "date": "2026-12-15",
+        "stock_name": "동구바이오제약",
+        "stock_code": "006620",
+        "title": "[AI] 피부과 처방 1위 전문의약품·CMO 제조사",
+        "target_price": "0",
+        "target_change": "없음",
+        "opinion": "없음",
+        "analyst": "",
+        "broker": "한국IR협의회",
+        "report_idx": "naver_98768",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/74/20261215_company_181461000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98768",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "동구바이오제약은 전문의약품을 중심으로 CMO(의약품 위탁생산), 의료기기, 화장품을 함께 공급하는 의약품 제조·판매 기업이다. 전문의약품 위주의 사업구조를 갖추고 있으며 소화기계, 순환기계, 항생제 제품군을 비롯하여 피부과용 크림제형 피부과용약, 항진균제 및 비뇨생식기계용약, 알레르기용약 등의 제품군을 보유한다. 2026년 3분기 공시 기준 제품별 매출은 비뇨생식기관 및 항문용약이 43...",
+          "기술 측면에서 동구바이오제약은 세 가지 축을 보유한다. MLE 기술(Multi Lamella Emulsion, 피부 각질층의 지질층 구조를 재현하는 다층상 유화 기술)은 더모타손 MLE 크림·로션 등에 적용되며, DDS 기술(Drug Delivery System, 약물전달체계 개선 기술)은 에이클로 크림 등에 적용된다. 제조 측면에서는 연질캡슐 제조 특화 기술과 불용성 의약품의 가용성화..."
+        ],
+        "current_price": 3490.0
+      },
+      {
+        "date": "2026-12-15",
+        "stock_name": "신스틸",
+        "stock_code": "162300",
+        "title": "[AI] 가전용 칼라강판을 가공·유통하는 철강코일센터",
+        "target_price": "0",
+        "target_change": "없음",
+        "opinion": "없음",
+        "analyst": "",
+        "broker": "한국IR협의회",
+        "report_idx": "naver_98767",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/74/20261215_company_257274000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98767",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "신스틸은 가전제품의 외장재로 사용되는 칼라강판을 비롯한 강판류와 기타 철강재를 고객 요구에 맞게 절단(Slitting, 코일을 폭 방향으로 자르는 가공) 및 전단(Shearing, 코일을 길이 방향으로 잘라 판재로 만드는 가공)하여 판매하는 철강코일센터(Steel Service Center, SSC) 사업을 주력으로 영위한다. 주요 거래처는 국내외 가전제품 제조회사 및 이들의 1차 벤더...",
+          "제품 구성은 품목별 매출로 구체화된다. 2026년 3분기 누적 연결기준 제품 칼라강판 매출은 수출 942억원, 내수 296억원으로 전체 매출에서 각각 34%, 11%를 차지한다. 제품 아연도금강판은 수출 129억원과 내수 78억원, 제품 냉간압연강판은 수출 82억원과 내수 37억원을 기록했다. 상품 부문에서는 등외품이 수출 211억원과 내수 90억원, 칼라강판이 수출 148억원과 내수..."
+        ],
+        "current_price": 1812.0
+      },
+      {
+        "date": "2026-12-15",
+        "stock_name": "SCL사이언스",
+        "stock_code": "246960",
+        "title": "[AI] 바이오물류와 지혈제·유전자검사 영위 기업",
+        "target_price": "0",
+        "target_change": "없음",
+        "opinion": "없음",
+        "analyst": "",
+        "broker": "한국IR협의회",
+        "report_idx": "naver_98766",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/74/20261215_company_195325000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98766",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "SCL사이언스는 헬스케어 기반사업을 통해 매출과 의료 데이터를 확보하고 이를 환자 맞춤형 정밀의료 연구개발에 투자하는 SCL그룹의 데이터 기반 정밀의료 총괄사 역할을 수행하며, 바이오물류와 의료 디지털전환(DX), 임상시험검체분석을 수익 기반으로, 지혈제와 유전자 검사, 환자 맞춤형 암백신 플랫폼을 중장기 연구개발 파이프라인으로 두고 있다. 2026년 3분기 공시 기준 별도 품목별 매출...",
+          "의료기기 부문은 전신인 이노테라피에서 이어지는 사업으로, 홍합의 접착 원리를 응용한 독자 기술을 기반으로 2등급 체외용 지혈제 이노씰(InnoSEAL)과 4등급 체내용 지혈제 이노씰 플러스 DL(InnoSEAL Plus DL)을 제조·판매한다. 품목별 매출은 이노씰 4억원(2.3%), 이노씰 플러스 DL 2억원(1.3%), 혈관용 카테터 인트로(InTro) 2억원(1.0%)이다. 종속회..."
+        ],
+        "current_price": 1996.0
+      },
+      {
+        "date": "2026-12-15",
+        "stock_name": "심텍",
+        "stock_code": "222800",
+        "title": "[AI] 메모리 모듈 PCB와 패키지 기판 제조사",
+        "target_price": "0",
+        "target_change": "없음",
+        "opinion": "없음",
+        "analyst": "",
+        "broker": "한국IR협의회",
+        "report_idx": "naver_98765",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/74/20261215_company_85029000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98765",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "심텍은 반도체 및 통신기기용 인쇄회로기판을 생산하고 판매하는 사업을 주된 사업으로 영위한다. 주요 제품군은 DRAM 등의 메모리칩을 확장시켜주는 Module PCB와 각종 반도체칩을 조립할 때 사용되는 Package Substrate 기판으로 구성된다. Module PCB는 개인용 컴퓨터나 서버 등의 기억 용량을 확장시키기 위해 메모리 반도체 칩을 하나의 PCB 위에 여러 개 고밀도로...",
+          "분할 전 구 심텍은 1987년 8월 24일 설립되어 PCB 제조 및 판매 사업을 영위하다가 지주회사 체제로 전환하기 위해 사명을 심텍홀딩스로 변경하고, 2015년 7월 1일을 분할기일로 존속회사인 심텍홀딩스와 신설회사인 심텍으로 분할하였다. 존속회사인 심텍홀딩스는 지분투자와 그룹 브랜드 관리, 계열회사 경영자문 등 지주사업부문을 담당하고, 신설회사인 심텍은 기존의 PCB 제조 및 판매..."
+        ],
+        "current_price": 108100.0
+      },
+      {
+        "date": "2026-12-15",
+        "stock_name": "셀바스AI",
+        "stock_code": "108860",
+        "title": "[AI] 음성·언어 AI와 의료기기 자회사 보유",
+        "target_price": "0",
+        "target_change": "없음",
+        "opinion": "없음",
+        "analyst": "",
+        "broker": "한국IR협의회",
+        "report_idx": "naver_98764",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/74/20261215_company_215816000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98764",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "셀바스AI는 음성·언어 기반 인공지능 원천기술을 중심으로 HCI(Human Computer Interaction, 사람과 컴퓨터 간 상호작용) 부문과 AI Digital Transformation(AI 기반 디지털 전환) 부문을 영위한다. 딥러닝 기반 연구개발을 통해 음성인식(STT, 음성을 문자로 변환), 음성합성(TTS, 문자를 음성으로 변환), 필기인식(HWR), 영상인식 등 HC...",
+          "2026년 3분기 공시 기준 연결 매출은 품목별로 구분된다. HCI 부문이 47억원으로 5.0%, AI DT 부문이 84억원으로 8.9%를 차지한다. 종속회사 제품군에서는 의료기기(MEDIANA 환자감시장치 등)가 273억원으로 29.1%, 기타 의료기기가 191억원으로 20.3%, 심장충격기가 135억원으로 14.3%, 의료진단기기(ACCUNIQ 체성분분석기, 전자동혈압계 등)가 11..."
+        ],
+        "current_price": 9440.0
+      },
+      {
+        "date": "2026-12-15",
+        "stock_name": "엠오티",
+        "stock_code": "413390",
+        "title": "[AI] 각형 이차전지 조립공정 자동화 장비 제조기업",
+        "target_price": "0",
+        "target_change": "없음",
+        "opinion": "없음",
+        "analyst": "",
+        "broker": "한국IR협의회",
+        "report_idx": "naver_98763",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/74/20261215_company_552666000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98763",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "엠오티는 이차전지 제조공정 중 조립공정에 투입되는 자동화 장비의 설계와 제작을 주력으로 영위하고 있다. 주요 제품은 노칭과 스태킹을 거친 극판에 탭을 레이저로 접합하는 탭 웰딩(Tab Welding), 전극조립체를 알루미늄 Can에 삽입하는 젤리롤 인서트(Jelly Roll Insert), Can과 Cap을 레이저로 밀봉하는 캔캡 웰딩(Can Cap Welding) 설비 등이다. 탭 웰...",
+          "2026년 3분기 연결기준 제품별 매출 구성을 보면 Tab Welding이 191억원으로 29.00%, Jelly Roll Insert가 61억원으로 9.26%, Can Cap Welding이 78억원으로 11.77%를 차지한다. 기타 이차전지 제조장비는 291억원으로 44.05%를 기록해 품목 중 비중이 가장 크다. 자동차 부품 제조장비는 39억원으로 5.85%, 상품매출은 0억원으로..."
+        ],
+        "current_price": 5620.0
+      },
+      {
+        "date": "2026-12-15",
+        "stock_name": "제넥신",
+        "stock_code": "095700",
+        "title": "[AI] hyFc·DNA백신 기반 바이오 신약 개발기업",
+        "target_price": "0",
+        "target_change": "없음",
+        "opinion": "없음",
+        "analyst": "",
+        "broker": "한국IR협의회",
+        "report_idx": "naver_98762",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/74/20261215_company_413999000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98762",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "제넥신은 독자적인 원천기술을 기반으로 바이오 신약을 개발하는 기업이다. 주요 신약 개발 제품라인은 항암면역치료제와 지속형 항체융합단백질 치료제 제품군, 유전자 치료백신 제품군으로 분류된다. 핵심 기반기술인 hyFc(하이브리드 Fc, 항체의 일부 구조인 Fc를 혼합한 융합 단백질 플랫폼)는 신생아 Fc 수용체(FcRn)와의 결합을 통해 약물이 생체 내에서 재활용되도록 설계되어 반감기를 늘...",
+          "제품 포트폴리오는 기술 플랫폼별로 구분된다. 유전자재조합 단백질 치료제로는 면역 세포를 증폭시키는 사이토카인인 인터루킨-7(IL-7)과 hyFc를 융합한 항암면역치료제 GX-I7, 지속형 인간성장호르몬 결핍증 치료제 GX-H9, 빈혈 치료제 GX-E4를 개발하고 있다. 유전자 치료백신 GX-188E는 HPV 16형 및 18형의 E6, E7 항원특이적 T 세포 면역반응을 유도하는 DNA를..."
+        ],
+        "current_price": 2160.0
+      }
     ]
   },
   "reports": [
     {
-      "date": "2026-12-14",
-      "stock_name": "SJG세종",
-      "stock_code": "033530",
-      "title": "IR 後記: HEV 확대, 신차 출시 수혜. 절대 저평가주.",
+      "date": "2026-12-15",
+      "stock_name": "KB금융",
+      "stock_code": "105560",
+      "title": "CET1 자본에 기반한 명확한 자본 배분 원칙",
+      "target_price": "205,000",
+      "opinion": "Buy",
+      "analyst": "설용진",
+      "broker": "iM증권",
+      "report_idx": "654962",
+      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=654962",
+      "target_change": "유지",
+      "summary": [
+        "이 문서는 iM증권의 동의없이 수정, 변경 및 복사할 수 없습니다.",
+        "이 문서는 iM증권의 동의없이 수정, 변경 및 복사할 수 없습니다."
+      ],
+      "source": "한경",
+      "curated": false
+    },
+    {
+      "date": "2026-12-15",
+      "stock_name": "메리츠금융지주",
+      "stock_code": "138040",
+      "title": "원칙에 충실한 회사. 27년 이익 개선에 주목",
+      "target_price": "149,000",
+      "opinion": "Buy",
+      "analyst": "설용진",
+      "broker": "iM증권",
+      "report_idx": "654961",
+      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=654961",
+      "target_change": "유지",
+      "summary": [
+        "이 문서는 iM증권의 동의없이 수정, 변경 및 복사할 수 없습니다.",
+        "이 문서는 iM증권의 동의없이 수정, 변경 및 복사할 수 없습니다."
+      ],
+      "source": "한경",
+      "curated": false
+    },
+    {
+      "date": "2026-12-15",
+      "stock_name": "다원넥스뷰",
+      "stock_code": "323350",
+      "title": "Corp day 후기: 프로브카드 슈퍼사이클의 숨겨진 주역 (Feat. CPO)",
+      "target_price": "0",
+      "opinion": "투자의견없음",
+      "analyst": "양승수,김지오",
+      "broker": "메리츠증권",
+      "report_idx": "654955",
+      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=654955",
+      "target_change": "없음",
+      "summary": [
+        "다원넥스뷰는 2009년 설립된 레이저 기반 초정밀 접합 장비 전문기업으로, 반도체 테스트 및 첨단 패키징 공정에 적용되는 자동화 장비를 개발·공급하고 있다.",
+        "동사 의 장비는 레이저를 활용해 필요한 영역에만 선택적으로 에너지를 인가함으로써 주변 부품의 열 손상을 최소화하면서 초미세 피치 접합을 구현할 수 있다는 점이 특징이다.",
+        "주요 사업은 프로브카드 제조 공정용 초정밀 접합 장비(pLSMB), 반도 체 패키징용 솔더볼 접합 및 리페어 장비(sLSMB), 디스플레이 및 차세대 태양전 지용 정밀 가공 장비(dLSMB)로 구분된다."
+      ],
+      "source": "한경",
+      "curated": false
+    },
+    {
+      "date": "2026-12-15",
+      "stock_name": "",
+      "stock_code": "",
+      "title": "빅웨이브로보틱스(0035S0) 국내 유일 산업용 Physical AI 통합 플랫폼 기업",
       "target_price": "0",
       "opinion": "nr",
       "analyst": "박종선",
       "broker": "유진투자증권",
-      "report_idx": "654917",
-      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=654917",
-      "current_price": 6480.0,
+      "report_idx": "654949",
+      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=654949",
+      "current_price": 29250.0,
       "target_change": "없음",
       "summary": [
-        "IR 후기: 북미를 중심으로 하이브리드 시장 확대 및 신차 효과 기대. (1) 3Q26 Review: 북미 지역 성장 견인하면서 6분기 연속 매출 증가 지속. 동사의 3분기 실적(연결 기준)은 매출액 5,080억원, 영업이익 258억원으 로 전년동기 대비 각각 8.4%, 4.6% 증가하면서 안정적인 실적 성장을 지속 함. 긍정적인 것은 6분기 연속 전년동기 대비 안정적인 매출 성장에 성...",
-        "4Q26 Preview: 북미 중심 안정적인 매출 및 수익성 개선 기대. 당사추정 4분기 예상실적(연결 기준)은 매출액 5,189억원, 영업이익 128 억원으로 전년동기 대비 각각 5.2%, 898.1% 증가할 것으로 예상함. 북미 를 중심으로 안정적인 매출 증가 및 수익성 개선이 지속될 것으로 기대함.",
-        "Valuation: 현재주가는 ‘26년 실적 기준 PER 2.2배로, 국내 유사업체 및 고 객사 평균 PER 8.1배 대비 높은 Valuation 매력을 보유. 시가총액(십억원) 175 발행주식수(천주) 27,052 52 주 최고 12,640 원 최저 5,240 원 52 주 일단 Beta 0.29 60 일 평균 거래대금 2 억원 외국인 지분율 7.8% 배당수익률(26E) 3.1% 주주구..."
+        "기업 개요: 마로솔 및 솔링크 등 산업용 Physical AI 통합 플랫폼 보유 기업. ‘20년 빅웨이브로보틱스㈜ 설립. 동사는 국내 최대 규모의 로봇 자동화 플 랫폼 ‘마로솔’과 이기종 로봇 관제 AI Agent ‘솔링크’를 기반으로 차별화된 로봇 자동화 서비스 사업을 제공. 특히 다종의 로봇을 단일체계로 통합 운용 하는데 필수적인 미들웨어와 데이터 아키텍처, 시스템 엔지니어링 등 소...",
+        "투자포인트 ⑴: Physical AI 시대 도래에 따른 안정적인 실적 성장 기대. ① 글로벌 투자 및 우호적인 정책에 따른 AI 로봇 시장이 연평균(‘25~’30) 40.4% 성장할 것으로 전망함. ② 동사는 3대 지식축(Market Intelligence, Task Intelligence, Workflow Intelligence)과 5대 핵심역량(현장인지, 솔루 션구현, 오케스트레이션...",
+        "투자포인트 ⑵: 중장기 성장을 위한 RaaS 구현 및 Brownfield 진입 추진. ① 로봇 도입부터 자산 처분까지 전주기에서 차별화된 고객 가치를 제공하 는 RaaS(Robot as a Service) 모델 구현. ② 전제 제조 프로젝트 중 86% 를 차지하는 Brownfield에서도 완전한 다크팩토리 실현. 또한, 별도 재학습 및 튜닝 없이 신규 현장에 즉시 적용하는 Zero-Sh...",
+        "실적 전망: ‘26년, ‘27년은 전년 대비 높은 실적 성장을 기대. 당사추정 ‘26년 예상실적(연결 기준)은 매출액 334억원, 영업이익 15억원 으로, 전년 대비 각각 61.0%, 117.1% 증가하면서 지난해 흑자전환 이후 큰 폭의 실적 성장을 전망함. 상업용 로봇 및 제조용 로봇의 매출 성장과 함 께 휴머노이드 로봇의 큰 폭의 매출성장을 기대하고 있기 때문임. 또한, ‘27 년..."
       ],
       "source": "한경",
       "curated": false
     },
     {
-      "date": "2026-12-14",
-      "stock_name": "선익시스템",
-      "stock_code": "171090",
-      "title": "실적 성장에 모멘텀까지 핫해질 2027년",
-      "target_price": "124,000",
+      "date": "2026-12-15",
+      "stock_name": "디어유",
+      "stock_code": "376300",
+      "title": "K-Pop에서 나아가 글로벌로 확장",
+      "target_price": "33,000",
+      "target_change": "유지",
       "opinion": "매수",
-      "analyst": "강민구",
-      "broker": "IBK투자증권",
-      "report_idx": "654932",
-      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=654932",
-      "current_price": 70100.0,
-      "target_change": "하향",
-      "prev_target_price": 141000,
-      "target_change_pct": -12.1,
-      "summary": [
-        "1년을 기다린 대형 증착기 매출 인식 4Q26 실적은 매출액 2,588억 원(YoY, +17.1%), 영업이익 672억 원(YoY, +25.5%)을 전망한다.",
-        "중화권 패널사향 대형 장비 매출을 인식함에 따라 성장이 재개될 것으로 판단한다.",
-        "2026년 연간 실적은 매출액 3,649억 원(YoY, -29.2%), 영업이익 678억 원(YoY, -39.2%)으로 전년 대비 역성장할 것으로 보인다."
-      ],
-      "source": "한경",
-      "curated": false
-    },
-    {
-      "date": "2026-12-14",
-      "stock_name": "LG전자",
-      "stock_code": "066570",
-      "title": "경쟁사가 제시한 AI DC 냉각솔루션의 가격표",
-      "target_price": "250,000",
-      "opinion": "Buy",
-      "analyst": "고의영, 박정하",
-      "broker": "iM증권",
-      "report_idx": "654931",
-      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=654931",
-      "current_price": 145700.0,
-      "upside_pct": 71.6,
-      "target_change": "상향",
-      "prev_target_price": 165000,
-      "target_change_pct": 51.5,
-      "summary": [
-        "LG전자 (066570) 경쟁사가 제시한 AI DC 냉각솔루션의 가격표 Company Brief 경쟁사가 제시한 AI DC 냉각솔루션의 가격표 투자의견 Buy, 목표주가 250,000원을 유지한다.",
-        "경쟁사인 삼성전자가 모덱서스의 지분 100%를 145억달러에 인수했다.",
-        "동사 AI 냉각솔루션 사업의 3Q26 누적 수주잔고가 3조원을 넘어선 가운데, 동 사업의 가치를 가늠할 수 있는 좋은 기준이 생긴 것이다."
-      ],
-      "source": "한경",
-      "curated": false
-    },
-    {
-      "date": "2026-12-14",
-      "stock_name": "롯데이노베이트",
-      "stock_code": "286940",
-      "title": "보안 투자확대 수혜 및 데이터센터 성장성 가속화",
-      "target_price": "25,500",
-      "opinion": "Buy",
-      "analyst": "이상헌",
-      "broker": "iM증권",
-      "report_idx": "654930",
-      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=654930",
-      "current_price": 19120.0,
-      "upside_pct": 33.3,
-      "target_change": "하향",
-      "prev_target_price": 35000,
-      "target_change_pct": -27.1,
-      "summary": [
-        "보안 투자확대 수혜 및 데이터센터 성장성 가속화 Company Brief 롯데그룹 계열사 등 보안투자 확대로 수혜 가능할 듯 ⇒ 내년 보안솔루션, 보안컨설팅 등 보안사업 매출 성장성 가시화 동사 보안사업의 경우 보안 컨설팅부터 시스템 구축, 보안관제, 보안솔루션, 물리 보안까지 전 과정을 아우르는 역량을 갖추고 있다.",
-        "현재까지 1000건 이상의 보안 프로젝트 등을 수행하였으며, 다수의 롯데그룹 계열사 IT 인프라 등을 대상으로 보안관제와 지능형 지속 공격(APT) 대응체계 등을 운영하고 있다.",
-        "한편, AI 고도화로 해킹 위협이 커지고 있는 가운데 최근 국내외 주요 기업과 공공기관을 대상으로 대규모 해킹 및 개인정보 유출 사고가 연쇄적으로 발생하고 있다."
-      ],
-      "source": "한경",
-      "curated": false
-    },
-    {
-      "date": "2026-12-14",
-      "stock_name": "CJ",
-      "stock_code": "001040",
-      "title": "합병 공정가액 도입으로 밸류업 기반 마련",
-      "target_price": "175,000",
-      "opinion": "Buy",
-      "analyst": "이상헌",
-      "broker": "iM증권",
-      "report_idx": "654929",
-      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=654929",
-      "current_price": 133400.0,
-      "upside_pct": 31.2,
-      "target_change": "하향",
-      "prev_target_price": 215000,
-      "target_change_pct": -18.6,
-      "summary": [
-        "합병 공정가액 도입으로 밸류업 기반 마련 Company Brief 자사주(CJ 7.3%, CJ올리브영 22.6%) 2027년 9월 이전 소각 가시화 및 중복상장 규제 등으로 합병 등 기업구조 개편 탄력 받을 듯 지난 2021년 글랜우드PE는 4,140억원을 투자해 CJ올리브영 지분 22.6%를 확보하였다.",
-        "이후 CJ올리브영이 상장 작업을 중단함에 따라 2024년 4월 글랜우드PE의 지분 11.3%을 CJ올리브영에 매각하고 나머지는 신한은행과 신한투자증권이 만든 SPC인 한국뷰티파이오니어에 넘겼다.",
-        "이러한 환경하에서 지난해 4월 CJ올리브영은 한국뷰티파이오니어 보유 지분에 대하여 3년 내 매입 가능한 콜옵션 등을 행사함에 따라 자사주는 총 22.6%로 늘어났다."
-      ],
-      "source": "한경",
-      "curated": false
-    },
-    {
-      "date": "2026-12-14",
-      "stock_name": "나노신소재",
-      "stock_code": "121600",
-      "title": "CNT 도전재 성장에 더해지는 태양전지 소재",
-      "target_price": "0",
-      "opinion": "Not Rated",
-      "analyst": "유민기",
-      "broker": "상상인증권",
-      "report_idx": "654927",
-      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=654927",
-      "current_price": 71300.0,
-      "target_change": "없음",
-      "summary": [
-        "나노신소재의 CNT도전재 부문은 외부에서 조달한 CNT 파우더를 분산해 셀 업체에 슬러리 형태로 공급한다.",
-        "해외 고객사 및 기존 고객사향 양/음극재용 CNT 도전재 출하 확대되며 올 3분기 누계기준으로, 전년도 CNT도전재 연간 매출액 합계인 660억 수준에 근접했다.",
-        "양극재 내 카본블랙 대체수요가 이어지는 가운데, 북미 주요EV업체향 셀 양극재 내 CNT도전재 비중이 확대될 전망이다."
-      ],
-      "source": "한경",
-      "curated": false
-    },
-    {
-      "date": "2026-12-14",
-      "stock_name": "아이엠바이오로직스",
-      "stock_code": "493280",
-      "title": "NDR 후기; 27년 타임라인이 몰려있다",
-      "target_price": "0",
-      "target_change": "없음",
-      "opinion": "없음",
       "analyst": "",
-      "broker": "교보증권",
-      "report_idx": "naver_98758",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/62/20261214_company_344333000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98758",
+      "broker": "DS투자증권",
+      "report_idx": "naver_98783",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/66/20261215_company_594797000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98783",
       "source": "네이버",
       "curated": false,
       "summary": [
-        "NDR 후기; 27년 타임라인이 몰려있다",
-        "이중항체 기반 자가면역질환 치료제 개발사. Navigator Medicine에 약 1.7조 규모로 IMB-101/102의 기술이전 이력 보유. 26년 OX40/40L 단일 타깃 물질의 부작용 및 개발 중단 내용 부각되며 상장 후 주가는 큰 폭 하락. 다만 27년 동사의 개발 파이프라인에 대한 첫 탑라인 데이터 공개 (IV제형 2상, SC제형 1상), Peer 약물인 Sanofi의 Bri...",
-        "IMB-101이 적응증으로 선정한 화농성 한선염의 경우 2034F $7.8B 규모로 성장할 것으로 기대되는 시장. 현재 휴미라, 코센틱스 등 낮은 반응률의 약물들만이 치료제로서 승인 획득. 2b상 진행 중인 동일 기전의 Brivekimig의 경우 타 기전 대비 높은 HiSCR75 반응률 및 배액관 수 감소율을 보이며 병변 개선의 가능성 및 기전적 근거를 입증. IMB-101은 Brive..."
+        "버블하우스, 팬플랫폼 ‘버블’의 오프라인 확장",
+        "디어유는 지난 12/4 미국 뉴욕 맨해튼 유니언스퀘어에 ‘버블하우스 뉴욕’을 공식 개관했다. 버블하우스는 대형 메시지 월과 양방향 라이브 소통이 가능한 대형 홀로그램, 개인 맞춤형 체험 공간, 팬미팅과 소규모 공연이 가능한 아레나, 음반과 공식 굿즈를 판매하는 마트 등 팬들이 아티스트와 교감하고 다양한 콘텐츠를 체험할 수 있는 공간이다. 디어유는 뉴욕을 시작으로 글로벌 거점을 확대할 계..."
       ],
-      "current_price": 14000.0
+      "prev_target_price": 33000,
+      "target_change_pct": 0.0,
+      "current_price": 21550.0
     },
     {
-      "date": "2026-12-14",
-      "stock_name": "실리콘투",
-      "stock_code": "257720",
-      "title": "애널리스트데이 후기: 유럽은 물류망 확장, 중남미는 선점",
-      "target_price": "63,000",
+      "date": "2026-12-15",
+      "stock_name": "삼성에스디에스",
+      "stock_code": "018260",
+      "title": "보안은 단순 테마가 아니다",
+      "target_price": "320,000",
+      "target_change": "상향",
+      "opinion": "Buy",
+      "analyst": "",
+      "broker": "하나증권",
+      "report_idx": "naver_98782",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/57/20261215_company_517155000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98782",
+      "source": "네이버",
+      "curated": false,
+      "summary": [
+        "2026년 12월 15일 I 기업분석_Review 삼성에스디에스 (018260) 보안은 단순 테마가 아니다 AI발 보안 우려 확대, 수혜 기대 11월 말 글로벌 AI 기업이 기존 암호체계를 파훼했다는 소문이 확산되면서, 금융·통신·클라 우드 인프라에 쓰이는 암호를 양자내성암호(PQC, Post-Quantum Cryptography) 표준으로 조기에 전환할 필요성이 부각됐다.",
+        "12월 5일 오픈AI와 앤트로픽은 미공개 모델을 시험하던 중 현재 사용되는 일부 암호의 수학적 약점을 각각 발견했으나 이번 발견이 대중에게 즉각 적인 위협을 주지 않고 미국 국립표준기술연구소(NIST)의 PQC 표준에도 영향을 미치지 않 는다고 평가했다.",
+        "그럼에도 수년 뒤로 예정했던 자체 시스템의 전환 시점을 2027년 상반기 로 앞당겼다."
+      ],
+      "current_price": 278000.0
+    },
+    {
+      "date": "2026-12-15",
+      "stock_name": "아이씨티케이",
+      "stock_code": "456010",
+      "title": "하드웨어를 겸비해야 진짜 양자암호통신주입니다",
+      "target_price": "60,000",
       "target_change": "유지",
       "opinion": "Buy",
       "analyst": "",
-      "broker": "교보증권",
-      "report_idx": "naver_98757",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/62/20261214_company_905000000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98757",
+      "broker": "하나증권",
+      "report_idx": "naver_98781",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/57/20261215_company_461638000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98781",
       "source": "네이버",
       "curated": false,
       "summary": [
-        "유럽: 현지 창고 확대 + 현지 이커머스 론칭 예정",
-        "12/11 실리콘투 애널리스트데이 진행. 동사는 기존 폴란드 창고 외에 유럽 내 신규 창고들을 추가해 유럽 물류망을 확대할 계획임. 영국 창고는 10월부터 폴란드에 확보한 재고를 활용하여 가동 중(상반기 폴란드 재고 증가 요인). 향후 3~6개월 내 프랑스, 슬로베니아, 포르투갈에 창고를 추가해 유럽 내 물류 거점을 늘릴 예정. 포르투갈 창고는 포르투갈과 스페인, 슬로베니아 창고는 이탈...",
-        "유럽에서 브랜드사의 실리콘투 이용 수요도 커질 것으로 판단. 마케팅 경쟁이 심화되면서 아마존과 틱톡샵에서 손익분기점 수준의 수익성에 머무는 업체가 많은 것으로 파악됨. 유럽은 미국보다 물류비가 높으며, 브랜드사가 3PL 등을 이용해 직접 진출하더라도 수익성을 확보하기 어려운 시장이기 때문에 브랜드사 입장에서는 실리콘투의 매력도가 높다고 판단함. 실리콘투의 자체 창고 인프라는 브랜드사 물..."
+        "투자의견 매수/목표주가 60,000원 유지, 매수 시점 앞당길 것을 추천",
+        "ICTK에 대한 투자의견 매수와 목표주가 60,000원을 유지한다. 추천 사유는 1) 글로벌 빅테크향 매출 증가 및 국내 통신사 매출 확대로 2027~2028년 급격한 실적 호전이 예상되고, 2) 위드네트워크 인수로 국내 통신 3사 유통 채널 확보가 기대되며, 3) 로컬 커스터마이징을 통해 2027년 일본 시장에서의 매출 발생이 예상되고, 4) 글로벌 해킹 이슈 급부상으로 인해 양자암호..."
       ],
-      "prev_target_price": 63000,
       "target_change_pct": 0.0,
-      "current_price": 28550.0
+      "current_price": 31300.0
     },
     {
-      "date": "2026-12-14",
-      "stock_name": "현대위아",
-      "stock_code": "011210",
-      "title": "콥데이 후기: 열관리·HEV·로보틱스",
+      "date": "2026-12-15",
+      "stock_name": "롯데쇼핑",
+      "stock_code": "023530",
+      "title": "가볍지 않은 업황 부진의 무게",
+      "target_price": "97,000",
+      "target_change": "하향",
+      "opinion": "Buy",
+      "analyst": "",
+      "broker": "하나증권",
+      "report_idx": "naver_98780",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/57/20261215_company_415750000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98780",
+      "source": "네이버",
+      "curated": false,
+      "summary": [
+        "4분기 영업이익 1,320억원(YoY -42%) 추정",
+        "4분기 연결 매출 3조 4,824억원(YoY -1%), 영업이익 1,320억원(YoY -42%, OPM 3.8%)으로 시장 기대치(OP 2,447억원)에 크기 못미칠 것으로 예상한다. 국내 백화점 기존점 매출이 YoY -4%로 역신장하면서 실적 부진의 주 요인으로 작용할 전망이다. 11월까지 백화점 기존점 성장률은 YoY -1%, 12월 들어 따뜻한 날씨와 전년도 높은 베이스로 YoY..."
+      ],
+      "current_price": 80400.0
+    },
+    {
+      "date": "2026-12-15",
+      "stock_name": "빅웨이브로보틱스",
+      "stock_code": "0035S0",
+      "title": "국내 유일 산업용 Physical AI 통합 플랫폼 기업",
       "target_price": "0",
       "target_change": "없음",
       "opinion": "없음",
       "analyst": "",
       "broker": "유진투자증권",
-      "report_idx": "naver_98756",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/63/20261214_company_301415000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98756",
+      "report_idx": "naver_98779",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/63/20261215_company_346139000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98779",
       "source": "네이버",
       "curated": false,
       "summary": [
-        "3분기 실적 리뷰: 3Q26 매출 2조 4,590억원(+14.3% yoy), 영업이익 547억원(+5.5% yoy), OPM 2.2% 기록. 완성차 판매 감소에도 모듈 및 멕시코 엔진 매출 증가로 외형 성장. 모듈 매출은 기아의 생산 증가와 플랫폼 모듈 거래 방식 변경 효과로 +18% yoy 기록",
-        "4분기 실적 전망: 전반적으로 3분기와 유사한 흐름 전망. 모듈은 거래 방식 변경 효과로 전년 동기 대비 개선 폭이 클 전망으로 전분기 수준 매출 예상. 국내 엔진 가동률은 안정적이고 멕시코는 HEV 엔진 양산 지속으로 하반기 흑자 전환에 힘입어 연간 손익분기점 근접 기대. 다만, 임단협 등 인건비 증가에 따른 이익 변동성 존재",
-        "열관리 사업: 열관리 매출은 25년 약 500억원, 26년 1,000억원, 27년 1,500억~3,000억원, 28년 5,000억~6,000억원 전망. 29년에는 연말 주요 볼륨 차종 수주 결과에 따라 1조원까지 성장 가능. 35년 매출 목표 2.7조원은 캡티브 물량만 반영한 수치로 외부 고객 및 데이터센터·ESS 등 비자동차 열관리 사업을 통한 추가 성장 기대",
-        "방산 사업 매각 자금 활용 방안: 방산 사업 매각으로 확보할 약 3,500억원의 대부분을 열관리 및 로보틱스에 투자할 계획. R&D 제외 신사업 CAPEX는 2035년까지 약 1조원이며 열관리 사업에 상대적으로 많은 투자 집행 예정. 데이터센터 등 비자동차 열관리는 사업 계획을 구체화하고 추진 준비 중이나 아직 선행개발 단계 진입 전임"
-      ]
-    },
-    {
-      "date": "2026-12-14",
-      "stock_name": "쓰리에이로직스",
-      "stock_code": "177900",
-      "title": "늦어지는 외형 성장",
-      "target_price": "0",
-      "target_change": "없음",
-      "opinion": "없음",
-      "analyst": "",
-      "broker": "신한투자증권",
-      "report_idx": "naver_98752",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/21/20261214_company_963856000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98752",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "NFC+UHF 듀얼밴드칩 스마트 물류, 디지털 제품 여권(DPP) 섬유 OEM사 POC NFC 출입관리 시스템(VOLTEND) 글로벌 반도체사와 POC 파워 칩 (기타) 전기차 충전 스테이션용(T파워) 자료: 회사 자료, 신한투자증권"
+        "기업 개요: 마로솔 및 솔링크 등 산업용 Physical AI 통합 플랫폼 보유 기업.",
+        "‘20년 빅웨이브로보틱스㈜ 설립. 동사는 국내 최대 규모의 로봇 자동화 플랫폼 ‘마로솔’과 이기종 로봇 관제 AI Agent ‘솔링크’를 기반으로 차별화된 로봇 자동화 서비스 사업을 제공. 특히 다종의 로봇을 단일체계로 통합 운용하는데 필수적인 미들웨어와 데이터 아키텍처, 시스템 엔지니어링 등 소프트웨어 전(全) 분야의 핵심기술을 내재화, 강력한 기술적 해자를 구축함.",
+        "투자포인트 ⑴: Physical AI 시대 도래에 따른 안정적인 실적 성장 기대.",
+        "① 글로벌 투자 및 우호적인 정책에 따른 AI 로봇 시장이 연평균(‘25~’30) 40.4% 성장할 것으로 전망함. ② 동사는 3대 지식축(Market Intelligence, Task Intelligence, Workflow Intelligence)과 5대 핵심역량(현장인지, 솔루션구현, 오케스트레이션, 운영판단, 적응형 최적화)의 유기적인 결합을 통해 국내 유일의 산업용 Physic..."
       ],
-      "current_price": 3125.0
+      "current_price": 29250.0
     },
     {
-      "date": "2026-12-14",
-      "stock_name": "래블업",
-      "stock_code": "0147B0",
-      "title": "AIDC 노이즈? 오히려 좋아!",
-      "target_price": "0",
-      "target_change": "없음",
-      "opinion": "없음",
-      "analyst": "",
-      "broker": "신한투자증권",
-      "report_idx": "naver_98750",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/21/20261214_company_538209000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98750",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "AIDC 노이즈? 오히려 좋아!"
-      ],
-      "current_price": 11200.0
-    },
-    {
-      "date": "2026-12-14",
-      "stock_name": "도우인시스",
-      "stock_code": "484120",
-      "title": "고성장으로 증명하는 세트 유망주",
-      "target_price": "0",
-      "target_change": "없음",
-      "opinion": "없음",
-      "analyst": "",
-      "broker": "키움증권",
-      "report_idx": "naver_98748",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/39/20261214_company_603125000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98748",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "폴더블 흥행 지속, 27년에도 큰 폭의 성장 전망",
-        "‘26년 예상 매출액 1,994억원(YoY +43%, 이하), OP 242억원(+614%, OPM 12%)을 전망한다. 통상적 비수기인 4Q에도 여전히 수요 강세에 따른 고객사의 폴더블 스마트폰 판매가 이어지고 있으며, 전년 대비 높은 오더가 이어지며 BEP 수준 도달이 예상되기 때문이다. 견조한 성장 흐름은 ‘27년에도 이어질 것으로 전망된다. 고객사의 신규 라인업 출시 및 듀얼 UT..."
-      ],
-      "current_price": 16220.0
-    },
-    {
-      "date": "2026-12-14",
-      "stock_name": "오리온",
-      "stock_code": "271560",
-      "title": "가격 인상과 밸류업 전략에 주목",
-      "target_price": "155,000",
-      "target_change": "유지",
-      "opinion": "Buy",
-      "analyst": "",
-      "broker": "키움증권",
-      "report_idx": "naver_98747",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/39/20261214_company_397141000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98747",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "26년 11월 4개국 합산 영업이익 500억원 시현",
-        "오리온의 11월 국가별 합산 실적은 매출액 3,091억원(+3% YoY), 영업이익 500억원(-7% YoY)을 기록하였다. 성장 채널 중심의 판매량 증가와 시즌 한정 제품 판매 확대로 FX효과 제외 기준 매출액은 YoY +6% 증가하였으나, 원부재료비 및 물류비 등의 증가와 원화 강세 영향으로 인해, 4개국 합산 영업이익은 전년동기 대비 감소하였다.",
-        "4분기 연결기준 매출액은 9,479억원(+2.5% YoY), 영업이익은 1,600억원(-4.5% YoY)으로 전망된다. 12월부터 춘절 시즌 물량 출하가 시작될 것으로 판단되나, 원부재료비 및 물류비 상승 부담으로 인해, 영업이익률은 전년동기 대비 소폭 하락할 전망이다."
-      ],
-      "target_change_pct": 0.0,
-      "current_price": 118400.0
-    },
-    {
-      "date": "2026-12-14",
-      "stock_name": "삼성전자",
-      "stock_code": "005930",
-      "title": "4Q26 실적 기대치 하회 예상",
-      "target_price": "270,000",
-      "target_change": "하향",
-      "opinion": "Buy",
-      "analyst": "",
-      "broker": "키움증권",
-      "report_idx": "naver_98746",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/39/20261214_company_938629000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98746",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "4Q26 영업이익 124조원, 기대치 하회 예상",
-        "삼성전자의 4Q26 실적이 매출액 219조원(+12%QoQ)과 영업이익 124조원(+15%QoQ)을 기록하며, 당사의 기존 전망치(매출액 228조원, 영업이익 134조원)를 하회할 것으로 예상된다. PC와 스마트폰의 전방 수요가 보수적이었던 당사 예상보다도 안 좋은 흐름을 보이고 있어, 범용 메모리의 계약 가격이 당초 예상치를 하회할 것으로 판단하기 때문이다. 일부 PC 유통 채널 재고..."
-      ],
-      "prev_target_price": 290000,
-      "target_change_pct": -6.9,
-      "current_price": 175900.0
-    },
-    {
-      "date": "2026-12-14",
-      "stock_name": "한솔아이원스",
-      "stock_code": "114810",
-      "title": "가공부터 코팅까지 한 큐에",
-      "target_price": "12,500",
+      "date": "2026-12-15",
+      "stock_name": "네오오토",
+      "stock_code": "212560",
+      "title": "진흙 속의 진주",
+      "target_price": "19,000",
       "target_change": "신규",
       "opinion": "매수",
       "analyst": "",
       "broker": "IBK투자증권",
-      "report_idx": "naver_98745",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/40/20261214_company_258694000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98745",
+      "report_idx": "naver_98778",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/40/20261215_company_322922000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98778",
       "source": "네이버",
       "curated": false,
       "summary": [
-        "코팅 내재화로 식각 부품 강점 한솔아이원스는 식각 및 증착 장비용 부품 가공 업체로, 어플라이드 머티리얼즈를 비롯한 반도체 장비 업체에 납품하고 있다.",
-        "동사는 장비 부품 표면 코팅 기술도 보유해 장비 부품 세정 및 코팅 서비스도 운영 중이다.",
-        "이러한 코팅 기술 내재화는 식각 장비 부품 분야에서 강점으로 작용한다."
+        "휴머노이드 부품 공급망에서 주목할 정밀 기어 업체",
+        "네오오토의 로봇 기어 시장 진출 가능성에 주목한다. 네오오토는 현대차그룹의 정밀기어 전문 협력사로, 현대트랜시스를 통해 현대차/기아에 공급하는 변속기/감속기용 기어가 매출의 80%를 차지한다. 최근 로봇 분야에서 협력을 모색하는 현대차그룹과 삼성그룹의 공통 과제는 미국 시장에서 중국산 부품 의존도를 낮추면서 원가 경쟁력을 확보하는 것이다. 휴머노이드 관절용 감속기는 자동차 변속기와 기어..."
       ],
-      "current_price": 7870.0
+      "current_price": 14990.0
     },
     {
-      "date": "2026-12-14",
-      "stock_name": "제닉",
-      "stock_code": "123330",
-      "title": "탐방노트: 단기 수익성은 부담, 2027년 성장 기반 마련",
+      "date": "2026-12-15",
+      "stock_name": "삼성에스디에스",
+      "stock_code": "018260",
+      "title": "보안 테마의 찐 수혜주",
+      "target_price": "320,000",
+      "target_change": "상향",
+      "opinion": "Buy",
+      "analyst": "",
+      "broker": "메리츠증권",
+      "report_idx": "naver_98777",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/17/20261215_company_262601000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98777",
+      "source": "네이버",
+      "curated": false,
+      "summary": [
+        "코로나가 DX 촉매제라면 AI 發 해킹 증가는 AX 전환 이끌 것",
+        "지난 4일, 오픈AI와 앤트로픽, 구글 등 미국 주요 기술 기업 8곳은 양자내성암호(PQC)로의 신속한 전환을 촉구하는 공동 성명을 발표했다. 이들이 현재 사용 중인 일부 암호화 시스템 보안에 영향을 미치는 연구 성과를 전달했다는 점과 연계해 해석된다. 우리는 2027년 ‘보안’이 키워드가 될 것이며 코로나가 DX 전환을 촉진했듯 AI 發 해킹 사고가 AX 전환을 촉진할 것이란 전망에...",
+        "특히 단순 테마성이 아닌, 이미 실적에서 tipping point가 확인되었다는 점에서 중요하다. 지난 3분기 MSP 대외 매출은 110% YoY 성장했는데 동사는 1) 최근 금융사 중심으로 보안 수요가 견인한 성장이며 2) 이연 매출이 존재함에도 세 자릿수 성장을 기록했다고 밝혔다. 2027년 주요 시중 은행들의 정보보호 예산은 올해 대비 약 60% 증가해 편성될 전망으로, AX 성장...",
+        "MIT 연구에 따르면, 지난 3년간 전세계 기업이 생성 AI에 300~400억 달러를 투자했음에도 엔터프라이즈 AI 파일럿 95%가 측정 가능한 손익 효과를 전혀 만들지 못하고 있다. 이를 해결하고자 FDE(Forward Deployed Engineering) 모델이 산업 현장에서 도입이 확산되고 있다. 과거 CIA 등 특수 조직을 위해 도입했던 FDE 시스템은 AI 시대 엔터프라이즈..."
+      ],
+      "prev_target_price": 290000,
+      "target_change_pct": 10.3,
+      "current_price": 262000.0
+    },
+    {
+      "date": "2026-12-15",
+      "stock_name": "아우토크립트",
+      "stock_code": "331740",
+      "title": "피지컬AI 보안의 대표 수혜주",
+      "target_price": "0",
+      "target_change": "없음",
+      "opinion": "없음",
+      "analyst": "",
+      "broker": "SK증권",
+      "report_idx": "naver_98776",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/64/20261215_company_207614000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98776",
+      "source": "네이버",
+      "curated": false,
+      "summary": [
+        "차량 보안 강자, 피지컬 AI 보안으로 확장",
+        "아우토크립트는 19년 설립, 25년 코스닥 시장에 상장한 차량용 사이버 보안 솔루션 기업이다. 동사는 차량의 설계부터 양산까지 전 주기에 걸쳐 보안 서비스를 제공하고, 각 단계에서 용역 및 솔루션 수익을 창출한다. 양산 진입 이후에는 보안 SW 가 탑재된 ECU(전자제어장치) 생산 대수에 연동해 로열티 매출을 인식한다. 26 년 기준 주요 고객사로는 현대차그룹, 폭스바겐, 스텔란티스 등...",
+        "지금 아우토크립트에 주목할만한 이유는 ①AI 를 활용한 해킹 피해가 급증하는 가운데 보안 수요가 기존 기업 IT를 넘어 자율주행차·로봇·스마트팩토리 등 피지컬 AI 영역으로 확대될 가능성이 높고 ②동사는 차량 분야에서 공격(화이트해킹)과 방어(양자내성암호) 레퍼런스를 모두 확보했기 때문이다. 자율주행차 해킹은 인명 피해로, 무인화 공장의 로봇 해킹은 생산라인 가동 중단으로 이어질 수 있..."
+      ],
+      "current_price": 9200.0
+    },
+    {
+      "date": "2026-12-15",
+      "stock_name": "NAVER",
+      "stock_code": "035420",
+      "title": "1조 원 물류 투자, 커머스 성장의 지속성을 높인다",
       "target_price": "0",
       "target_change": "없음",
       "opinion": "없음",
       "analyst": "",
       "broker": "IBK투자증권",
-      "report_idx": "naver_98744",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/40/20261214_company_47038000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98744",
+      "report_idx": "naver_98775",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/40/20261215_company_255546000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98775",
       "source": "네이버",
       "curated": false,
       "summary": [
-        "중3Q26 Review: 외형 성장에도 원가율 상승 및 광고비 증가로 수익성 둔화",
-        "동사의 3Q26 매출액은 528.2억 원(+124.2% YoY), 영업이익 76.3억 원(+35.1% YoY), 영업이익률 14.5%(-9.5%p YoY, -5.8%p QoQ)를 기록함. 하이드로겔 마스크팩 수요 확대에 따른 외형 성장에도 부자재 매입단가가 약 30% 상승하면서 수익성이 둔화됨. 매출원가율은 78.4%(+10.8%p YoY)를 기록했으며, 외주 생산 및 원부자재 판매에...",
-        "[제품별] 하이드로겔 중심의 성장 지속과 부분 패치류로 SKU 확대되고 있는 상황임. 3Q26 하이드로겔 페이셜 마스크 매출액은 389.8억 원(+111.0% YoY)으로 전사 매출의 73.8%를 차지함. 하이드로겔 아이 마스크류 매출액은 25.1억 원(+189.0% YoY), 기초류 매출액은 47.5억 원(+128.1% YoY)을 기록함. 기존 하이드로겔 페이셜 마스크 중심의 제품 포...",
-        "[지역별] 국내 488.7억 원(+122.4% YoY), 유럽 27.4억 원(+127.2% YoY), 북미 7.6억원(+535.5% YoY), 아시아 4.5억 원(+76.1% YoY)을 기록함. 해외 매출액은 39.5억원(+150.0% YoY)으로 전사 매출의 7.5%를 차지함. 국내 고객사를 통한 간접 수출 물량을 감안하면 해외 매출 비중은 보다 높은 수준으로 추정됨. 기존 주요 고객..."
+        "2020~2021년: CJ대한통운(3,000억 원, 지분 7.85%), 신세계그룹(2,500억 원)과 지분을 교환",
+        "2025년: 도착보장을 'N배송'으로 개편. 하반기 CJ대한통운·컬리와 새벽배송을 도입하고 컬리N마트를 출시",
+        "2026년 7월: 판매자용 풀필먼트 서비스 'N배송 FBN(Fulfillment by Naver)' 오픈 베타 시작. 판매자가 물류사와 별도 계약 없이 NAVER를 통해 서비스 이용",
+        "2026년 11월 12일: 3분기 실적 발표에서 물류 자회사 설립과 2030년까지 약 1조 원 투자 구상을 공식화. 같은 분기 N배송 도착보장 거래액은 전년 동기 대비 38% 증가했고, 새벽배송 거점은 상반기 3곳에서 9곳으로 확대"
       ]
     },
     {
-      "date": "2026-12-14",
-      "stock_name": "한국금융지주",
-      "stock_code": "071050",
-      "title": "카디프생명 인수, 소규모 딜로 영향 미미",
-      "target_price": "230,000",
-      "opinion": "Buy",
-      "analyst": "전배승",
-      "broker": "LS증권",
-      "report_idx": "654946",
-      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=654946",
-      "current_price": 146900.0,
-      "upside_pct": 56.6,
-      "target_change": "하향",
-      "prev_target_price": 270000,
-      "target_change_pct": -14.8,
-      "summary": [
-        "13조원에 달하는 한국금융지주 의 자본규모 감안시 소규모 딜로 재무영향은 미미. 소요자본이 크지 않은 반 면 당장의 인수효과를 기대하기도 힘들 전망 중장기 시너지 기대. WM 강화 추구 특징적인 부분은 카디프생명의 킥스비율이 188%로 높고, 기본자본비율도 174%에 달한다는 점. 높아진 금융시장 변동성으로 저축성 및 변액보험 수요 둔화가 예상되고 전속설계사 조직이 없어 27년 성장성과...",
-        "회사측 또한 타 대형증권사와 마찬가지로 궁극적으로는 신규 고객기반 확보 등을 통한 자산관리부문(WM) 경쟁력 강화를 염두에 두고 있 높은 밸류에이션/배당 매력. 업종 Top Picks의견 유지 카디프생명 인수에 따른 재무영향은 미미해 기존 목표주가 23만원 유지. 수 익성 둔화기조가 4분기까지 이어진다 해도 현 주가는 PBR 0.6배 수준으로"
-      ],
-      "source": "한경",
-      "curated": false
-    },
-    {
-      "date": "2026-12-14",
-      "stock_name": "오리온",
-      "stock_code": "271560",
-      "title": "최선의 공격은 방어다",
-      "target_price": "160,000",
-      "target_change": "유지",
-      "opinion": "매수",
-      "analyst": "",
-      "broker": "신한투자증권",
-      "report_idx": "naver_98761",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/21/20261214_company_757512000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98761",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "최선의 공격은 방어다"
-      ],
-      "target_change_pct": 0.0,
-      "current_price": 118400.0
-    },
-    {
-      "date": "2026-12-14",
-      "stock_name": "엘리스",
-      "stock_code": "0158S0",
-      "title": "모듈형 DC 기반 네오클라우드 사업자",
+      "date": "2026-12-15",
+      "stock_name": "CJ CGV",
+      "stock_code": "079160",
+      "title": "긴 터널의 끝에서",
       "target_price": "0",
       "target_change": "없음",
       "opinion": "없음",
       "analyst": "",
-      "broker": "미래에셋증권",
-      "report_idx": "naver_98760",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/56/20261214_company_343551000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98760",
+      "broker": "키움증권",
+      "report_idx": "naver_98774",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/39/20261215_company_802923000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98774",
       "source": "네이버",
       "curated": false,
       "summary": [
-        "AI 인프라 풀스택 역량을 보유한 AI DC 사업자",
-        "동사는 AI 학습 및 추론에 특화된 GPU 클라우드 서비스를 제공하는 국내 네오클라우드 업체다. 22년 말부터 GPUaaS 사업을 영위해 왔으며 25년 하반기 수도권 DC 가동을 기점으로 본격적인 외형 성장기에 진입했다. 3Q26 누적 매출 비중은 AI 클라우드 73%, AX(AI 교육 및 솔루션) 27%다.",
-        "동사의 핵심 경쟁력은 AI 인프라 구축 및 운영 역량 내재화에 있다. 전력·냉각·IT 설비의 모듈화(AI PMDC)를 통해 DC 구축 기간을 3개월 수준으로 단축했다. 자체 인프라 운영 소프트웨어(ECI)를 통한 GPU 자원 활용률 극대화 및 고효율 수랭식 냉각 시스템(PUE 1.1)을 통한 전력비 절감으로 원가 경쟁력을 확보하고 있다."
+        "2026.12.15 기업 Brief 주가(12/14): 5,840원 시가총액: 9,670억원 엔터/레저/미디어 Analyst 임수진 KOSPI(12/14) 5,131.24pt 52주 주가동향 최고가 최저가 6,250원 4,220원 최고/최저가 대비 등락 -6.6% 38.4% 1M 15.0% 18.5% 6M 29.6% 105.2% 1Y -6.6% -24.1% 발행주식수 165,583천주...",
+        "그러나 3분기 연결 영업이익 736억원(YoY +215%)으로 2019년 이후 분기 최대를 기록했고, 국내 극장도 효율화 효과로 280억원 흑자로 돌아서며 대작 개봉기 이익 레버리지를 확인했습니다.",
+        "2027년 대작 라인업과 4DPLEX 전용 촬영 확대가 맞물리며 실적 개선과 재무구조 회복이 함께 진행될 전망입니다."
       ],
-      "current_price": 49050.0
+      "current_price": 5840.0
     },
     {
-      "date": "2026-12-14",
-      "stock_name": "비아이매트릭스",
-      "stock_code": "413640",
-      "title": "기업용 AI, 실증을 지나 본사업으로",
+      "date": "2026-12-15",
+      "stock_name": "한선엔지니어링",
+      "stock_code": "452280",
+      "title": "이유 있는 실적 성장, 더 기대되는 내일",
       "target_price": "0",
       "target_change": "없음",
       "opinion": "없음",
       "analyst": "",
-      "broker": "IBK투자증권",
-      "report_idx": "naver_98759",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/40/20261214_company_164384000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98759",
+      "broker": "SK증권",
+      "report_idx": "naver_98773",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/64/20261215_company_837390000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98773",
       "source": "네이버",
       "curated": false,
       "summary": [
-        "비아이매트릭스의 3Q26 영업실적은 매출액 89.3억 원(YoY +23.0%, QoQ +17.7%), 영업이익 1.3억 원(YoY 흑자전환, QoQ 흑자전환)을 기록했다. 상반기에 진행했던 PoC(개념검증) 및 구축사업이 본 사업으로 전환되면서 제품 매출이 확대된 결과로 추정한다. 특히 3분기 AI 라이선스 매출은 19.2억 원을 기록하며, 상반기 전체 매출 9.1억 원의 두 배를 넘어...",
-        "매출 구성 변화를 보면, 동사가 추진해온 AI 중심 사업 재편이 성과로 이어지고 있다. 첫 번째는 AI솔루션 매출이 3분기 누적 기준 전년 대비 113.6% 증가한 63.0억원으로 BI솔루션(-11.4%)의 공백을 메우고 있다는 점이다. 두 번째는 유지보수 매출이 전년 대비 22.0% 증가하였다는 점으로, 이는 도입 고객 기반의 반복 매출이 늘고 있음을 의미한다."
+        "작년 실적, 올해 3 분기만에 가뿐하게 돌파",
+        "한선엔지니어링은 2012 년 설립된 계장용 피팅/밸브 전문 업체로, 2023 년 코스닥 시장에 상장했다. 유체 또는 기체가 흐르는 배관에서 계측과 제어를 담당하는 소구경 제품이 주력 분야다. 조선/석유화학/방산/우주항공 분야 등을 중심으로 성장했으며, 수소연료전지/ESS/데이터센터/반도체 등으로 성장 영역을 확대하고 있다. 해마다 성장을 거듭했지만 올해 성장 속도는 더욱 눈에 띈다. 3..."
       ],
-      "current_price": 5980.0
+      "current_price": 11500.0
+    },
+    {
+      "date": "2026-12-15",
+      "stock_name": "유라클",
+      "stock_code": "088340",
+      "title": "외형보다 중요한 변화된 내면",
+      "target_price": "0",
+      "target_change": "없음",
+      "opinion": "없음",
+      "analyst": "",
+      "broker": "키움증권",
+      "report_idx": "naver_98772",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/39/20261215_company_868614000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98772",
+      "source": "네이버",
+      "curated": false,
+      "summary": [
+        "외형보다 중요한 변화된 내면"
+      ],
+      "current_price": 5420.0
+    },
+    {
+      "date": "2026-12-15",
+      "stock_name": "주성엔지니어링",
+      "stock_code": "036930",
+      "title": "[AI] 반도체 증착장비 중심의 전공정 장비기업",
+      "target_price": "0",
+      "target_change": "없음",
+      "opinion": "없음",
+      "analyst": "",
+      "broker": "한국IR협의회",
+      "report_idx": "naver_98771",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/74/20261215_company_784867000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98771",
+      "source": "네이버",
+      "curated": false,
+      "summary": [
+        "주성엔지니어링은 반도체, 태양광, 디스플레이 제조장비 등의 R&D, 제조 및 판매 사업을 영위한다. 반도체 제조장비는 SD System(ALD, HDPCVD, Dry Etch, MOCVD, UHVCVD), ALMO, SDP System, Guidance Series, Eureka(Epi)로 구성된다. 태양전지 제조장비는 박막형(Thin film Si), 결정형(c-Si), 페로브스카이트...",
+        "연혁 측면에서 주성엔지니어링은 1995년 4월에 설립되어 1999년 12월 24일 코스닥에 상장했다. 1993년 반도체 핵심 전공정 장비를 전량 수입에 의존하던 상황에서 반도체 증착 제조 장비 및 부품 개발에 성공했다. 1995년에는 반도체 DRAM 제조의 핵심인 커패시터 전용 증착 장비를 세계 최초로 개발했다. 이어 1997년 세계 최초로 ALD(Atomic Layer Depositi..."
+      ],
+      "current_price": 154900.0
+    },
+    {
+      "date": "2026-12-15",
+      "stock_name": "창해에탄올",
+      "stock_code": "004650",
+      "title": "[AI] 소주 원료 주정을 제조하는 국내 생산업체",
+      "target_price": "0",
+      "target_change": "없음",
+      "opinion": "없음",
+      "analyst": "",
+      "broker": "한국IR협의회",
+      "report_idx": "naver_98770",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/74/20261215_company_118340000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98770",
+      "source": "네이버",
+      "curated": false,
+      "summary": [
+        "창해에탄올은 주정, 엔지니어링, 무역, 에너지, 기타의 5개 부문으로 사업을 구성하고 있다. 주력 부문인 주정사업부는 발효주정과 정제주정을 소주 등의 원료로 공급한다. 2026년 3분기 공시 기준 제품별 순매출액은 정제주정이 381억원으로 전체의 43.81%, 발효주정이 371억원으로 42.59%를 차지하며, 주정 부문 기타 품목이 14억원으로 1.58%를 구성한다. 이어 엔지니어링사업...",
+        "창해에탄올은 1966년 6월 16일 설립되어 주정제조판매 등을 주요 사업으로 하고 있으며, 2014년 7월 30일 코스닥시장에 상장했다. 본점은 전북특별자치도 전주시 덕진구 원만성로 15에 소재한다. 2016년 7월 전라주정을 인수하고 2017년 2월 흡수합병을 완료해 약 20%의 업계 1위 점유율을 확보했다. 연구개발 측면에서는 2006년부터 국내 최대 규모의 바이오에탄올 증류·탈수(..."
+      ],
+      "current_price": 9470.0
+    },
+    {
+      "date": "2026-12-15",
+      "stock_name": "탑머티리얼",
+      "stock_code": "360070",
+      "title": "[AI] 이차전지 장비 턴키와 전극소재 기업",
+      "target_price": "0",
+      "target_change": "없음",
+      "opinion": "없음",
+      "analyst": "",
+      "broker": "한국IR협의회",
+      "report_idx": "naver_98769",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/74/20261215_company_982737000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98769",
+      "source": "네이버",
+      "curated": false,
+      "summary": [
+        "탑머티리얼은 이차전지 산업 소부장 분야에서 시스템 엔지니어링 사업과 전극소재 제조 사업을 주된 사업으로 영위하고 있으며, 신규사업으로 양극재 사업을 추진하고 있다. 시스템 엔지니어링은 이차전지 개발 및 제조 기업을 고객으로 맞춤형 컨설팅을 제공하고, 생산라인 전체 공정에 대한 장비를 공급 및 설치하는 턴키(Turn-key, 일괄 수주·공급 방식) 프로젝트 사업이다. 전극 소재 사업은 이...",
+        "탑머티리얼은 2012년 2월 21일 경기도 성남시에서 축전지 제조 및 도소매, 전지장비 제작 및 판매, 이차전지 제조 및 판매, 전지 및 관련 재료 무역업 등을 목적으로 설립됐고, 2012년 10월 본점을 경기도 이천시 호법면 덕평로 554-30으로 이전했다. 설립 당시 자본금은 1억원이었다. 이후 법인명을 주식회사 탑전지에서 주식회사 탑머티리얼로 변경했다. 2022년 10월 11일 코..."
+      ],
+      "current_price": 7560.0
+    },
+    {
+      "date": "2026-12-15",
+      "stock_name": "동구바이오제약",
+      "stock_code": "006620",
+      "title": "[AI] 피부과 처방 1위 전문의약품·CMO 제조사",
+      "target_price": "0",
+      "target_change": "없음",
+      "opinion": "없음",
+      "analyst": "",
+      "broker": "한국IR협의회",
+      "report_idx": "naver_98768",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/74/20261215_company_181461000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98768",
+      "source": "네이버",
+      "curated": false,
+      "summary": [
+        "동구바이오제약은 전문의약품을 중심으로 CMO(의약품 위탁생산), 의료기기, 화장품을 함께 공급하는 의약품 제조·판매 기업이다. 전문의약품 위주의 사업구조를 갖추고 있으며 소화기계, 순환기계, 항생제 제품군을 비롯하여 피부과용 크림제형 피부과용약, 항진균제 및 비뇨생식기계용약, 알레르기용약 등의 제품군을 보유한다. 2026년 3분기 공시 기준 제품별 매출은 비뇨생식기관 및 항문용약이 43...",
+        "기술 측면에서 동구바이오제약은 세 가지 축을 보유한다. MLE 기술(Multi Lamella Emulsion, 피부 각질층의 지질층 구조를 재현하는 다층상 유화 기술)은 더모타손 MLE 크림·로션 등에 적용되며, DDS 기술(Drug Delivery System, 약물전달체계 개선 기술)은 에이클로 크림 등에 적용된다. 제조 측면에서는 연질캡슐 제조 특화 기술과 불용성 의약품의 가용성화..."
+      ],
+      "current_price": 3490.0
+    },
+    {
+      "date": "2026-12-15",
+      "stock_name": "신스틸",
+      "stock_code": "162300",
+      "title": "[AI] 가전용 칼라강판을 가공·유통하는 철강코일센터",
+      "target_price": "0",
+      "target_change": "없음",
+      "opinion": "없음",
+      "analyst": "",
+      "broker": "한국IR협의회",
+      "report_idx": "naver_98767",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/74/20261215_company_257274000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98767",
+      "source": "네이버",
+      "curated": false,
+      "summary": [
+        "신스틸은 가전제품의 외장재로 사용되는 칼라강판을 비롯한 강판류와 기타 철강재를 고객 요구에 맞게 절단(Slitting, 코일을 폭 방향으로 자르는 가공) 및 전단(Shearing, 코일을 길이 방향으로 잘라 판재로 만드는 가공)하여 판매하는 철강코일센터(Steel Service Center, SSC) 사업을 주력으로 영위한다. 주요 거래처는 국내외 가전제품 제조회사 및 이들의 1차 벤더...",
+        "제품 구성은 품목별 매출로 구체화된다. 2026년 3분기 누적 연결기준 제품 칼라강판 매출은 수출 942억원, 내수 296억원으로 전체 매출에서 각각 34%, 11%를 차지한다. 제품 아연도금강판은 수출 129억원과 내수 78억원, 제품 냉간압연강판은 수출 82억원과 내수 37억원을 기록했다. 상품 부문에서는 등외품이 수출 211억원과 내수 90억원, 칼라강판이 수출 148억원과 내수..."
+      ],
+      "current_price": 1812.0
+    },
+    {
+      "date": "2026-12-15",
+      "stock_name": "SCL사이언스",
+      "stock_code": "246960",
+      "title": "[AI] 바이오물류와 지혈제·유전자검사 영위 기업",
+      "target_price": "0",
+      "target_change": "없음",
+      "opinion": "없음",
+      "analyst": "",
+      "broker": "한국IR협의회",
+      "report_idx": "naver_98766",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/74/20261215_company_195325000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98766",
+      "source": "네이버",
+      "curated": false,
+      "summary": [
+        "SCL사이언스는 헬스케어 기반사업을 통해 매출과 의료 데이터를 확보하고 이를 환자 맞춤형 정밀의료 연구개발에 투자하는 SCL그룹의 데이터 기반 정밀의료 총괄사 역할을 수행하며, 바이오물류와 의료 디지털전환(DX), 임상시험검체분석을 수익 기반으로, 지혈제와 유전자 검사, 환자 맞춤형 암백신 플랫폼을 중장기 연구개발 파이프라인으로 두고 있다. 2026년 3분기 공시 기준 별도 품목별 매출...",
+        "의료기기 부문은 전신인 이노테라피에서 이어지는 사업으로, 홍합의 접착 원리를 응용한 독자 기술을 기반으로 2등급 체외용 지혈제 이노씰(InnoSEAL)과 4등급 체내용 지혈제 이노씰 플러스 DL(InnoSEAL Plus DL)을 제조·판매한다. 품목별 매출은 이노씰 4억원(2.3%), 이노씰 플러스 DL 2억원(1.3%), 혈관용 카테터 인트로(InTro) 2억원(1.0%)이다. 종속회..."
+      ],
+      "current_price": 1996.0
+    },
+    {
+      "date": "2026-12-15",
+      "stock_name": "심텍",
+      "stock_code": "222800",
+      "title": "[AI] 메모리 모듈 PCB와 패키지 기판 제조사",
+      "target_price": "0",
+      "target_change": "없음",
+      "opinion": "없음",
+      "analyst": "",
+      "broker": "한국IR협의회",
+      "report_idx": "naver_98765",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/74/20261215_company_85029000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98765",
+      "source": "네이버",
+      "curated": false,
+      "summary": [
+        "심텍은 반도체 및 통신기기용 인쇄회로기판을 생산하고 판매하는 사업을 주된 사업으로 영위한다. 주요 제품군은 DRAM 등의 메모리칩을 확장시켜주는 Module PCB와 각종 반도체칩을 조립할 때 사용되는 Package Substrate 기판으로 구성된다. Module PCB는 개인용 컴퓨터나 서버 등의 기억 용량을 확장시키기 위해 메모리 반도체 칩을 하나의 PCB 위에 여러 개 고밀도로...",
+        "분할 전 구 심텍은 1987년 8월 24일 설립되어 PCB 제조 및 판매 사업을 영위하다가 지주회사 체제로 전환하기 위해 사명을 심텍홀딩스로 변경하고, 2015년 7월 1일을 분할기일로 존속회사인 심텍홀딩스와 신설회사인 심텍으로 분할하였다. 존속회사인 심텍홀딩스는 지분투자와 그룹 브랜드 관리, 계열회사 경영자문 등 지주사업부문을 담당하고, 신설회사인 심텍은 기존의 PCB 제조 및 판매..."
+      ],
+      "current_price": 108100.0
+    },
+    {
+      "date": "2026-12-15",
+      "stock_name": "셀바스AI",
+      "stock_code": "108860",
+      "title": "[AI] 음성·언어 AI와 의료기기 자회사 보유",
+      "target_price": "0",
+      "target_change": "없음",
+      "opinion": "없음",
+      "analyst": "",
+      "broker": "한국IR협의회",
+      "report_idx": "naver_98764",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/74/20261215_company_215816000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98764",
+      "source": "네이버",
+      "curated": false,
+      "summary": [
+        "셀바스AI는 음성·언어 기반 인공지능 원천기술을 중심으로 HCI(Human Computer Interaction, 사람과 컴퓨터 간 상호작용) 부문과 AI Digital Transformation(AI 기반 디지털 전환) 부문을 영위한다. 딥러닝 기반 연구개발을 통해 음성인식(STT, 음성을 문자로 변환), 음성합성(TTS, 문자를 음성으로 변환), 필기인식(HWR), 영상인식 등 HC...",
+        "2026년 3분기 공시 기준 연결 매출은 품목별로 구분된다. HCI 부문이 47억원으로 5.0%, AI DT 부문이 84억원으로 8.9%를 차지한다. 종속회사 제품군에서는 의료기기(MEDIANA 환자감시장치 등)가 273억원으로 29.1%, 기타 의료기기가 191억원으로 20.3%, 심장충격기가 135억원으로 14.3%, 의료진단기기(ACCUNIQ 체성분분석기, 전자동혈압계 등)가 11..."
+      ],
+      "current_price": 9440.0
+    },
+    {
+      "date": "2026-12-15",
+      "stock_name": "엠오티",
+      "stock_code": "413390",
+      "title": "[AI] 각형 이차전지 조립공정 자동화 장비 제조기업",
+      "target_price": "0",
+      "target_change": "없음",
+      "opinion": "없음",
+      "analyst": "",
+      "broker": "한국IR협의회",
+      "report_idx": "naver_98763",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/74/20261215_company_552666000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98763",
+      "source": "네이버",
+      "curated": false,
+      "summary": [
+        "엠오티는 이차전지 제조공정 중 조립공정에 투입되는 자동화 장비의 설계와 제작을 주력으로 영위하고 있다. 주요 제품은 노칭과 스태킹을 거친 극판에 탭을 레이저로 접합하는 탭 웰딩(Tab Welding), 전극조립체를 알루미늄 Can에 삽입하는 젤리롤 인서트(Jelly Roll Insert), Can과 Cap을 레이저로 밀봉하는 캔캡 웰딩(Can Cap Welding) 설비 등이다. 탭 웰...",
+        "2026년 3분기 연결기준 제품별 매출 구성을 보면 Tab Welding이 191억원으로 29.00%, Jelly Roll Insert가 61억원으로 9.26%, Can Cap Welding이 78억원으로 11.77%를 차지한다. 기타 이차전지 제조장비는 291억원으로 44.05%를 기록해 품목 중 비중이 가장 크다. 자동차 부품 제조장비는 39억원으로 5.85%, 상품매출은 0억원으로..."
+      ],
+      "current_price": 5620.0
+    },
+    {
+      "date": "2026-12-15",
+      "stock_name": "제넥신",
+      "stock_code": "095700",
+      "title": "[AI] hyFc·DNA백신 기반 바이오 신약 개발기업",
+      "target_price": "0",
+      "target_change": "없음",
+      "opinion": "없음",
+      "analyst": "",
+      "broker": "한국IR협의회",
+      "report_idx": "naver_98762",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/74/20261215_company_413999000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98762",
+      "source": "네이버",
+      "curated": false,
+      "summary": [
+        "제넥신은 독자적인 원천기술을 기반으로 바이오 신약을 개발하는 기업이다. 주요 신약 개발 제품라인은 항암면역치료제와 지속형 항체융합단백질 치료제 제품군, 유전자 치료백신 제품군으로 분류된다. 핵심 기반기술인 hyFc(하이브리드 Fc, 항체의 일부 구조인 Fc를 혼합한 융합 단백질 플랫폼)는 신생아 Fc 수용체(FcRn)와의 결합을 통해 약물이 생체 내에서 재활용되도록 설계되어 반감기를 늘...",
+        "제품 포트폴리오는 기술 플랫폼별로 구분된다. 유전자재조합 단백질 치료제로는 면역 세포를 증폭시키는 사이토카인인 인터루킨-7(IL-7)과 hyFc를 융합한 항암면역치료제 GX-I7, 지속형 인간성장호르몬 결핍증 치료제 GX-H9, 빈혈 치료제 GX-E4를 개발하고 있다. 유전자 치료백신 GX-188E는 HPV 16형 및 18형의 E6, E7 항원특이적 T 세포 면역반응을 유도하는 DNA를..."
+      ],
+      "current_price": 2160.0
     }
   ],
   "reportCounts3m": {
@@ -11591,6 +12259,7 @@
     "003220": 2,
     "003280": 1,
     "003490": 12,
+    "0035S0": 1,
     "003670": 11,
     "003690": 1,
     "003720": 2,
@@ -11600,6 +12269,7 @@
     "004170": 15,
     "004490": 1,
     "004560": 1,
+    "004650": 1,
     "004690": 1,
     "004720": 1,
     "004840": 1,
@@ -11623,6 +12293,7 @@
     "006280": 6,
     "006360": 18,
     "006400": 15,
+    "006620": 1,
     "006840": 1,
     "007570": 1,
     "007660": 8,
@@ -11660,12 +12331,12 @@
     "017800": 1,
     "017940": 1,
     "017960": 1,
-    "018260": 14,
+    "018260": 15,
     "018290": 5,
     "018880": 9,
     "0203K0": 1,
     "022100": 1,
-    "023530": 12,
+    "023530": 13,
     "025540": 1,
     "025860": 1,
     "025980": 1,
@@ -11687,12 +12358,14 @@
     "034230": 7,
     "034730": 5,
     "035000": 1,
+    "035420": 15,
     "035760": 7,
     "035900": 10,
     "036620": 1,
     "036800": 2,
     "036810": 2,
     "036890": 1,
+    "036930": 1,
     "038620": 1,
     "039130": 2,
     "039200": 1,
@@ -11737,6 +12410,7 @@
     "074600": 2,
     "078160": 2,
     "078600": 3,
+    "079160": 3,
     "079900": 4,
     "080580": 1,
     "085310": 1,
@@ -11744,6 +12418,7 @@
     "086390": 1,
     "086450": 6,
     "086900": 3,
+    "088340": 1,
     "088350": 5,
     "089010": 1,
     "089590": 8,
@@ -11754,6 +12429,7 @@
     "092780": 1,
     "092870": 3,
     "095570": 2,
+    "095700": 1,
     "096530": 3,
     "096770": 8,
     "097950": 11,
@@ -11763,11 +12439,12 @@
     "100090": 6,
     "101930": 1,
     "102710": 2,
-    "105560": 12,
+    "105560": 13,
     "105630": 4,
     "105760": 1,
     "107640": 1,
     "108490": 5,
+    "108860": 1,
     "111110": 1,
     "111380": 1,
     "111770": 4,
@@ -11794,12 +12471,14 @@
     "131970": 3,
     "133820": 1,
     "134790": 1,
+    "138040": 4,
     "140860": 3,
     "141080": 2,
     "142210": 1,
     "145720": 2,
     "159010": 2,
     "161890": 15,
+    "162300": 1,
     "163560": 1,
     "170900": 4,
     "171090": 5,
@@ -11820,10 +12499,12 @@
     "200710": 1,
     "208890": 1,
     "211270": 1,
+    "212560": 2,
     "214260": 1,
     "214430": 2,
     "216080": 1,
     "222040": 1,
+    "222800": 8,
     "229640": 5,
     "232530": 1,
     "232680": 2,
@@ -11831,6 +12512,7 @@
     "240550": 1,
     "241710": 9,
     "246710": 1,
+    "246960": 1,
     "248070": 2,
     "251970": 12,
     "252990": 2,
@@ -11862,9 +12544,11 @@
     "317400": 2,
     "318160": 1,
     "322180": 1,
+    "323350": 1,
     "326030": 9,
     "329180": 16,
     "330590": 1,
+    "331740": 1,
     "332190": 1,
     "332290": 1,
     "332570": 1,
@@ -11880,12 +12564,13 @@
     "357120": 1,
     "357780": 2,
     "358570": 1,
+    "360070": 1,
     "360350": 1,
     "365340": 2,
     "365550": 1,
     "373160": 1,
     "373220": 19,
-    "376300": 7,
+    "376300": 8,
     "377300": 1,
     "377740": 1,
     "378340": 1,
@@ -11900,6 +12585,7 @@
     "403550": 2,
     "403850": 2,
     "403870": 2,
+    "413390": 1,
     "413630": 1,
     "413640": 1,
     "417200": 1,
@@ -11912,8 +12598,10 @@
     "441270": 3,
     "448900": 1,
     "452200": 1,
+    "452280": 2,
     "453340": 3,
     "454910": 3,
+    "456010": 3,
     "459100": 1,
     "460470": 1,
     "460930": 1,
@@ -12457,6 +13145,13 @@
         "3Q26 Pre: 유류비 부담을 이긴 견조한 업황"
       ]
     ],
+    "0035S0": [
+      [
+        "2026-12-15",
+        "유진투자증권",
+        "국내 유일 산업용 Physical AI 통합 플랫폼 기업"
+      ]
+    ],
     "003670": [
       [
         "2026-11-20",
@@ -12648,6 +13343,13 @@
         "2026-12-04",
         "NICE평가정보",
         "고기능성 스테인리스 냉연강판 제조 역량 기반 첨단소재 기업"
+      ]
+    ],
+    "004650": [
+      [
+        "2026-12-15",
+        "한국IR협의회",
+        "[AI] 소주 원료 주정을 제조하는 국내 생산업체"
       ]
     ],
     "004690": [
@@ -13374,6 +14076,13 @@
         "2026-09-21",
         "iM증권",
         "전력 인프라 업체로서의 밸류에이션 재평가"
+      ]
+    ],
+    "006620": [
+      [
+        "2026-12-15",
+        "한국IR협의회",
+        "[AI] 피부과 처방 1위 전문의약품·CMO 제조사"
       ]
     ],
     "006840": [
@@ -14397,6 +15106,11 @@
     ],
     "018260": [
       [
+        "2026-12-15",
+        "하나증권",
+        "보안은 단순 테마가 아니다"
+      ],
+      [
         "2026-12-08",
         "메리츠증권",
         "보안 테마의 찐 수혜주"
@@ -14556,6 +15270,11 @@
       ]
     ],
     "023530": [
+      [
+        "2026-12-15",
+        "하나증권",
+        "가볍지 않은 업황 부진의 무게"
+      ],
       [
         "2026-12-07",
         "키움증권",
@@ -15224,6 +15943,83 @@
         "주주환원 이행과 확장되는 AI 솔루션"
       ]
     ],
+    "035420": [
+      [
+        "2026-12-15",
+        "IBK투자증권",
+        "1조 원 물류 투자, 커머스 성장의 지속성을 높인다"
+      ],
+      [
+        "2026-11-16",
+        "신한투자증권",
+        "AI에 의한 위협, AI를 통한 기회"
+      ],
+      [
+        "2026-11-13",
+        "하나증권",
+        "AI 수요를 믿는다면 흔들릴 필요 없다"
+      ],
+      [
+        "2026-11-13",
+        "SK증권",
+        "성장 잠재력은 확인, 수익성은 숙제"
+      ],
+      [
+        "2026-11-13",
+        "유진투자증권",
+        "무거워진 AI팩토리의 어깨"
+      ],
+      [
+        "2026-11-13",
+        "IBK투자증권",
+        "겨울은 투자, 봄부터는 2조 계약의 온기가 돈다"
+      ],
+      [
+        "2026-11-13",
+        "미래에셋증권",
+        "우려되는 본업 성장성 악화"
+      ],
+      [
+        "2026-10-28",
+        "하나증권",
+        "브룩필드 투자 확정, AI DC 사업 진짜 합니다"
+      ],
+      [
+        "2026-10-28",
+        "대신증권",
+        "조달 불확실성 해소, 다음은 글로벌 테넌트"
+      ],
+      [
+        "2026-10-07",
+        "유진투자증권",
+        "기대 보단 우려가 더 컸던 3분기"
+      ],
+      [
+        "2026-10-06",
+        "교보증권",
+        "핵심 성장 스토리 유지"
+      ],
+      [
+        "2026-10-02",
+        "한화투자증권",
+        "비용 압박은 하반기가 정점"
+      ],
+      [
+        "2026-10-02",
+        "하나증권",
+        "모든 우려가 반영된 주가, 기회로 삼자"
+      ],
+      [
+        "2026-09-18",
+        "미래에셋증권",
+        "대형 테넌트 계약이 필요"
+      ],
+      [
+        "2026-09-17",
+        "대신증권",
+        "불확실한 디지털자산 규제, 지연과 방향성은 구분"
+      ]
+    ],
     "035760": [
       [
         "2026-11-26",
@@ -15349,6 +16145,13 @@
         "2026-11-23",
         "대신증권",
         "3Q26 Review: 매출은 견조, 비용은 부담"
+      ]
+    ],
+    "036930": [
+      [
+        "2026-12-15",
+        "한국IR협의회",
+        "[AI] 반도체 증착장비 중심의 전공정 장비기업"
       ]
     ],
     "038620": [
@@ -16564,6 +17367,23 @@
         "본업의 성장에 태양광을 더하다"
       ]
     ],
+    "079160": [
+      [
+        "2026-12-15",
+        "키움증권",
+        "긴 터널의 끝에서"
+      ],
+      [
+        "2026-11-09",
+        "대신증권",
+        "CGV가 보여줄 극장의 미래"
+      ],
+      [
+        "2026-10-26",
+        "신한투자증권",
+        "3Q26 호실적과 계속 봐야하는 이유"
+      ]
+    ],
     "079900": [
       [
         "2026-12-09",
@@ -16736,6 +17556,13 @@
         "2026-11-11",
         "키움증권",
         "별로 바라는 거 없어요, 매출 조금 크고, 이익률 살짝 높고"
+      ]
+    ],
+    "088340": [
+      [
+        "2026-12-15",
+        "키움증권",
+        "외형보다 중요한 변화된 내면"
       ]
     ],
     "088350": [
@@ -16958,6 +17785,13 @@
         "3Q26 Review: 시장기대치 상회, 로봇 사업 확대 중"
       ]
     ],
+    "095700": [
+      [
+        "2026-12-15",
+        "한국IR협의회",
+        "[AI] hyFc·DNA백신 기반 바이오 신약 개발기업"
+      ]
+    ],
     "096530": [
       [
         "2026-11-18",
@@ -17148,6 +17982,11 @@
     ],
     "105560": [
       [
+        "2026-12-15",
+        "iM증권",
+        "CET1 자본에 기반한 명확한 자본 배분 원칙"
+      ],
+      [
         "2026-11-23",
         "SK증권",
         "안정감은 단연 1등"
@@ -17269,6 +18108,13 @@
         "2026-10-27",
         "한화투자증권",
         "연간 출하량보다 많은 공급 계약이 시작"
+      ]
+    ],
+    "108860": [
+      [
+        "2026-12-15",
+        "한국IR협의회",
+        "[AI] 음성·언어 AI와 의료기기 자회사 보유"
       ]
     ],
     "111110": [
@@ -17738,6 +18584,28 @@
         "인간공학적 시팅 솔루션과 고객 중심 사업 혁신을 추진하는 의자 전문기업"
       ]
     ],
+    "138040": [
+      [
+        "2026-12-15",
+        "iM증권",
+        "원칙에 충실한 회사. 27년 이익 개선에 주목"
+      ],
+      [
+        "2026-11-12",
+        "신한투자증권",
+        "주식시장 변동성에 노출"
+      ],
+      [
+        "2026-11-12",
+        "iM증권",
+        "소외되었던 26년보다 27년이 기대되는 회사"
+      ],
+      [
+        "2026-11-12",
+        "키움증권",
+        "3Q26 Re: 기대치 하회, 리스크 관리 능력에 초점"
+      ]
+    ],
     "140860": [
       [
         "2026-11-19",
@@ -17873,6 +18741,13 @@
         "2026-09-29",
         "유안타증권",
         "튜브 용기 부족에도 견조한 수주, 4분기 기대"
+      ]
+    ],
+    "162300": [
+      [
+        "2026-12-15",
+        "한국IR협의회",
+        "[AI] 가전용 칼라강판을 가공·유통하는 철강코일센터"
       ]
     ],
     "163560": [
@@ -18330,6 +19205,18 @@
         "수주 사상 최대 가시화로 내년 실적개선 가속화"
       ]
     ],
+    "212560": [
+      [
+        "2026-12-15",
+        "IBK투자증권",
+        "진흙 속의 진주"
+      ],
+      [
+        "2026-09-21",
+        "한국IR협의회",
+        "ICE와 xEV를 넘어 로봇으로 기어 서드"
+      ]
+    ],
     "214260": [
       [
         "2026-12-01",
@@ -18361,6 +19248,48 @@
         "2026-11-23",
         "한국IR협의회",
         "디톡스 끝, 벌크업 시작"
+      ]
+    ],
+    "222800": [
+      [
+        "2026-12-15",
+        "한국IR협의회",
+        "[AI] 메모리 모듈 PCB와 패키지 기판 제조사"
+      ],
+      [
+        "2026-11-04",
+        "키움증권",
+        "강한 실적, 강한 가이던스, 차별화된 성장 포인트"
+      ],
+      [
+        "2026-11-04",
+        "대신증권",
+        "3Q 이익은 깜작! 소캠2 등 고부가 매출 확대"
+      ],
+      [
+        "2026-11-04",
+        "교보증권",
+        "빠르게 개선되는 수익성에 주목"
+      ],
+      [
+        "2026-11-04",
+        "하나증권",
+        "업황을 입증하는 서프라이즈"
+      ],
+      [
+        "2026-11-04",
+        "신한투자증권",
+        "숫자로 증명한 대장주"
+      ],
+      [
+        "2026-10-22",
+        "교보증권",
+        "순항 중인 성과 속 제한적인 외부 영향"
+      ],
+      [
+        "2026-10-06",
+        "iM증권",
+        "CPU, LPDDR 수요 확대의 중심"
       ]
     ],
     "229640": [
@@ -18475,6 +19404,13 @@
         "2026-12-04",
         "키움증권",
         "움트는 성과, 커지는 기대감"
+      ]
+    ],
+    "246960": [
+      [
+        "2026-12-15",
+        "한국IR협의회",
+        "[AI] 바이오물류와 지혈제·유전자검사 영위 기업"
       ]
     ],
     "248070": [
@@ -19124,6 +20060,13 @@
         "변화를 모색하는 스마트팩토리 솔루션, 로봇 기업"
       ]
     ],
+    "323350": [
+      [
+        "2026-12-15",
+        "메리츠증권",
+        "Corp day 후기: 프로브카드 슈퍼사이클의 숨겨진 주역 (Feat. CPO)"
+      ]
+    ],
     "326030": [
       [
         "2026-12-11",
@@ -19258,6 +20201,13 @@
         "2026-11-27",
         "신한투자증권",
         "안정성에 더해 성장성 추가되는 중"
+      ]
+    ],
+    "331740": [
+      [
+        "2026-12-15",
+        "SK증권",
+        "피지컬AI 보안의 대표 수혜주"
       ]
     ],
     "332190": [
@@ -19520,6 +20470,13 @@
         "NDR 후기: 근거 있는 자신감"
       ]
     ],
+    "360070": [
+      [
+        "2026-12-15",
+        "한국IR협의회",
+        "[AI] 이차전지 장비 턴키와 전극소재 기업"
+      ]
+    ],
     "360350": [
       [
         "2026-12-10",
@@ -19651,6 +20608,11 @@
       ]
     ],
     "376300": [
+      [
+        "2026-12-15",
+        "DS투자증권",
+        "K-Pop에서 나아가 글로벌로 확장"
+      ],
       [
         "2026-11-26",
         "유안타증권",
@@ -19845,6 +20807,13 @@
         "결국 숫자가 증명할 것"
       ]
     ],
+    "413390": [
+      [
+        "2026-12-15",
+        "한국IR협의회",
+        "[AI] 각형 이차전지 조립공정 자동화 장비 제조기업"
+      ]
+    ],
     "413630": [
       [
         "2026-12-10",
@@ -19974,6 +20943,18 @@
         "임피던스 진단과 공정검사로 배터리 전주기를 연결하는 검사·평가 전문기업"
       ]
     ],
+    "452280": [
+      [
+        "2026-12-15",
+        "SK증권",
+        "이유 있는 실적 성장, 더 기대되는 내일"
+      ],
+      [
+        "2026-10-23",
+        "서울평가정보",
+        "정밀 유체제어 기술 기반으로 고부가 시장으로 사업영역을 확장하는 피팅·밸브 전문기업"
+      ]
+    ],
     "453340": [
       [
         "2026-11-30",
@@ -20006,6 +20987,23 @@
         "2026-10-30",
         "미래에셋증권",
         "북미 중심 성장 지속, 피지컬 AI로 사업 확장"
+      ]
+    ],
+    "456010": [
+      [
+        "2026-12-15",
+        "하나증권",
+        "하드웨어를 겸비해야 진짜 양자암호통신주입니다"
+      ],
+      [
+        "2026-10-02",
+        "하나증권",
+        "위드네트웍스 인수는 큰 호재입니다"
+      ],
+      [
+        "2026-09-18",
+        "하나증권",
+        "AI가 발전할수록 ICTK의 PUF가 필요합니다"
       ]
     ],
     "459100": [
