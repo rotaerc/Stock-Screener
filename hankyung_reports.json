@@ -1,6 +1,6 @@
 {
   "date": "2026-12-15",
-  "updatedAt": "2026-12-15 13:02",
+  "updatedAt": "2026-12-15 16:00",
   "retentionDays": 60,
   "sourceUrl": "https://consensus.hankyung.com/analysis/list?skinType=business",
   "dates": [
@@ -11692,6 +11692,27 @@
         ],
         "source": "한경",
         "curated": false
+      },
+      {
+        "date": "2026-12-15",
+        "stock_name": "아크릴",
+        "stock_code": "0007C0",
+        "title": "준비된 AX 토탈 솔루션 기업",
+        "target_price": "0",
+        "target_change": "없음",
+        "opinion": "없음",
+        "analyst": "",
+        "broker": "신한투자증권",
+        "report_idx": "naver_98784",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/21/20261215_company_14403000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98784",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "GPU 최적화와 의료 AI의 양대 성장동력",
+          "AI테마 조정에 따라 주가는 공모가(19,500원) 대비 큰 폭 할인. 3Q26 순현금 255억원, 2027년부터 흑자 전환 예상되어 매수 기회 판단"
+        ],
+        "current_price": 13130.0
       }
     ]
   },
@@ -12271,6 +12292,27 @@
       ],
       "source": "한경",
       "curated": false
+    },
+    {
+      "date": "2026-12-15",
+      "stock_name": "아크릴",
+      "stock_code": "0007C0",
+      "title": "준비된 AX 토탈 솔루션 기업",
+      "target_price": "0",
+      "target_change": "없음",
+      "opinion": "없음",
+      "analyst": "",
+      "broker": "신한투자증권",
+      "report_idx": "naver_98784",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/21/20261215_company_14403000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98784",
+      "source": "네이버",
+      "curated": false,
+      "summary": [
+        "GPU 최적화와 의료 AI의 양대 성장동력",
+        "AI테마 조정에 따라 주가는 공모가(19,500원) 대비 큰 폭 할인. 3Q26 순현금 255억원, 2027년부터 흑자 전환 예상되어 매수 기회 판단"
+      ],
+      "current_price": 13130.0
     }
   ],
   "reportCounts3m": {
@@ -12283,6 +12325,7 @@
     "0004V0": 1,
     "000500": 4,
     "000640": 2,
+    "0007C0": 1,
     "000810": 4,
     "000850": 1,
     "0008Z0": 1,
@@ -12893,6 +12936,13 @@
         "2026-11-27",
         "DS투자증권",
         "동아제약을 품은 동아쏘시오홀딩스"
+      ]
+    ],
+    "0007C0": [
+      [
+        "2026-12-15",
+        "신한투자증권",
+        "준비된 AX 토탈 솔루션 기업"
       ]
     ],
     "000810": [
