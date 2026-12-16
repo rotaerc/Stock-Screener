@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-16 09:28",
-  "latestDate": "2026-12-14",
+  "updatedAt": "2026-12-16 20:08",
+  "latestDate": "2026-12-16",
   "source": "TrendForce (Weekly Radar, Press Center & Weekly Memory Spot Price Update)",
   "weeklyRadar": [
     {
@@ -121,22 +121,22 @@
     }
   ],
   "spotPrices": {
-    "dramUpdatedAt": "2026-12-15 18:10 (GMT+8)",
+    "dramUpdatedAt": "2026-12-16 18:10 (GMT+8)",
     "nandUpdatedAt": "2026-12-07 14:40 (GMT+8)",
     "dram": [
       {
         "item": "DDR5 16Gb (2Gx8) 4800/5600",
         "high": 66.0,
         "low": 37.0,
-        "avg": 53.2,
-        "chgPct": -1.48,
-        "chgText": "▼ -1.48 %"
+        "avg": 52.5,
+        "chgPct": -1.32,
+        "chgText": "▼ -1.32 %"
       },
       {
         "item": "DDR5 16Gb (2Gx8) eTT",
         "high": 32.0,
-        "low": 30.0,
-        "avg": 30.6,
+        "low": 29.8,
+        "avg": 30.5,
         "chgPct": -0.33,
         "chgText": "▼ -0.33 %"
       },
@@ -144,41 +144,41 @@
         "item": "DDR4 16Gb (2Gx8) 3200",
         "high": 98.0,
         "low": 39.8,
-        "avg": 69.0,
-        "chgPct": -0.9,
-        "chgText": "▼ -0.90 %"
+        "avg": 68.5,
+        "chgPct": -0.73,
+        "chgText": "▼ -0.73 %"
       },
       {
         "item": "DDR4 16Gb (2Gx8) eTT",
         "high": 11.3,
         "low": 9.7,
-        "avg": 10.825,
-        "chgPct": -1.37,
-        "chgText": "▼ -1.37 %"
+        "avg": 10.725,
+        "chgPct": -0.92,
+        "chgText": "▼ -0.92 %"
       },
       {
         "item": "DDR4 8Gb (1Gx8) 3200",
         "high": 68.0,
         "low": 23.7,
-        "avg": 40.143,
-        "chgPct": -0.22,
-        "chgText": "▼ -0.22 %"
+        "avg": 39.8,
+        "chgPct": -0.85,
+        "chgText": "▼ -0.85 %"
       },
       {
         "item": "DDR4 8Gb (1Gx8) eTT",
         "high": 4.9,
         "low": 4.2,
-        "avg": 4.65,
-        "chgPct": -1.82,
-        "chgText": "▼ -1.82 %"
+        "avg": 4.58,
+        "chgPct": -1.51,
+        "chgText": "▼ -1.51 %"
       },
       {
         "item": "DDR3 4Gb 512Mx8 1600/1866",
-        "high": 23.0,
+        "high": 23.5,
         "low": 9.15,
-        "avg": 13.895,
-        "chgPct": 0.94,
-        "chgText": "▲ 0.94 %"
+        "avg": 14.03,
+        "chgPct": 0.97,
+        "chgText": "▲ 0.97 %"
       }
     ],
     "nand": [
@@ -234,6 +234,16 @@
   },
   "weeklySpotReports": [
     {
+      "date": "2026-12-16",
+      "url": "https://www.trendforce.com/news/2026/12/16/insights-memory-spot-price-update-ddr5-prices-fall-5-28-nand-price-declines-expected-to-moderate/",
+      "titleEn": "Memory Spot Price Update: DDR5 Prices Fall 5.28%; NAND Price Declines Expected to Moderate",
+      "titleKo": "메모리 현물 가격 업데이트: DDR5 가격 5.28% 하락; NAND 가격 하락세는 완만할 것으로 예상",
+      "summaryKo": "TrendForce의 최신 메모리 현물 가격 동향 보고서에 따르면 DRAM 현물 가격은 이번 주 주류 DDR4 1Gx8 3200MT/s 칩 가격이 1.36% 하락한 미화 40.14달러를 기록하는 등 점진적인 하향 조정을 보이고 있습니다. 낸드플래시 시장은 수요 약세와 재고 과잉 현상이 지속되고 있지만, 일부 판매자들은 추가 가격 인하를 거부하고 있다. 512Gb TLC 웨이퍼 현물 가격은 이번 주에 6.89% 하락한 미화 9.375달러를 기록했지만, 추가 하락 폭은 최근 몇 주보다 훨씬 작을 것으로 예상됩니다. 세부사항은 다음과 같습니다:",
+      "dramKo": "이번 주에는 DRAM 현물시장 판매자들이 적극적인 견적 제시를 자제했지만, 현물 가격은 전반적으로 점진적인 하향 조정을 보이고 있다. DDR5의 경우 실제 주문량이 부족하여 가격이 계속 하락했습니다. 레거시 칩과 관련하여 일부 구매자는 공급 긴축을 예상하여 비축하고 있습니다. 이로 인해 브랜드 DDR4 256×16, DDR4 512×16 및 DDR3 256×16 칩이 단기적으로 반등하여 가격이 공식 수준보다 높아졌습니다. 그러나 부진한 최종 시장 수요로 인해 이러한 거래 모멘텀은 유지되지 못했습니다. 메인스트림 칩(예: DDR4 1Gx8 3200MT/s)의 평균 현물 가격은 지난주(12월 9일) 40.70달러에서 이번 주(12월 15일) 40.14달러로 1.36% 하락했습니다.",
+      "nandKo": "패닉에 빠진 가격 인하와 공격적인 매도 이후 한 달 동안 현물시장에서는 구매자들의 저가 매수가 이뤄지지 않았다. 일부 판매자는 수요가 극도로 약하고 재고가 과도하게 높은 현재 환경을 고려할 때 추가 가격 인하가 수요를 자극할 가능성이 낮다는 점을 점차 깨닫고 있습니다. 결과적으로 그들은 가격을 확고히 유지하기 시작했습니다. 가격이 계속 하락하더라도 하락폭은 크게 줄어들어 최근 몇 주 동안 나타난 급격한 하락이 반복될 가능성은 없을 것으로 예상됩니다. 512Gb TLC 웨이퍼 현물 가격은 이번 주(12월 14일) 6.89% 하락했으며, 평균 견적은 US$9.375에 이르렀습니다.",
+      "direction": "DOWN"
+    },
+    {
       "date": "2026-12-09",
       "url": "https://www.trendforce.com/news/2026/12/09/insights-memory-spot-price-update-512gb-tlc-nand-wafer-spot-prices-tumble-20-46-amid-inventory-sell-offs/",
       "titleEn": "Memory Spot Price Update: 512Gb TLC NAND Wafer Spot Prices Tumble 20.46% Amid Inventory Sell-Offs",
@@ -272,19 +282,26 @@
       "dramKo": "이번주에도 DRAM 현물시장은 부진한 모습을 이어가고 있다. 약한 다운스트림 수요와 불분명한 향후 가격 동향으로 인해 구매자는 조달과 관련하여 훨씬 더 신중한 입장을 채택했습니다. 일부 DRAM 공급업체는 제품 출하에 대한 압력을 받고 있으며 더 낮은 가격에 재고를 공개하려는 의지가 더 강하지만 구매자의 선호도는 여전히 약하며 견적 문의는 주로 가격 테스트와 시장 상황 확인을 목표로 합니다. 제품 카테고리별로는 브랜드 DDR5 칩 현물 가격이 대부분 안정적인 반면, DDR4 칩 현물 가격은 상대적으로 약세를 보이고 있습니다. 메인스트림 칩(예: DDR4 1Gx8 3200MT/s)의 평균 현물 가격은 지난주 US$44.89에서 이번 주(11월 17일) US$44.25로 1.43% 소폭 하락했습니다.",
       "nandKo": "약한 수요로 인해 채널의 재고 소화 압력이 촉발되었습니다. 판매자들은 재고 이동을 위해 가격을 인하하려는 경향이 있고, 현물 시장의 약한 구매자 심리로 인해 현물 가격과 계약 가격 간의 격차가 20% 이상 확대되어 계약 가격 협상이 제한되고 있습니다. 512Gb TLC 웨이퍼는 이번 주(11월 9일) 0.20% 하락했으며, 평균 가격은 US$14.238입니다.",
       "direction": "DOWN"
-    },
-    {
-      "date": "2026-11-04",
-      "url": "https://www.trendforce.com/news/2026/11/04/insights-memory-spot-price-update-mainstream-ddr4-prices-dip-0-09-as-spot-premium-keeps-buyers-on-sidelines/",
-      "titleEn": "Memory Spot Price Update: Mainstream DDR4 Prices Dip 0.09% as Spot Premium Keeps Buyers on Sidelines",
-      "titleKo": "메모리 현물 가격 업데이트: 현물 프리미엄으로 인해 구매자가 방관함에 따라 주류 DDR4 가격이 0.09% 하락",
-      "summaryKo": "TrendForce의 최신 메모리 현물 가격 동향 보고서에 따르면 이번 주 DRAM 추세는 엇갈렸습니다. 납품 압력으로 인해 일부 DDR5 구매자는 목표 가격을 인상했으며, DDR4 현물 가격은 약한 수요에도 불구하고 공급업체의 공식 견적보다 높게 유지되어 조정 기대감을 불러일으켰습니다. 이러한 배경에서 주류 DDR4 1Gx8 3200MT/s 현물 가격은 거래량 감소로 인해 0.09% 하락했습니다. 낸드플래시는 경기 불확실성과 구매가 26년 상반기로 연기되는 상황에서 더블11 할인으로 수요 회복이 어려울 전망이다. 구매자들이 조심스러운 가운데 512Gb TLC 웨이퍼 현물 가격은 이번 주에 4.33% 하락했습니다. 세부사항은 다음과 같습니다:",
-      "dramKo": "이번주 현물시장 모멘텀은 엇갈렸습니다. DDR5 칩의 경우 일부 구매자는 납품 압력으로 목표 조달 가격을 높였습니다. 그러나 높은 부품 비용으로 인해 구매자의 이윤폭이 줄어들었기 때문에 더 높은 가격을 추구하려는 의지가 제한되었습니다. DDR4 칩의 경우, 최종 시장 수요가 부진한 가운데 현물 가격이 공급업체의 공식 가격을 초과하는 상황에서 구매자는 일반적으로 가격 조정의 여지가 있다고 생각합니다. 따라서 더 높은 가격을 추구하기보다는 관망하는 자세를 취했고 이로 인해 거래량이 크게 감소하기도 했습니다. 메인스트림 칩(DDR4 1Gx8 3200MT/s)의 평균 현물가격은 지난주(10월 28일) 46.86달러에서 이번주(11월 3일) 46.82달러로 0.09% 소폭 하락했다.",
-      "nandKo": "Double 11 프로모션 기간이 다가오고 있지만 시장 참여자들은 인플레이션 압력, 지정학적, 경제적 불확실성, 이미 26년 상반기에 일부 업그레이드 수요가 당겨진 점 등을 고려할 때 가격 할인만으로는 가전제품 수요를 효과적으로 자극하기 어려울 것으로 예상하고 있습니다. 이에 따라 구매자의 욕구가 약한 상황에서 판매자는 재고 이동을 위해 탄력적인 가격 조정을 계속할 것으로 예상됩니다. 512Gb TLC 웨이퍼 현물 가격은 이번 주(11월 2일) 4.33% 하락했으며, 평균 견적은 US$16.152에 이르렀습니다.",
-      "direction": "DOWN"
     }
   ],
   "researchReports": [
+    {
+      "date": "2026-12-16",
+      "url": "https://www.trendforce.com/presscenter/news/20261216-13355.html",
+      "titleEn": "EML and CW-DFB LD Chips Become Strategic Assets in the AI Era, with Demand Set to Reach 4.95 Billion Units by 2031",
+      "titleKo": "EML 및 CW-DFB LD 칩은 AI 시대의 전략적 자산이 되며, 수요는 2031년까지 49억 5천만 개에 이를 것으로 예상됩니다.",
+      "category": "AI·데이터센터",
+      "companies": [
+        "엔비디아"
+      ],
+      "direction": "MIXED",
+      "summaryKo": "TrendForce의 최신 보고서인 \"2027년 적외선 감지 및 광통신 시장 동향\"에서는 AI 컴퓨팅 성능을 위한 경쟁이 심화되면서 NVIDIA, Google, Meta와 같은 글로벌 기술 대기업이 업스트림 레이저 칩 생산 능력을 확보하게 되었다고 밝혔습니다. 이는 결과적으로 EML 및 CW-DFB LD 공급업체가 생산 능력을 확장하게 만들었습니다.",
+      "bulletsKo": [
+        "TrendForce의 최신 보고서인 \"2027년 적외선 감지 및 광통신 시장 동향\"에서는 AI 컴퓨팅 성능을 위한 경쟁이 심화되면서 NVIDIA, Google, Meta와 같은 글로벌 기술 대기업이 업스트림 레이저 칩 생산 능력을 확보하게 되었다고 밝혔습니다. 이는 결과적으로 EML 및 CW-DFB LD 공급업체가 생산 능력을 확장하게 만들었습니다.",
+        "TrendForce는 EML 및 CW-DFB LD 칩에 대한 전 세계 수요가 2031년까지 각각 8억 7,600만 개 및 40억 7,100만 개에 도달하여 2025년부터 2031년까지 CAGR 42% 및 77%에 이를 것으로 예상합니다.",
+        "전기 흡수 변조 레이저(EML)는 2km 이상의 거리에서 800Gbps 이상의 속도로 중장거리 데이터 전송을 위한 현재 이상적인 솔루션입니다. EML은 레이저 소스와 전기흡수 변조기(EAM)를 단일 칩에 통합한 고성능 광통신 부품입니다. 레이저 소스는 극도로 낮은 노이즈와 매우 좁은 스펙트럼 선폭을 특징으로 하는 연속파 출력을 제공합니다."
+      ]
+    },
     {
       "date": "2026-12-10",
       "url": "https://www.trendforce.com/presscenter/news/20261210-13349.html",
@@ -438,21 +455,6 @@
         "TrendForce의 최신 메모리 업계 조사에 따르면 공급망 참여자들은 2026년 4분기 초부터 2027년과 2028년의 생산 및 판매 계획을 재평가하여 전반적인 DRAM 조달 모멘텀이 약간 둔화되었습니다.",
         "이러한 우려가 커지는 것은 미국 중간 선거 결과가 향후 데이터 센터 개발 속도, 네오클라우드 제공업체에 대한 NVIDIA의 자금 조달 정책 변경 가능성, 고급 노드 칩 흐름 및 임대 컴퓨팅 리소스에 대한 액세스에 영향을 미치는 지정학적 제한에 영향을 미칠 수 있다는 우려에서 비롯됩니다.",
         "이러한 발전이 수요에 어느 정도 영향을 미칠지 주변의 불확실성을 고려하여 TrendForce는 향후 2년 동안 DRAM 계약 가격 추세에 대한 두 가지 시나리오(기본 사례와 약세 사례)를 설명했습니다."
-      ]
-    },
-    {
-      "date": "2026-11-25",
-      "url": "https://www.trendforce.com/presscenter/news/20261125-13321.html",
-      "titleEn": "Cuts to Chinese CSP Demand Weigh on Price Outlook, Slowing Memory Industry Revenue Growth in 2027",
-      "titleKo": "중국 CSP 수요 감소로 가격 전망에 영향을 받아 2027년 메모리 산업 매출 성장 둔화",
-      "category": "메모리 전반",
-      "companies": [],
-      "direction": "MIXED",
-      "summaryKo": "TrendForce의 최신 메모리 산업 조사에 따르면 중국 CSP가 2027년 메모리 주문을 줄여 업계 가격 전망에 하향 압력을 가하고 있는 것으로 나타났습니다. NAND 플래시 시장은 공급이 계속 확대됨에 따라 가격 하락 주기에 진입할 것으로 예상되며 이에 따라 TrendForce는 2027년 NAND 플래시 매출 예측을 약 4,193억 달러로 낮추었습니다.",
-      "bulletsKo": [
-        "TrendForce의 최신 메모리 산업 조사에 따르면 중국 CSP가 2027년 메모리 주문을 줄여 업계 가격 전망에 하향 압력을 가하고 있는 것으로 나타났습니다. NAND 플래시 시장은 공급이 계속 확대됨에 따라 가격 하락 주기에 진입할 것으로 예상되며 이에 따라 TrendForce는 2027년 NAND 플래시 매출 예측을 약 4,193억 달러로 낮추었습니다.",
-        "한편, DRAM 시장은 공급부족이 지속될 것으로 예상되지만, 분기별 가격 상승세는 완만할 것으로 예상된다. 이로 인해 TrendForce는 2027년 DRAM 매출 전망을 1조 1500억 달러로 하향 조정했습니다.",
-        "NAND 플래시 시장에서 중국 CSP는 GPU 공급 부족에 대한 우려로 인해 2026년 4분기 중반부터 2027년 엔터프라이즈 SSD 조달 계획을 축소하기 시작했습니다. 이러한 감소량은 북미 CSP의 추가 주문량을 초과했습니다."
       ]
     }
   ]
