@@ -649,6 +649,13 @@ def run_update(mode, force=False, dry_run=False):
             updated_modes.append("trendforce")
 
         elif mode == "screener":
+            # 트렌드포스 주간 리포트·현물가 (월요일 저녁 발간분 포함 저녁 20:08에도 체크)
+            _log("  -> [트렌드포스 주간 리포트] trendforce_weekly.py 실행")
+            rtf_s = _run_cmd([py, "trendforce_weekly.py", "--no-build"], timeout=240)
+            if rtf_s.returncode != 0:
+                _log(f"  [경고] trendforce_weekly.py 오류(계속 진행): {rtf_s.stderr.strip()[-180:]}")
+            else:
+                updated_modes.append("trendforce")
             # 통계청 반도체 재고순환은 오전 08:10 단독 스케줄(StockScreener_Semicon) 및 오후 16:12(2차 확인)에 실행
             if _has_kosis_key() and (force or now.hour >= 12):
                 _log("  -> [반도체 재고순환] kosis_semicon.py 실행")

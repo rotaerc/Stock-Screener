@@ -1,8 +1,23 @@
 {
-  "updatedAt": "2026-12-08 11:41",
-  "latestDate": "2026-12-07",
+  "updatedAt": "2026-12-16 09:28",
+  "latestDate": "2026-12-14",
   "source": "TrendForce (Weekly Radar, Press Center & Weekly Memory Spot Price Update)",
   "weeklyRadar": [
+    {
+      "issue": "#014",
+      "date": "2026-12-14",
+      "url": "https://insights.trendforce.com/p/weekly-radar-014",
+      "titleEn": "Weekly Radar 014: MLCC Suppliers Diverge on 1Q27 Pricing",
+      "titleKo": "주간 레이더 014: MLCC 공급업체는 2027년 1분기 가격에 차이를 보입니다",
+      "subtitleEn": "Component statuses remain unchanged, while DRAM lead times shorten slightly.",
+      "subtitleKo": "부품 상태는 변함이 없으며, DRAM 리드타임은 소폭 단축됩니다.",
+      "bulletsKo": [
+        "이번 주에는 구성 요소 상태가 안정적으로 유지되었으며 DRAM 리드 타임만 15주로 단축되었습니다. OEM들의 연말 재고조정이 DRAM 수요에 일시적 부담을 주고 있다. 한편, 2027년 1분기 MLCC 가격협상은 공급업체 간 엇갈린 결과로 마무리됐다.",
+        "NVIDIA가 제안한 칩 임대 모델은 AI 서버 공급망을 재구성할 수 있습니다. NVIDIA는 칩의 소유권을 유지함으로써 위치와 최종 사용자에 대한 통제력을 강화하여 수출 규정 준수를 강화할 것입니다. 제안된 변화는 서버 제조업체와 NVIDIA의 수익 인식에도 영향을 미칠 수 있습니다.",
+        "이번 주 마이크론의 실적은 메모리 업사이클의 내구성을 테스트할 것입니다. AI 공급망 전반에 대한 불확실성이 커지고 소비자 NAND 수요 약화의 초기 징후가 나타나는 가운데, 주요 관찰 사항으로는 2027년 메모리 가격 및 수급 전망, CapEx 계획, 장기 고객 약속 확보 진행 상황 등이 있습니다."
+      ],
+      "tableImageUrl": "https://substackcdn.com/image/fetch/$s_!GTZI!,w_1456,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F818012c1-ba8b-4c7a-b9cb-7222800b8ae1_1920x1210.png"
+    },
     {
       "issue": "#013",
       "date": "2026-12-07",
@@ -103,99 +118,85 @@
         "ABF는 AI 공급망에서 가장 긴밀한 연결 고리 중 하나로 남아 있습니다. 리드 타임은 균형 잡힌 시장에서 12주인 데 비해 48~56주로 유지되며 단기적으로는 거의 완화되지 않습니다. NVIDIA는 공급망 파트너와 함께 향후 3년 동안 자사 제품의 기판 용량을 2.5배까지 늘릴 계획이며, 이는 제약이 얼마나 지속되는지를 강조합니다."
       ],
       "tableImageUrl": ""
-    },
-    {
-      "issue": "#006",
-      "date": "2026-10-19",
-      "url": "https://insights.trendforce.com/p/weekly-radar-006",
-      "titleEn": "Weekly Radar 006: HDD Shortage Risk Extends Into 2028",
-      "titleKo": "Weekly Radar 006: HDD 부족 위험이 2028년까지 확대됩니다",
-      "subtitleEn": "4Q26 eSSD price talks begin, though hikes above 30% remain difficult to push through.",
-      "subtitleKo": "4Q26 eSSD 가격 협상이 시작되지만, 30% 이상의 가격 인상은 여전히 ​​쉽지 않습니다.",
-      "bulletsKo": [
-        "HDD 압박감은 2028년까지 연장됩니다. HDD 공급업체와 2028년 장기 계약을 체결한 후에도 하이퍼스케일러는 여전히 공급 부족을 예상하고 있으며, 리드 타임은 16주 균형 수준에 비해 50주로 유지됩니다.",
-        "Agentic AI는 CPU를 인프라 문제로 다시 끌어올리고 있습니다. OCP 2026에서 AMD와 Arm은 CPU TAM이 200달러 이상일 것으로 예상했습니다."
-      ],
-      "tableImageUrl": ""
     }
   ],
   "spotPrices": {
-    "dramUpdatedAt": "2026-12-07 18:10 (GMT+8)",
-    "nandUpdatedAt": "2026-11-30 14:40 (GMT+8)",
+    "dramUpdatedAt": "2026-12-15 18:10 (GMT+8)",
+    "nandUpdatedAt": "2026-12-07 14:40 (GMT+8)",
     "dram": [
       {
         "item": "DDR5 16Gb (2Gx8) 4800/5600",
-        "high": 70.0,
-        "low": 39.0,
-        "avg": 57.1,
-        "chgPct": -1.27,
-        "chgText": "▼ -1.27 %"
+        "high": 66.0,
+        "low": 37.0,
+        "avg": 53.2,
+        "chgPct": -1.48,
+        "chgText": "▼ -1.48 %"
       },
       {
         "item": "DDR5 16Gb (2Gx8) eTT",
         "high": 32.0,
-        "low": 30.5,
-        "avg": 30.85,
-        "chgPct": 0.0,
-        "chgText": "— 0.00 %"
+        "low": 30.0,
+        "avg": 30.6,
+        "chgPct": -0.33,
+        "chgText": "▼ -0.33 %"
       },
       {
         "item": "DDR4 16Gb (2Gx8) 3200",
-        "high": 102.0,
-        "low": 40.5,
-        "avg": 73.25,
-        "chgPct": -0.34,
-        "chgText": "▼ -0.34 %"
+        "high": 98.0,
+        "low": 39.8,
+        "avg": 69.0,
+        "chgPct": -0.9,
+        "chgText": "▼ -0.90 %"
       },
       {
         "item": "DDR4 16Gb (2Gx8) eTT",
-        "high": 12.0,
-        "low": 10.2,
-        "avg": 11.625,
-        "chgPct": -0.85,
-        "chgText": "▼ -0.85 %"
+        "high": 11.3,
+        "low": 9.7,
+        "avg": 10.825,
+        "chgPct": -1.37,
+        "chgText": "▼ -1.37 %"
       },
       {
         "item": "DDR4 8Gb (1Gx8) 3200",
-        "high": 72.0,
-        "low": 24.0,
-        "avg": 41.018,
+        "high": 68.0,
+        "low": 23.7,
+        "avg": 40.143,
         "chgPct": -0.22,
         "chgText": "▼ -0.22 %"
       },
       {
         "item": "DDR4 8Gb (1Gx8) eTT",
-        "high": 5.3,
-        "low": 4.8,
-        "avg": 5.03,
-        "chgPct": -0.98,
-        "chgText": "▼ -0.98 %"
+        "high": 4.9,
+        "low": 4.2,
+        "avg": 4.65,
+        "chgPct": -1.82,
+        "chgText": "▼ -1.82 %"
       },
       {
         "item": "DDR3 4Gb 512Mx8 1600/1866",
-        "high": 22.5,
+        "high": 23.0,
         "low": 9.15,
-        "avg": 13.765,
-        "chgPct": 0.0,
-        "chgText": "— 0.00 %"
+        "avg": 13.895,
+        "chgPct": 0.94,
+        "chgText": "▲ 0.94 %"
       }
     ],
     "nand": [
       {
         "item": "512Gb TLC Wafer",
-        "high": 16.0,
-        "low": 10.5,
-        "avg": 12.659,
-        "chgPct": -8.18,
-        "chgText": "▼ -8.18 %"
+        "high": 15.0,
+        "low": 8.0,
+        "avg": 10.069,
+        "chgPct": -20.46,
+        "chgText": "▼ -20.46 %"
       },
       {
         "item": "256Gb TLC Wafer",
-        "high": 18.0,
-        "low": 14.5,
-        "avg": 16.646,
-        "chgPct": -8.25,
-        "chgText": "▼ -8.25 %"
+        "high": 15.5,
+        "low": 8.5,
+        "avg": 12.696,
+        "chgPct": -23.73,
+        "chgText": "▼ -23.73 %"
       },
       {
         "item": "128Gb TLC Wafer",
@@ -208,30 +209,40 @@
       {
         "item": "SLC 2Gb 256MBx8",
         "high": 4.75,
-        "low": 4.45,
-        "avg": 4.595,
-        "chgPct": 0.59,
-        "chgText": "▲ 0.59 %"
+        "low": 4.4,
+        "avg": 4.59,
+        "chgPct": -0.11,
+        "chgText": "▼ -0.11 %"
       },
       {
         "item": "MLC 64Gb 8GBx8",
         "high": 55.0,
-        "low": 42.0,
-        "avg": 44.902,
-        "chgPct": 0.42,
-        "chgText": "▲ 0.42 %"
+        "low": 42.3,
+        "avg": 45.087,
+        "chgPct": 0.41,
+        "chgText": "▲ 0.41 %"
       },
       {
         "item": "MLC 32Gb 4GBx8",
         "high": 24.0,
-        "low": 20.5,
-        "avg": 21.067,
-        "chgPct": 0.8,
-        "chgText": "▲ 0.80 %"
+        "low": 20.6,
+        "avg": 21.2,
+        "chgPct": 0.63,
+        "chgText": "▲ 0.63 %"
       }
     ]
   },
   "weeklySpotReports": [
+    {
+      "date": "2026-12-09",
+      "url": "https://www.trendforce.com/news/2026/12/09/insights-memory-spot-price-update-512gb-tlc-nand-wafer-spot-prices-tumble-20-46-amid-inventory-sell-offs/",
+      "titleEn": "Memory Spot Price Update: 512Gb TLC NAND Wafer Spot Prices Tumble 20.46% Amid Inventory Sell-Offs",
+      "titleKo": "메모리 현물 가격 업데이트: 재고 매각으로 인해 512Gb TLC NAND 웨이퍼 현물 가격이 20.46% 하락",
+      "summaryKo": "TrendForce의 최신 메모리 현물 가격 동향 보고서에 따르면 DRAM 현물 가격 하락은 이번 주에 가속화되었으며 이전에 탄력적이었던 DDR5 칩조차도 약간의 조정을 보였습니다. 낸드플래시 시장에서는 유동성 압박 증가와 과도한 재고로 트레이더, 모듈하우스, 유통업체 간 매도세가 심화돼 이번 주 512Gb TLC 웨이퍼 현물 가격이 20.46% 급락했다. 세부사항은 다음과 같습니다:",
+      "dramKo": "2026년이 다가오면서 DRAM 구매자들의 연말 재고 점검이 점차 시작되고 있습니다. 소비자 수요가 여전히 약하기 때문에 구매자들은 재입고할 유인이 거의 없으며 대신 기존 재고 정리에 집중하고 있습니다. 한편, 이번 주 DRAM 현물시장의 가격 하락세가 눈에 띄게 가속화됐다. 이전에는 비교적 탄력적이었던 DDR5 칩의 현물 가격이 소폭 조정되었습니다. 동시에 리볼링된 칩, DDR4 칩, RDIMM의 현물 가격은 더욱 가파른 하락세를 보였습니다. 메인스트림 칩(예: DDR4 1Gx8 3200MT/s)의 평균 현물 가격은 지난주(12월 2일) US$41.57에서 이번 주(12월 8일) US$40.80으로 1.85% 하락했습니다.",
+      "nandKo": "최근 현물시장은 급격한 가격 폭락을 경험했습니다. 지속적으로 약한 최종 수요와 2027년에 대한 시장의 일반적으로 비관적인 전망 외에도 거래자들은 심각한 유동성 압박에 직면하고 있으며 현금을 조달하기 위해 재고를 청산해야 합니다. 재고가 과도하게 많고 자본이 많이 묶여 있는 상황에서 모듈하우스와 유통업체도 제품을 시장에 덤핑하고 있어 판매압력이 더욱 강화되고 있다. 가격이 계속 하락함에 따라 구매자들은 점점 더 개입하기를 꺼려하고 있어 단기적으로 하락 추세가 안정될 가능성은 낮습니다. 512Gb TLC 웨이퍼 현물 가격은 이번 주(12월 7일) 20.46% 하락했으며, 평균 견적은 US$10.069에 이르렀습니다.",
+      "direction": "MIXED"
+    },
     {
       "date": "2026-12-02",
       "url": "https://www.trendforce.com/news/2026/12/02/insights-memory-spot-price-update-512gb-tlc-wafer-spot-prices-fall-8-18-on-weak-nand-demand-outlook-for-the-coming-quarter/",
@@ -271,19 +282,58 @@
       "dramKo": "이번주 현물시장 모멘텀은 엇갈렸습니다. DDR5 칩의 경우 일부 구매자는 납품 압력으로 목표 조달 가격을 높였습니다. 그러나 높은 부품 비용으로 인해 구매자의 이윤폭이 줄어들었기 때문에 더 높은 가격을 추구하려는 의지가 제한되었습니다. DDR4 칩의 경우, 최종 시장 수요가 부진한 가운데 현물 가격이 공급업체의 공식 가격을 초과하는 상황에서 구매자는 일반적으로 가격 조정의 여지가 있다고 생각합니다. 따라서 더 높은 가격을 추구하기보다는 관망하는 자세를 취했고 이로 인해 거래량이 크게 감소하기도 했습니다. 메인스트림 칩(DDR4 1Gx8 3200MT/s)의 평균 현물가격은 지난주(10월 28일) 46.86달러에서 이번주(11월 3일) 46.82달러로 0.09% 소폭 하락했다.",
       "nandKo": "Double 11 프로모션 기간이 다가오고 있지만 시장 참여자들은 인플레이션 압력, 지정학적, 경제적 불확실성, 이미 26년 상반기에 일부 업그레이드 수요가 당겨진 점 등을 고려할 때 가격 할인만으로는 가전제품 수요를 효과적으로 자극하기 어려울 것으로 예상하고 있습니다. 이에 따라 구매자의 욕구가 약한 상황에서 판매자는 재고 이동을 위해 탄력적인 가격 조정을 계속할 것으로 예상됩니다. 512Gb TLC 웨이퍼 현물 가격은 이번 주(11월 2일) 4.33% 하락했으며, 평균 견적은 US$16.152에 이르렀습니다.",
       "direction": "DOWN"
-    },
-    {
-      "date": "2026-10-28",
-      "url": "https://www.trendforce.com/news/2026/10/28/insights-memory-spot-price-update-nand-spot-price-cuts-accelerate-amid-china-phone-discounts-512gb-tlc-sink-9-19/",
-      "titleEn": "Memory Spot Price Update: NAND Price Cuts Accelerate Amid China Phone Discounts; 512Gb TLC Sink 9.19%",
-      "titleKo": "메모리 현물 가격 업데이트: 중국 휴대폰 할인으로 인해 NAND 가격 인하 가속화; 512Gb TLC 싱크 9.19%",
-      "summaryKo": "TrendForce의 최신 메모리 현물 가격 동향 보고서에 따르면 DRAM은 특정 주문의 수요에 따라 브랜드 DDR4 및 DDR5 칩의 거래가 제한되어 전체 모멘텀이 약함에도 불구하고 일부 칩 가격이 소폭 상승했습니다. 낸드플래시는 중국 스마트폰 브랜드들이 더블11 프로모션 기간 동안 부진한 수요 회복을 위해 가격을 인하하면서 현물시장에서 더욱 공격적인 판매를 촉발했다. 이에 따라 이번주 512Gb TLC 웨이퍼 가격은 9.19% 하락했다. 세부사항은 다음과 같습니다:",
-      "dramKo": "이번 주 현물 시장에서 브랜드 DDR4 및 DDR5 칩은 특정 주문의 수요로 인해 거래가 제한되어 특정 칩의 가격이 약간 높아졌습니다. 그러나 태풍이 특정 지역을 강타하고 전반적인 수요 부진이 지속되면서 가격 상승 모멘텀이 발휘되지 못하고 거래량이 눈에 띄게 증가하지 못하고 있다. 메인스트림 칩(예: DDR4 1Gx8 3200MT/s)의 평균 현물 가격은 지난주(10월 21일) US$46.79에서 이번 주(10월 27일) US$47.04로 0.55% 상승했습니다.",
-      "nandKo": "일부 중국 스마트폰 브랜드는 지난 9월 가격 인상으로 인해 시장 수요가 갑자기 중단됐다. 재고 정리 속도를 높이기 위해 스마트폰 브랜드들은 더블11 프로모션 기간 동안 일괄적으로 가격을 인하해 소비를 활성화했다. 현물 시장은 이러한 정서 반전으로 인해 빠르게 영향을 받았고, 판매자는 더욱 공격적인 판매 자세를 취하고 가격 인하를 강화하게 되었습니다. 512Gb TLC 웨이퍼 현물 가격은 이번 주(10월 26일) 9.19% 하락했으며, 평균 견적은 US$16.883에 이르렀습니다.",
-      "direction": "DOWN"
     }
   ],
   "researchReports": [
+    {
+      "date": "2026-12-10",
+      "url": "https://www.trendforce.com/presscenter/news/20261210-13349.html",
+      "titleEn": "Global Top Ten Foundry Revenue Rises 13.9% QoQ in 3Q26 as Advanced-Node Shipments Ramp Up and Mature-Node Price Hikes Take Effect",
+      "titleKo": "고급 노드 출하량 증가 및 성숙 노드 가격 인상 효과로 인해 글로벌 상위 10대 파운드리 수익은 3분기 QoQ 13.9% 증가",
+      "category": "DRAM·HBM",
+      "companies": [
+        "삼성전자",
+        "TSMC"
+      ],
+      "direction": "UP",
+      "summaryKo": "TrendForce의 최신 파운드리 산업 조사에 따르면 세계 10대 파운드리의 총 수익은 2026년 3분기에 전분기 대비 13.9% 증가한 609억 4천만 달러로 신기록을 달성한 것으로 나타났습니다. 고급 노드 부문의 성장은 주로 새로운 iPhone 모델과 고성능 컴퓨팅(HPC) 애플리케이션에 따른 출하량 증가에 의해 주도되었습니다.",
+      "bulletsKo": [
+        "TrendForce의 최신 파운드리 산업 조사에 따르면 세계 10대 파운드리의 총 수익은 2026년 3분기에 전분기 대비 13.9% 증가한 609억 4천만 달러로 신기록을 달성한 것으로 나타났습니다. 고급 노드 부문의 성장은 주로 새로운 iPhone 모델과 고성능 컴퓨팅(HPC) 애플리케이션에 따른 출하량 증가에 의해 주도되었습니다.",
+        "성숙한 노드 부문에서는 새로운 iPhone 모델의 재고 축적이 주변 IC에 대한 수요를 자극했으며, AI 관련 주변 IC 주문의 지속적인 강세로 인해 용량 가동률이 높아졌습니다. 또한, 일부 파운드리에서 하반기에 발표한 웨이퍼 가격 인상이 3분기부터 적용되기 시작하여 매출 성장을 더욱 뒷받침했습니다.",
+        "4분기에는 HPC 고객의 웨이퍼 주문으로 인해 TSMC와 삼성의 고급 노드 용량이 5/4nm 이하로 완전히 활용될 것으로 예상됩니다. 가전제품 주문이 가끔 하향 조정되더라도 성숙 노드 활용도는 여전히 높은 수준을 유지할 것으로 예상됩니다.",
+        "HBM4 베이스 다이가 삼성 파운드리 매출에 더 많이 기여함에 따라 TSMC의 시장 점유율은 74%로 올라갑니다."
+      ]
+    },
+    {
+      "date": "2026-12-09",
+      "url": "https://www.trendforce.com/presscenter/news/20261209-13347.html",
+      "titleEn": "Global Retail SSD Shipments Decline 19% YoY in 2025 as Top Ten Module Makers Capture 95% of Market",
+      "titleKo": "상위 10개 모듈 제조업체가 시장의 95%를 점유함에 따라 글로벌 소매 SSD 출하량은 2025년에 전년 대비 19% 감소합니다.",
+      "category": "NAND·SSD",
+      "companies": [],
+      "direction": "MIXED",
+      "summaryKo": "TrendForce의 최신 메모리 산업 조사에 따르면 2025년 글로벌 소매 클라이언트 SSD 시장은 출하량 감소, 가격 상승, 시장 집중도 증가로 특징지어졌습니다. AI 서버와 데이터센터 인프라에 대한 수요 급증으로 인해 NAND 플래시 제조업체의 소비자급 칩 공급이 밀려나기 시작했고, 이로 인해 모듈 제조업체의 조달 비용이 상승했습니다.",
+      "bulletsKo": [
+        "TrendForce의 최신 메모리 산업 조사에 따르면 2025년 글로벌 소매 클라이언트 SSD 시장은 출하량 감소, 가격 상승, 시장 집중도 증가로 특징지어졌습니다. AI 서버와 데이터센터 인프라에 대한 수요 급증으로 인해 NAND 플래시 제조업체의 소비자급 칩 공급이 밀려나기 시작했고, 이로 인해 모듈 제조업체의 조달 비용이 상승했습니다.",
+        "한편, PC OEM이 사전 설치한 SSD와 소비자 장치 교체에 대한 수요 약화로 인해 소매 DIY 업그레이드 기회가 더욱 제한되었습니다. 결과적으로 2025년 글로벌 소매 SSD 출하량은 전년 대비 19% 감소했습니다.",
+        "Kingston은 2025년에도 36.7%의 시장 점유율로 선두 위치를 유지했으며, 상당한 구매력, 충분한 재고, 광범위한 글로벌 유통 네트워크를 통해 강력한 회복력을 입증했습니다. 2위인 ADATA는 잘 실행된 재고 조달 전략과 XPG 게임 제품 및 고급 PCIe SSD 판매 증가에 힘입어 시장 점유율을 14.1%로 늘렸습니다."
+      ]
+    },
+    {
+      "date": "2026-12-08",
+      "url": "https://www.trendforce.com/presscenter/news/20261208-13345.html",
+      "titleEn": "AI Will Continue to Reshape the Global Tech Landscape in 2027",
+      "titleKo": "AI는 2027년에도 계속해서 글로벌 기술 환경을 재편할 것입니다",
+      "category": "AI·데이터센터",
+      "companies": [],
+      "direction": "MIXED",
+      "summaryKo": "글로벌 시장 조사 회사인 TrendForce는 2027년에 더 광범위한 기술 부문을 형성할 10가지 핵심 기술 동향을 아래와 같이 식별했습니다.",
+      "bulletsKo": [
+        "글로벌 시장 조사 회사인 TrendForce는 2027년에 더 광범위한 기술 부문을 형성할 10가지 핵심 기술 동향을 아래와 같이 식별했습니다.",
+        "AI 칩 수랭식 냉각 침투율 60% 초과로 GPU-ASIC 경쟁 심화",
+        "2026년 말 상당한 시장 소음에도 불구하고 글로벌 AI 칩 출하량은 2027년에도 두 자릿수 성장을 유지할 것으로 예상됩니다. 이러한 확장은 에이전트 AI, LLM 교육 및 AI 추론에 종사하는 CSP 및 기타 기업의 탄력적인 수요에 의해 뒷받침될 것입니다. 특히, 하이퍼스케일 CSP는 사내 ASIC의 개발 및 배포를 가속화하고 있습니다. 북미에서는 Google과 AWS가 내부 워크로드용 독점 칩을 배포하는 동시에 외부 판매 기회를 적극적으로 추구하면서 이러한 노력을 주도하고 있습니다. 한편, 최근 미국 칩 수출 제한 등 다양한 위험 요인으로 인해 ByteDance, Alibaba, Tencent, Baidu 등 중국 CSP는 전략을 전환하고 있습니다. 이들 기업은 화웨이, 캠브리콘 등 공급업체로부터 국내 AI 솔루션 조달을 확대하는 동시에 자체 ASIC 개발도 강화해 현지 수요가 크게 급증할 것으로 예상된다."
+      ]
+    },
     {
       "date": "2026-12-07",
       "url": "https://www.trendforce.com/presscenter/news/20261207-13341.html",
@@ -403,51 +453,6 @@
         "TrendForce의 최신 메모리 산업 조사에 따르면 중국 CSP가 2027년 메모리 주문을 줄여 업계 가격 전망에 하향 압력을 가하고 있는 것으로 나타났습니다. NAND 플래시 시장은 공급이 계속 확대됨에 따라 가격 하락 주기에 진입할 것으로 예상되며 이에 따라 TrendForce는 2027년 NAND 플래시 매출 예측을 약 4,193억 달러로 낮추었습니다.",
         "한편, DRAM 시장은 공급부족이 지속될 것으로 예상되지만, 분기별 가격 상승세는 완만할 것으로 예상된다. 이로 인해 TrendForce는 2027년 DRAM 매출 전망을 1조 1500억 달러로 하향 조정했습니다.",
         "NAND 플래시 시장에서 중국 CSP는 GPU 공급 부족에 대한 우려로 인해 2026년 4분기 중반부터 2027년 엔터프라이즈 SSD 조달 계획을 축소하기 시작했습니다. 이러한 감소량은 북미 CSP의 추가 주문량을 초과했습니다."
-      ]
-    },
-    {
-      "date": "2026-11-19",
-      "url": "https://www.trendforce.com/presscenter/news/20261119-13314.html",
-      "titleEn": "NAND Flash Prices Set to Decline in 2027 as Chinese CSP Order Cuts Outweigh North American Demand Growth",
-      "titleKo": "중국 CSP 주문 감소가 북미 수요 증가를 능가함에 따라 NAND 플래시 가격은 2027년 하락할 예정",
-      "category": "NAND·SSD",
-      "companies": [],
-      "direction": "DOWN",
-      "summaryKo": "TrendForce의 최신 메모리 산업 연구에 따르면 글로벌 NAND 플래시 시장은 2027년에 수요 공급 역학이 역전될 것으로 예상됩니다. 공급이 빠르게 증가함에 따라 중국 CSP의 기업용 SSD 주문이 대폭 삭감되고 소비자 전자 제품 수요가 추가로 위축될 가능성이 있어 공급 과잉이 악화될 것으로 예상됩니다.",
-      "bulletsKo": [
-        "TrendForce의 최신 메모리 산업 연구에 따르면 글로벌 NAND 플래시 시장은 2027년에 수요 공급 역학이 역전될 것으로 예상됩니다. 공급이 빠르게 증가함에 따라 중국 CSP의 기업용 SSD 주문이 대폭 삭감되고 소비자 전자 제품 수요가 추가로 위축될 가능성이 있어 공급 과잉이 악화될 것으로 예상됩니다.",
-        "TrendForce는 전체 NAND 플래시 계약 가격이 2027년 1분기부터 하락하기 시작할 것이며, 해가 지날수록 분기별 가격 하락폭이 확대될 가능성이 있다고 예측합니다.",
-        "TrendForce는 글로벌 NAND 플래시 산업의 CapEx가 2027년에 전년 대비 26.7% 증가한 299억 달러에 이를 것으로 추정합니다."
-      ]
-    },
-    {
-      "date": "2026-11-11",
-      "url": "https://www.trendforce.com/presscenter/news/20261111-13303.html",
-      "titleEn": "Mounting Finished-Goods Inventories Prompt Some PC OEMs to Adjust Memory Procurement Plans for 2027",
-      "titleKo": "완제품 재고 증가로 인해 일부 PC OEM은 2027년 메모리 조달 계획을 조정해야 합니다.",
-      "category": "반도체",
-      "companies": [],
-      "direction": "MIXED",
-      "summaryKo": "TrendForce의 최신 메모리 산업 연구에 따르면 1년 넘게 메모리 가격이 상승하면서 소비자 가전 산업에 비용 압박이 가중되고 있는 것으로 나타났습니다. 특히 노트북 출하량은 26년 3분기부터 전분기 대비 큰 폭으로 감소해 PC OEM들이 판매 부진과 완제품 재고 증가로 어려움을 겪을 것으로 예상된다.",
-      "bulletsKo": [
-        "TrendForce의 최신 메모리 산업 연구에 따르면 1년 넘게 메모리 가격이 상승하면서 소비자 가전 산업에 비용 압박이 가중되고 있는 것으로 나타났습니다. 특히 노트북 출하량은 26년 3분기부터 전분기 대비 큰 폭으로 감소해 PC OEM들이 판매 부진과 완제품 재고 증가로 어려움을 겪을 것으로 예상된다.",
-        "이러한 배경에서 일부 제조업체는 출하량 구성에서 자사 브랜드 모델에 대한 의존도를 높이는 것을 고려하면서 26년 4분기, 심지어 27년 1분기에도 메모리 조달을 조정할 계획입니다.",
-        "TrendForce는 PC OEM이 추가 메모리 가격 인상을 예상하여 일부 조달 및 생산 일정을 2026년 상반기로 앞당겼다고 지적합니다. 그러나 소매가격 상승으로 인해 아시아와 유럽 전역의 판매가 위축되고 OEM과 북미 유통 채널의 완제품 재고가 점차 증가하고 있습니다."
-      ]
-    },
-    {
-      "date": "2026-11-06",
-      "url": "https://www.trendforce.com/presscenter/news/20261106-13297.html",
-      "titleEn": "Persistently High DRAM Prices Drive Adoption of Reballed Memory, with Smartphone Penetration Expected to Reach 7–9% in 2027",
-      "titleKo": "지속적으로 높은 DRAM 가격으로 인해 Reballed 메모리 채택이 촉진되고, 스마트폰 보급률은 2027년에 7~9%에 이를 것으로 예상됩니다.",
-      "category": "DRAM·HBM",
-      "companies": [],
-      "direction": "MIXED",
-      "summaryKo": "TrendForce의 최신 메모리 산업 연구에 따르면 모바일 DRAM 계약 가격의 지속적인 상승으로 인해 스마트폰 브랜드가 특히 보급형 및 예산 모델에서 저가형 리볼드 메모리 구성 요소를 점점 더 많이 채택하고 있는 것으로 나타났습니다. TrendForce는 스마트폰 시장에서 리볼드 메모리 보급률이 2026년에 약 3~4%에 도달하고, 2027년에는 7~9%까지 상승할 가능성이 있다고 추정합니다.",
-      "bulletsKo": [
-        "TrendForce의 최신 메모리 산업 연구에 따르면 모바일 DRAM 계약 가격의 지속적인 상승으로 인해 스마트폰 브랜드가 특히 보급형 및 예산 모델에서 저가형 리볼드 메모리 구성 요소를 점점 더 많이 채택하고 있는 것으로 나타났습니다. TrendForce는 스마트폰 시장에서 리볼드 메모리 보급률이 2026년에 약 3~4%에 도달하고, 2027년에는 7~9%까지 상승할 가능성이 있다고 추정합니다.",
-        "TrendForce는 LPDDR4X 4GB가 현재 시장에서 사용 가능한 대부분의 리볼 메모리를 차지하고 있으며 이러한 구성 요소는 주로 CNY 1,299 미만의 가격이 책정되는 4G 스마트폰에 적용되고 있다고 지적합니다. 이 부문의 소비자는 가격 변동에 매우 민감하므로 제조업체에게 경제성은 중요한 경쟁 고려 사항입니다. 리볼드 메모리를 통합함으로써 스마트폰 브랜드는 BOM(Bill of Materials) 비용 상승 부담을 완화하는 동시에 소매 가격 경쟁력을 유지할 수 있습니다.",
-        "그러나 27년 1분기부터 DRAM 가격 상승세가 더욱 본격화될 것으로 예상되면서 스마트폰 제조사들의 원가구조 압박이 가중될 가능성이 높다. 이러한 배경에서, 저사양 부품 채택과 메모리 재구축은 점차 고가 부문으로 확대될 수 있으며, 브랜드가 장기간의 메모리 가격 상승에 적응함에 따라 핵심 비용 관리 전략으로 부상할 수 있습니다."
       ]
     }
   ]

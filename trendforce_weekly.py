@@ -25,7 +25,12 @@ from datetime import datetime, timezone, timedelta
 from email.utils import parsedate_to_datetime
 
 import requests
-from bs4 import BeautifulSoup
+try:
+    from bs4 import BeautifulSoup
+except ImportError:
+    import subprocess
+    subprocess.check_call([sys.executable, "-m", "pip", "install", "-q", "beautifulsoup4"])
+    from bs4 import BeautifulSoup
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 TF_JSON_PATH = os.path.join(HERE, "trendforce_weekly.json")
