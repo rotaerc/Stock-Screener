@@ -1,6 +1,6 @@
 {
   "date": "2026-12-16",
-  "updatedAt": "2026-12-16 11:54",
+  "updatedAt": "2026-12-16 13:02",
   "retentionDays": 60,
   "sourceUrl": "https://consensus.hankyung.com/analysis/list?skinType=business",
   "dates": [
@@ -12204,6 +12204,25 @@
           "A1. 유엔젤은 국내외 유무선 통신사업자 등에게 통신서비스 핵심망 솔루션, 사물인터넷(IoT) 솔루션 및 부가 서비스 솔루션을 공급하는 소프트웨어 전문 개발 기업이며, ICT 기술 기반의 유아교육 콘텐츠와 솔루션 사업을 자사 브랜드로 운영하는 유아교육 전문 서비스업체이기도 하다. 또한 국내 최초 eSIM 데이터 로밍 서비스인 '로밍도깨비'를 운영하고 있다. 사업 포트폴리오는 세부적으로..."
         ],
         "current_price": 4040.0
+      },
+      {
+        "date": "2026-12-16",
+        "stock_name": "HD현대일렉트릭",
+        "stock_code": "267260",
+        "title": "난 여기서 추가 증설을 해버려",
+        "target_price": "0",
+        "target_change": "없음",
+        "opinion": "없음",
+        "analyst": "",
+        "broker": "미래에셋증권",
+        "report_idx": "naver_98806",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/56/20261216_company_669893000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98806",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "난 여기서 추가 증설을 해버려"
+        ]
       }
     ]
   },
@@ -12695,6 +12714,25 @@
         "A1. 유엔젤은 국내외 유무선 통신사업자 등에게 통신서비스 핵심망 솔루션, 사물인터넷(IoT) 솔루션 및 부가 서비스 솔루션을 공급하는 소프트웨어 전문 개발 기업이며, ICT 기술 기반의 유아교육 콘텐츠와 솔루션 사업을 자사 브랜드로 운영하는 유아교육 전문 서비스업체이기도 하다. 또한 국내 최초 eSIM 데이터 로밍 서비스인 '로밍도깨비'를 운영하고 있다. 사업 포트폴리오는 세부적으로..."
       ],
       "current_price": 4040.0
+    },
+    {
+      "date": "2026-12-16",
+      "stock_name": "HD현대일렉트릭",
+      "stock_code": "267260",
+      "title": "난 여기서 추가 증설을 해버려",
+      "target_price": "0",
+      "target_change": "없음",
+      "opinion": "없음",
+      "analyst": "",
+      "broker": "미래에셋증권",
+      "report_idx": "naver_98806",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/56/20261216_company_669893000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98806",
+      "source": "네이버",
+      "curated": false,
+      "summary": [
+        "난 여기서 추가 증설을 해버려"
+      ]
     }
   ],
   "reportCounts3m": {
@@ -13006,7 +13044,7 @@
     "257720": 6,
     "263750": 2,
     "265520": 1,
-    "267260": 15,
+    "267260": 16,
     "267320": 1,
     "271560": 5,
     "272290": 2,
@@ -20330,6 +20368,11 @@
         "2026-12-16",
         "LS증권",
         "초고압변압기, 발전기 국내 신공장 투자(공시) + 미국 복합사업장 투자(언론보..."
+      ],
+      [
+        "2026-12-16",
+        "미래에셋증권",
+        "난 여기서 추가 증설을 해버려"
       ],
       [
         "2026-10-28",
