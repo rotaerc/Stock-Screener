@@ -48,6 +48,8 @@ on:
           - '미국 시장만 (30초)'
           - '국내 브리핑만 (30초)'
           - '수급 브리핑만 (PC 자동실행)'
+          - '반도체·매크로 사이클만 (1분)'
+          - '부동산만 (30초)'
           - '스크리너만 (13분)'
           - '전체 (리포트+스크리너+미국)'
 
@@ -86,6 +88,12 @@ jobs:
                 ;;
               *수급*|flow)
                 MODE="flow"
+                ;;
+              *반도체*|*매크로*|macro)
+                MODE="macro"
+                ;;
+              *부동산*|realestate)
+                MODE="realestate"
                 ;;
               *스크리너만*|screener)
                 MODE="screener"
@@ -216,11 +224,31 @@ jobs:
             fi
             echo "▶ [스크리너 전용] 코스피/코스닥 200 수집 및 index.html 갱신"
             python kospi200_yoy.py --screener --no-push
+          elif [ "$RUN_MODE" = "macro" ]; then
+            echo "▶ [반도체·매크로 사이클] 트렌드포스·미국 10대 거시지표·WTI/디젤 스프레드 갱신"
+            python trendforce_weekly.py --no-build || true
+            python us_macro_indicators.py --no-build || true
+            python energy_spread.py --no-build || true
+            if [ -n "$KOSIS_API_KEY" ]; then
+              echo "▶ [통계청 KOSIS] 반도체 재고순환 · 닷컴 vs AI 갱신"
+              python kosis_semicon.py --no-push || true
+            else
+              python kospi200_yoy.py --html --no-push
+            fi
+          elif [ "$RUN_MODE" = "realestate" ]; then
+            echo "▶ [부동산 (KB 아파트)] KB 18개 지역 비교 · 미 금리/서울아파트/코스피 갱신"
+            python kb_realestate_regions.py --no-build || true
+            python macro_realestate.py --no-build || true
+            python kospi200_yoy.py --html --no-push
           else
             echo "▶ [투자자 기간별 히스토리] 일간·주간·월간·연간 수급 증분 갱신"
             python kr_investor_history.py --no-build || true
-            echo "▶ [트렌드포스] 주간 무료 반도체 리포트·현물가 갱신"
+            echo "▶ [트렌드포스·거시·에너지·부동산] 매크로 및 KB 아파트 갱신"
             python trendforce_weekly.py --no-build || true
+            python us_macro_indicators.py --no-build || true
+            python energy_spread.py --no-build || true
+            python kb_realestate_regions.py --no-build || true
+            python macro_realestate.py --no-build || true
             if [ -n "$KOSIS_API_KEY" ]; then
               echo "▶ [통계청 KOSIS] 반도체 재고순환지표 갱신"
               python kosis_semicon.py --no-push || true
@@ -259,6 +287,10 @@ jobs:
               MSG="Auto-update KR market & NXT"
             elif [ "$RUN_MODE" = "screener" ]; then
               MSG="Auto-update stock screener & OP history"
+            elif [ "$RUN_MODE" = "macro" ]; then
+              MSG="Auto-update semicon & macro cycle (TrendForce/US Macro/Energy)"
+            elif [ "$RUN_MODE" = "realestate" ]; then
+              MSG="Auto-update Korea real estate (KB Apt & US/KR rates)"
             else
               MSG="Auto-update stock screener, US/KR market & reports"
             fi

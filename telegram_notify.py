@@ -351,6 +351,29 @@ def notify_update(mode="all", here=HERE):
         text = _build_flow_text(here)
     elif m == "semicon":
         text = _build_semicon_text(here)
+    elif m == "macro":
+        now_kst = datetime.now(KST).strftime("%Y-%m-%d %H:%M KST")
+        tf = _read_json(os.path.join(here, "trendforce_weekly.json")) or {}
+        en = _read_json(os.path.join(here, "energy_spread.json")) or {}
+        es = en.get("summary") or {}
+        lines = [
+            f"🔄 [반도체 · 매크로 사이클 업데이트 완료 · {now_kst}]",
+            f"• 트렌드포스 최신: {tf.get('latestDate') or '-'} (Weekly Radar {len(tf.get('weeklyRadar') or [])}호)",
+            f"• WTI ${es.get('wti') or '-'} / 디젤 스프레드 ${es.get('dCrack') or '-'} · 미국 10대 거시지표 갱신 완료",
+            f"👉 {DASHBOARD_URL}",
+        ]
+        text = "\n".join(lines)
+    elif m == "realestate":
+        now_kst = datetime.now(KST).strftime("%Y-%m-%d %H:%M KST")
+        kb = _read_json(os.path.join(here, "kb_realestate_regions.json")) or {}
+        re_d = _read_json(os.path.join(here, "macro_realestate.json")) or {}
+        lines = [
+            f"🏘️ [부동산 (KB 아파트) 업데이트 완료 · {now_kst}]",
+            f"• KB 18개 지역 비교 최신월: {kb.get('latestYm') or '-'} (기준일 {kb.get('kbUpdateDate') or '-'})",
+            f"• 미·한 기준금리 vs 서울 아파트·코스피 최신월: {re_d.get('latestYm') or '-'}",
+            f"👉 {DASHBOARD_URL}",
+        ]
+        text = "\n".join(lines)
     else:
         now_kst = datetime.now(KST).strftime("%Y-%m-%d %H:%M KST")
         us_part = _build_us_text(here).splitlines()[1] if os.path.isfile(os.path.join(here, "us_market.json")) else ""
