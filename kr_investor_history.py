@@ -1,17 +1,15 @@
 # -*- coding: utf-8 -*-
 """
-국내 시장 일간·주간·월간·연간 투자자별 매매동향 히스토리 수집기
+국내 시장 투자자별 매매동향 5년치 일별 컴팩트 히스토리 수집기
 ==========================================================================
 - 소스: 네이버 증권 투자자별 일별 매매동향 API (stock.naver.com/api/domestic/market/trend/daily)
        + 네이버 증권 코스피/코스닥 일봉 종가 API
 - 대상: 코스피(KOSPI) · 코스닥(KOSDAQ) · 코스피200 선물(FUT, 금액+계약수)
-- 거래소: 통합(COMBINED=KRX+NXT) · KRX 정규장 · NXT 대체거래소
-- 집계 구간:
-  · daily   : 최근 120영업일 (약 6개월 일별)
-  · weekly  : 최근 104주 (약 2년 주간)
-  · monthly : 최근 60개월 (5년 월간, 2022~현재)
-  · yearly  : 최근 5년 (2022~현재 연간)
-- 증분 갱신: 기존 kr_investor_history.json이 있으면 최근 100영업일(1페이지)만 빠르게 재수집해 병합
+- 거래소: KRX 정규장 + NXT 대체거래소 (웹에서 KRX+NXT 통합/분리 및 주간·월간·연간 즉시 집계)
+- 저장 포맷 (초경량 튜플, 최근 5년 ~1,212영업일 ≈ 260KB):
+  row = [dt, idxKp, idxKq, krxKp, krxKq, fut, futQty, nxtKpOrNull, nxtKqOrNull]
+  각 배열은 fields = ["ind","frg","inst","fin","trust","priv","pension","ins","bank","etcCorp"] 순서
+- 증분 갱신: 기존 5년치 파일이 있으면 최근 100영업일(1페이지)만 ~0.8초 만에 재수집해 병합
 """
 
 import json
@@ -100,8 +98,7 @@ def _parse_row_arr(net_amounts, is_fut=False):
     return arr, q_arr
 
 
-def _fetch_daily_pages(trade_type, market_type, max_pages=13, min_bizdate="20220101"):
-    """네이버 일별 투자자 매매동향 페이지를 수집해 {YYYY-MM-DD: (val_arr, qty_arr)} 반환."""
+def _fetch_daily_pages(trade_type, market_type, max_pages=14, min_bizdate="20220101"):
     is_fut = (market_type == "FUT")
     out = {}
     for pg in range(max_pages):
@@ -156,124 +153,16 @@ def _zero_arr(is_int=False):
     return [0] * len(FIELDS) if is_int else [0.0] * len(FIELDS)
 
 
-def _add_arr(a, b, is_int=False):
+def _compact_nums(arr, is_int=False):
+    if arr is None:
+        return None
     if is_int:
-        return [int(a[i]) + int(b[i]) for i in range(len(FIELDS))]
-    return [round(float(a[i]) + float(b[i]), 1) for i in range(len(FIELDS))]
-
-
-def _make_daily_record(dt, krx_kp, nxt_kp, krx_kq, nxt_kq, krx_fut, idx_kp, idx_kq):
-    kkp = (krx_kp.get(dt) or (_zero_arr(), None))[0]
-    nkp = (nxt_kp.get(dt) or (_zero_arr(), None))[0]
-    kkq = (krx_kq.get(dt) or (_zero_arr(), None))[0]
-    nkq = (nxt_kq.get(dt) or (_zero_arr(), None))[0]
-    ft_v, ft_q = krx_fut.get(dt) or (_zero_arr(), _zero_arr(True))
-    ft_q = ft_q or _zero_arr(True)
-    has_nxt = (dt in nxt_kp) or (dt in nxt_kq)
-
-    v = {
-        "COMBINED": {
-            "KOSPI": _add_arr(kkp, nkp) if has_nxt else list(kkp),
-            "KOSDAQ": _add_arr(kkq, nkq) if has_nxt else list(kkq),
-            "FUT": list(ft_v),
-            "FUT_QTY": list(ft_q),
-        },
-        "KRX": {
-            "KOSPI": list(kkp),
-            "KOSDAQ": list(kkq),
-            "FUT": list(ft_v),
-            "FUT_QTY": list(ft_q),
-        },
-    }
-    if has_nxt:
-        v["NXT"] = {
-            "KOSPI": list(nkp),
-            "KOSDAQ": list(nkq),
-        }
-    return {
-        "key": dt,
-        "label": dt[2:],
-        "start": dt,
-        "end": dt,
-        "days": 1,
-        "idx": {
-            "KOSPI": idx_kp.get(dt),
-            "KOSDAQ": idx_kq.get(dt),
-        },
-        "v": v,
-    }
-
-
-def _aggregate_buckets(daily_records, key_fn, label_fn):
-    groups = {}
-    for rec in sorted(daily_records, key=lambda x: x["key"]):
-        k = key_fn(rec["key"])
-        g = groups.get(k)
-        if g is None:
-            g = {
-                "key": k,
-                "start": rec["key"],
-                "end": rec["key"],
-                "days": 0,
-                "idx": {"KOSPI": None, "KOSDAQ": None},
-                "v": {
-                    "COMBINED": {"KOSPI": _zero_arr(), "KOSDAQ": _zero_arr(), "FUT": _zero_arr(), "FUT_QTY": _zero_arr(True)},
-                    "KRX": {"KOSPI": _zero_arr(), "KOSDAQ": _zero_arr(), "FUT": _zero_arr(), "FUT_QTY": _zero_arr(True)},
-                    "NXT": {"KOSPI": _zero_arr(), "KOSDAQ": _zero_arr()},
-                },
-                "_hasNxt": False,
-            }
-            groups[k] = g
-        g["end"] = rec["key"]
-        g["days"] += int(rec.get("days") or 1)
-        if rec["idx"].get("KOSPI") is not None:
-            g["idx"]["KOSPI"] = rec["idx"]["KOSPI"]
-        if rec["idx"].get("KOSDAQ") is not None:
-            g["idx"]["KOSDAQ"] = rec["idx"]["KOSDAQ"]
-        rv = rec["v"]
-        for vn in ("COMBINED", "KRX"):
-            for mk in ("KOSPI", "KOSDAQ", "FUT"):
-                g["v"][vn][mk] = _add_arr(g["v"][vn][mk], rv[vn][mk])
-            g["v"][vn]["FUT_QTY"] = _add_arr(g["v"][vn]["FUT_QTY"], rv[vn]["FUT_QTY"], is_int=True)
-        if "NXT" in rv:
-            g["_hasNxt"] = True
-            for mk in ("KOSPI", "KOSDAQ"):
-                g["v"]["NXT"][mk] = _add_arr(g["v"]["NXT"][mk], rv["NXT"][mk])
-
+        return [int(x) for x in arr]
     out = []
-    for k in sorted(groups.keys()):
-        g = groups[k]
-        if not g.pop("_hasNxt", False):
-            g["v"].pop("NXT", None)
-        g["label"] = label_fn(k, g["start"], g["end"])
-        out.append(g)
+    for x in arr:
+        v = round(float(x), 1)
+        out.append(int(v) if v == int(v) else v)
     return out
-
-
-def _iso_week_key(dt_str):
-    y, m, d = map(int, dt_str.split("-"))
-    iso_y, iso_w, _ = datetime(y, m, d).isocalendar()
-    return f"{iso_y}-W{iso_w:02d}"
-
-
-def _week_label(k, s, e):
-    if s == e:
-        return f"{s[2:]} ({k[-3:]})"
-    return f"{s[2:]}~{e[5:]}"
-
-
-def _merge_buckets(prev_list, new_list, min_fresh_date):
-    """이전 버킷 중 min_fresh_date 이전에 완전히 종료된 과거 버킷은 보존하고, 최신 구간 버킷은 새 계산으로 교체."""
-    by_key = {}
-    for b in (prev_list or []):
-        if isinstance(b, dict) and b.get("key") and str(b.get("end") or "") < min_fresh_date:
-            by_key[b["key"]] = b
-    for b in (new_list or []):
-        # 새 버킷이 min_fresh_date에 걸쳐 부분 합산되지 않도록: start가 min_fresh_date 이후거나 기존에 없는 키만 교체
-        if b["key"] in by_key and str(b.get("start") or "") == min_fresh_date:
-            continue
-        by_key[b["key"]] = b
-    return [by_key[k] for k in sorted(by_key.keys())]
 
 
 def update_kr_investor_history(full=False):
@@ -286,18 +175,18 @@ def update_kr_investor_history(full=False):
         except Exception:
             prev = {}
 
-    has_full_seed = bool(prev.get("monthly") and len(prev.get("monthly") or []) >= 36)
+    prev_days = prev.get("days") if (isinstance(prev.get("days"), list) and prev.get("schema") == 2) else []
+    has_full_seed = len(prev_days) >= 800
     min_year = datetime.now(KST).year - 4
     min_bizdate = f"{min_year}0101"
+    min_dt_str = f"{min_year}-01-01"
 
     if has_full_seed and not full:
-        # 증분 갱신: 최근 100영업일(1페이지 ~ 5개월)만 초고속 수집
         krx_pages = 1
         nxt_pages = 1
         idx_start = (datetime.now(KST) - timedelta(days=200)).strftime("%Y%m%d")
         mode_lbl = "증분(최근 100영업일)"
     else:
-        # 최초 시드: 최근 5년치 전체 수집
         krx_pages = 14
         nxt_pages = 6
         idx_start = min_bizdate
@@ -332,60 +221,54 @@ def update_kr_investor_history(full=False):
     idx_kp = res["IDX_KOSPI"]
     idx_kq = res["IDX_KOSDAQ"]
 
-    all_dates = sorted(set(krx_kp.keys()) | set(krx_kq.keys()))
-    if not all_dates:
+    fresh_dates = sorted(set(krx_kp.keys()) | set(krx_kq.keys()))
+    if not fresh_dates:
         print("  [경고] 수집된 일별 투자자 데이터가 없어 기존 파일 유지")
         return prev
 
-    daily_recs = [
-        _make_daily_record(dt, krx_kp, nxt_kp, krx_kq, nxt_kq, krx_fut, idx_kp, idx_kq)
-        for dt in all_dates
-    ]
-
-    fresh_weekly = _aggregate_buckets(daily_recs, _iso_week_key, _week_label)
-    fresh_monthly = _aggregate_buckets(daily_recs, lambda d: d[:7], lambda k, s, e: k)
-
+    days_map = {}
     if has_full_seed and not full:
-        # 첫 수집 날짜가 월/주 중간에 걸린 버킷은 제외하고 완전한 최근 월/주만 병합
-        first_dt = all_dates[0]
-        first_wk = _iso_week_key(first_dt)
-        first_mo = first_dt[:7]
+        for row in prev_days:
+            if isinstance(row, list) and row and str(row[0]) >= min_dt_str:
+                days_map[str(row[0])] = row
 
-        # daily: 기존 + 신규 병합 후 최근 120영업일 유지
-        d_map = {r["key"]: r for r in (prev.get("daily") or []) if isinstance(r, dict) and r.get("key")}
-        for r in daily_recs:
-            d_map[r["key"]] = r
-        daily_out = [d_map[k] for k in sorted(d_map.keys())][-120:]
+    for dt in fresh_dates:
+        if dt < min_dt_str:
+            continue
+        kkp = (krx_kp.get(dt) or (_zero_arr(), None))[0]
+        kkq = (krx_kq.get(dt) or (_zero_arr(), None))[0]
+        ft_v, ft_q = krx_fut.get(dt) or (_zero_arr(), _zero_arr(True))
+        ft_q = ft_q or _zero_arr(True)
+        nkp = (nxt_kp.get(dt)[0] if dt in nxt_kp else None)
+        nkq = (nxt_kq.get(dt)[0] if dt in nxt_kq else None)
 
-        # weekly: first_wk보다 큰 완전 주간만 덮어쓰기 후 최근 104주 유지
-        w_map = {r["key"]: r for r in (prev.get("weekly") or []) if isinstance(r, dict) and r.get("key")}
-        for r in fresh_weekly:
-            if r["key"] > first_wk or r["key"] not in w_map:
-                w_map[r["key"]] = r
-        weekly_out = [w_map[k] for k in sorted(w_map.keys())][-104:]
+        prev_row = days_map.get(dt)
+        ik = idx_kp.get(dt)
+        iq = idx_kq.get(dt)
+        if ik is None and prev_row and len(prev_row) >= 3:
+            ik = prev_row[1]
+        if iq is None and prev_row and len(prev_row) >= 3:
+            iq = prev_row[2]
 
-        # monthly: first_mo보다 큰 완전 월간만 덮어쓰기 후 최근 60개월 유지
-        m_map = {r["key"]: r for r in (prev.get("monthly") or []) if isinstance(r, dict) and r.get("key")}
-        for r in fresh_monthly:
-            if r["key"] > first_mo or r["key"] not in m_map:
-                m_map[r["key"]] = r
-        monthly_out = [m_map[k] for k in sorted(m_map.keys())][-60:]
-    else:
-        daily_out = daily_recs[-120:]
-        weekly_out = fresh_weekly[-104:]
-        monthly_out = fresh_monthly[-60:]
+        days_map[dt] = [
+            dt,
+            ik,
+            iq,
+            _compact_nums(kkp),
+            _compact_nums(kkq),
+            _compact_nums(ft_v),
+            _compact_nums(ft_q, is_int=True),
+            _compact_nums(nkp) if nkp is not None else None,
+            _compact_nums(nkq) if nkq is not None else None,
+        ]
 
-    # yearly는 완전한 월간 버킷을 연도별로 정확히 합산 (5년치 100% 무오차!)
-    yearly_out = _aggregate_buckets(monthly_out, lambda m_key: m_key[:4], lambda k, s, e: f"{k}년")
-
+    days_out = [days_map[k] for k in sorted(days_map.keys())]
     payload = {
+        "schema": 2,
         "updatedAt": datetime.now(KST).strftime("%Y-%m-%d %H:%M"),
-        "latestDate": daily_out[-1]["key"] if daily_out else "",
+        "latestDate": days_out[-1][0] if days_out else "",
         "fields": FIELDS,
-        "daily": daily_out,
-        "weekly": weekly_out,
-        "monthly": monthly_out,
-        "yearly": yearly_out,
+        "days": days_out,
     }
     with open(OUT_PATH, "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
@@ -393,8 +276,7 @@ def update_kr_investor_history(full=False):
     elapsed = time.time() - t0
     print(
         f"[투자자 히스토리] 저장 완료: {OUT_PATH} ({os.path.getsize(OUT_PATH):,} bytes · "
-        f"일간 {len(daily_out)}일 / 주간 {len(weekly_out)}주 / 월간 {len(monthly_out)}개월 / 연간 {len(yearly_out)}년 · "
-        f"최신 {payload['latestDate']} · {elapsed:.1f}초)"
+        f"총 {len(days_out)}영업일 ({days_out[0][0]} ~ {days_out[-1][0]}) · {elapsed:.1f}초)"
     )
     return payload
 
