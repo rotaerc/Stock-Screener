@@ -495,17 +495,61 @@ def collect_us_macro_indicators(here=HERE):
     recent_feed.sort(key=lambda x: x["dateUtc"], reverse=True)
     upcoming_feed.sort(key=lambda x: x["dateUtc"])
 
+    # 실제 발표 수치 변경 감지용 시그니처 (updatedAt 변경만으로 NEW가 뜨지 않도록 방지)
+    sig_parts = []
+    cur_map = {}
+    for ind in sorted(indicators_out, key=lambda x: x["id"]):
+        lt = ind.get("latest") or {}
+        part = f"{ind['id']}:{lt.get('date') or ''}:{lt.get('actual')}:{lt.get('forecast')}"
+        sig_parts.append(part)
+        cur_map[ind["id"]] = (part, ind.get("shortKo") or ind["id"])
+    data_sig = "|".join(sig_parts)
+
+    out_path = os.path.join(here, "us_macro_indicators.json")
+    prev_data = {}
+    if os.path.isfile(out_path):
+        try:
+            with open(out_path, "r", encoding="utf-8") as pf:
+                prev_data = json.load(pf) or {}
+        except Exception:
+            prev_data = {}
+
+    prev_sig = str(prev_data.get("dataSig") or "")
+    prev_map = {}
+    for p_ind in (prev_data.get("indicators") or []):
+        if isinstance(p_ind, dict) and p_ind.get("id"):
+            plt = p_ind.get("latest") or {}
+            prev_map[p_ind["id"]] = f"{p_ind['id']}:{plt.get('date') or ''}:{plt.get('actual')}:{plt.get('forecast')}"
+
+    if prev_sig and prev_sig == data_sig:
+        last_changed_at = prev_data.get("lastChangedAt") or now_kst.strftime("%Y-%m-%d %H:%M")
+        changed_labels = prev_data.get("changedLabels") or []
+    elif prev_map:
+        changed_labels = [lbl for iid, (part, lbl) in cur_map.items() if prev_map.get(iid) != part]
+        if not changed_labels and recent_feed:
+            changed_labels = [recent_feed[0].get("shortKo") or "거시지표"]
+        last_changed_at = now_kst.strftime("%Y-%m-%d %H:%M")
+    else:
+        latest_rf = recent_feed[0] if recent_feed else {}
+        last_changed_at = latest_rf.get("dateKst") or now_kst.strftime("%Y-%m-%d %H:%M")
+        top_dt = str(latest_rf.get("date") or "")
+        changed_labels = list(dict.fromkeys(
+            r.get("shortKo") for r in recent_feed if r.get("date") == top_dt and r.get("shortKo")
+        ))[:4]
+
     payload = {
         "updatedAt": now_kst.strftime("%Y-%m-%d %H:%M KST"),
+        "dataSig": data_sig,
+        "lastChangedAt": last_changed_at,
+        "changedLabels": changed_labels,
         "indicators": indicators_out,
         "recentFeed": recent_feed,
         "upcomingFeed": upcoming_feed,
     }
 
-    out_path = os.path.join(here, "us_macro_indicators.json")
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
-    print(f"[저장 완료] {out_path} ({os.path.getsize(out_path):,} bytes)")
+    print(f"[저장 완료] {out_path} ({os.path.getsize(out_path):,} bytes · 변경시각: {last_changed_at})")
     return payload
 
 

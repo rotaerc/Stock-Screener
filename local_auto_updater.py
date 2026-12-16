@@ -446,8 +446,8 @@ def _publish_to_github(mode_label):
 def _should_send_telegram(mode, force):
     if force:
         return True
-    # 반도체 재고순환·트렌드포스(08:10) 정기 체크는 텔레그램 알림 생략 (수동 --force 시에만 발송)
-    if mode in ("semicon", "trendforce"):
+    # 반도체 재고순환·트렌드포스(08:10)·새벽 거시/유가(01:00) 정기 체크는 텔레그램 알림 생략 (수동 --force 시에만 발송)
+    if mode in ("semicon", "trendforce", "macro_night"):
         return False
     if mode != "kr":
         return True
@@ -505,19 +505,27 @@ def run_update(mode, force=False, dry_run=False):
     now = _now_kst()
 
     # kr_tick: 평일 08:00~15:30(2분 단위) / 15:31~20:05(5분 단위 + 15:37/20:02 마감)
+    # + 매일 새벽 01:00~01:25 KST에 미국 거시지표·WTI/디젤 스프레드(macro_night) 1회 자동 실행 (잠금/로그오프 상태 보장)
     if mode == "kr_tick":
         if not force:
-            last_ts = 0.0
+            st = {}
             if os.path.isfile(SYNC_STATE_PATH):
                 try:
                     with open(SYNC_STATE_PATH, "r", encoding="utf-8") as f:
-                        st = json.load(f)
-                    last_ts = float(((st.get("modes") or {}).get("kr") or {}).get("ts") or 0)
+                        st = json.load(f) or {}
                 except Exception:
-                    last_ts = 0.0
-            if not _should_run_kr_tick(now, last_ts):
-                return 0
-        mode = "kr"
+                    st = {}
+            if now.hour == 1 and 0 <= now.minute <= 25:
+                last_mn_at = str(((st.get("modes") or {}).get("macro_night") or {}).get("at") or "")
+                if not last_mn_at.startswith(now.strftime("%Y-%m-%d")):
+                    mode = "macro_night"
+            if mode == "kr_tick":
+                last_ts = float(((st.get("modes") or {}).get("kr") or {}).get("ts") or 0)
+                if not _should_run_kr_tick(now, last_ts):
+                    return 0
+                mode = "kr"
+        else:
+            mode = "kr"
 
     # 미국 모닝 브리핑은 서머타임(EDT: 05시대) / 표준시(EST: 06시대) 자동 판별
     if mode == "us" and not force:
@@ -606,6 +614,22 @@ def run_update(mode, force=False, dry_run=False):
                     _log("  " + _ln.strip())
             updated_modes.append("flow")
             notify_mode = "flow"
+
+        elif mode == "macro_night":
+            _log("  -> [미국 10대 거시지표 · 새벽 01:00] us_macro_indicators.py 실행")
+            rum = _run_cmd([py, "us_macro_indicators.py", "--no-build"], timeout=150)
+            if rum.returncode != 0:
+                _log(f"  [경고] us_macro_indicators.py 오류(계속 진행): {rum.stderr.strip()[-180:]}")
+            _log("  -> [WTI·디젤 스프레드 · 새벽 01:00] energy_spread.py 실행")
+            ren = _run_cmd([py, "energy_spread.py", "--no-build"], timeout=120)
+            if ren.returncode != 0:
+                _log(f"  [경고] energy_spread.py 오류(계속 진행): {ren.stderr.strip()[-180:]}")
+            _log("  -> [웹 빌드] kospi200_yoy.py --html 실행")
+            rh = _run_cmd([py, "kospi200_yoy.py", "--html", "--no-push"], timeout=180)
+            if rh.returncode != 0:
+                _log(f"[오류] index.html 빌드 실패(code={rh.returncode}): {rh.stderr.strip()[-240:]}")
+                return rh.returncode
+            updated_modes.append("macro_night")
 
         elif mode == "semicon":
             _log("  -> [미 금리·한국 부동산 · 08:10] macro_realestate.py 실행")

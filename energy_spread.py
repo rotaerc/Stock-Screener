@@ -161,14 +161,33 @@ def collect_energy_spread(here=HERE):
         "monthly": monthly,
     }
 
+    # 실제 가격·거래일 변경 감지용 시그니처 (주말/휴장 동일 수치 재실행 시 NEW 오탐 방지)
+    now_kst = datetime.now(KST)
+    data_sig = f"{summary.get('latestDate') or ''}|{summary.get('wti')}|{summary.get('diesel')}|{summary.get('dCrack')}"
     out_path = os.path.join(here, "energy_spread.json")
+    prev_data = {}
+    if os.path.isfile(out_path):
+        try:
+            with open(out_path, "r", encoding="utf-8") as pf:
+                prev_data = json.load(pf) or {}
+        except Exception:
+            prev_data = {}
+    prev_sig = str(prev_data.get("dataSig") or "")
+    if prev_sig and prev_sig == data_sig:
+        last_changed_at = prev_data.get("lastChangedAt") or now_kst.strftime("%Y-%m-%d %H:%M")
+    else:
+        last_changed_at = now_kst.strftime("%Y-%m-%d %H:%M") if prev_data else (summary.get("latestDate") or now_kst.strftime("%Y-%m-%d %H:%M"))
+
+    payload["dataSig"] = data_sig
+    payload["lastChangedAt"] = last_changed_at
+
     with open(out_path, "w", encoding="utf-8") as f:
         json.dump(payload, f, ensure_ascii=False, separators=(",", ":"))
     print(
         f"  [OK] WTI=${summary['wti']} / 디젤=${summary['diesel']}/bbl (${summary['hoGal']}/gal) / "
         f"디젤 스프레드=${summary['dCrack']:+.2f}/bbl (장기평균 ${avg_crack_all}) / 3-2-1=${summary['c321']}"
     )
-    print(f"[저장 완료] {out_path} ({os.path.getsize(out_path):,} bytes · 일봉 {len(daily)}일 · 월봉 {len(monthly)}개월)")
+    print(f"[저장 완료] {out_path} ({os.path.getsize(out_path):,} bytes · 일봉 {len(daily)}일 · 월봉 {len(monthly)}개월 · 변경시각: {last_changed_at})")
     return payload
 
 

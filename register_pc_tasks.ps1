@@ -153,7 +153,15 @@ $trFlow = @(
 Register-OrUpdateTask -TaskName "StockScreener_Flow" -Action $actFlow -Trigger $trFlow -Settings $cfg `
     -Description "PC-First Kiwoom Investor Flow (Weekdays 16:20 & 18:00 KST)"
 
-Write-Host "[OK] 8 PC-First Scheduled Tasks registered successfully!"
+# 9. 미국 거시지표(CPI·고용) + WTI·디젤 스프레드 (매일 새벽 01:00 KST — 미국 주요 지표 발표 직후 반영)
+$actMacroNight = New-ScheduledTaskAction -Execute "wscript.exe" -Argument "`"$vbs`" macro_night" -WorkingDirectory $dir
+$trMacroNight = @(
+    (New-ScheduledTaskTrigger -Daily -At "01:00")
+)
+Register-OrUpdateTask -TaskName "StockScreener_MacroNight" -Action $actMacroNight -Trigger $trMacroNight -Settings $cfg `
+    -Description "PC-First US Macro Indicators + WTI/Diesel Spread (Daily 01:00 KST)"
+
+Write-Host "[OK] 9 PC-First Scheduled Tasks registered successfully!"
 Get-ScheduledTask -TaskName "StockScreener_*", "KiwoomInvestorFlow_*" -ErrorAction SilentlyContinue | ForEach-Object {
     $info = Get-ScheduledTaskInfo -TaskName $_.TaskName
     [PSCustomObject]@{

@@ -10321,6 +10321,64 @@ def build_web_dashboard(here):
       }}
     }}
 
+    const US_MACRO_SEEN_STORAGE_KEY = 'us_macro_last_seen_key_v1';
+    const ENERGY_SEEN_STORAGE_KEY = 'energy_last_seen_key_v1';
+
+    function _getUsMacroUpdateInfo() {{
+      const um = US_MACRO_DATA || {{}};
+      const inds = um.indicators || [];
+      const hasData = inds.length > 0;
+      let key = String(um.dataSig || '').trim();
+      if (!key && hasData) {{
+        key = inds.slice().sort((a, b) => String(a.id || '').localeCompare(String(b.id || ''))).map(x => {{
+          const lt = x.latest || {{}};
+          return `${{x.id || ''}}:${{lt.date || ''}}:${{lt.actual}}:${{lt.forecast}}`;
+        }}).join('|');
+      }}
+      let seenKey = '';
+      try {{ seenKey = localStorage.getItem(US_MACRO_SEEN_STORAGE_KEY) || ''; }} catch (e) {{}}
+      const hasNew = hasData && Boolean(key) && (seenKey !== key);
+      const changedLabels = Array.isArray(um.changedLabels) ? um.changedLabels.filter(Boolean) : [];
+      const rf0 = (um.recentFeed && um.recentFeed[0]) || null;
+      const headline = changedLabels.length
+        ? changedLabels.slice(0, 3).join(' · ')
+        : (rf0 ? `${{rf0.shortKo || ''}} (${{rf0.actual ?? '-'}})` : '미국 10대 거시지표');
+      const shortDate = um.lastChangedAt ? String(um.lastChangedAt).slice(5, 16) : (rf0 && rf0.date ? String(rf0.date).slice(5) : '');
+      return {{ hasNew, key, shortDate, headline }};
+    }}
+
+    function _markUsMacroSeen() {{
+      const info = _getUsMacroUpdateInfo();
+      if (info.key) {{
+        try {{ localStorage.setItem(US_MACRO_SEEN_STORAGE_KEY, info.key); }} catch (e) {{}}
+      }}
+    }}
+
+    function _getEnergyUpdateInfo() {{
+      const en = ENERGY_DATA || {{}};
+      const sm = en.summary || {{}};
+      const hasData = (sm.wti !== null && sm.wti !== undefined) || (en.daily && en.daily.length > 0);
+      let key = String(en.dataSig || '').trim();
+      if (!key && hasData) {{
+        key = `${{sm.latestDate || ''}}|${{sm.wti}}|${{sm.diesel}}|${{sm.dCrack}}`;
+      }}
+      let seenKey = '';
+      try {{ seenKey = localStorage.getItem(ENERGY_SEEN_STORAGE_KEY) || ''; }} catch (e) {{}}
+      const hasNew = hasData && Boolean(key) && (seenKey !== key);
+      const headline = (sm.wti !== null && sm.wti !== undefined && sm.dCrack !== null && sm.dCrack !== undefined)
+        ? `WTI $${{Number(sm.wti).toFixed(2)}} · 디젤 스프레드 $${{Number(sm.dCrack).toFixed(2)}}`
+        : 'WTI · 디젤 스프레드';
+      const shortDate = sm.latestDate ? String(sm.latestDate).slice(5).replace('-', '/') : '';
+      return {{ hasNew, key, shortDate, headline }};
+    }}
+
+    function _markEnergySeen() {{
+      const info = _getEnergyUpdateInfo();
+      if (info.key) {{
+        try {{ localStorage.setItem(ENERGY_SEEN_STORAGE_KEY, info.key); }} catch (e) {{}}
+      }}
+    }}
+
     function dismissTfUpdateBanner(ev) {{
       if (ev) ev.stopPropagation();
       _markTfUpdateSeen();
@@ -10379,10 +10437,18 @@ def build_web_dashboard(here):
       const tfNewBtn = (tfInfo.hasNew && currentViewMode !== 'TRENDFORCE')
         ? `<button class="tf-top-new-btn" id="tfTopNewBtn" onclick="selectTrendforceView()" title="트렌드포스 새 리포트 (${{escapeHtml(tfInfo.shortDate)}}): ${{escapeHtml(tfInfo.headline)}}">🛰️ 트렌드포스 NEW</button>`
         : '';
+      const umInfo = _getUsMacroUpdateInfo();
+      const umNewBtn = (umInfo.hasNew && currentViewMode !== 'US_MACRO')
+        ? `<button class="tf-top-new-btn" id="umTopNewBtn" onclick="selectUsMacroView()" title="미국 거시지표 변경 (${{escapeHtml(umInfo.shortDate)}}): ${{escapeHtml(umInfo.headline)}}">🇺🇸 거시지표 NEW</button>`
+        : '';
+      const enInfo = _getEnergyUpdateInfo();
+      const enNewBtn = (enInfo.hasNew && currentViewMode !== 'ENERGY')
+        ? `<button class="tf-top-new-btn" id="enTopNewBtn" onclick="selectEnergySpreadView()" title="WTI·디젤 업데이트 (${{escapeHtml(enInfo.shortDate)}}): ${{escapeHtml(enInfo.headline)}}">⛽ WTI·디젤 NEW</button>`
+        : '';
       const workerPill = _buildWorkerStatusPillHtml();
       const updBtn = `<button class="gh-upd-btn" id="ghUpdateTopBtn" onclick="openGhUpdateModal()" title="폰/PC에서 GitHub Actions 즉시 업데이트 실행">🔄 업데이트</button>`;
       const wlBtn = `<button class="wl-top-btn ${{wlCnt > 0 ? 'has-items' : ''}}" id="wlTopBtn" onclick="openWatchlistModal()" title="종목 옆 ☆을 눌러 모아둔 뒤 영웅문4 [0130] 관심종목 가져오기 파일로 다운로드">⭐ 영웅문 (<span id="wlTopCnt">${{wlCnt}}</span>)</button>`;
-      box.innerHTML = workerPill + tfNewBtn + updBtn + wlBtn;
+      box.innerHTML = workerPill + tfNewBtn + umNewBtn + enNewBtn + updBtn + wlBtn;
     }}
 
     function renderSidebar() {{
@@ -10502,11 +10568,18 @@ def build_web_dashboard(here):
           </button>
           <button class="nav-item ${{currentViewMode === 'US_MACRO' ? 'active' : ''}}" onclick="selectUsMacroView()">
             <span class="nav-item-left"><span>🇺🇸</span><span>미국 거시지표 (CPI·고용)</span></span>
-            <span class="nav-badge">10대</span>
+            ${{(() => {{
+              const ui = _getUsMacroUpdateInfo();
+              return ui.hasNew
+                ? `<span class="nav-badge tf-new">NEW</span>`
+                : `<span class="nav-badge">10대</span>`;
+            }})()}}
           </button>
           <button class="nav-item ${{currentViewMode === 'ENERGY' ? 'active' : ''}}" onclick="selectEnergySpreadView()">
             <span class="nav-item-left"><span>⛽</span><span>WTI · 디젤 스프레드</span></span>
             ${{(() => {{
+              const ei = _getEnergyUpdateInfo();
+              if (ei.hasNew) return `<span class="nav-badge tf-new">NEW</span>`;
               const dc = ENERGY_DATA && ENERGY_DATA.summary && ENERGY_DATA.summary.dCrack;
               return (dc !== null && dc !== undefined)
                 ? `<span class="nav-badge" style="${{dc >= 40 ? 'background:#fee2e2; color:#b91c1c;' : ''}}">$${{Number(dc).toFixed(0)}}</span>`
@@ -15158,7 +15231,9 @@ def build_web_dashboard(here):
     function selectEnergySpreadView() {{
       closeMobileNav();
       currentViewMode = 'ENERGY';
+      _markEnergySeen();
       setScreenerVisibility(false);
+      renderDownloadButtons();
       renderSidebar();
       renderEnergySpreadView();
       pushNavHistory();
@@ -15893,7 +15968,9 @@ def build_web_dashboard(here):
       closeMobileNav();
       currentViewMode = 'US_MACRO';
       if (indId) currentUmId = indId;
+      _markUsMacroSeen();
       setScreenerVisibility(false);
+      renderDownloadButtons();
       renderSidebar();
       renderUsMacroView();
       pushNavHistory();
