@@ -3228,6 +3228,22 @@ def _load_kr_stock_valuations(here):
     return {"updatedAt": "", "count": 0, "stocks": {}}
 
 
+def _load_kr_investor_history(here):
+    json_path = os.path.join(here, "kr_investor_history.json")
+    if os.path.isfile(json_path):
+        try:
+            with open(json_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if isinstance(data, dict):
+                for k in ("daily", "weekly", "monthly", "yearly"):
+                    data.setdefault(k, [])
+                data.setdefault("fields", ["ind", "frg", "inst", "fin", "trust", "priv", "pension", "ins", "bank", "etcCorp"])
+                return data
+        except Exception:
+            pass
+    return {"updatedAt": "", "latestDate": "", "fields": ["ind", "frg", "inst", "fin", "trust", "priv", "pension", "ins", "bank", "etcCorp"], "daily": [], "weekly": [], "monthly": [], "yearly": []}
+
+
 def _load_quarterly_op_archive(here):
     json_path = os.path.join(here, "quarterly_op_archive.json")
     if os.path.isfile(json_path):
@@ -3508,6 +3524,9 @@ def build_web_dashboard(here):
     val_data = _load_kr_stock_valuations(here)
     print(f"  - [밸류에이션] 종목 시총·PER·12F PER·목표가 로드: {len(val_data.get('stocks') or {})}종목 (업데이트: {val_data.get('updatedAt') or '-'})")
 
+    kr_inv_hist_data = _load_kr_investor_history(here)
+    print(f"  - [투자자히스토리] 일간 {len(kr_inv_hist_data.get('daily') or [])}일 · 주간 {len(kr_inv_hist_data.get('weekly') or [])}주 · 월간 {len(kr_inv_hist_data.get('monthly') or [])}개월 · 연간 {len(kr_inv_hist_data.get('yearly') or [])}년 (최신: {kr_inv_hist_data.get('latestDate') or '-'})")
+
     op_hist_raw = _load_op_estimate_history(here)
     op_hist_compact = {
         "quarter": op_hist_raw.get("quarter", _current_quarter_ym()),
@@ -3562,6 +3581,7 @@ def build_web_dashboard(here):
     newhighs_payload = json.dumps(newhighs_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     kr_payload = json.dumps(kr_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     val_payload = json.dumps(val_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    kr_inv_hist_payload = json.dumps(kr_inv_hist_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     industry_reports_payload = json.dumps(industry_reports_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     _now_kst = datetime.now(timezone(timedelta(hours=9)))
     page_build_id = _now_kst.strftime("%Y%m%d_%H%M%S")
@@ -3610,6 +3630,7 @@ def build_web_dashboard(here):
         "kbRegHash": _md5_short(kb_reg_payload),
         "energyHash": _md5_short(energy_payload),
         "valHash": _md5_short(val_payload),
+        "krInvHistHash": _md5_short(kr_inv_hist_payload),
         "repHash": _md5_short(reports_payload),
         "indHash": _md5_short(industry_reports_payload),
         "krAt": kr_data.get("updatedAt") or "",
@@ -8532,7 +8553,88 @@ def build_web_dashboard(here):
       .krnq-kpi-price {{ font-size: 15px; }}
       .krnq-kpi-chg {{ font-size: 12px; }}
     }}
-    /* 당일(08:00~20:00) 투자자 매매동향 차트 & HTS 요약표 */
+    /* 당일(08:00~20:00) & 일간·주간·월간·연간 투자자 매매동향 차트 & HTS 요약표 */
+    .krinv-period-bar {{
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 10px;
+      padding: 8px 12px;
+      background: linear-gradient(135deg, #f8fafc 0%, #eff6ff 100%);
+      border: 1px solid #bfdbfe;
+      border-radius: 10px;
+    }}
+    .krinv-period-tabs {{
+      display: inline-flex;
+      flex-wrap: wrap;
+      gap: 4px;
+      background: #e2e8f0;
+      padding: 3px;
+      border-radius: 8px;
+    }}
+    .krinv-period-btn {{
+      border: none;
+      background: transparent;
+      color: #475569;
+      font-size: 12.5px;
+      font-weight: 800;
+      padding: 6px 13px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }}
+    .krinv-period-btn:hover {{ color: #0f172a; background: rgba(255,255,255,0.65); }}
+    .krinv-period-btn.active {{
+      background: #1d4ed8;
+      color: #ffffff;
+      box-shadow: 0 2px 6px rgba(29, 78, 216, 0.25);
+    }}
+    .krinv-hist-tbl-wrap {{
+      max-height: 360px;
+      overflow: auto;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+    }}
+    .krinv-hist-tbl {{
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      font-variant-numeric: tabular-nums;
+    }}
+    .krinv-hist-tbl th {{
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: #f1f5f9;
+      color: #334155;
+      font-weight: 800;
+      padding: 7px 8px;
+      border-bottom: 1px solid #cbd5e1;
+      text-align: right;
+      white-space: nowrap;
+    }}
+    .krinv-hist-tbl th:first-child, .krinv-hist-tbl td:first-child {{ text-align: left; padding-left: 10px; }}
+    .krinv-hist-tbl td {{
+      padding: 6px 8px;
+      border-bottom: 1px solid #f1f5f9;
+      text-align: right;
+      white-space: nowrap;
+      font-weight: 700;
+    }}
+    .krinv-hist-tbl tbody tr {{ cursor: pointer; transition: background 0.1s; }}
+    .krinv-hist-tbl tbody tr:hover {{ background: #eff6ff; }}
+    .krinv-hist-tbl tbody tr.selected {{ background: #dbeafe; }}
+    .krinv-sel-box {{
+      border: 1px solid #cbd5e1;
+      border-radius: 7px;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #1e293b;
+      background: #ffffff;
+    }}
     .krinv-top-grid {{
       display: grid;
       grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
@@ -9376,6 +9478,7 @@ def build_web_dashboard(here):
     let KR_DATA = {kr_payload};
     let STOCK_VALUATIONS_DATA = {val_payload};
     let STOCK_VALUATIONS = (STOCK_VALUATIONS_DATA && STOCK_VALUATIONS_DATA.stocks) ? STOCK_VALUATIONS_DATA.stocks : {{}};
+    let KR_INV_HIST_DATA = {kr_inv_hist_payload};
     let INDUSTRY_REPORTS_DATA = {industry_reports_payload};
     let IND_BY_DATE = (INDUSTRY_REPORTS_DATA && INDUSTRY_REPORTS_DATA.byDate) ? INDUSTRY_REPORTS_DATA.byDate : {{}};
     let IND_DATES = Object.keys(IND_BY_DATE).sort().reverse();
@@ -9673,6 +9776,7 @@ def build_web_dashboard(here):
       addTask('kbreg', 'kbRegHash', 'kb_realestate_regions.json', 'KB 아파트 지역');
       addTask('energy', 'energyHash', 'energy_spread.json', 'WTI·디젤 스프레드');
       addTask('val', 'valHash', 'kr_stock_valuations.json', '종목 밸류에이션');
+      addTask('krinvhist', 'krInvHistHash', 'kr_investor_history.json', '투자자 기간별 동향');
       addTask('rep', 'repHash', 'hankyung_reports.json', '기업리포트');
       addTask('ind', 'indHash', 'industry_reports.json', '산업리포트');
 
@@ -9736,6 +9840,8 @@ def build_web_dashboard(here):
           }} else if (t.key === 'val') {{
             STOCK_VALUATIONS_DATA = data;
             STOCK_VALUATIONS = (data && data.stocks) ? data.stocks : {{}};
+          }} else if (t.key === 'krinvhist') {{
+            KR_INV_HIST_DATA = data;
           }} else if (t.key === 'rep') {{
             REPORTS_DATA = data;
             _rebuildReportsIndex(true);
@@ -9761,7 +9867,7 @@ def build_web_dashboard(here):
           const savedScrolls = _captureViewScrolls();
           const vm = currentViewMode;
           const shouldReRender =
-            (vm === 'KR' && updatedKeys.has('kr')) ||
+            (vm === 'KR' && (updatedKeys.has('kr') || updatedKeys.has('krinvhist'))) ||
             (vm === 'US' && (updatedKeys.has('us') || updatedKeys.has('nh'))) ||
             (vm === 'FLOW' && updatedKeys.has('flow')) ||
             ((vm === 'SEMICON' || vm === 'ERA') && updatedKeys.has('semicon')) ||
@@ -12505,6 +12611,10 @@ def build_web_dashboard(here):
     let currentKrInvLines = {{ ind: true, frg: true, inst: true, fin: false, trust: false, priv: false, pension: false }};
     let currentKrInvFullDay = true; // true: 08:00~20:00 전체축, false: 현재 진행 구간 확대
     let currentKrInvShowIdx = true; // 코스피/코스닥 지수 추이 오버레이
+    let currentKrInvPeriod = 'INTRADAY'; // 'INTRADAY' | 'DAILY' | 'WEEKLY' | 'MONTHLY' | 'YEARLY'
+    let currentKrInvHistMode = 'BAR'; // 'BAR' (구간별 순매수) | 'CUM' (구간 누적 추이)
+    let currentKrInvHistSpan = {{ DAILY: 60, WEEKLY: 26, MONTHLY: 24, YEARLY: 10 }};
+    let currentKrInvSelectedKey = {{ DAILY: '', WEEKLY: '', MONTHLY: '', YEARLY: '' }};
 
     function selectDefaultHomeByTime() {{
       const kstH = new Date(Date.now() + 9 * 3600 * 1000).getUTCHours();
@@ -12570,6 +12680,27 @@ def build_web_dashboard(here):
     function setKrInvVenue(v) {{ currentKrInvVenue = v || 'COMBINED'; renderKrMarketView(); pushNavHistory(); }}
     function setKrInvFullDay(flag) {{ currentKrInvFullDay = !!flag; renderKrMarketView(); }}
     function toggleKrInvShowIdx() {{ currentKrInvShowIdx = !currentKrInvShowIdx; renderKrMarketView(); }}
+    function setKrInvPeriod(p) {{
+      currentKrInvPeriod = p || 'INTRADAY';
+      renderKrMarketView();
+      pushNavHistory();
+    }}
+    function setKrInvHistMode(m) {{
+      currentKrInvHistMode = (m === 'CUM') ? 'CUM' : 'BAR';
+      renderKrMarketView();
+    }}
+    function setKrInvHistSpan(n) {{
+      if (currentKrInvPeriod !== 'INTRADAY') {{
+        currentKrInvHistSpan[currentKrInvPeriod] = Number(n) || 60;
+        renderKrMarketView();
+      }}
+    }}
+    function setKrInvSelectedBucket(key) {{
+      if (currentKrInvPeriod !== 'INTRADAY') {{
+        currentKrInvSelectedKey[currentKrInvPeriod] = String(key || '');
+        renderKrMarketView();
+      }}
+    }}
     function setKrInvPreset(p) {{
       currentKrInvPreset = p || 'MAIN3';
       if (p === 'MAIN3') {{
@@ -13786,7 +13917,738 @@ def build_web_dashboard(here):
       }}
     }}
 
+    function _krInvFmtAxis(v) {{
+      const n = Number(v) || 0;
+      const abs = Math.abs(n);
+      if (abs >= 10000) {{
+        const jo = n / 10000;
+        const dec = abs >= 100000 ? 0 : 1;
+        return `${{jo > 0 ? '+' : ''}}${{jo.toFixed(dec)}}조`;
+      }}
+      return `${{_krInvFmtEok(n)}}억`;
+    }}
+
+    function _krInvArrToObj(arr, fields) {{
+      const obj = {{}};
+      if (!Array.isArray(arr)) return obj;
+      for (let i = 0; i < fields.length; i++) {{
+        obj[fields[i]] = Number(arr[i] || 0);
+      }}
+      return obj;
+    }}
+
+    function _krInvIsoWeekKey(dtStr) {{
+      const parts = String(dtStr || '').split('-').map(Number);
+      if (parts.length !== 3) return '';
+      const d = new Date(Date.UTC(parts[0], parts[1] - 1, parts[2]));
+      const dayNum = d.getUTCDay() || 7;
+      d.setUTCDate(d.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
+      const weekNo = Math.ceil((((d - yearStart) / 86400000) + 1) / 7);
+      return `${{d.getUTCFullYear()}}-W${{String(weekNo).padStart(2, '0')}}`;
+    }}
+
+    function _getKrInvHistBuckets(kd, periodKey) {{
+      const h = KR_INV_HIST_DATA || {{}};
+      const fields = Array.isArray(h.fields) && h.fields.length
+        ? h.fields
+        : ['ind', 'frg', 'inst', 'fin', 'trust', 'priv', 'pension', 'ins', 'bank', 'etcCorp'];
+      const mapTf = {{ DAILY: 'daily', WEEKLY: 'weekly', MONTHLY: 'monthly', YEARLY: 'yearly' }};
+      const rawList = Array.isArray(h[mapTf[periodKey]]) ? h[mapTf[periodKey]] : [];
+      if (!rawList.length) return [];
+
+      // 컴팩트 배열을 키-값 객체로 복원 (깊은 복사)
+      const buckets = rawList.map(b => {{
+        const vOut = {{}};
+        Object.keys(b.v || {{}}).forEach(vn => {{
+          vOut[vn] = {{}};
+          Object.keys(b.v[vn] || {{}}).forEach(mk => {{
+            vOut[vn][mk] = _krInvArrToObj(b.v[vn][mk], fields);
+          }});
+        }});
+        return {{
+          key: b.key,
+          label: b.label || b.key,
+          start: b.start || b.key,
+          end: b.end || b.key,
+          days: Number(b.days || 1),
+          idx: {{ KOSPI: b.idx ? b.idx.KOSPI : null, KOSDAQ: b.idx ? b.idx.KOSDAQ : null }},
+          v: vOut,
+        }};
+      }});
+
+      // 실시간 당일(kr_market.json) 수급이 히스토리 최신일과 같거나 더 최신이면 마지막 버킷에 실시간 반영
+      const live = kd && kd.intradayInvestor;
+      const liveDt = live && live.bizdate ? String(live.bizdate) : '';
+      const histLatestDt = String(h.latestDate || '');
+      if (live && live.summary && liveDt && histLatestDt && liveDt >= histLatestDt) {{
+        const dailyRaw = Array.isArray(h.daily) ? h.daily : [];
+        const storedTodayRaw = (liveDt === histLatestDt && dailyRaw.length) ? dailyRaw[dailyRaw.length - 1] : null;
+        const storedTodayV = {{}};
+        if (storedTodayRaw && storedTodayRaw.v) {{
+          Object.keys(storedTodayRaw.v).forEach(vn => {{
+            storedTodayV[vn] = {{}};
+            Object.keys(storedTodayRaw.v[vn] || {{}}).forEach(mk => {{
+              storedTodayV[vn][mk] = _krInvArrToObj(storedTodayRaw.v[vn][mk], fields);
+            }});
+          }});
+        }}
+
+        const targetKey = periodKey === 'DAILY'
+          ? liveDt
+          : (periodKey === 'WEEKLY' ? _krInvIsoWeekKey(liveDt)
+          : (periodKey === 'MONTHLY' ? liveDt.slice(0, 7) : liveDt.slice(0, 4)));
+
+        let targetBucket = buckets.find(b => b.key === targetKey);
+        const isAppendDay = (liveDt > histLatestDt);
+        const liveKpIdx = (kd.indices && kd.indices.KOSPI && kd.indices.KOSPI.price) ? Number(kd.indices.KOSPI.price) : null;
+        const liveKqIdx = (kd.indices && kd.indices.KOSDAQ && kd.indices.KOSDAQ.price) ? Number(kd.indices.KOSDAQ.price) : null;
+
+        if (!targetBucket && isAppendDay) {{
+          const newV = {{}};
+          ['COMBINED', 'KRX', 'NXT'].forEach(vn => {{
+            const lv = live.summary[vn];
+            if (!lv) return;
+            newV[vn] = {{}};
+            Object.keys(lv).forEach(mk => {{
+              if (lv[mk]) {{
+                newV[vn][mk] = {{}};
+                fields.forEach(f => {{ newV[vn][mk][f] = Number(lv[mk][f] || 0); }});
+              }}
+            }});
+          }});
+          const lbl = periodKey === 'DAILY' ? liveDt.slice(2)
+            : (periodKey === 'WEEKLY' ? `${{liveDt.slice(2)}} (${{targetKey.slice(-3)}})`
+            : (periodKey === 'MONTHLY' ? targetKey : `${{targetKey}}년`));
+          buckets.push({{
+            key: targetKey,
+            label: lbl,
+            start: liveDt,
+            end: liveDt,
+            days: 1,
+            idx: {{ KOSPI: liveKpIdx, KOSDAQ: liveKqIdx }},
+            v: newV,
+            isLive: true,
+          }});
+        }} else if (targetBucket) {{
+          // 기존 버킷에 (실시간 - 저장된 당일) 델타를 반영 (신규일이면 그대로 합산)
+          ['COMBINED', 'KRX', 'NXT'].forEach(vn => {{
+            const lv = live.summary[vn];
+            if (!lv) return;
+            if (!targetBucket.v[vn]) targetBucket.v[vn] = {{}};
+            Object.keys(lv).forEach(mk => {{
+              if (!lv[mk]) return;
+              if (!targetBucket.v[vn][mk]) {{
+                targetBucket.v[vn][mk] = {{}};
+                fields.forEach(f => {{ targetBucket.v[vn][mk][f] = 0; }});
+              }}
+              const prevObj = (storedTodayV[vn] && storedTodayV[vn][mk]) ? storedTodayV[vn][mk] : null;
+              fields.forEach(f => {{
+                const liveVal = Number(lv[mk][f] || 0);
+                const prevVal = (!isAppendDay && prevObj) ? Number(prevObj[f] || 0) : 0;
+                const curVal = Number(targetBucket.v[vn][mk][f] || 0);
+                const nextVal = (periodKey === 'DAILY') ? liveVal : (curVal - prevVal + liveVal);
+                targetBucket.v[vn][mk][f] = (mk === 'FUT_QTY') ? Math.round(nextVal) : Math.round(nextVal * 10) / 10;
+              }});
+            }});
+          }});
+          if (isAppendDay) {{
+            targetBucket.end = liveDt;
+            targetBucket.days += 1;
+            if (periodKey === 'WEEKLY') targetBucket.label = `${{targetBucket.start.slice(2)}}~${{liveDt.slice(5)}}`;
+          }}
+          if (liveKpIdx) targetBucket.idx.KOSPI = liveKpIdx;
+          if (liveKqIdx) targetBucket.idx.KOSDAQ = liveKqIdx;
+          targetBucket.isLive = true;
+        }}
+      }}
+      return buckets;
+    }}
+
+    function _renderKrInvHistHoverBarHtml(meta, idx) {{
+      if (!meta || !meta.buckets || !meta.buckets.length) return '';
+      const i = Math.max(0, Math.min(meta.buckets.length - 1, idx));
+      const b = meta.buckets[i];
+      const rangeStr = (b.start && b.end && b.start !== b.end) ? `${{b.start}} ~ ${{b.end}} (${{b.days}}일)` : `${{b.start}}`;
+      const parts = meta.useMeta.map(m => {{
+        const v = (meta.series[m.key] && meta.series[m.key][i] !== undefined) ? meta.series[m.key][i] : null;
+        return `<span class="krinv-hover-item"><span class="krinv-dot" style="background:${{m.color}};"></span><span style="color:#475569;">${{m.label}}</span> <span class="${{_krInvCls(v)}}">${{_krInvFmtEok(v)}}억</span></span>`;
+      }}).join('');
+      const idxV = (meta.idxVals && meta.idxVals[i] !== null && meta.idxVals[i] !== undefined) ? Number(meta.idxVals[i]) : null;
+      const idxPart = idxV !== null
+        ? `<span class="krinv-hover-item" style="margin-left:auto; color:#475569;">${{meta.marketKey === 'KOSDAQ' ? '코스닥' : '코스피'}} <strong>${{idxV.toLocaleString('ko-KR', {{ minimumFractionDigits: 2, maximumFractionDigits: 2 }})}}</strong></span>`
+        : '';
+      const modeTag = meta.isCum ? '누적' : '구간';
+      return `<span class="krinv-hover-time">📅 ${{escapeHtml(b.label)}} · ${{escapeHtml(rangeStr)}} [${{modeTag}}]</span>${{parts}}${{idxPart}}`;
+    }}
+
+    function onKrInvHistChartMove(ev, chartId) {{
+      const meta = (window._krInvHistMeta || {{}})[chartId];
+      if (!meta || !meta.xs || !meta.xs.length) return;
+      const svg = ev.currentTarget;
+      const rect = svg.getBoundingClientRect();
+      if (!rect.width) return;
+      const svgX = ((ev.clientX - rect.left) / rect.width) * meta.W;
+      let bestI = 0, bestD = Infinity;
+      for (let i = 0; i < meta.xs.length; i++) {{
+        const d = Math.abs(meta.xs[i] - svgX);
+        if (d < bestD) {{ bestD = d; bestI = i; }}
+      }}
+      const cl = document.getElementById(chartId + '_cross');
+      if (cl) {{
+        cl.setAttribute('x1', meta.xs[bestI].toFixed(1));
+        cl.setAttribute('x2', meta.xs[bestI].toFixed(1));
+        cl.style.opacity = '1';
+      }}
+      const bar = document.getElementById(chartId + '_bar');
+      if (bar) bar.innerHTML = _renderKrInvHistHoverBarHtml(meta, bestI);
+    }}
+
+    function onKrInvHistChartLeave(chartId) {{
+      const cl = document.getElementById(chartId + '_cross');
+      if (cl) cl.style.opacity = '0';
+      const meta = (window._krInvHistMeta || {{}})[chartId];
+      const bar = document.getElementById(chartId + '_bar');
+      if (bar && meta && meta.buckets.length) {{
+        bar.innerHTML = _renderKrInvHistHoverBarHtml(meta, meta.buckets.length - 1);
+      }}
+    }}
+
+    function onKrInvHistChartClick(ev, chartId) {{
+      const meta = (window._krInvHistMeta || {{}})[chartId];
+      if (!meta || !meta.xs || !meta.xs.length) return;
+      const svg = ev.currentTarget;
+      const rect = svg.getBoundingClientRect();
+      if (!rect.width) return;
+      const svgX = ((ev.clientX - rect.left) / rect.width) * meta.W;
+      let bestI = 0, bestD = Infinity;
+      for (let i = 0; i < meta.xs.length; i++) {{
+        const d = Math.abs(meta.xs[i] - svgX);
+        if (d < bestD) {{ bestD = d; bestI = i; }}
+      }}
+      const b = meta.buckets[bestI];
+      if (b && b.key) setKrInvSelectedBucket(b.key);
+    }}
+
+    function _buildKrInvHistChartSvg(chartId, marketKey, venueKey, buckets, heightPx = 300) {{
+      if (!buckets || !buckets.length) {{
+        return `<div style="padding:36px 14px; text-align:center; color:#94a3b8; font-size:13px;">해당 기간의 투자자 매매동향 데이터가 없습니다.</div>`;
+      }}
+      const activeMeta = KR_INV_META.filter(m => currentKrInvLines[m.key]);
+      const useMeta = activeMeta.length ? activeMeta : KR_INV_META.slice(0, 3);
+      const isCum = (currentKrInvHistMode === 'CUM');
+      const useBars = (!isCum && buckets.length <= 28);
+
+      const isMob = (window.innerWidth <= 640);
+      const W = isMob ? 640 : 1200;
+      const H = isMob ? Math.min(heightPx, 270) : heightPx;
+      const padL = 68;
+      const idxVals = buckets.map(b => (marketKey === 'KOSDAQ' ? b.idx.KOSDAQ : (marketKey === 'FUT' ? b.idx.KOSPI : b.idx.KOSPI)));
+      const validIdx = (currentKrInvShowIdx ? idxVals : []).filter(v => v !== null && v !== undefined && !Number.isNaN(Number(v))).map(Number);
+      const hasIdx = validIdx.length >= 2;
+      const padR = hasIdx ? 58 : 22;
+      const padT = 22;
+      const padB = 30;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      // 시리즈 값 추출 (구간별 또는 구간 누적)
+      const series = {{}};
+      useMeta.forEach(m => {{
+        let acc = 0;
+        series[m.key] = buckets.map(b => {{
+          const srcV = (marketKey === 'FUT')
+            ? ((b.v.COMBINED && b.v.COMBINED.FUT) || {{}})
+            : ((b.v[venueKey] && b.v[venueKey][marketKey]) || (b.v.COMBINED && b.v.COMBINED[marketKey]) || {{}});
+          const raw = Number(srcV[m.key] || 0);
+          if (isCum) {{
+            acc = Math.round((acc + raw) * 10) / 10;
+            return acc;
+          }}
+          return raw;
+        }});
+      }});
+
+      let yMin = 0, yMax = 0;
+      useMeta.forEach(m => {{
+        (series[m.key] || []).forEach(v => {{
+          if (v < yMin) yMin = v;
+          if (v > yMax) yMax = v;
+        }});
+      }});
+      const span = Math.max(10, yMax - yMin);
+      yMin -= span * 0.12;
+      yMax += span * 0.12;
+      const yOf = (v) => padT + ((yMax - v) / Math.max(1, yMax - yMin)) * plotH;
+      const yZero = yOf(0);
+
+      const n = buckets.length;
+      const stepX = plotW / Math.max(1, n);
+      const xs = buckets.map((_, i) => useBars
+        ? (padL + stepX * (i + 0.5))
+        : (n === 1 ? padL + plotW / 2 : padL + (i / (n - 1)) * plotW)
+      );
+
+      let iMin = 0, iMax = 1;
+      if (hasIdx) {{
+        iMin = Math.min(...validIdx);
+        iMax = Math.max(...validIdx);
+        const iPad = Math.max(1, (iMax - iMin) * 0.14);
+        iMin -= iPad;
+        iMax += iPad;
+      }}
+      const yOfIdx = (v) => padT + ((iMax - v) / Math.max(0.001, iMax - iMin)) * plotH;
+
+      // 가로 그리드 + 좌측 Y축
+      let gridHtml = '';
+      for (let g = 0; g <= 4; g++) {{
+        const gv = yMin + ((yMax - yMin) * g) / 4;
+        const gy = yOf(gv);
+        gridHtml += `<line x1="${{padL}}" y1="${{gy.toFixed(1)}}" x2="${{padL + plotW}}" y2="${{gy.toFixed(1)}}" stroke="#e2e8f0" stroke-width="1"/>`;
+        gridHtml += `<text x="${{padL - 7}}" y="${{(gy + 3.5).toFixed(1)}}" text-anchor="end" font-size="10" font-weight="700" fill="#64748b">${{_krInvFmtAxis(gv)}}</text>`;
+      }}
+      gridHtml += `<line x1="${{padL}}" y1="${{yZero.toFixed(1)}}" x2="${{padL + plotW}}" y2="${{yZero.toFixed(1)}}" stroke="#64748b" stroke-width="1.3" stroke-dasharray="4 3"/>`;
+
+      // 우측 지수 Y축
+      if (hasIdx) {{
+        for (let g = 0; g <= 3; g++) {{
+          const iv = iMin + ((iMax - iMin) * g) / 3;
+          const iy = yOfIdx(iv);
+          gridHtml += `<text x="${{padL + plotW + 6}}" y="${{(iy + 3.5).toFixed(1)}}" text-anchor="start" font-size="9.5" font-weight="700" fill="#94a3b8">${{iv.toFixed(0)}}</text>`;
+        }}
+      }}
+
+      // 선택된 구간 하이라이트 밴드
+      const selKey = currentKrInvSelectedKey[currentKrInvPeriod] || buckets[buckets.length - 1].key;
+      const selIdx = buckets.findIndex(b => b.key === selKey);
+      let selBandHtml = '';
+      if (selIdx >= 0) {{
+        const bw = Math.max(8, Math.min(48, stepX * 0.85));
+        selBandHtml = `<rect x="${{(xs[selIdx] - bw / 2).toFixed(1)}}" y="${{padT}}" width="${{bw.toFixed(1)}}" height="${{plotH}}" fill="#dbeafe" opacity="0.55" rx="3"/>`;
+      }}
+
+      // 막대 또는 선 렌더링
+      let dataHtml = '';
+      if (useBars) {{
+        const mCnt = useMeta.length;
+        const grpW = Math.min(stepX * 0.78, mCnt * 26);
+        const barW = Math.max(3, (grpW / Math.max(1, mCnt)) - 1.5);
+        for (let i = 0; i < n; i++) {{
+          const xStart = xs[i] - grpW / 2;
+          useMeta.forEach((m, mi) => {{
+            const v = series[m.key][i];
+            const bx = xStart + mi * (grpW / mCnt) + 0.75;
+            const yv = yOf(v);
+            const topY = Math.min(yZero, yv);
+            const bh = Math.max(1.2, Math.abs(yv - yZero));
+            dataHtml += `<rect x="${{bx.toFixed(1)}}" y="${{topY.toFixed(1)}}" width="${{barW.toFixed(1)}}" height="${{bh.toFixed(1)}}" fill="${{m.color}}" opacity="0.86" rx="1.5"/>`;
+          }});
+        }}
+      }} else {{
+        useMeta.forEach(m => {{
+          const arr = series[m.key];
+          const pts = arr.map((v, i) => `${{xs[i].toFixed(1)}},${{yOf(v).toFixed(1)}}`).join(' ');
+          dataHtml += `<polyline fill="none" stroke="${{m.color}}" stroke-width="${{m.width}}" stroke-linejoin="round" stroke-linecap="round" points="${{pts}}"/>`;
+          const lastX = xs[n - 1], lastY = yOf(arr[n - 1]);
+          dataHtml += `<circle cx="${{lastX.toFixed(1)}}" cy="${{lastY.toFixed(1)}}" r="3.6" fill="${{m.color}}" stroke="#ffffff" stroke-width="1.3"/>`;
+        }});
+      }}
+
+      // 지수 오버레이 점선
+      let idxLineHtml = '';
+      if (hasIdx) {{
+        const iPts = [];
+        for (let i = 0; i < n; i++) {{
+          const iv = idxVals[i];
+          if (iv !== null && iv !== undefined && !Number.isNaN(Number(iv))) {{
+            iPts.push(`${{xs[i].toFixed(1)}},${{yOfIdx(Number(iv)).toFixed(1)}}`);
+          }}
+        }}
+        if (iPts.length >= 2) {{
+          idxLineHtml = `<polyline fill="none" stroke="#334155" stroke-width="1.7" stroke-dasharray="4 3" opacity="0.72" points="${{iPts.join(' ')}}"/>`;
+        }}
+      }}
+
+      // X축 눈금
+      const maxTicks = isMob ? 5 : 10;
+      const tickStep = Math.max(1, Math.ceil(n / maxTicks));
+      let xTicksHtml = '';
+      for (let i = 0; i < n; i += tickStep) {{
+        const lbl = buckets[i].label.length > 10 ? buckets[i].label.slice(0, 8) : buckets[i].label;
+        xTicksHtml += `<text x="${{xs[i].toFixed(1)}}" y="${{H - 8}}" text-anchor="middle" font-size="10" font-weight="700" fill="#64748b">${{escapeHtml(lbl)}}</text>`;
+      }}
+      if ((n - 1) % tickStep !== 0 && n > 1 && (xs[n - 1] - xs[Math.floor((n - 1) / tickStep) * tickStep]) > 46) {{
+        const lastLbl = buckets[n - 1].label.length > 10 ? buckets[n - 1].label.slice(0, 8) : buckets[n - 1].label;
+        xTicksHtml += `<text x="${{xs[n - 1].toFixed(1)}}" y="${{H - 8}}" text-anchor="middle" font-size="10" font-weight="800" fill="#1d4ed8">${{escapeHtml(lastLbl)}}</text>`;
+      }}
+
+      window._krInvHistMeta = window._krInvHistMeta || {{}};
+      window._krInvHistMeta[chartId] = {{ W, xs, buckets, series, useMeta, idxVals, marketKey, isCum }};
+
+      return `
+        <svg viewBox="0 0 ${{W}} ${{H}}" style="width:100%; height:auto; display:block; cursor:crosshair;"
+             onmousemove="onKrInvHistChartMove(event, '${{chartId}}')"
+             onmouseleave="onKrInvHistChartLeave('${{chartId}}')"
+             onclick="onKrInvHistChartClick(event, '${{chartId}}')">
+          <rect x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{plotH}}" fill="#ffffff" stroke="#e2e8f0" stroke-width="1"/>
+          ${{selBandHtml}}
+          ${{gridHtml}}
+          ${{dataHtml}}
+          ${{idxLineHtml}}
+          ${{xTicksHtml}}
+          <line id="${{chartId}}_cross" x1="${{padL}}" y1="${{padT}}" x2="${{padL}}" y2="${{padT + plotH}}" stroke="#1d4ed8" stroke-width="1.2" stroke-dasharray="3 3" style="opacity:0; pointer-events:none;"/>
+        </svg>
+      `;
+    }}
+
+    function _renderKrInvPeriodBarHtml() {{
+      const pBtns = [
+        {{ id: 'INTRADAY', label: '⏱️ 당일(장중)' }},
+        {{ id: 'DAILY', label: '📅 일간' }},
+        {{ id: 'WEEKLY', label: '📆 주간' }},
+        {{ id: 'MONTHLY', label: '🗓️ 월간' }},
+        {{ id: 'YEARLY', label: '📊 연간' }},
+      ].map(b => `<button class="krinv-period-btn ${{currentKrInvPeriod === b.id ? 'active' : ''}}" onclick="setKrInvPeriod('${{b.id}}')">${{b.label}}</button>`).join('');
+
+      let rightCtrl = '';
+      if (currentKrInvPeriod !== 'INTRADAY') {{
+        const spanOptsMap = {{
+          DAILY: [[20, '20일'], [60, '60일'], [120, '120일']],
+          WEEKLY: [[12, '12주'], [26, '26주'], [52, '52주'], [104, '2년(104주)']],
+          MONTHLY: [[12, '12개월'], [24, '2년'], [36, '3년'], [60, '5년']],
+          YEARLY: [[10, '전체(5년)']],
+        }};
+        const spOpts = spanOptsMap[currentKrInvPeriod] || [];
+        const curSp = currentKrInvHistSpan[currentKrInvPeriod] || (spOpts[0] ? spOpts[0][0] : 60);
+        const spBtns = spOpts.length > 1
+          ? `<div class="krinv-btn-group">${{spOpts.map(([v, lbl]) => `<button class="krinv-btn ${{curSp === v ? 'active' : ''}}" onclick="setKrInvHistSpan(${{v}})">${{lbl}}</button>`).join('')}}</div>`
+          : '';
+        const modeBtns = `
+          <div class="krinv-btn-group">
+            <button class="krinv-btn ${{currentKrInvHistMode === 'BAR' ? 'active' : ''}}" onclick="setKrInvHistMode('BAR')">📊 구간별 순매수</button>
+            <button class="krinv-btn ${{currentKrInvHistMode === 'CUM' ? 'active' : ''}}" onclick="setKrInvHistMode('CUM')">📈 누적 추이</button>
+          </div>
+        `;
+        rightCtrl = `<div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">${{spBtns}}${{modeBtns}}</div>`;
+      }} else {{
+        rightCtrl = `<span style="font-size:11.5px; font-weight:700; color:#475569;">💡 일간·주간·월간·연간 클릭 시 최근 5년치 기간별 수급과 누적 추이를 바로 비교할 수 있습니다.</span>`;
+      }}
+
+      return `
+        <div class="krinv-period-bar">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span style="font-size:12px; font-weight:800; color:#1e3a8a;">기간 선택</span>
+            <div class="krinv-period-tabs">${{pBtns}}</div>
+          </div>
+          ${{rightCtrl}}
+        </div>
+      `;
+    }}
+
+    function _renderKrInvestorHistoricalView(kd, wrap) {{
+      const pNameMap = {{ DAILY: '일간 (일별)', WEEKLY: '주간', MONTHLY: '월간', YEARLY: '연간' }};
+      const pLabel = pNameMap[currentKrInvPeriod] || '기간별';
+      const allBuckets = _getKrInvHistBuckets(kd, currentKrInvPeriod);
+
+      document.getElementById('pageTitle').textContent = `📈 ${{pLabel}} 투자자별 매매동향`;
+      document.getElementById('pageSubtitle').textContent = `코스피·코스닥·코스피200 선물 ${{pLabel}} 투자자 순매수 추이 및 주체별 매트릭스 (단위: 억원 · 당일 실시간 자동 합산)`;
+      const lastB = allBuckets.length ? allBuckets[allBuckets.length - 1] : null;
+      document.getElementById('metaBadges').innerHTML = `
+        <span class="meta-pill">📅 기간: ${{escapeHtml(allBuckets.length ? `${{allBuckets[0].start}} ~ ${{lastB.end}}` : '-')}}</span>
+        <span class="meta-pill" style="background:#eff6ff; color:#1d4ed8; border-color:#bfdbfe;">📊 ${{allBuckets.length}}개 ${{pLabel}} 구간</span>
+        ${{lastB && lastB.isLive ? `<span class="meta-pill" style="background:#ecfdf5; color:#047857; border-color:#a7f3d0;">● 당일 실시간 합산 중</span>` : ''}}
+      `;
+
+      const periodBarHtml = _renderKrInvPeriodBarHtml();
+      if (!allBuckets.length) {{
+        wrap.innerHTML = _buildKrIdxStripHtml(kd, true) + periodBarHtml + `<div class="flow-empty-guide"><h3>📈 ${{pLabel}} 투자자 히스토리 데이터가 아직 없습니다</h3><p><code>python kr_investor_history.py</code> 실행 시 일간·주간·월간·연간 수급이 자동 반영됩니다.</p></div>`;
+        return;
+      }}
+
+      const spanN = Number(currentKrInvHistSpan[currentKrInvPeriod] || 60);
+      const chartBuckets = allBuckets.length > spanN ? allBuckets.slice(-spanN) : allBuckets;
+      let selKey = currentKrInvSelectedKey[currentKrInvPeriod] || '';
+      if (!selKey || !allBuckets.some(b => b.key === selKey)) {{
+        selKey = allBuckets[allBuckets.length - 1].key;
+      }}
+      const selBucket = allBuckets.find(b => b.key === selKey) || allBuckets[allBuckets.length - 1];
+
+      const venue = (currentKrInvVenue === 'NXT' && currentKrInvMarket === 'FUT') ? 'COMBINED' : currentKrInvVenue;
+      const venueLabel = venue === 'COMBINED' ? '통합 (KRX+NXT)' : (venue === 'KRX' ? 'KRX 정규장' : 'NXT 전용');
+      const vObj = selBucket.v[venue] || selBucket.v.COMBINED || {{}};
+      const kpSum = vObj.KOSPI || {{}};
+      const kqSum = vObj.KOSDAQ || {{}};
+      const futSum = (selBucket.v.COMBINED || {{}}).FUT || {{}};
+      const futQty = (selBucket.v.COMBINED || {{}}).FUT_QTY || {{}};
+
+      const toolbarHtml = `
+        <div class="krinv-toolbar">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+            <div class="krinv-btn-group">
+              <button class="krinv-btn ${{currentKrInvMarket === 'KOSPI' ? 'active' : ''}}" onclick="setKrInvMarket('KOSPI')">코스피</button>
+              <button class="krinv-btn ${{currentKrInvMarket === 'KOSDAQ' ? 'active' : ''}}" onclick="setKrInvMarket('KOSDAQ')">코스닥</button>
+              <button class="krinv-btn ${{currentKrInvMarket === 'FUT' ? 'active' : ''}}" onclick="setKrInvMarket('FUT')">코스피200 선물</button>
+              <button class="krinv-btn ${{currentKrInvMarket === 'ALL' ? 'active' : ''}}" onclick="setKrInvMarket('ALL')">3대 시장 한눈에</button>
+            </div>
+            <div class="krinv-btn-group">
+              <button class="krinv-btn ${{currentKrInvVenue === 'COMBINED' ? 'active' : ''}}" onclick="setKrInvVenue('COMBINED')">🔗 통합 (KRX+NXT)</button>
+              <button class="krinv-btn ${{currentKrInvVenue === 'KRX' ? 'active' : ''}}" onclick="setKrInvVenue('KRX')">🏛️ KRX 정규장</button>
+              <button class="krinv-btn ${{currentKrInvVenue === 'NXT' ? 'active' : ''}}" onclick="setKrInvVenue('NXT')">⚡ NXT 전용</button>
+            </div>
+          </div>
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px;">
+            <select class="krinv-sel-box" onchange="setKrInvSelectedBucket(this.value)" title="하단 매트릭스에 표시할 기간 선택">
+              ${{allBuckets.slice().reverse().map(b => `<option value="${{escapeHtml(b.key)}}" ${{b.key === selBucket.key ? 'selected' : ''}}>${{escapeHtml(b.label)}} (${{b.days}}일)${{b.isLive ? ' · 실시간' : ''}}</option>`).join('')}}
+            </select>
+            <button class="krinv-chip ${{currentKrInvShowIdx ? '' : 'off'}}" onclick="toggleKrInvShowIdx()" style="padding:5px 10px;">
+              📈 지수 오버레이
+            </button>
+          </div>
+        </div>
+      `;
+
+      // 선 토글 바 (선택 구간 합계 표시)
+      const activeSumForChips = (currentKrInvMarket === 'FUT')
+        ? futSum
+        : ((vObj[currentKrInvMarket === 'ALL' ? 'KOSPI' : currentKrInvMarket]) || kpSum);
+      const legChipsHtml = `
+        <div class="krinv-leg-bar">
+          <div class="krinv-btn-group" style="margin-right:4px;">
+            <button class="krinv-btn ${{currentKrInvPreset === 'MAIN3' ? 'active' : ''}}" onclick="setKrInvPreset('MAIN3')">주요 3주체</button>
+            <button class="krinv-btn ${{currentKrInvPreset === 'INST' ? 'active' : ''}}" onclick="setKrInvPreset('INST')">기관 세부</button>
+            <button class="krinv-btn ${{currentKrInvPreset === 'ALL' ? 'active' : ''}}" onclick="setKrInvPreset('ALL')">전체 선</button>
+          </div>
+          ${{KR_INV_META.map(m => {{
+            const on = !!currentKrInvLines[m.key];
+            const v = activeSumForChips[m.key];
+            return `
+              <button class="krinv-chip ${{on ? '' : 'off'}}" onclick="toggleKrInvLine('${{m.key}}')">
+                <span class="krinv-dot" style="background:${{m.color}};"></span>
+                <span>${{m.label}}</span>
+                ${{v !== undefined && v !== null ? `<span class="${{_krInvCls(v)}}">${{_krInvFmtAxis(v)}}</span>` : ''}}
+              </button>
+            `;
+          }}).join('')}}
+        </div>
+      `;
+
+      const modeName = currentKrInvHistMode === 'CUM' ? '구간 누적 순매수' : `${{pLabel}} 순매수`;
+      const renderHistCard = (mktCode, titleText, subText, hPx) => {{
+        const cid = `krInvHist_${{mktCode}}`;
+        const svgHtml = _buildKrInvHistChartSvg(cid, mktCode, venue, chartBuckets, hPx);
+        const meta = (window._krInvHistMeta || {{}})[cid];
+        const initIdx = Math.max(0, chartBuckets.findIndex(b => b.key === selBucket.key));
+        const initBar = (meta && meta.buckets.length)
+          ? _renderKrInvHistHoverBarHtml(meta, initIdx >= 0 ? initIdx : meta.buckets.length - 1)
+          : '';
+        return `
+          <div class="krinv-card">
+            <div class="krinv-card-head" style="margin-bottom:6px;">
+              <div class="krinv-card-title">${{titleText}}</div>
+              <div class="krinv-sub-note">${{subText}} · 클릭 시 해당 구간 상세표 전환</div>
+            </div>
+            <div class="krinv-hover-bar" id="${{cid}}_bar">${{initBar}}</div>
+            <div class="krinv-chart-wrap">${{svgHtml}}</div>
+          </div>
+        `;
+      }};
+
+      let chartsHtml = '';
+      if (currentKrInvMarket === 'ALL') {{
+        chartsHtml = `
+          <div class="krinv-card" style="margin-bottom:10px;">${{legChipsHtml}}</div>
+          <div class="krinv-multi-grid">
+            ${{renderHistCard('KOSPI', `📈 코스피 ${{modeName}}`, `${{venueLabel}} · 최근 ${{chartBuckets.length}}구간`, 235)}}
+            ${{renderHistCard('KOSDAQ', `📈 코스닥 ${{modeName}}`, `${{venueLabel}} · 최근 ${{chartBuckets.length}}구간`, 235)}}
+            ${{renderHistCard('FUT', `📊 코스피200 선물 ${{modeName}}`, `KRX 파생 · 최근 ${{chartBuckets.length}}구간`, 220)}}
+          </div>
+        `;
+      }} else {{
+        const mCode = currentKrInvMarket;
+        const mLabel = mCode === 'KOSDAQ' ? '코스닥' : (mCode === 'FUT' ? '코스피200 선물' : '코스피');
+        const cid = `krInvHist_${{mCode}}`;
+        const svgHtml = _buildKrInvHistChartSvg(cid, mCode, venue, chartBuckets, 290);
+        const meta = (window._krInvHistMeta || {{}})[cid];
+        const selIdxInChart = chartBuckets.findIndex(b => b.key === selBucket.key);
+        const initBar = (meta && meta.buckets.length)
+          ? _renderKrInvHistHoverBarHtml(meta, selIdxInChart >= 0 ? selIdxInChart : meta.buckets.length - 1)
+          : '';
+        chartsHtml = `
+          <div class="krinv-card">
+            ${{legChipsHtml}}
+            <div class="krinv-card-head" style="margin-bottom:5px;">
+              <div class="krinv-card-title">📈 ${{mLabel}} ${{modeName}} 추이 (최근 ${{chartBuckets.length}}개 구간)</div>
+              <div class="krinv-sub-note">${{mCode === 'FUT' ? 'KRX 파생시장' : venueLabel}} · 단위: 억원 · 차트 클릭 시 해당 구간 요약표 표시</div>
+            </div>
+            <div class="krinv-hover-bar" id="${{cid}}_bar">${{initBar}}</div>
+            <div class="krinv-chart-wrap">${{svgHtml}}</div>
+          </div>
+        `;
+      }}
+
+      // 선택 구간 HTS 매트릭스 + 막대 강도
+      const rowsSpec = [
+        {{ key: 'ind', label: '개인', cls: 'row-ind' }},
+        {{ key: 'frg', label: '외국인', cls: 'row-frg' }},
+        {{ key: 'inst', label: '기관계', cls: 'row-inst' }},
+        {{ key: 'fin', label: '금융투자', cls: 'row-sub' }},
+        {{ key: 'trust', label: '투신', cls: 'row-sub' }},
+        {{ key: 'priv', label: '사모펀드', cls: 'row-sub' }},
+        {{ key: 'pension', label: '연기금등', cls: 'row-sub' }},
+        {{ key: 'ins', label: '보험', cls: 'row-sub' }},
+        {{ key: 'bank', label: '은행', cls: 'row-sub' }},
+        {{ key: 'etcCorp', label: '기타법인', cls: 'row-sub' }},
+      ];
+      const htsRowsHtml = rowsSpec.map(r => {{
+        const kv = kpSum[r.key], qv = kqSum[r.key], fv = futSum[r.key], fq = futQty[r.key];
+        return `
+          <tr class="${{r.cls}}">
+            <td class="lbl">${{r.label}}</td>
+            <td class="${{_krInvCls(kv)}}">${{_krInvFmtEok(kv)}}</td>
+            <td class="${{_krInvCls(qv)}}">${{_krInvFmtEok(qv)}}</td>
+            <td class="${{_krInvCls(fv)}}">${{_krInvFmtEok(fv)}}</td>
+            <td class="${{_krInvCls(fq)}}">${{fq !== undefined && fq !== null ? _krInvFmtEok(fq) : '-'}}</td>
+          </tr>
+        `;
+      }}).join('');
+
+      const activeMktForBars = (currentKrInvMarket === 'KOSDAQ') ? 'KOSDAQ' : (currentKrInvMarket === 'FUT' ? 'FUT' : 'KOSPI');
+      const barSrc = activeMktForBars === 'FUT' ? futSum : (vObj[activeMktForBars] || kpSum);
+      const barTitle = activeMktForBars === 'KOSDAQ' ? '코스닥' : (activeMktForBars === 'FUT' ? '선물' : '코스피');
+      const barItems = [
+        {{ label: '외국인', val: Number(barSrc.frg || 0) }},
+        {{ label: '기관계', val: Number(barSrc.inst || 0) }},
+        {{ label: '개인', val: Number(barSrc.ind || 0) }},
+        {{ label: '금융투자', val: Number(barSrc.fin || 0) }},
+        {{ label: '투신', val: Number(barSrc.trust || 0) }},
+        {{ label: '사모펀드', val: Number(barSrc.priv || 0) }},
+        {{ label: '연기금등', val: Number(barSrc.pension || 0) }},
+        {{ label: '보험', val: Number(barSrc.ins || 0) }},
+        {{ label: '기타법인', val: Number(barSrc.etcCorp || 0) }},
+      ];
+      const maxAbsBar = Math.max(10, ...barItems.map(x => Math.abs(x.val)));
+      const barsHtml = barItems.map(it => {{
+        const pct = Math.min(48, (Math.abs(it.val) / maxAbsBar) * 48);
+        const isPos = it.val >= 0;
+        const leftPct = isPos ? 50 : (50 - pct);
+        const bg = isPos ? '#ef4444' : '#3b82f6';
+        return `
+          <div class="krinv-bar-row">
+            <span style="font-weight:700; color:#334155;">${{it.label}}</span>
+            <div class="krinv-bar-track">
+              <div class="krinv-bar-zero"></div>
+              <div class="krinv-bar-fill" style="left:${{leftPct.toFixed(1)}}%; width:${{Math.max(1.2, pct).toFixed(1)}}%; background:${{bg}};"></div>
+            </div>
+            <span class="${{_krInvCls(it.val)}}" style="text-align:right; font-weight:800;">${{_krInvFmtEok(it.val)}}억</span>
+          </div>
+        `;
+      }}).join('');
+
+      const selRangeTxt = (selBucket.start && selBucket.end && selBucket.start !== selBucket.end)
+        ? `${{selBucket.start}} ~ ${{selBucket.end}} (${{selBucket.days}}영업일)`
+        : `${{selBucket.start}}`;
+
+      const topGridHtml = `
+        <div class="krinv-top-grid">
+          <div class="krinv-card">
+            <div class="krinv-card-head">
+              <div class="krinv-card-title">📋 ${{escapeHtml(selBucket.label)}} 투자자매매동향 <span style="font-size:12px; font-weight:700; color:#475569;">(${{venueLabel}})</span></div>
+              <div class="krinv-sub-note">${{escapeHtml(selRangeTxt)}} · 단위: 억원 / 계약</div>
+            </div>
+            <div class="flow-tbl-scroll">
+              <table class="krinv-hts-tbl">
+                <thead>
+                  <tr>
+                    <th rowspan="2" style="width:94px;">투자자</th>
+                    <th>코스피</th>
+                    <th>코스닥</th>
+                    <th colspan="2">코스피200 선물</th>
+                  </tr>
+                  <tr>
+                    <th>순매수(억)</th>
+                    <th>순매수(억)</th>
+                    <th>순매수(억)</th>
+                    <th>계약수</th>
+                  </tr>
+                </thead>
+                <tbody>${{htsRowsHtml}}</tbody>
+              </table>
+            </div>
+          </div>
+          <div class="krinv-card">
+            <div class="krinv-card-head">
+              <div class="krinv-card-title">📊 ${{escapeHtml(selBucket.label)}} ${{barTitle}} 주체별 순매수</div>
+              <div class="krinv-sub-note">단위: 억원 · 빨강 순매수 / 파랑 순매도</div>
+            </div>
+            <div class="krinv-bar-list">${{barsHtml}}</div>
+          </div>
+        </div>
+      `;
+
+      // 기간별 전체 내역 테이블 (최신순, 행 클릭 시 해당 구간 요약표 연동)
+      const tblMkt = (currentKrInvMarket === 'KOSDAQ') ? 'KOSDAQ' : (currentKrInvMarket === 'FUT' ? 'FUT' : 'KOSPI');
+      const tblMktLbl = tblMkt === 'KOSDAQ' ? '코스닥' : (tblMkt === 'FUT' ? '코스피200 선물' : '코스피');
+      const histRowsHtml = allBuckets.slice().reverse().map(b => {{
+        const src = (tblMkt === 'FUT')
+          ? ((b.v.COMBINED && b.v.COMBINED.FUT) || {{}})
+          : ((b.v[venue] && b.v[venue][tblMkt]) || (b.v.COMBINED && b.v.COMBINED[tblMkt]) || {{}});
+        const idxVal = tblMkt === 'KOSDAQ' ? b.idx.KOSDAQ : b.idx.KOSPI;
+        const futVal = (b.v.COMBINED && b.v.COMBINED.FUT) ? b.v.COMBINED.FUT.frg : null;
+        const isSel = (b.key === selBucket.key);
+        return `
+          <tr class="${{isSel ? 'selected' : ''}}" onclick="setKrInvSelectedBucket('${{escapeHtml(b.key)}}')">
+            <td style="color:#0f172a; font-weight:800;">${{escapeHtml(b.label)}}${{b.isLive ? ' <span style="color:#059669; font-size:10px;">●실시간</span>' : ''}}</td>
+            <td style="color:#64748b;">${{b.days}}일</td>
+            <td style="color:#334155;">${{idxVal != null ? Number(idxVal).toLocaleString('ko-KR', {{ minimumFractionDigits: 2, maximumFractionDigits: 2 }}) : '-'}}</td>
+            <td class="${{_krInvCls(src.frg)}}">${{_krInvFmtEok(src.frg)}}</td>
+            <td class="${{_krInvCls(src.inst)}}">${{_krInvFmtEok(src.inst)}}</td>
+            <td class="${{_krInvCls(src.ind)}}">${{_krInvFmtEok(src.ind)}}</td>
+            <td class="${{_krInvCls(src.fin)}}">${{_krInvFmtEok(src.fin)}}</td>
+            <td class="${{_krInvCls(src.trust)}}">${{_krInvFmtEok(src.trust)}}</td>
+            <td class="${{_krInvCls(src.priv)}}">${{_krInvFmtEok(src.priv)}}</td>
+            <td class="${{_krInvCls(src.pension)}}">${{_krInvFmtEok(src.pension)}}</td>
+            <td class="${{_krInvCls(futVal)}}">${{futVal !== null && futVal !== undefined ? _krInvFmtEok(futVal) : '-'}}</td>
+          </tr>
+        `;
+      }}).join('');
+
+      const histTableHtml = `
+        <div class="krinv-card" style="margin-top:12px;">
+          <div class="krinv-card-head">
+            <div class="krinv-card-title">🗂️ ${{tblMktLbl}} ${{pLabel}} 투자자별 순매수 전체 이력 (${{allBuckets.length}}개 구간 · ${{tblMkt === 'FUT' ? 'KRX 파생' : venueLabel}})</div>
+            <div class="krinv-sub-note">단위: 억원 · 행을 클릭하면 위 요약 매트릭스가 해당 기간으로 전환됩니다</div>
+          </div>
+          <div class="krinv-hist-tbl-wrap">
+            <table class="krinv-hist-tbl">
+              <thead>
+                <tr>
+                  <th>기간</th>
+                  <th>거래일</th>
+                  <th>${{tblMkt === 'KOSDAQ' ? '코스닥' : '코스피'}}</th>
+                  <th>외국인</th>
+                  <th>기관계</th>
+                  <th>개인</th>
+                  <th>금융투자</th>
+                  <th>투신</th>
+                  <th>사모</th>
+                  <th>연기금</th>
+                  <th>외인선물</th>
+                </tr>
+              </thead>
+              <tbody>${{histRowsHtml}}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      wrap.innerHTML = _buildKrIdxStripHtml(kd, true) + periodBarHtml + toolbarHtml + chartsHtml + '<div style="height:12px;"></div>' + topGridHtml + histTableHtml;
+    }}
+
     function renderKrInvestorFlowView(kd, wrap) {{
+      if (currentKrInvPeriod !== 'INTRADAY') {{
+        _renderKrInvestorHistoricalView(kd, wrap);
+        return;
+      }}
       const inv = kd.intradayInvestor || {{}};
       const sumAll = inv.summary || {{}};
       const serAll = inv.series || {{}};
@@ -14025,7 +14887,7 @@ def build_web_dashboard(here):
         `;
       }}
 
-      wrap.innerHTML = _buildKrIdxStripHtml(kd, true) + toolbarHtml + chartsHtml + '<div style="height:12px;"></div>' + topGridHtml;
+      wrap.innerHTML = _buildKrIdxStripHtml(kd, true) + _renderKrInvPeriodBarHtml() + toolbarHtml + chartsHtml + '<div style="height:12px;"></div>' + topGridHtml;
 
       // 단일 차트 초기 호버 바 채우기
       if (currentKrInvMarket !== 'ALL') {{
@@ -22250,6 +23112,7 @@ def auto_push_to_github(here, commit_msg=None):
             "kb_realestate_regions.py",
             "energy_spread.py",
             "kr_stock_valuations.py",
+            "kr_investor_history.py",
             "us_market.py",
             "global_newhighs.py",
             "kr_market.py",
@@ -22263,6 +23126,7 @@ def auto_push_to_github(here, commit_msg=None):
             "op_baseline.json",
             "quarterly_op_archive.json",
             "kr_stock_valuations.json",
+            "kr_investor_history.json",
             "investor_flow.json",
             "semicon_cycle.json",
             "macro_realestate.json",
