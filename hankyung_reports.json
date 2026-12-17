@@ -1,9 +1,10 @@
 {
-  "date": "2026-12-16",
-  "updatedAt": "2026-12-17 08:01",
+  "date": "2026-12-17",
+  "updatedAt": "2026-12-17 09:13",
   "retentionDays": 60,
   "sourceUrl": "https://consensus.hankyung.com/analysis/list?skinType=business",
   "dates": [
+    "2026-12-17",
     "2026-12-16",
     "2026-12-15",
     "2026-12-14",
@@ -12224,515 +12225,950 @@
           "난 여기서 추가 증설을 해버려"
         ]
       }
+    ],
+    "2026-12-17": [
+      {
+        "date": "2026-12-17",
+        "stock_name": "한미글로벌",
+        "stock_code": "053690",
+        "title": "미국 Otak 매각 관련 코멘트",
+        "target_price": "31,000",
+        "opinion": "Buy",
+        "analyst": "송유림",
+        "broker": "한화투자증권",
+        "report_idx": "655002",
+        "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=655002",
+        "target_change": "하향",
+        "prev_target_price": 36000,
+        "target_change_pct": -13.9,
+        "summary": [
+          "12월 16일 공시에 따르면, 한미글로벌은 미국 자회사 Otak의 보유 지분 전량(171만 8,330주, 지분율 85.74%)을 미 국 토목 엔지니어링 기업인 BKF Engineers에 처분하기로 결정함. 양도 금액은 약 509.7억 원으로 자기자본의 20.7% 에 해당하며, 양도 예정일자는 미국 현지시간 기준 12월 17일임.",
+          "Otak의 장부가(147.6억 원)를 고려할 때 약 362억 원의 매각차익이 예상되며, 이는 4분기 영업외수익으로 반영될 전망. Otak의 2025년 순이익은 27억 원, 올해 3분기 누계 순이익은 -3억 원으로 연결 편출에 따른 향후 실적 추정 치 변동은 미미함. 실탄 확보, 방향성은 이미 정해졌다",
+          "동사는 이번 거래의 목적을 미국 사업 포트폴리오 재편과 SMR·원전·에너지 등 미래 성장사업 확대를 위한 투자재원 확보라고 밝히며, 매각대금을 관련 기업 인수를 포함한 미래 성장사업 투자에 활용할 계획이라고 언급.",
+          "참고로 Otak은 공공 인프라 및 도시개발 중심의 미국 설계 및 PM사로 1981년 설립 후 2011년 한미글로벌에 인수 됐으며, 최근 10년간 20~40억 원 수준의 비교적 안정적 순이익을 기록해 왔으나 성장성 측면에서는 다소 아쉬운 성 과를 보여 왔음."
+        ],
+        "source": "한경",
+        "curated": false
+      },
+      {
+        "date": "2026-12-17",
+        "stock_name": "기가비스",
+        "stock_code": "420770",
+        "title": "NDR 후기: 길어지는 호황, 멀어지는 정점",
+        "target_price": "180,000",
+        "opinion": "Buy",
+        "analyst": "양승수,김지오",
+        "broker": "메리츠증권",
+        "report_idx": "654998",
+        "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=654998",
+        "current_price": 87700.0,
+        "upside_pct": 105.2,
+        "target_change": "하향",
+        "prev_target_price": 200000,
+        "target_change_pct": -10.0,
+        "summary": [
+          "기 존 투자자들의 주요 우려는 글로벌 ABF 업체들의 증설이 집중되는 ‘27년 이후 동사 의 실적 성장세 둔화였다.",
+          "그러나 현재 논의 중인 신규 수주 중 상당 부분이 ‘28년 매출로 이어질 가능성이 높으며, 일부 고객사와는 ‘29년 증설 관련 수주도 협의 중인 것으로 파악된다.",
+          "특히 일본 주력 고객사의 공격적인 중장기 증설 관련 발주가 아직 본격화되지 않았다는 점도 긍정적이다."
+        ],
+        "source": "한경",
+        "curated": false
+      },
+      {
+        "date": "2026-12-17",
+        "stock_name": "아스트",
+        "stock_code": "067390",
+        "title": "탐방노트: 다시 활주로 위로",
+        "target_price": "0",
+        "opinion": "Not Rated",
+        "analyst": "정지수,박건영",
+        "broker": "메리츠증권",
+        "report_idx": "654997",
+        "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=654997",
+        "current_price": 5170.0,
+        "target_change": "없음",
+        "summary": [
+          "2011년 보잉 B737의 후방동체인 Section 48을 수주하 며 동체 조립으로 사업 영역을 넓혔고, 2019년 엠브라에르 E-Jet II의 중후방 동체 사업권을 인수해 설계 역량까지 확보했다.",
+          "2023년 BW 상환 부담으로 워크아웃에 돌 입한 이후 유암코 체제 하에서 경영 정상화를 추진해 약 3년 만인 지난 2026년 9월 2026년 연간 실적 턴어라운드 전망 저수익 사업 정리와 원가 관리 강화로 2026년 상반기 별도 실적은 매출액 1,284억 원(+6.2% YoY), 영업이익 109억원(+325.8% YoY)으로 턴어라운드에 성공했다.",
+          "다 만, 환율 하락과 보잉의 스피릿 에어로시스템즈 인수에 따른 공급망 재편 과정 중 현 장 실사로 인한 가동일수 감소로 3Q26 실적은 일시적으로 부진(영업적자 -40억원) 했다."
+        ],
+        "source": "한경",
+        "curated": false
+      },
+      {
+        "date": "2026-12-17",
+        "stock_name": "E8",
+        "stock_code": "418620",
+        "title": "외형 성장 및 수익성 개선 여부가 관건",
+        "target_price": "0",
+        "target_change": "없음",
+        "opinion": "없음",
+        "analyst": "",
+        "broker": "한화투자증권",
+        "report_idx": "naver_98825",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/16/20261217_company_678752000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98825",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "Analyst 김소혜 sohye.kim@hanwha.com 3772-7404 Not Rated 현재 주가(12/15) 1,762 원 상승여력 - 시가총액 109 억원 발행주식수 6,159 천주 52 주 최고가 / 최저가 1,919 / 1,378 원 90 일 일평균 거래대금 3.71 억원 외국인 지분율 0.9% 주주 구성 이팔(E8)밸류업1 호투자조합 (외 1 인)"
+        ],
+        "current_price": 1762.0
+      },
+      {
+        "date": "2026-12-17",
+        "stock_name": "삼성전자",
+        "stock_code": "005930",
+        "title": "4Q26 Pre: 스팟 가격 너머의 투자포인트",
+        "target_price": "530,000",
+        "target_change": "유지",
+        "opinion": "매수",
+        "analyst": "",
+        "broker": "DS투자증권",
+        "report_idx": "naver_98824",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/66/20261217_company_28751000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98824",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "4Q26 Pre: 환율 감안 시 전망치 유지",
+          "4분기 연결 매출액 215.3조원(+10% QoQ)과 영업이익 124.7조원(+16% QoQ, OPM 58%)을 전망한다. 2027년 공급 부족이 심화될 것으로 예상됨에 따라 재고 확보 차원에서 4분기 DRAM과 NAND 모두 기존 B/G 가이던스 하회를 전망하며 ASP는 각각 10%, 7% 상승을 예상한다. 최근 메모리 스팟 가격 하락으로 피크아웃에 대한 우려가 확대되고 있으나 주요..."
+        ],
+        "prev_target_price": 530000,
+        "target_change_pct": 0.0,
+        "current_price": 174000.0
+      },
+      {
+        "date": "2026-12-17",
+        "stock_name": "제주항공",
+        "stock_code": "089590",
+        "title": "유가 급락과 함께 목표주가 상향",
+        "target_price": "13,000",
+        "target_change": "상향",
+        "opinion": "Buy",
+        "analyst": "",
+        "broker": "하나증권",
+        "report_idx": "naver_98823",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/57/20261217_company_311115000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98823",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "4분기 영업이익 125억원(OPM 2.4%) 예상",
+          "(연결 기준) 2026년 4분기 제주항공의 매출액은 9% (YoY) 증가한 5,184억원, 영업이익은 30% 감소한 125억원(영업이익률 2.4%)으로 예상된다. 항공유가가 12월을 기점으로 빠르게 조정받으면서 배럴당 $120(싱가폴 항공유 기준) 수준까지 하락했으나, 이는 4분기보다는 2027년 1분기 이후에 반영될 유가이다. 실제로는 3분기 대비 4분기 유류비가 증가할 것으로 예상되..."
+        ],
+        "current_price": 10660.0
+      },
+      {
+        "date": "2026-12-17",
+        "stock_name": "삼성전자",
+        "stock_code": "005930",
+        "title": "B2C 수요 둔화는 선반영. 주주환원 정책 기대",
+        "target_price": "400,000",
+        "target_change": "유지",
+        "opinion": "Buy",
+        "analyst": "",
+        "broker": "하나증권",
+        "report_idx": "naver_98822",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/57/20261217_company_590187000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98822",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "4Q26 Preview: 영업이익 126조원으로 조정",
+          "삼성전자의 26년 4분기 매출액은 217조원(YoY +131%, QoQ +11%), 영업이익은 126조원(YoY +533%, QoQ +18%)으로 전망한다. 기존 영업이익 134조원 전망치를 하향 조정하는데, 반도체와 스마트폰 부문의 실적 하회가 주요 원인이다. 반도체 부문에서는 스마트폰과 PC의 출하 부진과 연말 재고조정 등으로 인해 B/G가 기존 가정을 하회할 것으로 예상된다. 아울..."
+        ],
+        "target_change_pct": 0.0,
+        "current_price": 174000.0
+      },
+      {
+        "date": "2026-12-17",
+        "stock_name": "NAVER",
+        "stock_code": "035420",
+        "title": "버드, 날개를 달아줘",
+        "target_price": "260,000",
+        "target_change": "하향",
+        "opinion": "Buy",
+        "analyst": "",
+        "broker": "하나증권",
+        "report_idx": "naver_98821",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/57/20261217_company_891973000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98821",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "B2C 에이전트 버드 출시, 초기 점유율 확보가 중요",
+          "NAVER는 12월 16일 B2C 에이전트 ‘버드’를 별도 앱으로 출시했다. 피클, 부이, 키링에이어 12월 10일 메타가 뮤즈를 국내에 출시하며 경쟁이 가열되고 있다. 피클, 뮤즈의 국내 DAU는 빠르게 성장하여 각각 150만명, 58만명을 기록, 국내 시장의 잠재력을 확인했다. 15일 정부의 모두의 AI 사업으로 SK텔레콤(에이닷올), 카카오(톡톡박사), KT(이음큐브)가 서비스를..."
+        ],
+        "current_price": 147700.0
+      },
+      {
+        "date": "2026-12-17",
+        "stock_name": "키스트론",
+        "stock_code": "475430",
+        "title": "견조한 성장세",
+        "target_price": "0",
+        "target_change": "없음",
+        "opinion": "없음",
+        "analyst": "",
+        "broker": "신한투자증권",
+        "report_idx": "naver_98820",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/21/20261217_company_502208000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98820",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "견조한 성장세"
+        ],
+        "current_price": 3845.0
+      },
+      {
+        "date": "2026-12-17",
+        "stock_name": "KB금융",
+        "stock_code": "105560",
+        "title": "높아진 ROE 주주환원율 60%도 가시권",
+        "target_price": "230,000",
+        "target_change": "유지",
+        "opinion": "Buy",
+        "analyst": "",
+        "broker": "키움증권",
+        "report_idx": "naver_98819",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/39/20261217_company_34810000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98819",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "BUY (Maintain) 목표주가: 230,000 원 주가(12/16): 135,700 원 시가총액: 481,311 억원 은행 Analyst 김은갑 KOSPI (12/16) 5,039.69pt 52 주 주가동향 최고가 최저가 최고/최저가대비 186,200 원 123,300 원 등락율 -27.12% 10.06% 1M -13.5% 1.2% 6M -14.3% -38.0% 1Y 9.2% 26..."
+        ],
+        "target_change_pct": 0.0,
+        "current_price": 135700.0
+      },
+      {
+        "date": "2026-12-17",
+        "stock_name": "디앤디파마텍",
+        "stock_code": "347850",
+        "title": "산타보다 기다려지는 기술이전",
+        "target_price": "51,000",
+        "target_change": "신규",
+        "opinion": "매수",
+        "analyst": "",
+        "broker": "IBK투자증권",
+        "report_idx": "naver_98818",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/40/20261217_company_915412000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98818",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "MASH(대사이상관련지방간염): 임상 2상 데이터가 갖는 희소가치",
+          "디앤디파마텍은 GLP-1 계열 펩타이드 설계 및 전달 기술을 기반으로 대사성 질환 치료제를 개발하는 바이오텍이다. 국내에서 보기 드물게 미국 임상을 자체 진행해 신약의 유효성과 안전성을 확인했다. 주요 파이프라인인 MASH 치료제 자보페그두타이드는 임상 2상에서 핵심 평가지표인 섬유화 개선율과 MASH 해소율이 위약 대비 각각 34.2%p, 57.2%p로 높아 경쟁력 있는 데이터가 확인..."
+        ],
+        "current_price": 33900.0
+      },
+      {
+        "date": "2026-12-17",
+        "stock_name": "LS머트리얼즈",
+        "stock_code": "417200",
+        "title": "되찾은 성장성",
+        "target_price": "0",
+        "target_change": "없음",
+        "opinion": "없음",
+        "analyst": "",
+        "broker": "키움증권",
+        "report_idx": "naver_98817",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/39/20261217_company_410355000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98817",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "2027년부터 연료전지향 UC 매출이 급증할 전망이다. 동사는 지금까지 미국 연료전지 고객사로부터 약 750억원의 UC 셀 주문을 확보했다. 4Q26부터 초도 물량이 출하될 예정이며, 올해 10월 공시된 본 계약 매출은 2Q27부터 인식될 예정이다. 현재 2028~2029년 공급 물량에 대한 추가 계약도 논의 중인 만큼, 향후 연료전지향 UC 공급이 실적 성장을 견인할 것으로 기대된다.",
+          "연료전지향 UC 생산 대응을 위해, 그룹사의 베트남 부지에 신규 UC 공장을 건설 중이다. 베트남 CAPA는 약 600~800억원 규모로 파악되며, 1차 계약 물량 대부분이 베트남에서 생산될 것으로 예상된다. 동사의 자체 보유 공장이 아니기 때문에 OEM 관련 추가 비용이 발생하지만, 국내 공장을 운영할 때보다 인건비와 전력비 등이 절감될 수 있다. 연료전지향 UC 셀은 기존 산업용보다...",
+          "2026년 UC 매출액 400억원(+37%YoY), 영업이익 2억원(흑전 YoY)을 예상한다. 2H25부터 풍력을 비롯한 기존 전방 시장에서의 수요 반등이 확인되고 있다. 3Q26 누적 기준 UC 중형셀 가동률은 74%까지 상승했다. 4Q26에는 약 20억원의 연료전지향 UC 초도 매출이 기대된다.",
+          "2027년 UC 매출액 960억원(+140%YoY), 영업이익 43억원(OPM 4.5%)을 전망한다. 2027년 연료전지향 UC 매출액은 550억원으로 추정했다."
+        ],
+        "current_price": 10450.0
+      },
+      {
+        "date": "2026-12-17",
+        "stock_name": "쏘카",
+        "stock_code": "403550",
+        "title": "[AI] 카셰어링 기반 모빌리티 플랫폼 운영사",
+        "target_price": "0",
+        "target_change": "없음",
+        "opinion": "없음",
+        "analyst": "",
+        "broker": "한국IR협의회",
+        "report_idx": "naver_98816",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/74/20261217_company_603123000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98816",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "Q1. 쏘카는 어떤 산업에 속해 있으며, 사업부문별 매출 구성은 어떠한가?",
+          "A1. 쏘카는 여객자동차운수사업법을 근거로 하는 카셰어링 사업을 영위한다. 카셰어링은 모바일 애플리케이션을 이용해 차량을 대여하는 서비스로, 모바일과 IoT, 인공지능(AI) 및 머신러닝(ML) 기술을 결합하여 전국 어디에서나 원하는 차량을 원하는 시간에 10분 단위로 대여할 수 있어 모빌리티 산업의 주요한 서비스 형태로 자리잡았다. 2026년 3분기 보고서 연결기준 부문별 매출은 카셰..."
+        ],
+        "current_price": 9730.0
+      },
+      {
+        "date": "2026-12-17",
+        "stock_name": "엠앤씨솔루션",
+        "stock_code": "484870",
+        "title": "[AI] 무기체계 구동장치를 공급하는 방산부품 기업",
+        "target_price": "0",
+        "target_change": "없음",
+        "opinion": "없음",
+        "analyst": "",
+        "broker": "한국IR협의회",
+        "report_idx": "naver_98815",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/74/20261217_company_776140000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98815",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "Q1. 엠앤씨솔루션은 어떤 산업에 속해 있으며, 산업 내에서 어떤 역할을 수행하나?",
+          "A1. 엠앤씨솔루션은 방위산업에 속하며, 무기체계 핵심기능을 수행하는 유압 및 전기솔루션을 공급하는 기업이다. 1974년 설립되어 1976년 방위산업체로 지정되었고, 지상, 유도, 해상, 항공 및 우주 분야 전기식 구동장치 및 유압장치, 유압시스템의 국산화 개발에 참여해왔다. 사업목적은 유압기기 제조 및 판매업, 산업기계·해상기계 제조 및 판매업, 유압기기 제조 및 판매와 관련한 방위사..."
+        ],
+        "current_price": 12390.0
+      },
+      {
+        "date": "2026-12-17",
+        "stock_name": "코스모화학",
+        "stock_code": "005420",
+        "title": "[AI] 황산코발트·이산화티타늄 제조사",
+        "target_price": "0",
+        "target_change": "없음",
+        "opinion": "없음",
+        "analyst": "",
+        "broker": "한국IR협의회",
+        "report_idx": "naver_98814",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/74/20261217_company_420959000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98814",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "Q1. 코스모화학은 어떤 산업에 속해 있으며, 사업부문은 어떻게 구성되어 있나?",
+          "A1. 코스모화학은 이차전지 양극소재 주요 원료인 황산코발트와 황산니켈을 제련 및 리사이클을 통해 생산하고, 백색안료인 이산화티타늄을 제조 및 판매하는 국내 유일의 회사다. 연결 기준으로 전지소재, 이산화티타늄, 신소재, 촉매 4개 사업부문을 운영한다. 2026년 3분기 누계 연결기준 부문별 매출액은 신소재 4,045억원, 이산화티타늄 1,072억원, 전지소재 773억원, 촉매 79억원..."
+        ],
+        "current_price": 7930.0
+      },
+      {
+        "date": "2026-12-17",
+        "stock_name": "에스엠벡셀",
+        "stock_code": "010580",
+        "title": "[AI] 자동차부품과 전지를 함께 생산하는 제조사",
+        "target_price": "0",
+        "target_change": "없음",
+        "opinion": "없음",
+        "analyst": "",
+        "broker": "한국IR협의회",
+        "report_idx": "naver_98813",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/74/20261217_company_727574000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98813",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "Q1. 에스엠벡셀은 어떤 산업에 속해 있나?",
+          "A1. 에스엠벡셀은 자동차부품 산업과 전지 산업에 동시에 속해 있다. 자동차부품 및 기계공구류의 제조, 가공 및 판매를 사업목적으로 하는 자동차 사업부문과 1차전지(알카라인, 망간 등)와 2차전지(민수 및 군수), ESS, 방산용 앰플전지 등의 특수전지를 생산 및 판매하는 배터리 사업부문으로 구성되어 있다. 자동차사업부문은 Water Pump, Oil Pump, Auto Part 및 A..."
+        ],
+        "current_price": 2265.0
+      },
+      {
+        "date": "2026-12-17",
+        "stock_name": "율촌화학",
+        "stock_code": "008730",
+        "title": "[AI] 포장재와 배터리 파우치용 필름 소재 기업",
+        "target_price": "0",
+        "target_change": "없음",
+        "opinion": "없음",
+        "analyst": "",
+        "broker": "한국IR협의회",
+        "report_idx": "naver_98812",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/74/20261217_company_933846000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98812",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "Q1. 율촌화학은 어떤 산업에 속해 있으며, 해당 산업의 현황은 어떠한가?",
+          "A1. 율촌화학은 Polypropylene 및 PET Film 등을 가공한 필름 기반의 전자소재, 포장재 및 포장원단 등을 생산하는 필름 소재 산업에 속한다. 생산 품목의 성격에 따라 포장사업부문, 전자소재사업부문, E-소재사업부문으로 구분된다. 2026년 3분기 누적 연결기준 부문별 매출은 포장부문 2,686억원, 전자소재부문 504억원, E-소재부문 999억원이다. 필름 산업은 인구..."
+        ],
+        "current_price": 8840.0
+      },
+      {
+        "date": "2026-12-17",
+        "stock_name": "대성에너지",
+        "stock_code": "117580",
+        "title": "[AI] 대구·경북 지역 도시가스를 공급하는 기업",
+        "target_price": "0",
+        "target_change": "없음",
+        "opinion": "없음",
+        "analyst": "",
+        "broker": "한국IR협의회",
+        "report_idx": "naver_98811",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/74/20261217_company_361301000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98811",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "Q1. 대성에너지는 어떤 산업에 속해 있으며 주력 사업은 무엇인가?",
+          "A1. 대성에너지는 도시가스 공급을 주력으로 하는 에너지 산업에 속한다. 한국가스공사로부터 천연가스를 공급받아 취사용, 난방용, 냉난방공조용, 영업용 및 산업용 도시가스를 공급하고 시내버스 등 연료공급을 위한 천연가스 충전소 11개소 및 대구광역시 죽곡지구에 열과 전기를 공급하는 열병합발전소를 운영하고 있다. 사업부문은 도시가스부문과 집단에너지부문으로 구분되며, 집단에너지부문은 도시가스..."
+        ],
+        "current_price": 6740.0
+      },
+      {
+        "date": "2026-12-17",
+        "stock_name": "미래산업",
+        "stock_code": "025560",
+        "title": "[AI] 반도체 테스트 핸들러와 이형부품삽입기 제조사",
+        "target_price": "0",
+        "target_change": "없음",
+        "opinion": "없음",
+        "analyst": "",
+        "broker": "한국IR협의회",
+        "report_idx": "naver_98810",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/74/20261217_company_870132000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98810",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "Q1. 미래산업은 어떤 산업에 속해 있으며, 사업부문은 어떻게 구성되어 있나?",
+          "A1. 미래산업은 반도체 장비 산업에 속해 있으며, 수익을 창출하는 재화와 용역의 성격, 제품 및 제조공정의 특징 등을 고려하여 ATE(Automated Test Equipment) 사업부와 MAI(MIRAE Auto Insertion system) 이형부품삽입기 사업부로 구분하고 있으며, OTT 셋톱박스를 생산하는 (주)아틀라스 링크와 PHC 파일을 생산하는 (주)한국파일을 종속회사로..."
+        ],
+        "current_price": 5380.0
+      },
+      {
+        "date": "2026-12-17",
+        "stock_name": "HDC랩스",
+        "stock_code": "039570",
+        "title": "[AI] 홈네크워크와 부동산관리 AX 솔루션 기업",
+        "target_price": "0",
+        "target_change": "없음",
+        "opinion": "없음",
+        "analyst": "",
+        "broker": "한국IR협의회",
+        "report_idx": "naver_98809",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/74/20261217_company_196283000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98809",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "Q1. HDC랩스는 어떤 산업에 속해 있으며, 사업 구조는 어떻게 구성되어 있나?",
+          "A1. HDC랩스는 스마트 안전관제, 지능형 공간운영, AI 에이전트 등 AI 전환(AX) 솔루션을 제공하며, 중점사업은 홈사업, 건설사업, FM사업(부동산 종합관리)으로 구성된다. 홈사업은 홈네트워크와 시설물 유지관리를 주요 사업으로 한다. 건설사업은 스마트빌딩 및 소방시스템, SOC, 기계설비, 인테리어 및 조경 등의 사업으로 구분된다. FM사업은 시설관리 중심의 FM(Facilit..."
+        ],
+        "current_price": 7060.0
+      },
+      {
+        "date": "2026-12-17",
+        "stock_name": "대성산업",
+        "stock_code": "128820",
+        "title": "[AI] 석유가스 유통과 집단에너지를 영위하는 기업",
+        "target_price": "0",
+        "target_change": "없음",
+        "opinion": "없음",
+        "analyst": "",
+        "broker": "한국IR협의회",
+        "report_idx": "naver_98808",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/74/20261217_company_463453000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98808",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "Q1. 대성산업은 어떤 산업에 속해 있으며, 해당 산업의 현황은 어떠한가?",
+          "A1. 대성산업은 석유가스사업, 전력발전사업, 에너지사업, 기계사업, 유통사업, 해외자원개발사업 등을 영위한다. 2026년 3분기 누적 연결기준 매출액은 11,874억원이며, 석유가스부문이 5,917억원으로 49.8%, 전력발전부문이 3,642억원으로 30.7%를 차지한다. 국내 석유제품 소비는 2024년 약 9억 6,000만 배럴로 사상 최대를 기록하였으나, 2025년에는 9억 3,1..."
+        ],
+        "current_price": 3835.0
+      },
+      {
+        "date": "2026-12-17",
+        "stock_name": "경농",
+        "stock_code": "002100",
+        "title": "[AI] 작물보호제와 비료를 생산하는 농자재 기업",
+        "target_price": "0",
+        "target_change": "없음",
+        "opinion": "없음",
+        "analyst": "",
+        "broker": "한국IR협의회",
+        "report_idx": "naver_98807",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/74/20261217_company_680080000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98807",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "Q1. 경농은 어떤 산업에 속해 있으며, 사업 구성은 어떻게 되어 있나?",
+          "A1. 경농은 작물보호제 제조·판매를 주력으로 하는 농업 관련 산업에 속한다. 1957년 설립 이래 작물보호제를 생산·공급해 왔으며, 제70기 3분기 공시 기준 작물보호제 매출은 196,385백만원으로 별도 기준 전체 매출액의 93.57%를 차지한다. 연결기준 제품 품목은 작물보호제, 비료, 스마트팜 등으로 구성된다. 부문별 연결 매출액은 농약사업 2,099억원, 비료사업 991억원,..."
+        ],
+        "current_price": 8610.0
+      }
     ]
   },
   "reports": [
     {
-      "date": "2026-12-16",
-      "stock_name": "HD현대일렉트릭",
-      "stock_code": "267260",
-      "title": "초고압변압기, 발전기 국내 신공장 투자(공시) + 미국 복합사업장 투자(언론보...",
-      "target_price": "750,000",
+      "date": "2026-12-17",
+      "stock_name": "한미글로벌",
+      "stock_code": "053690",
+      "title": "미국 Otak 매각 관련 코멘트",
+      "target_price": "31,000",
       "opinion": "Buy",
-      "analyst": "성종화",
-      "broker": "LS증권",
-      "report_idx": "654985",
-      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=654985",
-      "current_price": 507000.0,
-      "upside_pct": 47.9,
+      "analyst": "송유림",
+      "broker": "한화투자증권",
+      "report_idx": "655002",
+      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=655002",
       "target_change": "하향",
-      "prev_target_price": 940000,
-      "target_change_pct": -20.2,
+      "prev_target_price": 36000,
+      "target_change_pct": -13.9,
       "summary": [
-        "방식: 그린필드. 별도공장 신설 _ 전력변압기(초고압변압기) 신공장",
-        "투자금액: 2,655억원 (자기자본 대비 13.06%)",
-        "투자기간: 2026.12.15 ~ 2029.06.30",
-        "장소: 국내 울산 (기존 울산공장과 다른 곳. 부지 매입)"
+        "12월 16일 공시에 따르면, 한미글로벌은 미국 자회사 Otak의 보유 지분 전량(171만 8,330주, 지분율 85.74%)을 미 국 토목 엔지니어링 기업인 BKF Engineers에 처분하기로 결정함. 양도 금액은 약 509.7억 원으로 자기자본의 20.7% 에 해당하며, 양도 예정일자는 미국 현지시간 기준 12월 17일임.",
+        "Otak의 장부가(147.6억 원)를 고려할 때 약 362억 원의 매각차익이 예상되며, 이는 4분기 영업외수익으로 반영될 전망. Otak의 2025년 순이익은 27억 원, 올해 3분기 누계 순이익은 -3억 원으로 연결 편출에 따른 향후 실적 추정 치 변동은 미미함. 실탄 확보, 방향성은 이미 정해졌다",
+        "동사는 이번 거래의 목적을 미국 사업 포트폴리오 재편과 SMR·원전·에너지 등 미래 성장사업 확대를 위한 투자재원 확보라고 밝히며, 매각대금을 관련 기업 인수를 포함한 미래 성장사업 투자에 활용할 계획이라고 언급.",
+        "참고로 Otak은 공공 인프라 및 도시개발 중심의 미국 설계 및 PM사로 1981년 설립 후 2011년 한미글로벌에 인수 됐으며, 최근 10년간 20~40억 원 수준의 비교적 안정적 순이익을 기록해 왔으나 성장성 측면에서는 다소 아쉬운 성 과를 보여 왔음."
       ],
       "source": "한경",
       "curated": false
     },
     {
-      "date": "2026-12-16",
-      "stock_name": "ISC",
-      "stock_code": "095340",
-      "title": "CPU·ASIC 비중 40%+, 테스트 시장의 구조적 수혜주",
-      "target_price": "147,000",
+      "date": "2026-12-17",
+      "stock_name": "기가비스",
+      "stock_code": "420770",
+      "title": "NDR 후기: 길어지는 호황, 멀어지는 정점",
+      "target_price": "180,000",
       "opinion": "Buy",
-      "analyst": "백길현, 임석민",
-      "broker": "유안타증권",
-      "report_idx": "654983",
-      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=654983",
-      "current_price": 112000.0,
-      "upside_pct": 31.0,
-      "target_change": "신규",
+      "analyst": "양승수,김지오",
+      "broker": "메리츠증권",
+      "report_idx": "654998",
+      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=654998",
+      "current_price": 87700.0,
+      "upside_pct": 105.2,
+      "target_change": "하향",
+      "prev_target_price": 200000,
+      "target_change_pct": -10.0,
       "summary": [
-        "금융투자분석사의 확인 및 중요 공시는 Appendix 참조 목표주가 147,000원 (I) 현재주가 (12/15) 112,000원 시가총액 23,741억원 총발행주식수 21,197,058주 60일 평균 거래대금 265억원 60일 평균 거래량 173,955주 52주 고/저 271,000원 / 98,200원 외인지분율 26.24% 주요주주 SKC 외 1 인 주가수익률 (%) 1개월 3개월...",
-        "①3Q26 검사 공정 병목으로 이연된 매출(110억원) 인식과 모바일 AP 소켓 점유율 확대, ②국내 메모리 고객사 용인 클러스터향 장비·소재 공급 증가가 반영되기 때문이다.",
-        "2027년 예상 매출액과 영업이익은 각각 4,035억원(YoY +28.9%), 1,252억원(YoY +24.3%, OPM 31.0%)으로, CPU와 ASIC 소켓 수요가 전사 성장을 견인할 전망이다."
+        "기 존 투자자들의 주요 우려는 글로벌 ABF 업체들의 증설이 집중되는 ‘27년 이후 동사 의 실적 성장세 둔화였다.",
+        "그러나 현재 논의 중인 신규 수주 중 상당 부분이 ‘28년 매출로 이어질 가능성이 높으며, 일부 고객사와는 ‘29년 증설 관련 수주도 협의 중인 것으로 파악된다.",
+        "특히 일본 주력 고객사의 공격적인 중장기 증설 관련 발주가 아직 본격화되지 않았다는 점도 긍정적이다."
       ],
       "source": "한경",
       "curated": false
     },
     {
-      "date": "2026-12-16",
-      "stock_name": "제닉",
-      "stock_code": "123330",
-      "title": "2027년 성장에 대한 준비는 순항 중",
+      "date": "2026-12-17",
+      "stock_name": "아스트",
+      "stock_code": "067390",
+      "title": "탐방노트: 다시 활주로 위로",
       "target_price": "0",
       "opinion": "Not Rated",
-      "analyst": "송지연",
-      "broker": "상상인증권",
-      "report_idx": "654980",
-      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=654980",
-      "current_price": 17350.0,
+      "analyst": "정지수,박건영",
+      "broker": "메리츠증권",
+      "report_idx": "654997",
+      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=654997",
+      "current_price": 5170.0,
       "target_change": "없음",
       "summary": [
-        "제닉의 3분기 매출액은 528억원(+124.2% YoY), 영업이익 76억원(+35.1% YoY, OPM 14.5%)을 기록했다.",
-        "주요 고객사향 공급 물량 확대에 힘입어 페이셜 마스크 가동률은 116%로 높은 수준을 유지했다.",
-        "다만 원부자재 매입단가 상승분(20~30%)을 판가에 전가하지 못하면서 매출원가율은 78.5%(+3.8%p QoQ)까지 상승했다."
+        "2011년 보잉 B737의 후방동체인 Section 48을 수주하 며 동체 조립으로 사업 영역을 넓혔고, 2019년 엠브라에르 E-Jet II의 중후방 동체 사업권을 인수해 설계 역량까지 확보했다.",
+        "2023년 BW 상환 부담으로 워크아웃에 돌 입한 이후 유암코 체제 하에서 경영 정상화를 추진해 약 3년 만인 지난 2026년 9월 2026년 연간 실적 턴어라운드 전망 저수익 사업 정리와 원가 관리 강화로 2026년 상반기 별도 실적은 매출액 1,284억 원(+6.2% YoY), 영업이익 109억원(+325.8% YoY)으로 턴어라운드에 성공했다.",
+        "다 만, 환율 하락과 보잉의 스피릿 에어로시스템즈 인수에 따른 공급망 재편 과정 중 현 장 실사로 인한 가동일수 감소로 3Q26 실적은 일시적으로 부진(영업적자 -40억원) 했다."
       ],
       "source": "한경",
       "curated": false
     },
     {
-      "date": "2026-12-16",
+      "date": "2026-12-17",
+      "stock_name": "E8",
+      "stock_code": "418620",
+      "title": "외형 성장 및 수익성 개선 여부가 관건",
+      "target_price": "0",
+      "target_change": "없음",
+      "opinion": "없음",
+      "analyst": "",
+      "broker": "한화투자증권",
+      "report_idx": "naver_98825",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/16/20261217_company_678752000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98825",
+      "source": "네이버",
+      "curated": false,
+      "summary": [
+        "Analyst 김소혜 sohye.kim@hanwha.com 3772-7404 Not Rated 현재 주가(12/15) 1,762 원 상승여력 - 시가총액 109 억원 발행주식수 6,159 천주 52 주 최고가 / 최저가 1,919 / 1,378 원 90 일 일평균 거래대금 3.71 억원 외국인 지분율 0.9% 주주 구성 이팔(E8)밸류업1 호투자조합 (외 1 인)"
+      ],
+      "current_price": 1762.0
+    },
+    {
+      "date": "2026-12-17",
+      "stock_name": "삼성전자",
+      "stock_code": "005930",
+      "title": "4Q26 Pre: 스팟 가격 너머의 투자포인트",
+      "target_price": "530,000",
+      "target_change": "유지",
+      "opinion": "매수",
+      "analyst": "",
+      "broker": "DS투자증권",
+      "report_idx": "naver_98824",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/66/20261217_company_28751000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98824",
+      "source": "네이버",
+      "curated": false,
+      "summary": [
+        "4Q26 Pre: 환율 감안 시 전망치 유지",
+        "4분기 연결 매출액 215.3조원(+10% QoQ)과 영업이익 124.7조원(+16% QoQ, OPM 58%)을 전망한다. 2027년 공급 부족이 심화될 것으로 예상됨에 따라 재고 확보 차원에서 4분기 DRAM과 NAND 모두 기존 B/G 가이던스 하회를 전망하며 ASP는 각각 10%, 7% 상승을 예상한다. 최근 메모리 스팟 가격 하락으로 피크아웃에 대한 우려가 확대되고 있으나 주요..."
+      ],
+      "prev_target_price": 530000,
+      "target_change_pct": 0.0,
+      "current_price": 174000.0
+    },
+    {
+      "date": "2026-12-17",
       "stock_name": "제주항공",
       "stock_code": "089590",
-      "title": "여전한 업사이드",
-      "target_price": "15,000",
-      "opinion": "Buy",
-      "analyst": "박수영",
-      "broker": "한화투자증권",
-      "report_idx": "654977",
-      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=654977",
+      "title": "유가 급락과 함께 목표주가 상향",
+      "target_price": "13,000",
       "target_change": "상향",
-      "prev_target_price": 9000,
-      "target_change_pct": 66.7,
-      "summary": [
-        "Analyst 박수영 suyoung.park.0202@hanwha.com 3772-7634 Buy (유지) 목표주가(상향): 15,000원 현재 주가(12/15) 10,490 원 상승여력 ▲43% 시가총액 8,459 억원 발행주식수 80,641 천주 52 주 최고가 / 최저가 10,610 / 4,015 원 90 일 일평균 거래대금 90.3 억원 외국인 지분율 9.9% 주주 구성 에이케이..."
-      ],
-      "source": "한경",
-      "curated": false
-    },
-    {
-      "date": "2026-12-16",
-      "stock_name": "HK이노엔",
-      "stock_code": "195940",
-      "title": "케이캡, 일본 시장 진출 본격화",
-      "target_price": "60,000",
       "opinion": "Buy",
-      "analyst": "홍가혜,성하원",
-      "broker": "대신증권",
-      "report_idx": "654975",
-      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=654975",
-      "target_change": "유지",
-      "target_change_pct": 0.0,
-      "summary": [
-        "이번 케이 캡 도입은 소화기질환 치료제의 포트폴리오 강화 및 신규 성장동력 확보를 위 한 전략적 투자로 판단. 글로벌 시장 확대 지속, 미국 품목허가 결정에 주목"
-      ],
-      "source": "한경",
-      "curated": false
-    },
-    {
-      "date": "2026-12-16",
-      "stock_name": "네오팜",
-      "stock_code": "092730",
-      "title": "제로이드 드디어 글로벌로",
-      "target_price": "0",
-      "target_change": "없음",
-      "opinion": "없음",
       "analyst": "",
       "broker": "하나증권",
-      "report_idx": "naver_98803",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/57/20261216_company_529583000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98803",
+      "report_idx": "naver_98823",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/57/20261217_company_311115000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98823",
       "source": "네이버",
       "curated": false,
       "summary": [
-        "4분기 영업이익 91억원(YoY 27%) 추정",
-        "4분기 연결 매출과 영업이익은 각각 전년 동기대비 33%, 27% 신장한 483억원과 91억원 수준이 가능할 전망이다. 아토팜/제로이드/리얼베리어 중심으로 올리브영/온라인/수출 매출이 크게 증가하고 있다. 특히, 제로이드의 성장이 돋보인다(매출 YoY 50% 예상). 올리브영 채널(YoY 100%)은 물론 수출이 YoY 60% 증가하면서 실적 기여도를 높일 전망이다. 아토팜(매출 YoY..."
+        "4분기 영업이익 125억원(OPM 2.4%) 예상",
+        "(연결 기준) 2026년 4분기 제주항공의 매출액은 9% (YoY) 증가한 5,184억원, 영업이익은 30% 감소한 125억원(영업이익률 2.4%)으로 예상된다. 항공유가가 12월을 기점으로 빠르게 조정받으면서 배럴당 $120(싱가폴 항공유 기준) 수준까지 하락했으나, 이는 4분기보다는 2027년 1분기 이후에 반영될 유가이다. 실제로는 3분기 대비 4분기 유류비가 증가할 것으로 예상되..."
       ],
-      "current_price": 24250.0
+      "current_price": 10660.0
     },
     {
-      "date": "2026-12-16",
-      "stock_name": "JB금융지주",
-      "stock_code": "175330",
-      "title": "고점대비 42% 하락한 주가. 4분기는 컨센서스 상회 예상",
-      "target_price": "37,000",
+      "date": "2026-12-17",
+      "stock_name": "삼성전자",
+      "stock_code": "005930",
+      "title": "B2C 수요 둔화는 선반영. 주주환원 정책 기대",
+      "target_price": "400,000",
       "target_change": "유지",
       "opinion": "Buy",
       "analyst": "",
       "broker": "하나증권",
-      "report_idx": "naver_98802",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/57/20261216_company_672037000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98802",
+      "report_idx": "naver_98822",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/57/20261217_company_590187000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98822",
       "source": "네이버",
       "curated": false,
       "summary": [
-        "컨센서스 상회할 실적. Valuation 매력이 충분히 부각될 수 있는 수준에 도달한 주가",
-        "JB금융에 대한 투자의견 매수와 목표주가 37,000원을 유지. 4분기 추정 순익은 약 1,650억원으로 YoY 25% 증가해 컨센서스를 크게 상회할 전망. 물론 여기에는 여의도 사옥 매각익 세전 1,000억원 발생 등의 일회성 요인이 기여한 탓이 크지만 RC값 변경 등 상당규모의 보수적 추가 충당금 적립과 주로 1분기에 인식되던 명예퇴직비용을 4분기에 선반영한 후의 수치일 것이라는 점..."
+        "4Q26 Preview: 영업이익 126조원으로 조정",
+        "삼성전자의 26년 4분기 매출액은 217조원(YoY +131%, QoQ +11%), 영업이익은 126조원(YoY +533%, QoQ +18%)으로 전망한다. 기존 영업이익 134조원 전망치를 하향 조정하는데, 반도체와 스마트폰 부문의 실적 하회가 주요 원인이다. 반도체 부문에서는 스마트폰과 PC의 출하 부진과 연말 재고조정 등으로 인해 B/G가 기존 가정을 하회할 것으로 예상된다. 아울..."
       ],
       "target_change_pct": 0.0,
-      "current_price": 21850.0
+      "current_price": 174000.0
     },
     {
-      "date": "2026-12-16",
-      "stock_name": "벡트로보틱스",
-      "stock_code": "457600",
-      "title": "변화가 많은 시기",
+      "date": "2026-12-17",
+      "stock_name": "NAVER",
+      "stock_code": "035420",
+      "title": "버드, 날개를 달아줘",
+      "target_price": "260,000",
+      "target_change": "하향",
+      "opinion": "Buy",
+      "analyst": "",
+      "broker": "하나증권",
+      "report_idx": "naver_98821",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/57/20261217_company_891973000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98821",
+      "source": "네이버",
+      "curated": false,
+      "summary": [
+        "B2C 에이전트 버드 출시, 초기 점유율 확보가 중요",
+        "NAVER는 12월 16일 B2C 에이전트 ‘버드’를 별도 앱으로 출시했다. 피클, 부이, 키링에이어 12월 10일 메타가 뮤즈를 국내에 출시하며 경쟁이 가열되고 있다. 피클, 뮤즈의 국내 DAU는 빠르게 성장하여 각각 150만명, 58만명을 기록, 국내 시장의 잠재력을 확인했다. 15일 정부의 모두의 AI 사업으로 SK텔레콤(에이닷올), 카카오(톡톡박사), KT(이음큐브)가 서비스를..."
+      ],
+      "current_price": 147700.0
+    },
+    {
+      "date": "2026-12-17",
+      "stock_name": "키스트론",
+      "stock_code": "475430",
+      "title": "견조한 성장세",
       "target_price": "0",
       "target_change": "없음",
       "opinion": "없음",
       "analyst": "",
       "broker": "신한투자증권",
-      "report_idx": "naver_98800",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/21/20261216_company_11965000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98800",
+      "report_idx": "naver_98820",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/21/20261217_company_502208000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98820",
       "source": "네이버",
       "curated": false,
       "summary": [
-        "변화가 많은 시기"
+        "견조한 성장세"
       ],
-      "current_price": 2895.0
+      "current_price": 3845.0
     },
     {
-      "date": "2026-12-16",
-      "stock_name": "고려아연",
-      "stock_code": "010130",
-      "title": "금속 제련의 강자, 재무제표의 무게를 견뎌라",
-      "target_price": "1,500,000",
+      "date": "2026-12-17",
+      "stock_name": "KB금융",
+      "stock_code": "105560",
+      "title": "높아진 ROE 주주환원율 60%도 가시권",
+      "target_price": "230,000",
       "target_change": "유지",
-      "opinion": "매수",
+      "opinion": "Buy",
       "analyst": "",
-      "broker": "신한투자증권",
-      "report_idx": "naver_98799",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/21/20261216_company_122101000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98799",
+      "broker": "키움증권",
+      "report_idx": "naver_98819",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/39/20261217_company_34810000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98819",
       "source": "네이버",
       "curated": false,
       "summary": [
-        "21.1%) 및 원/달러 환율(-5.9%) 하락이 실적에 부담요인으로 작용할 것 2027년 연결 영업이익 1.4조원(-13.8% YoY, 이하 YoY) 추정. 2027년 은 평균가격 51.6달러/온스(-23.3%), 평균 환율 1,330원(-7.0%) 가정. 여기에 아연 TC 약세 및 2026년 상반기 호실적 달성의 기저 부담이 연간 감익 요 인. 분기 영업이익은 1Q27 2,298억원..."
+        "BUY (Maintain) 목표주가: 230,000 원 주가(12/16): 135,700 원 시가총액: 481,311 억원 은행 Analyst 김은갑 KOSPI (12/16) 5,039.69pt 52 주 주가동향 최고가 최저가 최고/최저가대비 186,200 원 123,300 원 등락율 -27.12% 10.06% 1M -13.5% 1.2% 6M -14.3% -38.0% 1Y 9.2% 26..."
       ],
       "target_change_pct": 0.0,
-      "current_price": 978000.0
+      "current_price": 135700.0
     },
     {
-      "date": "2026-12-16",
-      "stock_name": "MH머트리얼즈",
-      "stock_code": "001080",
-      "title": "소재에서 로봇·모빌리티로 사업구조 개편",
-      "target_price": "0",
-      "target_change": "없음",
-      "opinion": "없음",
-      "analyst": "",
-      "broker": "한국IR협의회",
-      "report_idx": "naver_98798",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/74/20261216_company_825464000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98798",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "투자포인트: 1)소재에서 로보틱스·모빌리티로의 사업 포트폴리오 대전환, 2)차세대 영구자석 국산화 사업화와 로봇 밸류체인 시너지 기대, 3)비영업자산 효율화와 주주환원이 기업가치제고 계획의 핵심",
-        "FY2027(2026.7~2027.6) 추정 매출액 2,480억 원(YoY +65.8%), 영업이익 80억 원(OPM 3.2%) 전망, 로봇 및 모빌리티 자회사 실적온기 반영에 따른 외형 증가와 수익성 개선 전망"
-      ]
-    },
-    {
-      "date": "2026-12-16",
-      "stock_name": "한화오션",
-      "stock_code": "042660",
-      "title": "LNG선 11척 수주라 쓰고, 2029년 인도 2척이라 읽는다",
-      "target_price": "0",
-      "target_change": "없음",
-      "opinion": "없음",
-      "analyst": "",
-      "broker": "IBK투자증권",
-      "report_idx": "naver_98797",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/40/20261216_company_360438000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98797",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "시리즈 물량 수주로 2029년 LNG선 인도 척수 전년 대비 증가",
-        "한화오션은 12월 8~9일 양일간 Venture Global LNG향 LNG운반선 10척, Hoegh Evi향 FSRU 1척 수주를 공시했다. 계약 선가는 LNG운반선 척당 2.45억달러, FSRU 3.59억달러 수준인 것으로 파악된다. 일각에서는 LNG운반선 선가가 경쟁사의 최근 수주분 대비 낮다는 점을 우려하는 것으로 보인다. 그러나 당사는 이번 시리즈 물량/FSRU 수주는 긍정적인...",
-        "첫째, 이번 시리즈 물량 수주로 2029년 LNG선 인도량은 전년 대비 2척 증가한 13척이되었다. Clarksons의 데이터와 실제 건조 스케줄이 정확히 일치하지는 않음을 감안하더라도, 동사의 LNG선 매출 비중은 4Q27을 저점으로 이후 추가적인 하락은 제한될 것으로 전망된다. 향후 2030년 인도 LNG선을 수주하면 설계 매출의 일부가 2028년 실적에도 반영되기 때문에, 2028...",
-        "둘째, 2029년 도크 완판으로 2030년 슬롯의 협상력이 강화될 전망이다. 당사는 미국발 LNG액화플랜트 증설로 2030년 LNG운반선 발주 강세를 국내 조선사의 주요 투자 포인트로 제시해 왔다. 이 때 2029년 슬롯이 채워져 있지 않으면 계약 과정에서 조선소의 협상력은 약화될 수 있다. 2030년 도크 영업을 앞두고 2029년 슬롯을 완판시켰다는 점에서 향후 수주 계약은 유리한 위..."
-      ]
-    },
-    {
-      "date": "2026-12-16",
-      "stock_name": "이마트",
-      "stock_code": "139480",
-      "title": "효율적 배분",
-      "target_price": "100,000",
-      "target_change": "유지",
+      "date": "2026-12-17",
+      "stock_name": "디앤디파마텍",
+      "stock_code": "347850",
+      "title": "산타보다 기다려지는 기술이전",
+      "target_price": "51,000",
+      "target_change": "신규",
       "opinion": "매수",
       "analyst": "",
       "broker": "IBK투자증권",
-      "report_idx": "naver_98796",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/40/20261216_company_944165000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98796",
+      "report_idx": "naver_98818",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/40/20261217_company_915412000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98818",
       "source": "네이버",
       "curated": false,
       "summary": [
-        "자산의 재분배와 역량의 집중 이마트는 지난 10일 전자공시를 통해 신세계프라퍼티가 보유한 동서울터미널 지분 90%와 센터필드 펀드 지분 14.5%를 인수한다고 밝혔다.",
-        "동사의 신세계프라퍼티 지분율이 100%라는 점에서 실질적인 변화는 제한적이다.",
-        "하지만, 이번 자산 재분배가 가지는 의미에 대해서는 생각해볼 필요가 있다."
+        "MASH(대사이상관련지방간염): 임상 2상 데이터가 갖는 희소가치",
+        "디앤디파마텍은 GLP-1 계열 펩타이드 설계 및 전달 기술을 기반으로 대사성 질환 치료제를 개발하는 바이오텍이다. 국내에서 보기 드물게 미국 임상을 자체 진행해 신약의 유효성과 안전성을 확인했다. 주요 파이프라인인 MASH 치료제 자보페그두타이드는 임상 2상에서 핵심 평가지표인 섬유화 개선율과 MASH 해소율이 위약 대비 각각 34.2%p, 57.2%p로 높아 경쟁력 있는 데이터가 확인..."
       ],
-      "prev_target_price": 100000,
-      "target_change_pct": 0.0,
-      "current_price": 70500.0
+      "current_price": 33900.0
     },
     {
-      "date": "2026-12-16",
-      "stock_name": "싸이토젠",
-      "stock_code": "217330",
-      "title": "[AI] 순환종양세포 분석과 유전체 진단 기업",
+      "date": "2026-12-17",
+      "stock_name": "LS머트리얼즈",
+      "stock_code": "417200",
+      "title": "되찾은 성장성",
+      "target_price": "0",
+      "target_change": "없음",
+      "opinion": "없음",
+      "analyst": "",
+      "broker": "키움증권",
+      "report_idx": "naver_98817",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/39/20261217_company_410355000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98817",
+      "source": "네이버",
+      "curated": false,
+      "summary": [
+        "2027년부터 연료전지향 UC 매출이 급증할 전망이다. 동사는 지금까지 미국 연료전지 고객사로부터 약 750억원의 UC 셀 주문을 확보했다. 4Q26부터 초도 물량이 출하될 예정이며, 올해 10월 공시된 본 계약 매출은 2Q27부터 인식될 예정이다. 현재 2028~2029년 공급 물량에 대한 추가 계약도 논의 중인 만큼, 향후 연료전지향 UC 공급이 실적 성장을 견인할 것으로 기대된다.",
+        "연료전지향 UC 생산 대응을 위해, 그룹사의 베트남 부지에 신규 UC 공장을 건설 중이다. 베트남 CAPA는 약 600~800억원 규모로 파악되며, 1차 계약 물량 대부분이 베트남에서 생산될 것으로 예상된다. 동사의 자체 보유 공장이 아니기 때문에 OEM 관련 추가 비용이 발생하지만, 국내 공장을 운영할 때보다 인건비와 전력비 등이 절감될 수 있다. 연료전지향 UC 셀은 기존 산업용보다...",
+        "2026년 UC 매출액 400억원(+37%YoY), 영업이익 2억원(흑전 YoY)을 예상한다. 2H25부터 풍력을 비롯한 기존 전방 시장에서의 수요 반등이 확인되고 있다. 3Q26 누적 기준 UC 중형셀 가동률은 74%까지 상승했다. 4Q26에는 약 20억원의 연료전지향 UC 초도 매출이 기대된다.",
+        "2027년 UC 매출액 960억원(+140%YoY), 영업이익 43억원(OPM 4.5%)을 전망한다. 2027년 연료전지향 UC 매출액은 550억원으로 추정했다."
+      ],
+      "current_price": 10450.0
+    },
+    {
+      "date": "2026-12-17",
+      "stock_name": "쏘카",
+      "stock_code": "403550",
+      "title": "[AI] 카셰어링 기반 모빌리티 플랫폼 운영사",
       "target_price": "0",
       "target_change": "없음",
       "opinion": "없음",
       "analyst": "",
       "broker": "한국IR협의회",
-      "report_idx": "naver_98795",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/74/20261216_company_54525000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98795",
+      "report_idx": "naver_98816",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/74/20261217_company_603123000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98816",
       "source": "네이버",
       "curated": false,
       "summary": [
-        "싸이토젠은 순환종양세포(CTC, 혈액을 따라 순환하는 암세포)를 분리하고 분석하는 기술을 기반으로 사업을 영위한다. 2026년 10월 1일 지놈케어와의 흡수합병을 완료하면서 산전·생식 유전체 진단 분야로 사업 영역을 확장했고, 기존 연구개발 중심의 사업구조에 유전체 진단 솔루션을 결합했다. 2026년 3분기 공시 기준 사업부문별 매출은 Liquid Biopsy 응용사업이 102억원으로...",
-        "주력 제품군은 액체생검(혈액 등 체액으로 암을 진단하는 방식) 자동화 플랫폼이다. CTC 분리·획득 플랫폼인 Cell Isolator, 검출·분석용 염색 플랫폼인 IF Stainer, 배양 플랫폼인 Time Lapse Incubator, 분석 플랫폼인 Cell Image Analyzer로 구성된다. 압력을 가하지 않고 세포 크기 차이로 분리하는 방식의 HDM chip(고밀도미세다공칩)을..."
+        "Q1. 쏘카는 어떤 산업에 속해 있으며, 사업부문별 매출 구성은 어떠한가?",
+        "A1. 쏘카는 여객자동차운수사업법을 근거로 하는 카셰어링 사업을 영위한다. 카셰어링은 모바일 애플리케이션을 이용해 차량을 대여하는 서비스로, 모바일과 IoT, 인공지능(AI) 및 머신러닝(ML) 기술을 결합하여 전국 어디에서나 원하는 차량을 원하는 시간에 10분 단위로 대여할 수 있어 모빌리티 산업의 주요한 서비스 형태로 자리잡았다. 2026년 3분기 보고서 연결기준 부문별 매출은 카셰..."
       ],
-      "current_price": 2655.0
+      "current_price": 9730.0
     },
     {
-      "date": "2026-12-16",
-      "stock_name": "LX세미콘",
-      "stock_code": "108320",
-      "title": "[AI] 디스플레이 구동칩 설계 팹리스 반도체 기업",
+      "date": "2026-12-17",
+      "stock_name": "엠앤씨솔루션",
+      "stock_code": "484870",
+      "title": "[AI] 무기체계 구동장치를 공급하는 방산부품 기업",
       "target_price": "0",
       "target_change": "없음",
       "opinion": "없음",
       "analyst": "",
       "broker": "한국IR협의회",
-      "report_idx": "naver_98794",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/74/20261216_company_715588000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98794",
+      "report_idx": "naver_98815",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/74/20261217_company_776140000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98815",
       "source": "네이버",
       "curated": false,
       "summary": [
-        "Q1. LX세미콘은 어떤 산업에 속해 있으며, 산업 내에서 어떤 역할을 담당하는가?",
-        "A1. LX세미콘은 디스플레이 패널 및 자동차/가전용 부품의 설계 및 제조, 판매 등을 주요 사업으로 영위하는 팹리스 시스템 반도체 기업이다. 시스템 반도체 사업은 디스플레이용 반도체와 가전 및 자동차용 Micro Controller Unit(MCU)의 설계·개발·판매를 수행한다. 주력 사업인 디스플레이 분야에서는 Display Driver IC(DDI), Timing Controlle..."
+        "Q1. 엠앤씨솔루션은 어떤 산업에 속해 있으며, 산업 내에서 어떤 역할을 수행하나?",
+        "A1. 엠앤씨솔루션은 방위산업에 속하며, 무기체계 핵심기능을 수행하는 유압 및 전기솔루션을 공급하는 기업이다. 1974년 설립되어 1976년 방위산업체로 지정되었고, 지상, 유도, 해상, 항공 및 우주 분야 전기식 구동장치 및 유압장치, 유압시스템의 국산화 개발에 참여해왔다. 사업목적은 유압기기 제조 및 판매업, 산업기계·해상기계 제조 및 판매업, 유압기기 제조 및 판매와 관련한 방위사..."
       ],
-      "current_price": 23400.0
+      "current_price": 12390.0
     },
     {
-      "date": "2026-12-16",
-      "stock_name": "SGC에너지",
-      "stock_code": "005090",
-      "title": "[AI] 군산 열병합발전과 건설·유리 사업 영위",
+      "date": "2026-12-17",
+      "stock_name": "코스모화학",
+      "stock_code": "005420",
+      "title": "[AI] 황산코발트·이산화티타늄 제조사",
       "target_price": "0",
       "target_change": "없음",
       "opinion": "없음",
       "analyst": "",
       "broker": "한국IR협의회",
-      "report_idx": "naver_98793",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/74/20261216_company_321414000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98793",
+      "report_idx": "naver_98814",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/74/20261217_company_420959000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98814",
       "source": "네이버",
       "curated": false,
       "summary": [
-        "Q1. SGC에너지는 어떤 산업에 속해 있으며, 사업 구조는 어떻게 구성되어 있나?",
-        "A1. SGC에너지는 집단에너지사업을 기반으로 한 발전·에너지 산업에 속하며, 건설 및 부동산, 유리 부문을 함께 영위한다. 2005년 4월 산업통상자원부로부터 집단에너지사업 허가를 득하고 전라북도 군산시에 열병합발전소를 건설하여 2008년 4월부터 상업 생산을 시작했으며, 열병합발전을 통해 증기와 전기를 동시에 생산한다. 2026년 3분기 연결기준 부문별 매출액은 건설 및 부동산 8,..."
+        "Q1. 코스모화학은 어떤 산업에 속해 있으며, 사업부문은 어떻게 구성되어 있나?",
+        "A1. 코스모화학은 이차전지 양극소재 주요 원료인 황산코발트와 황산니켈을 제련 및 리사이클을 통해 생산하고, 백색안료인 이산화티타늄을 제조 및 판매하는 국내 유일의 회사다. 연결 기준으로 전지소재, 이산화티타늄, 신소재, 촉매 4개 사업부문을 운영한다. 2026년 3분기 누계 연결기준 부문별 매출액은 신소재 4,045억원, 이산화티타늄 1,072억원, 전지소재 773억원, 촉매 79억원..."
       ],
-      "current_price": 32600.0
+      "current_price": 7930.0
     },
     {
-      "date": "2026-12-16",
-      "stock_name": "신풍제약",
-      "stock_code": "019170",
-      "title": "[AI] 말라리아 신약 피라맥스 보유 제약사",
+      "date": "2026-12-17",
+      "stock_name": "에스엠벡셀",
+      "stock_code": "010580",
+      "title": "[AI] 자동차부품과 전지를 함께 생산하는 제조사",
       "target_price": "0",
       "target_change": "없음",
       "opinion": "없음",
       "analyst": "",
       "broker": "한국IR협의회",
-      "report_idx": "naver_98792",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/74/20261216_company_495989000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98792",
+      "report_idx": "naver_98813",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/74/20261217_company_727574000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98813",
       "source": "네이버",
       "curated": false,
       "summary": [
-        "Q1. 신풍제약이 속한 국내 제약산업의 시장 규모와 현황은 어떠한가?",
-        "A1. IQVIA 자료 기준 2025년 국내 제약시장 규모는 29,050십억원으로 전년 대비 8.3% 성장했으며, 이 가운데 전문의약품이 26,395십억원, 일반의약품이 2,655십억원을 차지한다. 식품의약품안전처 및 한국제약바이오협회 자료 기준 2025년 완제의약품 생산업체는 400개소, 품목수는 20,341건이다. 신풍제약은 의약품제조 판매의 단일 사업부문만 영위하고 있으며, 202..."
+        "Q1. 에스엠벡셀은 어떤 산업에 속해 있나?",
+        "A1. 에스엠벡셀은 자동차부품 산업과 전지 산업에 동시에 속해 있다. 자동차부품 및 기계공구류의 제조, 가공 및 판매를 사업목적으로 하는 자동차 사업부문과 1차전지(알카라인, 망간 등)와 2차전지(민수 및 군수), ESS, 방산용 앰플전지 등의 특수전지를 생산 및 판매하는 배터리 사업부문으로 구성되어 있다. 자동차사업부문은 Water Pump, Oil Pump, Auto Part 및 A..."
       ],
-      "current_price": 8290.0
+      "current_price": 2265.0
     },
     {
-      "date": "2026-12-16",
-      "stock_name": "녹십자홀딩스",
-      "stock_code": "005250",
-      "title": "[AI] 혈액제제·백신 자회사를 둔 지주회사",
+      "date": "2026-12-17",
+      "stock_name": "율촌화학",
+      "stock_code": "008730",
+      "title": "[AI] 포장재와 배터리 파우치용 필름 소재 기업",
       "target_price": "0",
       "target_change": "없음",
       "opinion": "없음",
       "analyst": "",
       "broker": "한국IR협의회",
-      "report_idx": "naver_98791",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/74/20261216_company_865832000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98791",
+      "report_idx": "naver_98812",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/74/20261217_company_933846000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98812",
       "source": "네이버",
       "curated": false,
       "summary": [
-        "Q1. 녹십자홀딩스는 어떤 산업에 속해 있으며, 산업 내에서 어떤 역할을 담당하는가?",
-        "A1. 녹십자홀딩스는 생명공학 및 헬스케어 관련 기업을 사업자회사로 둔 지주회사다. 지주회사란 다른 회사의 주식 소유를 목적으로 하는 회사이며 크게 순수지주회사와 사업지주회사로 구분할 수 있다. 녹십자홀딩스는 2001년 3월 정기주총에서 지주회사에 대한 사업목적을 승인 받아 지주회사로 전환하였다. 주력 자회사인 ㈜녹십자를 필두로 국내 33개, 해외 19개, 총 52개의 법인 계열회사를..."
+        "Q1. 율촌화학은 어떤 산업에 속해 있으며, 해당 산업의 현황은 어떠한가?",
+        "A1. 율촌화학은 Polypropylene 및 PET Film 등을 가공한 필름 기반의 전자소재, 포장재 및 포장원단 등을 생산하는 필름 소재 산업에 속한다. 생산 품목의 성격에 따라 포장사업부문, 전자소재사업부문, E-소재사업부문으로 구분된다. 2026년 3분기 누적 연결기준 부문별 매출은 포장부문 2,686억원, 전자소재부문 504억원, E-소재부문 999억원이다. 필름 산업은 인구..."
       ],
-      "current_price": 9580.0
+      "current_price": 8840.0
     },
     {
-      "date": "2026-12-16",
-      "stock_name": "일동제약",
-      "stock_code": "249420",
-      "title": "[AI] 아로나민과 P-CAB 신약을 보유한 제약사",
+      "date": "2026-12-17",
+      "stock_name": "대성에너지",
+      "stock_code": "117580",
+      "title": "[AI] 대구·경북 지역 도시가스를 공급하는 기업",
       "target_price": "0",
       "target_change": "없음",
       "opinion": "없음",
       "analyst": "",
       "broker": "한국IR협의회",
-      "report_idx": "naver_98790",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/74/20261216_company_101186000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98790",
+      "report_idx": "naver_98811",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/74/20261217_company_361301000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98811",
       "source": "네이버",
       "curated": false,
       "summary": [
-        "Q1. 일동제약이 속한 제약산업은 어떤 구조적 특성을 지니고 있나?",
-        "A1. 일동제약은 의약품, 의약품 원료, 건강보조식품 및 특수영양식품의 제조 및 판매 사업을 영위한다. 제약산업은 인간의 생명과 보건에 관련한 고부가가치 산업이자 지식기반 산업으로 원료 및 완제 의약품의 생산과 판매에서부터 신약개발을 위한 연구 등 모든 과정을 포괄하는 첨단 부가가치산업이다. 타 업종에 비해 기술 집약도가 높은 편이며 고도의 전문성과 함께 긴 투자기간과 높은 위험을 수반..."
+        "Q1. 대성에너지는 어떤 산업에 속해 있으며 주력 사업은 무엇인가?",
+        "A1. 대성에너지는 도시가스 공급을 주력으로 하는 에너지 산업에 속한다. 한국가스공사로부터 천연가스를 공급받아 취사용, 난방용, 냉난방공조용, 영업용 및 산업용 도시가스를 공급하고 시내버스 등 연료공급을 위한 천연가스 충전소 11개소 및 대구광역시 죽곡지구에 열과 전기를 공급하는 열병합발전소를 운영하고 있다. 사업부문은 도시가스부문과 집단에너지부문으로 구분되며, 집단에너지부문은 도시가스..."
       ],
-      "current_price": 13160.0
+      "current_price": 6740.0
     },
     {
-      "date": "2026-12-16",
-      "stock_name": "남선알미늄",
-      "stock_code": "008350",
-      "title": "[AI] 알루미늄 창호와 자동차 범퍼 제조기업",
+      "date": "2026-12-17",
+      "stock_name": "미래산업",
+      "stock_code": "025560",
+      "title": "[AI] 반도체 테스트 핸들러와 이형부품삽입기 제조사",
       "target_price": "0",
       "target_change": "없음",
       "opinion": "없음",
       "analyst": "",
       "broker": "한국IR협의회",
-      "report_idx": "naver_98789",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/74/20261216_company_129418000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98789",
+      "report_idx": "naver_98810",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/74/20261217_company_870132000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98810",
       "source": "네이버",
       "curated": false,
       "summary": [
-        "Q1. 남선알미늄은 어떤 산업에 속해 있으며, 사업 구조는 어떻게 구성되어 있나?",
-        "A1. 남선알미늄의 사업은 총 4개 부문으로 구성되며, 알미늄 사업부문은 알루미늄 창호와 PVC 창호, 주택건설산업을, 자동차 사업부문은 범퍼와 금형제조를, 건설 사업부문은 토목건축공사 등 종합건설업을, 기타 부문은 국내외 투자증권 및 주식소유업을 영위한다. 2026년 3분기 보고서 기준 사업부문별 매출비중은 알미늄 사업부문 33.9%, 자동차 사업부문 58.4%, 건설 사업부문 2.2..."
+        "Q1. 미래산업은 어떤 산업에 속해 있으며, 사업부문은 어떻게 구성되어 있나?",
+        "A1. 미래산업은 반도체 장비 산업에 속해 있으며, 수익을 창출하는 재화와 용역의 성격, 제품 및 제조공정의 특징 등을 고려하여 ATE(Automated Test Equipment) 사업부와 MAI(MIRAE Auto Insertion system) 이형부품삽입기 사업부로 구분하고 있으며, OTT 셋톱박스를 생산하는 (주)아틀라스 링크와 PHC 파일을 생산하는 (주)한국파일을 종속회사로..."
       ],
-      "current_price": 1090.0
+      "current_price": 5380.0
     },
     {
-      "date": "2026-12-16",
-      "stock_name": "디와이",
-      "stock_code": "013570",
-      "title": "[AI] 자동차부품·유압기기 중심 사업지주회사",
+      "date": "2026-12-17",
+      "stock_name": "HDC랩스",
+      "stock_code": "039570",
+      "title": "[AI] 홈네크워크와 부동산관리 AX 솔루션 기업",
       "target_price": "0",
       "target_change": "없음",
       "opinion": "없음",
       "analyst": "",
       "broker": "한국IR협의회",
-      "report_idx": "naver_98788",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/74/20261216_company_372046000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98788",
+      "report_idx": "naver_98809",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/74/20261217_company_196283000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98809",
       "source": "네이버",
       "curated": false,
       "summary": [
-        "Q1. 디와이는 어떤 산업에 속해 있으며, 사업부문은 어떻게 구성되어 있나?",
-        "A1. 디와이 및 종속회사는 지주사업, 산업기계, 자동차부품, 유압기기로 사업부문이 나뉜다. 산업기계 부문은 콘크리트 펌프카, 자동세차기, 크레인, 골프카 등 일반기계·건설기계·특장차를 제조하고, 자동차부품 부문은 디와이오토 주식회사를 중심으로 자동차용 전장품을, 유압기기 부문은 디와이파워주식회사를 중심으로 유압실린더를 생산한다. 2026년 3분기 연결기준 매출액은 10,506억원이며,..."
+        "Q1. HDC랩스는 어떤 산업에 속해 있으며, 사업 구조는 어떻게 구성되어 있나?",
+        "A1. HDC랩스는 스마트 안전관제, 지능형 공간운영, AI 에이전트 등 AI 전환(AX) 솔루션을 제공하며, 중점사업은 홈사업, 건설사업, FM사업(부동산 종합관리)으로 구성된다. 홈사업은 홈네트워크와 시설물 유지관리를 주요 사업으로 한다. 건설사업은 스마트빌딩 및 소방시스템, SOC, 기계설비, 인테리어 및 조경 등의 사업으로 구분된다. FM사업은 시설관리 중심의 FM(Facilit..."
       ],
-      "current_price": 4070.0
+      "current_price": 7060.0
     },
     {
-      "date": "2026-12-16",
-      "stock_name": "진흥기업",
-      "stock_code": "002780",
-      "title": "[AI] 효성중공업 계열의 종합건설업체",
+      "date": "2026-12-17",
+      "stock_name": "대성산업",
+      "stock_code": "128820",
+      "title": "[AI] 석유가스 유통과 집단에너지를 영위하는 기업",
       "target_price": "0",
       "target_change": "없음",
       "opinion": "없음",
       "analyst": "",
       "broker": "한국IR협의회",
-      "report_idx": "naver_98787",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/74/20261216_company_693425000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98787",
+      "report_idx": "naver_98808",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/74/20261217_company_463453000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98808",
       "source": "네이버",
       "curated": false,
       "summary": [
-        "Q1. 진흥기업이 속한 건설산업의 현황은 어떠한가?",
-        "A1. 건설산업은 사회간접자본(SOC)의 확충과 주택·산업시설의 공급을 담당하는 국가경제의 기간산업이다. 주택, 도로, 철도 등 국민생활과 산업활동의 기반을 제공하고, 철강·시멘트·기계 등 연관 산업의 생산활동을 촉진하여 경제성장을 뒷받침하는 역할을 수행한다. 다만 국내 경제의 저성장 기조와 부동산 시장의 조정으로 건설산업은 성장세가 둔화되는 모습을 보이고 있다. 진흥기업은 종합건설업체..."
+        "Q1. 대성산업은 어떤 산업에 속해 있으며, 해당 산업의 현황은 어떠한가?",
+        "A1. 대성산업은 석유가스사업, 전력발전사업, 에너지사업, 기계사업, 유통사업, 해외자원개발사업 등을 영위한다. 2026년 3분기 누적 연결기준 매출액은 11,874억원이며, 석유가스부문이 5,917억원으로 49.8%, 전력발전부문이 3,642억원으로 30.7%를 차지한다. 국내 석유제품 소비는 2024년 약 9억 6,000만 배럴로 사상 최대를 기록하였으나, 2025년에는 9억 3,1..."
       ],
-      "current_price": 5250.0
+      "current_price": 3835.0
     },
     {
-      "date": "2026-12-16",
-      "stock_name": "한신기계",
-      "stock_code": "011700",
-      "title": "[AI] 피스톤·스크류 공기압축기 제조기업",
+      "date": "2026-12-17",
+      "stock_name": "경농",
+      "stock_code": "002100",
+      "title": "[AI] 작물보호제와 비료를 생산하는 농자재 기업",
       "target_price": "0",
       "target_change": "없음",
       "opinion": "없음",
       "analyst": "",
       "broker": "한국IR협의회",
-      "report_idx": "naver_98786",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/74/20261216_company_119211000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98786",
+      "report_idx": "naver_98807",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/74/20261217_company_680080000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98807",
       "source": "네이버",
       "curated": false,
       "summary": [
-        "Q1. 한신기계공업은 어떤 산업에 속해 있으며, 해당 산업의 시장규모는 어느 정도인가?",
-        "A1. 한신기계공업은 공기압축기(Air Compressor) 제조업에 속해 있다. 공기압축기는 전 산업에 필수적인 동력원으로서 사용의 간편성, 저장의 용이성, 안전성 등의 장점을 갖고 있어 기계공업, 토목건축 등 기계공구를 사용하는 모든 산업에 사용되며, 압축공기는 화학공업과 제철소 등의 프로세스에도 적용된다. 압축기의 총 생산금액은 약 2,000억원 정도로 추산된다. 한신기계공업의 2..."
+        "Q1. 경농은 어떤 산업에 속해 있으며, 사업 구성은 어떻게 되어 있나?",
+        "A1. 경농은 작물보호제 제조·판매를 주력으로 하는 농업 관련 산업에 속한다. 1957년 설립 이래 작물보호제를 생산·공급해 왔으며, 제70기 3분기 공시 기준 작물보호제 매출은 196,385백만원으로 별도 기준 전체 매출액의 93.57%를 차지한다. 연결기준 제품 품목은 작물보호제, 비료, 스마트팜 등으로 구성된다. 부문별 연결 매출액은 농약사업 2,099억원, 비료사업 991억원,..."
       ],
-      "current_price": 2145.0
-    },
-    {
-      "date": "2026-12-16",
-      "stock_name": "유엔젤",
-      "stock_code": "072130",
-      "title": "[AI] 통신 핵심망과 eSIM 로밍 서비스 기업",
-      "target_price": "0",
-      "target_change": "없음",
-      "opinion": "없음",
-      "analyst": "",
-      "broker": "한국IR협의회",
-      "report_idx": "naver_98785",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/74/20261216_company_249917000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98785",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "Q1. 유엔젤은 어떤 산업에 속해 있으며, 사업 포트폴리오는 어떻게 구성되는가?",
-        "A1. 유엔젤은 국내외 유무선 통신사업자 등에게 통신서비스 핵심망 솔루션, 사물인터넷(IoT) 솔루션 및 부가 서비스 솔루션을 공급하는 소프트웨어 전문 개발 기업이며, ICT 기술 기반의 유아교육 콘텐츠와 솔루션 사업을 자사 브랜드로 운영하는 유아교육 전문 서비스업체이기도 하다. 또한 국내 최초 eSIM 데이터 로밍 서비스인 '로밍도깨비'를 운영하고 있다. 사업 포트폴리오는 세부적으로..."
-      ],
-      "current_price": 4040.0
-    },
-    {
-      "date": "2026-12-16",
-      "stock_name": "HD현대일렉트릭",
-      "stock_code": "267260",
-      "title": "난 여기서 추가 증설을 해버려",
-      "target_price": "0",
-      "target_change": "없음",
-      "opinion": "없음",
-      "analyst": "",
-      "broker": "미래에셋증권",
-      "report_idx": "naver_98806",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/56/20261216_company_669893000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98806",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "난 여기서 추가 증설을 해버려"
-      ]
+      "current_price": 8610.0
     }
   ],
   "reportCounts3m": {
@@ -12761,6 +13197,7 @@
     "0015N0": 3,
     "0017J0": 1,
     "001820": 1,
+    "002100": 1,
     "002780": 1,
     "002880": 1,
     "002990": 1,
@@ -12787,6 +13224,7 @@
     "005090": 5,
     "005250": 1,
     "005380": 20,
+    "005420": 1,
     "005430": 2,
     "005440": 2,
     "005490": 11,
@@ -12797,7 +13235,7 @@
     "005850": 5,
     "005870": 1,
     "005880": 1,
-    "005930": 28,
+    "005930": 30,
     "005940": 6,
     "006260": 6,
     "006280": 6,
@@ -12811,6 +13249,7 @@
     "007810": 3,
     "008250": 1,
     "008350": 1,
+    "008730": 1,
     "0088M0": 1,
     "009150": 26,
     "009450": 2,
@@ -12821,6 +13260,7 @@
     "010130": 6,
     "010140": 16,
     "010400": 1,
+    "010580": 1,
     "010640": 1,
     "010780": 2,
     "010950": 5,
@@ -12852,6 +13292,7 @@
     "022100": 1,
     "023530": 13,
     "025540": 1,
+    "025560": 2,
     "025860": 1,
     "025980": 1,
     "027970": 1,
@@ -12872,7 +13313,7 @@
     "034230": 7,
     "034730": 5,
     "035000": 1,
-    "035420": 14,
+    "035420": 15,
     "035760": 7,
     "035900": 10,
     "036620": 1,
@@ -12883,6 +13324,7 @@
     "038620": 1,
     "039130": 2,
     "039200": 1,
+    "039570": 2,
     "039840": 2,
     "040910": 1,
     "041510": 13,
@@ -12900,7 +13342,7 @@
     "051910": 7,
     "052400": 6,
     "052710": 3,
-    "053690": 3,
+    "053690": 4,
     "053700": 1,
     "056190": 2,
     "058470": 5,
@@ -12915,6 +13357,7 @@
     "064760": 2,
     "066570": 18,
     "066970": 11,
+    "067390": 1,
     "068270": 12,
     "069620": 4,
     "069960": 16,
@@ -12937,7 +13380,7 @@
     "088340": 1,
     "088350": 5,
     "089010": 1,
-    "089590": 9,
+    "089590": 10,
     "089890": 3,
     "090430": 13,
     "090460": 3,
@@ -12957,7 +13400,7 @@
     "100090": 6,
     "101930": 1,
     "102710": 2,
-    "105560": 13,
+    "105560": 14,
     "105630": 4,
     "105760": 1,
     "107640": 1,
@@ -12972,6 +13415,7 @@
     "114810": 1,
     "114840": 1,
     "115440": 2,
+    "117580": 1,
     "117730": 2,
     "119610": 3,
     "120110": 3,
@@ -12984,6 +13428,7 @@
     "126700": 1,
     "126720": 1,
     "127120": 1,
+    "128820": 1,
     "128940": 16,
     "129920": 3,
     "131290": 3,
@@ -13082,7 +13527,7 @@
     "340450": 2,
     "340570": 2,
     "342870": 1,
-    "347850": 1,
+    "347850": 2,
     "352820": 16,
     "356860": 10,
     "357120": 1,
@@ -13106,15 +13551,17 @@
     "395400": 1,
     "397030": 1,
     "402340": 4,
-    "403550": 2,
+    "403550": 3,
     "403850": 2,
     "403870": 2,
     "413390": 1,
     "413630": 1,
     "413640": 1,
-    "417200": 1,
+    "417200": 2,
     "417840": 2,
+    "418620": 1,
     "419530": 1,
+    "420770": 3,
     "431190": 1,
     "437730": 1,
     "439260": 3,
@@ -13137,6 +13584,7 @@
     "471820": 1,
     "473980": 1,
     "475400": 1,
+    "475430": 1,
     "475460": 1,
     "475660": 1,
     "475960": 3,
@@ -13144,6 +13592,7 @@
     "483650": 9,
     "484120": 2,
     "484590": 2,
+    "484870": 1,
     "487580": 1,
     "490470": 4,
     "493280": 2,
@@ -13585,6 +14034,13 @@
         "2026-12-10",
         "메리츠증권",
         "MLCC 판가인상 시작"
+      ]
+    ],
+    "002100": [
+      [
+        "2026-12-17",
+        "한국IR협의회",
+        "[AI] 작물보호제와 비료를 생산하는 농자재 기업"
       ]
     ],
     "002780": [
@@ -14074,6 +14530,13 @@
         "로봇 사업, 조연을 선택하다"
       ]
     ],
+    "005420": [
+      [
+        "2026-12-17",
+        "한국IR협의회",
+        "[AI] 황산코발트·이산화티타늄 제조사"
+      ]
+    ],
     "005430": [
       [
         "2026-12-04",
@@ -14250,6 +14713,16 @@
       ]
     ],
     "005930": [
+      [
+        "2026-12-17",
+        "DS투자증권",
+        "4Q26 Pre: 스팟 가격 너머의 투자포인트"
+      ],
+      [
+        "2026-12-17",
+        "하나증권",
+        "B2C 수요 둔화는 선반영. 주주환원 정책 기대"
+      ],
       [
         "2026-12-14",
         "키움증권",
@@ -14767,6 +15240,13 @@
         "[AI] 알루미늄 창호와 자동차 범퍼 제조기업"
       ]
     ],
+    "008730": [
+      [
+        "2026-12-17",
+        "한국IR협의회",
+        "[AI] 포장재와 배터리 파우치용 필름 소재 기업"
+      ]
+    ],
     "0088M0": [
       [
         "2026-12-10",
@@ -15180,6 +15660,13 @@
         "2026-12-11",
         "서울평가정보",
         "기계설비 시공 및 코팅·라이닝 기술 기반 산업시설 사업 확대"
+      ]
+    ],
+    "010580": [
+      [
+        "2026-12-17",
+        "한국IR협의회",
+        "[AI] 자동차부품과 전지를 함께 생산하는 제조사"
       ]
     ],
     "010640": [
@@ -15944,6 +16431,18 @@
         "원가 사이클이 바뀌는 지금이 매수 시기"
       ]
     ],
+    "025560": [
+      [
+        "2026-12-17",
+        "한국IR협의회",
+        "[AI] 반도체 테스트 핸들러와 이형부품삽입기 제조사"
+      ],
+      [
+        "2026-11-05",
+        "유안타증권",
+        "수주기반 하반기 실적 개선 기대"
+      ]
+    ],
     "025860": [
       [
         "2026-12-11",
@@ -16536,6 +17035,11 @@
     ],
     "035420": [
       [
+        "2026-12-17",
+        "하나증권",
+        "버드, 날개를 달아줘"
+      ],
+      [
         "2026-12-15",
         "IBK투자증권",
         "1조 원 물류 투자, 커머스 성장의 지속성을 높인다"
@@ -16764,6 +17268,18 @@
         "2026-12-02",
         "IBK투자증권",
         "임시주총 결과, 지배구조 불확실성 지속"
+      ]
+    ],
+    "039570": [
+      [
+        "2026-12-17",
+        "한국IR협의회",
+        "[AI] 홈네크워크와 부동산관리 AX 솔루션 기업"
+      ],
+      [
+        "2026-11-16",
+        "IBK투자증권",
+        "배당 매력 부각"
       ]
     ],
     "039840": [
@@ -17312,6 +17828,11 @@
     ],
     "053690": [
       [
+        "2026-12-17",
+        "한화투자증권",
+        "미국 Otak 매각 관련 코멘트"
+      ],
+      [
         "2026-12-03",
         "한화투자증권",
         "지금은 매수 적기"
@@ -17663,6 +18184,13 @@
         "2026-09-18",
         "DS투자증권",
         "2026 Investor Day: 비중국 LFP First Mover"
+      ]
+    ],
+    "067390": [
+      [
+        "2026-12-17",
+        "메리츠증권",
+        "탐방노트: 다시 활주로 위로"
       ]
     ],
     "068270": [
@@ -18186,6 +18714,11 @@
     ],
     "089590": [
       [
+        "2026-12-17",
+        "하나증권",
+        "유가 급락과 함께 목표주가 상향"
+      ],
+      [
         "2026-12-16",
         "한화투자증권",
         "여전한 업사이드"
@@ -18601,6 +19134,11 @@
     ],
     "105560": [
       [
+        "2026-12-17",
+        "키움증권",
+        "높아진 ROE 주주환원율 60%도 가시권"
+      ],
+      [
         "2026-12-15",
         "iM증권",
         "CET1 자본에 기반한 명확한 자본 배분 원칙"
@@ -18889,6 +19427,13 @@
         "양자암호 주도주로서 진가가 드러날 것입니다"
       ]
     ],
+    "117580": [
+      [
+        "2026-12-17",
+        "한국IR협의회",
+        "[AI] 대구·경북 지역 도시가스를 공급하는 기업"
+      ]
+    ],
     "117730": [
       [
         "2026-11-25",
@@ -19066,6 +19611,13 @@
         "2026-12-04",
         "상상인증권",
         "영구자석의 다음 무대는 로봇"
+      ]
+    ],
+    "128820": [
+      [
+        "2026-12-17",
+        "한국IR협의회",
+        "[AI] 석유가스 유통과 집단에너지를 영위하는 기업"
       ]
     ],
     "128940": [
@@ -21101,6 +21653,11 @@
     ],
     "347850": [
       [
+        "2026-12-17",
+        "IBK투자증권",
+        "산타보다 기다려지는 기술이전"
+      ],
+      [
         "2026-12-10",
         "키움증권",
         "화이자 불확실성의 현실화, 이제는 MASH 기술이전이 관건"
@@ -21569,6 +22126,11 @@
     ],
     "403550": [
       [
+        "2026-12-17",
+        "한국IR협의회",
+        "[AI] 카셰어링 기반 모빌리티 플랫폼 운영사"
+      ],
+      [
         "2026-11-26",
         "DS투자증권",
         "아직 혁신이 필요한 영역은 풍부하다"
@@ -21626,6 +22188,11 @@
     ],
     "417200": [
       [
+        "2026-12-17",
+        "키움증권",
+        "되찾은 성장성"
+      ],
+      [
         "2026-11-25",
         "DS투자증권",
         "27년 주목할 턴어라운드 기업"
@@ -21643,11 +22210,35 @@
         "반도체 투자확대로 올해/내년 사상 최대 실적"
       ]
     ],
+    "418620": [
+      [
+        "2026-12-17",
+        "한화투자증권",
+        "외형 성장 및 수익성 개선 여부가 관건"
+      ]
+    ],
     "419530": [
       [
         "2026-11-18",
         "유진투자증권",
         "올해의 투자들 내년에 하나씩 보여줄게"
+      ]
+    ],
+    "420770": [
+      [
+        "2026-12-17",
+        "메리츠증권",
+        "NDR 후기: 길어지는 호황, 멀어지는 정점"
+      ],
+      [
+        "2026-11-09",
+        "교보증권",
+        "역대급 패키지기판 증설 사이클의 대표 수혜주"
+      ],
+      [
+        "2026-10-26",
+        "iM증권",
+        "수주잔고 2,000억원 돌파"
       ]
     ],
     "431190": [
@@ -21874,6 +22465,13 @@
         "진짜 소프트웨어를 만드는 업체"
       ]
     ],
+    "475430": [
+      [
+        "2026-12-17",
+        "신한투자증권",
+        "견조한 성장세"
+      ]
+    ],
     "475460": [
       [
         "2026-12-08",
@@ -21986,6 +22584,13 @@
         "2026-10-13",
         "신한투자증권",
         "구미공장 탐방: 증설 끝, 이제 폴란드형 K2"
+      ]
+    ],
+    "484870": [
+      [
+        "2026-12-17",
+        "한국IR협의회",
+        "[AI] 무기체계 구동장치를 공급하는 방산부품 기업"
       ]
     ],
     "487580": [
