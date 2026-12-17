@@ -79,10 +79,11 @@ MAJOR_INDICES = [
     ("^SOX", "필라델피아 반도체", "한국장 핵심 선행", "NASDAQ:SOX"),
 ]
 
-# 미국 모닝 브리핑: 핵심 매크로·시장 지표 11종 (티커, 한글명, 분류, 단위, TradingView 심볼, 변동표시타입)
+# 미국 모닝 브리핑: 핵심 매크로·시장 지표 13종 (티커, 한글명, 분류, 단위, TradingView 심볼, 변동표시타입)
 MACRO_INDICATORS = [
     ("^TNX", "미 10년물 금리", "채권", "%", "TVC:US10Y", "bp"),
     ("US02Y", "미 2년물 금리", "채권", "%", "TVC:US02Y", "bp"),
+    ("US03M", "미 3개월물 금리", "채권", "%", "TVC:US03MY", "bp"),
     ("KRX:K2I1!", "코스피200 야간선물", "한국야선", "pt", "KRX:K2I1!", "pt"),
     ("KRX:KQI1!", "코스닥150 야간선물", "한국야선", "pt", "KRX:KQI1!", "pt"),
     ("EWY", "MSCI 한국 ETF", "한국선행", "$", "AMEX:EWY", "pct"),
@@ -91,9 +92,10 @@ MACRO_INDICATORS = [
     ("^VIX", "VIX 공포지수", "변동성", "", "TVC:VIX", "pt"),
     ("CL=F", "WTI 국제유가", "원자재", "$", "TVC:USOIL", "pct"),
     ("GC=F", "국제 금 (Gold)", "원자재", "$", "TVC:GOLD", "pct"),
+    ("HG=F", "국제 구리 (Copper)", "원자재", "$", "COMEX:HG1!", "pct"),
     ("BTC-USD", "비트코인 (BTC)", "크립토", "$", "BINANCE:BTCUSDT", "pct"),
 ]
-CUSTOM_MACRO_SYMS = {"US02Y", "KRX:K2I1!", "KRX:KQI1!"}
+CUSTOM_MACRO_SYMS = {"US02Y", "US03M", "KRX:K2I1!", "KRX:KQI1!"}
 
 # 빅테크 M7 + 반도체 핵심주 11종 (항상 수집 보장)
 BIG_TECH_CORE = [
@@ -1210,11 +1212,14 @@ def fetch_krx_night_futures(symbol, use_nightkospi=False):
     }
 
 
-def fetch_us2y_yield():
-    """미국 국채 2년물 금리 조회 (1순위: 네이버 증권 채권 API / 2순위: TradingView TVC:US02Y)."""
+def fetch_us_bond_yield(naver_code, tv_sym):
+    """미국 국채 금리 조회 (1순위: TradingView 실시간 / 2순위: 네이버 증권 채권 API)."""
+    tv_res = fetch_tv_symbol_quote(tv_sym)
+    if tv_res and tv_res.get("price") is not None:
+        return tv_res
     try:
         r = requests.get(
-            "https://api.stock.naver.com/marketindex/bond/US2YT=RR/prices",
+            f"https://api.stock.naver.com/marketindex/bond/{naver_code}/prices",
             params={"page": 1, "pageSize": 8},
             headers={"User-Agent": UA, "Referer": "https://stock.naver.com/"},
             timeout=10,
@@ -1248,7 +1253,17 @@ def fetch_us2y_yield():
                 }
     except Exception:
         pass
-    return fetch_tv_symbol_quote("TVC:US02Y")
+    return None
+
+
+def fetch_us2y_yield():
+    """미국 국채 2년물 금리 조회."""
+    return fetch_us_bond_yield("US2YT=RR", "TVC:US02Y")
+
+
+def fetch_us3m_yield():
+    """미국 국채 3개월물 금리 조회."""
+    return fetch_us_bond_yield("US3MT=RR", "TVC:US03MY")
 
 
 def build_morning_briefing(major_indices, macro_indicators, fear_greed, big_tech, sector_etfs):
@@ -1267,6 +1282,7 @@ def build_morning_briefing(major_indices, macro_indicators, fear_greed, big_tech
     sox = idx_map.get("^SOX") or {}
     tnx = mac_map.get("^TNX") or {}
     us2y = mac_map.get("US02Y") or {}
+    us3m = mac_map.get("US03M") or {}
     k2i = mac_map.get("KRX:K2I1!") or {}
     kqi = mac_map.get("KRX:KQI1!") or {}
     vix = mac_map.get("^VIX") or {}
@@ -1274,6 +1290,7 @@ def build_morning_briefing(major_indices, macro_indicators, fear_greed, big_tech
     krw = mac_map.get("KRW=X") or {}
     ewy = mac_map.get("EWY") or {}
     wti = mac_map.get("CL=F") or {}
+    copper = mac_map.get("HG=F") or {}
 
     spx_c = spx.get("chg1d")
     ixic_c = ixic.get("chg1d")
@@ -1357,12 +1374,17 @@ def build_morning_briefing(major_indices, macro_indicators, fear_greed, big_tech
     if us2y.get("price") is not None:
         bp2 = round((us2y.get("absChg") or 0) * 100)
         mac_parts.append(f"미 2년물 금리 {us2y['price']:.2f}%({bp2:+d}bp)")
+    if us3m.get("price") is not None:
+        bp3 = round((us3m.get("absChg") or 0) * 100)
+        mac_parts.append(f"미 3개월물 {us3m['price']:.2f}%({bp3:+d}bp)")
     if vix.get("price") is not None:
         mac_parts.append(f"VIX {vix['price']:.2f}({_pct(vix.get('chg1d'))})")
     if dxy.get("price") is not None:
         mac_parts.append(f"달러인덱스 {dxy['price']:.2f}({_pct(dxy.get('chg1d'))})")
     if wti.get("price") is not None:
         mac_parts.append(f"WTI 유가 ${wti['price']:.2f}({_pct(wti.get('chg1d'))})")
+    if copper.get("price") is not None:
+        mac_parts.append(f"구리 ${copper['price']:.2f}/lb({_pct(copper.get('chg1d'))})")
     b3 = ", ".join(mac_parts) + "." if mac_parts else ""
     if fear_greed and fear_greed.get("score") is not None:
         b3 += f" CNN 공포·탐욕 지수는 {fear_greed['score']:.0f}점({fear_greed['ratingKo']}) 구간입니다."
@@ -1468,6 +1490,7 @@ def collect_us_market(here=HERE):
         fut_fg = ex.submit(fetch_cnn_fear_greed)
         fut_news = ex.submit(fetch_us_morning_news, 10)
         fut_us2y = ex.submit(fetch_us2y_yield)
+        fut_us3m = ex.submit(fetch_us3m_yield)
         fut_k2i = ex.submit(fetch_krx_night_futures, "KRX:K2I1!", True)
         fut_kqi = ex.submit(fetch_krx_night_futures, "KRX:KQI1!", False)
         futs_chart = [ex.submit(fetch_yahoo_1mo_stats, sym) for sym in all_fetch_syms]
@@ -1501,7 +1524,7 @@ def collect_us_market(here=HERE):
             morning_news = fut_news.result() or []
         except Exception:
             morning_news = []
-        for c_sym, c_fut in (("US02Y", fut_us2y), ("KRX:K2I1!", fut_k2i), ("KRX:KQI1!", fut_kqi)):
+        for c_sym, c_fut in (("US02Y", fut_us2y), ("US03M", fut_us3m), ("KRX:K2I1!", fut_k2i), ("KRX:KQI1!", fut_kqi)):
             try:
                 c_res = c_fut.result()
                 if c_res:

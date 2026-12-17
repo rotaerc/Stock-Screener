@@ -11416,7 +11416,8 @@ def build_web_dashboard(here):
       if (m.price === null || m.price === undefined) return '-';
       const p = Number(m.price);
       if (m.symbol === 'KRW=X') return `${{p.toLocaleString('ko-KR', {{ maximumFractionDigits: 1 }})}}원`;
-      if (m.unit === '%' || m.symbol === '^TNX' || m.symbol === 'US02Y') return `${{p.toFixed(2)}}%`;
+      if (m.unit === '%' || m.symbol === '^TNX' || m.symbol === 'US02Y' || m.symbol === 'US03M') return `${{p.toFixed(2)}}%`;
+      if (m.symbol === 'HG=F') return `$${{p.toLocaleString('en-US', {{ minimumFractionDigits: 2, maximumFractionDigits: 2 }})}}/lb`;
       if (m.symbol === 'BTC-USD') return `$${{Math.round(p).toLocaleString('en-US')}}`;
       if (m.unit === '$') return `$${{p.toLocaleString('en-US', {{ minimumFractionDigits: 2, maximumFractionDigits: 2 }})}}`;
       return p.toLocaleString('en-US', {{ minimumFractionDigits: 2, maximumFractionDigits: 2 }});
@@ -11575,7 +11576,7 @@ def build_web_dashboard(here):
         <div class="usm-split" style="${{fg ? '' : 'grid-template-columns:1fr;'}}">
           <div class="usm-card">
             <div class="usm-sec-title">
-              <span>🌐 핵심 시장 · 거시 지표 (미 10Y·2Y 금리 · 야간선물 · 환율 · 원자재)</span>
+              <span>🌐 핵심 시장 · 거시 지표 (미 10Y·2Y·3M 금리 · 야간선물 · 환율 · 원자재)</span>
               <span style="font-size:11px; color:#64748b; font-weight:600;">클릭 → 차트</span>
             </div>
             <div class="usm-macro-grid">
