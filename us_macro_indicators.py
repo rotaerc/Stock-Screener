@@ -20,11 +20,13 @@
 
 import json
 import os
+import re
 import sys
 from concurrent.futures import ThreadPoolExecutor, as_completed
 from datetime import datetime, timezone, timedelta
 
 import requests
+from bs4 import BeautifulSoup
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 MACRO_JSON_PATH = os.path.join(HERE, "us_macro_indicators.json")
@@ -337,15 +339,119 @@ def _normalize_event_val(spec, val):
     return round(v, int(spec.get("decimals", 1)))
 
 
+def _fetch_cleveland_fed_nowcast():
+    """클리블랜드 연은 Inflation Nowcasting 공식 페이지에서 YoY 물가(CPI·근원CPI·근원PCE) 실시간 예상치 수집."""
+    out = {}  # {ind_id: [{"ym": "2026-12", "v": 3.44, "updated": "12/16"}, ...]}
+    try:
+        r = requests.get(
+            "https://www.clevelandfed.org/indicators-and-data/inflation-nowcasting",
+            headers={"User-Agent": UA},
+            timeout=15,
+        )
+        if r.status_code != 200:
+            return out
+        soup = BeautifulSoup(r.text, "html.parser")
+        tables = soup.find_all("table")
+        # Table 1 = Year-over-year % (Table 0은 MoM %, Table 2는 Quarterly)
+        target_tbl = None
+        for tb in tables:
+            trs = tb.find_all("tr")
+            if len(trs) < 2:
+                continue
+            hdr = [c.get_text(" ", strip=True).lower() for c in trs[0].find_all(["th", "td"])]
+            if len(hdr) >= 5 and hdr[0] == "month" and "core cpi" in hdr and "core pce" in hdr:
+                # YoY 표는 CPI 수치가 보통 1.0 이상(MoM은 0.x 수준) — 두 번째 Month 표가 YoY
+                first_row = [c.get_text(" ", strip=True) for c in trs[1].find_all(["th", "td"])]
+                v_test = _num(first_row[1]) if len(first_row) > 1 else None
+                if v_test is not None and abs(v_test) >= 1.0:
+                    target_tbl = tb
+                    break
+        if target_tbl is None and len(tables) >= 2:
+            target_tbl = tables[1]
+        if target_tbl is None:
+            return out
+
+        col_map = {1: "cpi_yoy", 2: "core_cpi_yoy", 4: "core_pce_yoy"}
+        for tr in target_tbl.find_all("tr")[1:]:
+            cells = [c.get_text(" ", strip=True) for c in tr.find_all(["th", "td"])]
+            if len(cells) < 5:
+                continue
+            m_lbl = cells[0]
+            try:
+                dt_m = datetime.strptime(m_lbl, "%B %Y")
+                ym = dt_m.strftime("%Y-%m")
+            except Exception:
+                continue
+            upd = cells[5] if len(cells) > 5 else ""
+            for ci, iid in col_map.items():
+                v = _num(cells[ci])
+                if v is not None:
+                    out.setdefault(iid, []).append({
+                        "ym": ym,
+                        "v": round(v, 2),
+                        "updated": upd,
+                        "source": "클리블랜드 연은 나우캐스트",
+                        "sourceShort": "연은 예상",
+                    })
+        for iid in out:
+            out[iid].sort(key=lambda x: x["ym"])
+    except Exception as e:
+        print(f"  [경고] 클리블랜드 연은 나우캐스트 수집 실패: {e}")
+    return out
+
+
+def _fetch_atlanta_fed_gdpnow():
+    """애틀랜타 연은 GDPNow 공식 페이지에서 다음 분기 실질 GDP(QoQ 연율) 실시간 추정치 수집."""
+    try:
+        r = requests.get(
+            "https://www.atlantafed.org/cqer/research/gdpnow",
+            headers={"User-Agent": UA},
+            timeout=15,
+        )
+        if r.status_code != 200:
+            return None
+        txt = re.sub(r"\s+", " ", r.text)
+        m = re.search(
+            r"On\s+([A-Za-z]+\s+\d+)(?:,\s*\d{4})?,\s*the\s+GDPNow\s+model\s+estimate\s+for\s+real\s+GDP\s+growth[^.]{0,120}?(first|second|third|fourth)\s+quarter\s+of\s+(\d{4})\s+is\s+([+-]?\d+\.\d+)\s*percent",
+            txt,
+            re.I,
+        )
+        if not m:
+            return None
+        upd_str = m.group(1)
+        q_word = m.group(2).lower()
+        yr = int(m.group(3))
+        val = round(float(m.group(4)), 1)
+        q_map = {"first": ("03", "Q1"), "second": ("06", "Q2"), "third": ("09", "Q3"), "fourth": ("12", "Q4")}
+        q_mo, q_tag = q_map[q_word]
+        return {
+            "ym": f"{yr}-{q_mo}",
+            "period": f"{q_tag} {yr}",
+            "v": val,
+            "updated": upd_str,
+            "source": "애틀랜타 연은 GDPNow",
+            "sourceShort": "GDPNow",
+        }
+    except Exception as e:
+        print(f"  [경고] 애틀랜타 연은 GDPNow 수집 실패: {e}")
+        return None
+
+
 def collect_us_macro_indicators(here=HERE):
     print("▶ 미국 10대 핵심 거시지표 (예상 vs 실제 · 50년 시계열) 수집 시작...")
     now_utc = datetime.now(timezone.utc)
     now_kst = datetime.now(KST)
     now_iso = now_utc.strftime("%Y-%m-%dT%H:%M:%S")
 
-    # 1. 경제 캘린더 이벤트 수집 (과거 24개월 + 향후 60일)
+    # 1. 경제 캘린더 이벤트 수집 (과거 24개월 + 향후 60일) + 연준 공식 나우캐스트(CPI/PCE/GDP)
     events = _fetch_all_calendar_events()
     print(f"  - TradingView 미국 경제캘린더 이벤트 {len(events):,}건 로드")
+    cleveland_nc = _fetch_cleveland_fed_nowcast()
+    atlanta_gdp = _fetch_atlanta_fed_gdpnow()
+    if cleveland_nc:
+        print(f"  - 클리블랜드 연은 Inflation Nowcast 로드: {', '.join(cleveland_nc.keys())}")
+    if atlanta_gdp:
+        print(f"  - 애틀랜타 연은 GDPNow 로드: {atlanta_gdp['period']} = {atlanta_gdp['v']}% ({atlanta_gdp['updated']})")
 
     # 티커별 이벤트 매핑
     events_by_ticker = {}
@@ -464,6 +570,59 @@ def collect_us_macro_indicators(here=HERE):
                 **next_rel,
             })
 
+        # 다음달(또는 다음 분기) 차트 표시용 예상치 리스트 구성 (시장 컨센서스 최우선 + 연준 공식 나우캐스트 보강)
+        last_series_ym = series[-1]["ym"] if series else ""
+        next_forecasts = []
+        fc_by_ym = {}
+        # 1) TradingView 캘린더의 공식 시장 컨센서스
+        for uev in upcoming:
+            u_ym = uev.get("ym") or ""
+            u_fc = uev.get("forecast")
+            if u_ym and u_fc is not None and (not last_series_ym or u_ym > last_series_ym):
+                if u_ym not in fc_by_ym:
+                    fc_by_ym[u_ym] = {
+                        "ym": u_ym,
+                        "v": u_fc,
+                        "source": "시장 컨센서스",
+                        "sourceShort": "컨센서스",
+                        "updated": "",
+                        "releaseDate": uev.get("dateKst") or uev.get("date") or "",
+                        "period": uev.get("period") or u_ym,
+                        "isConsensus": True,
+                    }
+        # 2) 클리블랜드 연은 나우캐스트 (CPI / 근원CPI / 근원PCE)
+        for nc in (cleveland_nc.get(iid) or []):
+            nc_ym = nc["ym"]
+            if last_series_ym and nc_ym <= last_series_ym:
+                continue
+            if nc_ym not in fc_by_ym:
+                rel_match = next((u for u in upcoming if u.get("ym") == nc_ym), None)
+                fc_by_ym[nc_ym] = {
+                    "ym": nc_ym,
+                    "v": nc["v"],
+                    "source": nc["source"],
+                    "sourceShort": nc["sourceShort"],
+                    "updated": nc.get("updated") or "",
+                    "releaseDate": (rel_match.get("dateKst") if rel_match else "") or "",
+                    "period": (rel_match.get("period") if rel_match else "") or nc_ym,
+                    "isConsensus": False,
+                }
+        # 3) 애틀랜타 연은 GDPNow (실질 GDP)
+        if iid == "gdp_qoq" and atlanta_gdp and (not last_series_ym or atlanta_gdp["ym"] > last_series_ym):
+            g_ym = atlanta_gdp["ym"]
+            if g_ym not in fc_by_ym:
+                fc_by_ym[g_ym] = {
+                    "ym": g_ym,
+                    "v": atlanta_gdp["v"],
+                    "source": atlanta_gdp["source"],
+                    "sourceShort": atlanta_gdp["sourceShort"],
+                    "updated": atlanta_gdp.get("updated") or "",
+                    "releaseDate": "",
+                    "period": atlanta_gdp.get("period") or g_ym,
+                    "isConsensus": False,
+                }
+        next_forecasts = [fc_by_ym[k] for k in sorted(fc_by_ym.keys())][:2]
+
         indicators_out.append({
             "id": iid,
             "nameKo": spec["nameKo"],
@@ -479,6 +638,7 @@ def collect_us_macro_indicators(here=HERE):
             "desc": spec["desc"],
             "latest": latest_rel,
             "nextRelease": next_rel,
+            "nextForecasts": next_forecasts,
             "recentReleases": recent_12,
             "historyCount": len(series),
             "historyStart": series[0]["ym"] if series else "",

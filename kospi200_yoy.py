@@ -16946,20 +16946,30 @@ def build_web_dashboard(here):
       const lastYm = full[full.length - 1].ym || '2026-12';
       const ly = Number(lastYm.slice(0, 4)), lm = Number(lastYm.slice(5, 7));
       const cutMonths = currentUmRange === '1Y' ? 12 : (currentUmRange === '3Y' ? 36 : (currentUmRange === '10Y' ? 120 : 9999));
-      let rows = full;
+      let actRows = full;
       if (cutMonths < 9000) {{
         const totEnd = ly * 12 + (lm - 1);
         const totCut = totEnd - cutMonths;
         const cy = Math.floor(totCut / 12), cm = (totCut % 12) + 1;
         const cutYm = `${{String(cy).padStart(4, '0')}}-${{String(cm).padStart(2, '0')}}`;
-        rows = full.filter(p => p.ym >= cutYm);
-        if (rows.length < 3) rows = full.slice(-Math.min(full.length, 6));
+        actRows = full.filter(p => p.ym >= cutYm);
+        if (actRows.length < 3) actRows = full.slice(-Math.min(full.length, 6));
       }}
 
-      const W = 1040, H = 320;
-      const padL = 56, padR = 24, padT = 24, padB = 34;
+      // 다음달(또는 다음 분기) 예상치 포인트 추가 (시장 컨센서스 / 연준 공식 나우캐스트)
+      const nextFcs = Array.isArray(ind.nextForecasts)
+        ? ind.nextForecasts.filter(nf => nf && nf.ym && nf.v !== null && nf.v !== undefined && nf.ym > lastYm)
+        : [];
+      const rows = actRows.map(r => ({{ ...r, isFuture: false }}));
+      nextFcs.forEach(nf => {{
+        rows.push({{ ym: nf.ym, v: null, fc: Number(nf.v), isFuture: true, nf }});
+      }});
+
+      const W = 1040, H = 330;
+      const padL = 56, padR = nextFcs.length ? 42 : 24, padT = 28, padB = 34;
       const plotW = W - padL - padR, plotH = H - padT - padB;
       const n = rows.length;
+      const actCount = actRows.length;
       const xOf = (i) => padL + (n <= 1 ? plotW / 2 : (i / (n - 1)) * plotW);
 
       const vals = rows.flatMap(r => [r.v, r.fc]).filter(v => v !== null && v !== undefined && !isNaN(v));
@@ -16967,12 +16977,12 @@ def build_web_dashboard(here):
       let mn = vals.length ? Math.min(...vals) : 0;
       let mx = vals.length ? Math.max(...vals) : 10;
       const span = Math.max(0.5, mx - mn);
-      mn = mn - span * 0.1;
-      mx = mx + span * 0.1;
+      mn = mn - span * 0.12;
+      mx = mx + span * 0.14;
       const yOf = (v) => padT + (1 - (v - mn) / Math.max(1e-6, mx - mn)) * plotH;
 
       let dLine = '', open = false, pts = [];
-      for (let i = 0; i < n; i++) {{
+      for (let i = 0; i < actCount; i++) {{
         const v = rows[i].v;
         if (v === null || v === undefined || isNaN(v)) {{ open = false; continue; }}
         const x = xOf(i), y = yOf(v);
@@ -16988,6 +16998,42 @@ def build_web_dashboard(here):
         dArea = `M${{pts[0][0].toFixed(1)}},${{baseLineY.toFixed(1)}} ` + pts.map(p => `L${{p[0].toFixed(1)}},${{p[1].toFixed(1)}}`).join(' ') + ` L${{pts[pts.length - 1][0].toFixed(1)}},${{baseLineY.toFixed(1)}} Z`;
       }}
 
+      // 미래 예상 구간 음영 + 주황 점선 연결 + 예상치 링·인라인 라벨
+      let futureSvg = '';
+      if (nextFcs.length && actCount >= 1) {{
+        const lastActIdx = actCount - 1;
+        const lastActV = rows[lastActIdx].v;
+        const xStartF = xOf(lastActIdx);
+        const xEndF = padL + plotW;
+        futureSvg += `<rect x="${{xStartF.toFixed(1)}}" y="${{padT}}" width="${{Math.max(8, xEndF - xStartF).toFixed(1)}}" height="${{plotH}}" fill="rgba(245,158,11,0.08)"/>`;
+        futureSvg += `<line x1="${{xStartF.toFixed(1)}}" y1="${{padT}}" x2="${{xStartF.toFixed(1)}}" y2="${{(padT + plotH).toFixed(1)}}" stroke="#f59e0b" stroke-width="1" stroke-dasharray="3 3" opacity="0.6"/>`;
+
+        let fPath = '';
+        if (lastActV !== null && lastActV !== undefined && !isNaN(lastActV)) {{
+          fPath = `M${{xOf(lastActIdx).toFixed(1)}},${{yOf(lastActV).toFixed(1)}}`;
+        }}
+        for (let i = actCount; i < n; i++) {{
+          const r = rows[i];
+          const fx = xOf(i), fy = yOf(r.fc);
+          fPath += `${{fPath ? 'L' : 'M'}}${{fx.toFixed(1)}},${{fy.toFixed(1)}}`;
+        }}
+        if (fPath) {{
+          futureSvg += `<path d="${{fPath}}" fill="none" stroke="#f59e0b" stroke-width="2.6" stroke-dasharray="5 3.5"/>`;
+        }}
+        for (let i = actCount; i < n; i++) {{
+          const r = rows[i];
+          const fx = xOf(i), fy = yOf(r.fc);
+          const nf = r.nf || {{}};
+          const valLbl = _umFmtVal(r.fc, ind);
+          const tagLbl = `${{nf.sourceShort || '예상'}} ${{valLbl}}`;
+          const ly = (fy - 14 < padT + 12) ? (fy + 20) : (fy - 11);
+          const anchor = (fx > padL + plotW - 55) ? 'end' : 'middle';
+          const lx = anchor === 'end' ? (fx + 4) : fx;
+          futureSvg += `<circle cx="${{fx.toFixed(1)}}" cy="${{fy.toFixed(1)}}" r="5.5" fill="#fffbeb" stroke="#d97706" stroke-width="2.6"/>`;
+          futureSvg += `<text x="${{lx.toFixed(1)}}" y="${{ly.toFixed(1)}}" text-anchor="${{anchor}}" font-size="10.5" font-weight="900" fill="#b45309" stroke="#ffffff" stroke-width="3.2" paint-order="stroke">${{escapeHtml(tagLbl)}}</text>`;
+        }}
+      }}
+
       let gHtml = '';
       for (let t = 0; t <= 4; t++) {{
         const y = padT + plotH * t / 4;
@@ -17001,26 +17047,35 @@ def build_web_dashboard(here):
       if (ind.refLine !== null && ind.refLine !== undefined && ind.refLine >= mn && ind.refLine <= mx) {{
         const ry = yOf(ind.refLine);
         refHtml = `<line x1="${{padL}}" y1="${{ry.toFixed(1)}}" x2="${{padL + plotW}}" y2="${{ry.toFixed(1)}}" stroke="#64748b" stroke-width="1.2" stroke-dasharray="5 3"/>
-          <text x="${{padL + plotW - 4}}" y="${{(ry - 5).toFixed(1)}}" text-anchor="end" font-size="10" font-weight="800" fill="#475569">${{escapeHtml(ind.refLabel || String(ind.refLine))}}</text>`;
+          <text x="${{padL + 6}}" y="${{(ry - 5).toFixed(1)}}" text-anchor="start" font-size="10" font-weight="800" fill="#475569">${{escapeHtml(ind.refLabel || String(ind.refLine))}}</text>`;
       }}
 
-      // X축 눈금
+      // X축 눈금 (실제 구간 + 마지막 예상월 강조)
       let xHtml = '';
-      const tickCnt = Math.min(n, currentUmRange === '1Y' ? 12 : 9);
-      const step = Math.max(1, Math.floor((n - 1) / Math.max(1, tickCnt - 1)));
+      const tickCnt = Math.min(actCount, currentUmRange === '1Y' ? 11 : 8);
+      const step = Math.max(1, Math.floor((actCount - 1) / Math.max(1, tickCnt - 1)));
       const seenX = new Set();
-      for (let i = 0; i < n; i += step) {{
+      let lastTickX = -999;
+      for (let i = 0; i < actCount; i += step) {{
         const lbl = currentUmRange === '1Y' ? rows[i].ym.slice(2) : (currentUmRange === '3Y' ? rows[i].ym : rows[i].ym.slice(0, 4));
-        if (!seenX.has(lbl)) {{
+        const tx = xOf(i);
+        if (!seenX.has(lbl) && (tx - lastTickX >= 42)) {{
           seenX.add(lbl);
-          xHtml += `<text x="${{xOf(i).toFixed(1)}}" y="${{padT + plotH + 18}}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#475569">${{lbl}}</text>`;
+          lastTickX = tx;
+          xHtml += `<text x="${{tx.toFixed(1)}}" y="${{padT + plotH + 18}}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#475569">${{lbl}}</text>`;
         }}
       }}
+      if (nextFcs.length) {{
+        const fLast = rows[n - 1];
+        const fx = xOf(n - 1);
+        xHtml += `<text x="${{fx.toFixed(1)}}" y="${{padT + plotH + 18}}" text-anchor="end" font-size="10.5" font-weight="900" fill="#b45309">${{fLast.ym.slice(2)}}(예)</text>`;
+      }}
 
-      // 1년/3년 뷰에서는 실제치 점 + 시장 예상치(주황 링) 함께 오버레이
+      // 1년/3년 뷰에서는 실제치 점 + 과거 시장 예상치(주황 링) 함께 오버레이
       let dotsHtml = '';
       if (currentUmRange === '1Y' || currentUmRange === '3Y') {{
-        rows.forEach((r, i) => {{
+        for (let i = 0; i < actCount; i++) {{
+          const r = rows[i];
           const cx = xOf(i);
           if (r.fc !== null && r.fc !== undefined) {{
             dotsHtml += `<circle cx="${{cx.toFixed(1)}}" cy="${{yOf(r.fc).toFixed(1)}}" r="4" fill="#fff" stroke="#f59e0b" stroke-width="2"/>`;
@@ -17028,16 +17083,24 @@ def build_web_dashboard(here):
           if (r.v !== null && r.v !== undefined) {{
             dotsHtml += `<circle cx="${{cx.toFixed(1)}}" cy="${{yOf(r.v).toFixed(1)}}" r="${{currentUmRange === '1Y' ? 3.8 : 2.6}}" fill="${{col}}" stroke="#fff" stroke-width="1.2"/>`;
           }}
-        }});
+        }}
       }}
+
+      const nf0 = nextFcs[0] || null;
+      const nextLegendHtml = nf0
+        ? `<text x="${{padL + plotW}}" y="15" text-anchor="end" font-size="10.5" font-weight="800" fill="#b45309">◎ 다음달 예상(${{nf0.ym}}): ${{_umFmtVal(nf0.v, ind)}} (${{escapeHtml(nf0.sourceShort || '예상')}}${{nf0.updated ? ' ' + escapeHtml(nf0.updated) : ''}})</text>`
+        : ((ind.nextRelease && ind.nextRelease.date)
+          ? `<text x="${{padL + plotW}}" y="15" text-anchor="end" font-size="10" font-weight="700" fill="#94a3b8">다음 발표 ${{escapeHtml(ind.nextRelease.date)}} · 컨센서스 집계 전</text>`
+          : '');
 
       container.innerHTML = `<svg viewBox="0 0 ${{W}} ${{H}}" style="width:100%; height:auto; display:block;">
         ${{gHtml}}${{refHtml}}
         ${{dArea ? `<path d="${{dArea}}" fill="${{col}}" opacity="0.10"/>` : ''}}
         <path d="${{dLine}}" fill="none" stroke="${{col}}" stroke-width="2.5"/>
-        ${{dotsHtml}}${{xHtml}}
-        <text x="${{padL}}" y="14" font-size="10.5" font-weight="800" fill="${{col}}">● 실제 발표치 (${{rows[0].ym}} ~ ${{rows[n - 1].ym}})</text>
-        ${{(currentUmRange === '1Y' || currentUmRange === '3Y') ? `<text x="${{padL + 225}}" y="14" font-size="10.5" font-weight="800" fill="#d97706">○ 시장 예상치 (컨센서스)</text>` : ''}}
+        ${{dotsHtml}}${{futureSvg}}${{xHtml}}
+        <text x="${{padL}}" y="15" font-size="10.5" font-weight="800" fill="${{col}}">● 실제 발표치 (${{rows[0].ym}} ~ ${{actRows[actCount - 1].ym}})</text>
+        ${{(currentUmRange === '1Y' || currentUmRange === '3Y') ? `<text x="${{padL + 225}}" y="15" font-size="10.5" font-weight="800" fill="#d97706">○ 시장 예상치</text>` : ''}}
+        ${{nextLegendHtml}}
         <line id="umCross" x1="0" y1="${{padT}}" x2="0" y2="${{padT + plotH}}" stroke="#334155" stroke-width="1" stroke-dasharray="3 3" style="display:none;"/>
         <circle id="umDot" cx="0" cy="0" r="5" fill="${{col}}" stroke="#fff" stroke-width="2" style="display:none;"/>
         <rect id="umHit" x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{plotH}}" fill="transparent" style="cursor:crosshair;"/>
@@ -17048,6 +17111,7 @@ def build_web_dashboard(here):
       const cross = container.querySelector('#umCross');
       const dot = container.querySelector('#umDot');
       const tipBox = document.getElementById('tooltipBox');
+      const lastActVal = actRows[actCount - 1] ? actRows[actCount - 1].v : null;
       hit.onmousemove = (e) => {{
         const rect = svg.getBoundingClientRect();
         const relX = (e.clientX - rect.left) / rect.width * W;
@@ -17055,18 +17119,33 @@ def build_web_dashboard(here):
         const r = rows[idx];
         const cx = xOf(idx);
         cross.setAttribute('x1', cx); cross.setAttribute('x2', cx); cross.style.display = '';
-        if (r.v !== null && r.v !== undefined) {{
-          dot.setAttribute('cx', cx); dot.setAttribute('cy', yOf(r.v)); dot.style.display = '';
-        }} else dot.style.display = 'none';
-        const ls = [
-          `[${{r.ym}}] ${{ind.nameKo}}`,
-          `• 실제 발표치: ${{_umFmtVal(r.v, ind)}}`,
-        ];
-        if (r.fc !== null && r.fc !== undefined) {{
-          const diff = Number(r.v) - Number(r.fc);
-          ls.push(`• 시장 예상치: ${{_umFmtVal(r.fc, ind)}} (차이 ${{_umFmtSurp(diff, ind)}})`);
+        if (r.isFuture) {{
+          dot.setAttribute('cx', cx); dot.setAttribute('cy', yOf(r.fc));
+          dot.setAttribute('fill', '#f59e0b'); dot.style.display = '';
+          const nf = r.nf || {{}};
+          const diffPrev = (lastActVal !== null && lastActVal !== undefined) ? (Number(r.fc) - Number(lastActVal)) : null;
+          const ls = [
+            `[${{r.ym}} · 다음달 예상] ${{ind.nameKo}}`,
+            `• 예상치: ${{_umFmtVal(r.fc, ind)}} (${{nf.source || '예상'}}${{nf.updated ? ' · ' + nf.updated : ''}})`,
+            diffPrev !== null ? `• 직전 실제(${{actRows[actCount - 1].ym}}, ${{_umFmtVal(lastActVal, ind)}}) 대비: ${{_umFmtSurp(diffPrev, ind)}}` : '',
+            nf.releaseDate ? `• 발표 예정: ${{nf.releaseDate}} KST` : '',
+          ].filter(Boolean);
+          tipBox.textContent = ls.join('\\n'); tipBox.style.display = 'block'; positionTip(e);
+        }} else {{
+          dot.setAttribute('fill', col);
+          if (r.v !== null && r.v !== undefined) {{
+            dot.setAttribute('cx', cx); dot.setAttribute('cy', yOf(r.v)); dot.style.display = '';
+          }} else dot.style.display = 'none';
+          const ls = [
+            `[${{r.ym}}] ${{ind.nameKo}}`,
+            `• 실제 발표치: ${{_umFmtVal(r.v, ind)}}`,
+          ];
+          if (r.fc !== null && r.fc !== undefined) {{
+            const diff = Number(r.v) - Number(r.fc);
+            ls.push(`• 시장 예상치: ${{_umFmtVal(r.fc, ind)}} (차이 ${{_umFmtSurp(diff, ind)}})`);
+          }}
+          tipBox.textContent = ls.join('\\n'); tipBox.style.display = 'block'; positionTip(e);
         }}
-        tipBox.textContent = ls.join('\\n'); tipBox.style.display = 'block'; positionTip(e);
       }};
       hit.onmouseleave = () => {{ cross.style.display = 'none'; dot.style.display = 'none'; tipBox.style.display = 'none'; }};
     }}
@@ -17103,9 +17182,13 @@ def build_web_dashboard(here):
             const sShort = stype === 'INLINE' ? '부합'
               : (stype === 'HOT' ? '상회(부담)' : (stype === 'COOL' ? '하회(우호)'
               : (stype === 'BEAT' ? '상회(호조)' : (stype === 'MISS' ? '하회(둔화)' : '-'))));
+            const nf0 = (ind.nextForecasts && ind.nextForecasts[0]) ? ind.nextForecasts[0] : null;
+            const nextFcTag = nf0
+              ? `<span style="background:#fef3c7; color:#b45309; padding:1px 5px; border-radius:4px; font-weight:800; font-size:10px;">다음 ${{_umFmtVal(nf0.v, ind)}}</span>`
+              : '';
             const nextBadge = nx && nx.dDay !== null && nx.dDay !== undefined
-              ? `<span class="um-dday">다음 D-${{nx.dDay}}</span>`
-              : `<span style="color:#94a3b8;">발표 ${{lt.date ? lt.date.slice(5) : '-'}}</span>`;
+              ? `${{nextFcTag}}<span class="um-dday">D-${{nx.dDay}}</span>`
+              : (nextFcTag || `<span style="color:#94a3b8;">발표 ${{lt.date ? lt.date.slice(5) : '-'}}</span>`);
             return `<div class="um-card ${{isAct ? 'active' : ''}}" onclick="setUmIndicator('${{ind.id}}')">
               <div class="um-card-top">
                 <span>${{escapeHtml(ind.shortKo)}}</span>
