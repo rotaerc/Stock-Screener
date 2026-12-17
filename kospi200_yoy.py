@@ -10473,8 +10473,8 @@ def build_web_dashboard(here):
       try {{ seenKey = localStorage.getItem(ENERGY_SEEN_STORAGE_KEY) || ''; }} catch (e) {{}}
       const hasNew = hasData && Boolean(key) && (seenKey !== key);
       const headline = (sm.wti !== null && sm.wti !== undefined && sm.dCrack !== null && sm.dCrack !== undefined)
-        ? `WTI $${{Number(sm.wti).toFixed(2)}} · 디젤 스프레드 $${{Number(sm.dCrack).toFixed(2)}}`
-        : 'WTI · 디젤 스프레드';
+        ? `WTI $${{Number(sm.wti).toFixed(2)}} · 디젤 $${{Number(sm.dCrack).toFixed(2)}}${{sm.jCrack != null ? ` · 항공유 $${{Number(sm.jCrack).toFixed(2)}}` : ''}}`
+        : 'WTI · 디젤 · 항공유 스프레드';
       const shortDate = sm.latestDate ? String(sm.latestDate).slice(5).replace('-', '/') : '';
       return {{ hasNew, key, shortDate, headline }};
     }}
@@ -10683,7 +10683,7 @@ def build_web_dashboard(here):
             }})()}}
           </button>
           <button class="nav-item ${{currentViewMode === 'ENERGY' ? 'active' : ''}}" onclick="selectEnergySpreadView()">
-            <span class="nav-item-left"><span>⛽</span><span>WTI · 디젤 스프레드</span></span>
+            <span class="nav-item-left"><span>⛽</span><span>WTI · 디젤 · 항공유</span></span>
             ${{(() => {{
               const ei = _getEnergyUpdateInfo();
               if (ei.hasNew) return `<span class="nav-badge tf-new">NEW</span>`;
@@ -16159,16 +16159,16 @@ def build_web_dashboard(here):
       return daily.length > lim ? daily.slice(-lim) : daily;
     }}
 
-    function _drawEnergyMainChart(container, rows, avgCrack) {{
+    function _drawEnergyMainChart(container, rows, avgCrack, avgJetCrack) {{
       if (!container || !rows.length) return;
-      const W = 1040, H = 350;
-      const padL = 54, padR = 54, padT = 24, padB = 34;
+      const W = 1040, H = 355;
+      const padL = 54, padR = 54, padT = 26, padB = 34;
       const plotW = W - padL - padR, plotH = H - padT - padB;
       const n = rows.length;
       const xOf = (i) => padL + (n <= 1 ? plotW / 2 : (i / (n - 1)) * plotW);
 
-      const spVals = rows.map(r => r.dCrack).filter(v => v !== null && v !== undefined);
-      const wtiVals = rows.map(r => r.wti).filter(v => v !== null && v !== undefined);
+      const spVals = rows.flatMap(r => [r.dCrack, r.jCrack]).filter(v => v !== null && v !== undefined && !isNaN(v));
+      const wtiVals = rows.map(r => r.wti).filter(v => v !== null && v !== undefined && !isNaN(v));
       let lMin = spVals.length ? Math.min(...spVals, avgCrack || 20) : 0;
       let lMax = spVals.length ? Math.max(...spVals, avgCrack || 20) : 60;
       const lSpan = Math.max(8, lMax - lMin);
@@ -16218,7 +16218,7 @@ def build_web_dashboard(here):
       if (avgCrack && avgCrack >= lMin && avgCrack <= lMax) {{
         const ay = yL(avgCrack);
         avgLineHtml = `<line x1="${{padL}}" y1="${{ay.toFixed(1)}}" x2="${{padL + plotW}}" y2="${{ay.toFixed(1)}}" stroke="#d97706" stroke-width="1.2" stroke-dasharray="5 3"/>
-          <text x="${{padL + 6}}" y="${{(ay - 5).toFixed(1)}}" font-size="10" font-weight="800" fill="#b45309">장기 평균 스프레드 $${{avgCrack.toFixed(1)}}/bbl</text>`;
+          <text x="${{padL + 6}}" y="${{(ay - 5).toFixed(1)}}" font-size="10" font-weight="800" fill="#b45309">장기평균 디젤 $${{avgCrack.toFixed(1)}}${{avgJetCrack ? ` · 항공유 $${{Number(avgJetCrack).toFixed(1)}}` : ''}}/bbl</text>`;
       }}
 
       let xHtml = '';
@@ -16233,16 +16233,20 @@ def build_web_dashboard(here):
         }}
       }}
 
+      const jetPath = bp(r => r.jCrack, yL);
       container.innerHTML = `<svg viewBox="0 0 ${{W}} ${{H}}" style="width:100%; height:auto; display:block;">
         ${{gHtml}}${{avgLineHtml}}
-        ${{dArea ? `<path d="${{dArea}}" fill="rgba(220,38,38,0.11)"/>` : ''}}
-        <path d="${{bp(r => r.wti, yR)}}" fill="none" stroke="#1d4ed8" stroke-width="2.1"/>
+        ${{dArea ? `<path d="${{dArea}}" fill="rgba(220,38,38,0.10)"/>` : ''}}
+        <path d="${{bp(r => r.wti, yR)}}" fill="none" stroke="#1d4ed8" stroke-width="2.0" opacity="0.88"/>
         <path d="${{bp(r => r.dCrack, yL)}}" fill="none" stroke="#dc2626" stroke-width="2.5"/>
+        ${{jetPath ? `<path d="${{jetPath}}" fill="none" stroke="#7c3aed" stroke-width="2.3"/>` : ''}}
         ${{xHtml}}
-        <text x="${{padL}}" y="14" font-size="10.5" font-weight="800" fill="#dc2626">좌축: 디젤 크랙 스프레드 ($/bbl = 디젤×42 - WTI)</text>
-        <text x="${{padL + plotW}}" y="14" text-anchor="end" font-size="10.5" font-weight="800" fill="#1d4ed8">우축: WTI 원유 ($/bbl)</text>
+        <text x="${{padL}}" y="15" font-size="10.5" font-weight="800" fill="#dc2626">■ 좌축: 디젤 크랙 ($/bbl)</text>
+        <text x="${{padL + 158}}" y="15" font-size="10.5" font-weight="800" fill="#7c3aed">■ 항공유 크랙 (EIA, $/bbl)</text>
+        <text x="${{padL + plotW}}" y="15" text-anchor="end" font-size="10.5" font-weight="800" fill="#1d4ed8">■ 우축: WTI 원유 ($/bbl)</text>
         <line id="enCross" x1="0" y1="${{padT}}" x2="0" y2="${{padT + plotH}}" stroke="#334155" stroke-width="1" stroke-dasharray="3 3" style="display:none;"/>
         <circle id="enDotSp" cx="0" cy="0" r="4.5" fill="#dc2626" stroke="#fff" stroke-width="2" style="display:none;"/>
+        <circle id="enDotJet" cx="0" cy="0" r="4.5" fill="#7c3aed" stroke="#fff" stroke-width="2" style="display:none;"/>
         <circle id="enDotWti" cx="0" cy="0" r="4.5" fill="#1d4ed8" stroke="#fff" stroke-width="2" style="display:none;"/>
         <rect id="enHit" x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{plotH}}" fill="transparent" style="cursor:crosshair;"/>
       </svg>`;
@@ -16251,6 +16255,7 @@ def build_web_dashboard(here):
       const hit = container.querySelector('#enHit');
       const cross = container.querySelector('#enCross');
       const dotSp = container.querySelector('#enDotSp');
+      const dotJet = container.querySelector('#enDotJet');
       const dotWti = container.querySelector('#enDotWti');
       const tipBox = document.getElementById('tooltipBox');
       hit.onmousemove = (e) => {{
@@ -16261,25 +16266,32 @@ def build_web_dashboard(here):
         const cx = xOf(idx);
         cross.setAttribute('x1', cx); cross.setAttribute('x2', cx); cross.style.display = '';
         dotSp.setAttribute('cx', cx); dotSp.setAttribute('cy', yL(r.dCrack)); dotSp.style.display = '';
+        if (r.jCrack !== null && r.jCrack !== undefined) {{
+          dotJet.setAttribute('cx', cx); dotJet.setAttribute('cy', yL(r.jCrack)); dotJet.style.display = '';
+        }} else {{
+          dotJet.style.display = 'none';
+        }}
         dotWti.setAttribute('cx', cx); dotWti.setAttribute('cy', yR(r.wti)); dotWti.style.display = '';
         const ls = [
-          `[${{r.d}}] WTI · 디젤 스프레드`,
-          `• 디젤 크랙 스프레드: $${{r.dCrack >= 0 ? '+' : ''}}${{r.dCrack.toFixed(2)}}/bbl`,
+          `[${{r.d}}] WTI · 디젤 · 항공유 스프레드`,
+          `• 디젤 크랙 스프레드: $${{r.dCrack >= 0 ? '+' : ''}}${{r.dCrack.toFixed(2)}}/bbl (ULSD $${{r.diesel.toFixed(2)}})`,
+          (r.jCrack !== null && r.jCrack !== undefined)
+            ? `• 항공유 크랙 스프레드: $${{r.jCrack >= 0 ? '+' : ''}}${{r.jCrack.toFixed(2)}}/bbl (Jet $${{r.jet.toFixed(2)}} · $${{r.jetGal.toFixed(3)}}/gal)`
+            : '• 항공유 크랙 스프레드: EIA 미집계(1영업일 시차)',
           `• WTI 원유 (CL=F): $${{r.wti.toFixed(2)}}/bbl`,
-          `• ULSD 디젤 (HO=F): $${{r.diesel.toFixed(2)}}/bbl ($${{r.hoGal.toFixed(3)}}/gal)`,
           r.gCrack !== null && r.gCrack !== undefined ? `• 가솔린 크랙: $${{r.gCrack.toFixed(2)}}/bbl · 3-2-1 마진: $${{r.c321 !== null ? r.c321.toFixed(2) : '-'}}/bbl` : '',
         ].filter(Boolean);
         tipBox.textContent = ls.join('\\n'); tipBox.style.display = 'block'; positionTip(e);
       }};
       hit.onmouseleave = () => {{
-        cross.style.display = 'none'; dotSp.style.display = 'none'; dotWti.style.display = 'none';
+        cross.style.display = 'none'; dotSp.style.display = 'none'; dotJet.style.display = 'none'; dotWti.style.display = 'none';
         tipBox.style.display = 'none';
       }};
     }}
 
     function _drawEnergySubChart(container, rows) {{
       if (!container || !rows.length) return;
-      const W = 1040, H = 250;
+      const W = 1040, H = 255;
       const padL = 54, padR = 24, padT = 22, padB = 30;
       const plotW = W - padL - padR, plotH = H - padT - padB;
       const n = rows.length;
@@ -16287,8 +16299,8 @@ def build_web_dashboard(here):
       const isPrice = (currentEnSubTab === 'PRICE');
 
       let vals = isPrice
-        ? rows.flatMap(r => [r.diesel, r.wti]).filter(v => v !== null && v !== undefined)
-        : rows.flatMap(r => [r.dCrack, r.gCrack, r.c321]).filter(v => v !== null && v !== undefined);
+        ? rows.flatMap(r => [r.diesel, r.jet, r.wti]).filter(v => v !== null && v !== undefined)
+        : rows.flatMap(r => [r.dCrack, r.jCrack, r.gCrack, r.c321]).filter(v => v !== null && v !== undefined);
       let mn = vals.length ? Math.min(...vals) : 0;
       let mx = vals.length ? Math.max(...vals) : 120;
       const sp = Math.max(8, mx - mn);
@@ -16327,28 +16339,33 @@ def build_web_dashboard(here):
 
       let bodySvg = '';
       if (isPrice) {{
-        // 디젤선과 WTI선 사이 음영 면적 = 디젤 스프레드!
         const topPts = rows.map((r, i) => [xOf(i), yOf(r.diesel)]);
         const botPts = rows.map((r, i) => [xOf(i), yOf(r.wti)]).reverse();
         const poly = `M${{topPts[0][0].toFixed(1)}},${{topPts[0][1].toFixed(1)}} ` +
           topPts.slice(1).map(p => `L${{p[0].toFixed(1)}},${{p[1].toFixed(1)}}`).join(' ') + ' ' +
           botPts.map(p => `L${{p[0].toFixed(1)}},${{p[1].toFixed(1)}}`).join(' ') + ' Z';
+        const jetPricePath = bp('jet');
         bodySvg = `
-          <path d="${{poly}}" fill="rgba(239,68,68,0.12)"/>
+          <path d="${{poly}}" fill="rgba(239,68,68,0.10)"/>
           <path d="${{bp('diesel')}}" fill="none" stroke="#dc2626" stroke-width="2.3"/>
-          <path d="${{bp('wti')}}" fill="none" stroke="#1d4ed8" stroke-width="2.2"/>
+          ${{jetPricePath ? `<path d="${{jetPricePath}}" fill="none" stroke="#7c3aed" stroke-width="2.2"/>` : ''}}
+          <path d="${{bp('wti')}}" fill="none" stroke="#1d4ed8" stroke-width="2.1"/>
           <text x="${{padL}}" y="13" font-size="10.5" font-weight="800" fill="#dc2626">■ ULSD 디젤 ($/bbl)</text>
-          <text x="${{padL + 140}}" y="13" font-size="10.5" font-weight="800" fill="#1d4ed8">■ WTI 원유 ($/bbl)</text>
-          <text x="${{padL + plotW}}" y="13" text-anchor="end" font-size="10" font-weight="700" fill="#b91c1c">※ 두 선 사이 음영 = 디젤 스프레드</text>
+          <text x="${{padL + 140}}" y="13" font-size="10.5" font-weight="800" fill="#7c3aed">■ 항공유 Jet ($/bbl)</text>
+          <text x="${{padL + 275}}" y="13" font-size="10.5" font-weight="800" fill="#1d4ed8">■ WTI 원유 ($/bbl)</text>
+          <text x="${{padL + plotW}}" y="13" text-anchor="end" font-size="10" font-weight="700" fill="#b91c1c">※ 디젤·항공유와 WTI 간격 = 크랙 스프레드</text>
         `;
       }} else {{
+        const jetCrackPath = bp('jCrack');
         bodySvg = `
           <path d="${{bp('dCrack')}}" fill="none" stroke="#dc2626" stroke-width="2.3"/>
-          <path d="${{bp('c321')}}" fill="none" stroke="#0f766e" stroke-width="2.2"/>
-          <path d="${{bp('gCrack')}}" fill="none" stroke="#f59e0b" stroke-width="1.9" stroke-dasharray="4 2.5"/>
+          ${{jetCrackPath ? `<path d="${{jetCrackPath}}" fill="none" stroke="#7c3aed" stroke-width="2.2"/>` : ''}}
+          <path d="${{bp('c321')}}" fill="none" stroke="#0f766e" stroke-width="2.1"/>
+          <path d="${{bp('gCrack')}}" fill="none" stroke="#f59e0b" stroke-width="1.8" stroke-dasharray="4 2.5"/>
           <text x="${{padL}}" y="13" font-size="10.5" font-weight="800" fill="#dc2626">■ 디젤 크랙</text>
-          <text x="${{padL + 90}}" y="13" font-size="10.5" font-weight="800" fill="#0f766e">■ 3-2-1 정제마진</text>
-          <text x="${{padL + 215}}" y="13" font-size="10.5" font-weight="800" fill="#d97706">■ 가솔린 크랙</text>
+          <text x="${{padL + 88}}" y="13" font-size="10.5" font-weight="800" fill="#7c3aed">■ 항공유 크랙</text>
+          <text x="${{padL + 188}}" y="13" font-size="10.5" font-weight="800" fill="#0f766e">■ 3-2-1 정제마진</text>
+          <text x="${{padL + 312}}" y="13" font-size="10.5" font-weight="800" fill="#d97706">■ 가솔린 크랙</text>
         `;
       }}
 
@@ -16368,8 +16385,19 @@ def build_web_dashboard(here):
         const r = rows[idx];
         cross.setAttribute('x1', xOf(idx)); cross.setAttribute('x2', xOf(idx)); cross.style.display = '';
         const ls = isPrice
-          ? [`[${{r.d}}] 디젤 vs WTI (배럴당)`, `• ULSD 디젤: $${{r.diesel.toFixed(2)}}/bbl`, `• WTI 원유: $${{r.wti.toFixed(2)}}/bbl`, `• 디젤 스프레드: $${{r.dCrack.toFixed(2)}}/bbl`]
-          : [`[${{r.d}}] 정제마진 크랙 비교`, `• 디젤 크랙: $${{r.dCrack.toFixed(2)}}/bbl`, `• 3-2-1 정제마진: $${{r.c321 !== null ? r.c321.toFixed(2) : '-'}}/bbl`, `• 가솔린 크랙: $${{r.gCrack !== null ? r.gCrack.toFixed(2) : '-'}}/bbl`];
+          ? [
+              `[${{r.d}}] 디젤 · 항공유 vs WTI (배럴당)`,
+              `• ULSD 디젤: $${{r.diesel.toFixed(2)}}/bbl (스프레드 $${{r.dCrack.toFixed(2)}})`,
+              (r.jet !== null && r.jet !== undefined) ? `• 항공유 Jet: $${{r.jet.toFixed(2)}}/bbl (스프레드 $${{r.jCrack.toFixed(2)}})` : '• 항공유 Jet: EIA 미집계',
+              `• WTI 원유: $${{r.wti.toFixed(2)}}/bbl`,
+            ]
+          : [
+              `[${{r.d}}] 정제마진 크랙 비교`,
+              `• 디젤 크랙: $${{r.dCrack.toFixed(2)}}/bbl`,
+              (r.jCrack !== null && r.jCrack !== undefined) ? `• 항공유 크랙: $${{r.jCrack.toFixed(2)}}/bbl` : '• 항공유 크랙: EIA 미집계',
+              `• 3-2-1 정제마진: $${{r.c321 !== null ? r.c321.toFixed(2) : '-'}}/bbl`,
+              `• 가솔린 크랙: $${{r.gCrack !== null ? r.gCrack.toFixed(2) : '-'}}/bbl`,
+            ];
         tipBox.textContent = ls.join('\\n'); tipBox.style.display = 'block'; positionTip(e);
       }};
       hit.onmouseleave = () => {{ cross.style.display = 'none'; tipBox.style.display = 'none'; }};
@@ -16382,22 +16410,23 @@ def build_web_dashboard(here):
       const s = ed.summary || {{}};
       const rows = _enSliceRows(ed, currentEnRange);
 
-      document.getElementById('pageTitle').textContent = '⛽ WTI 원유 · 디젤 크랙 스프레드 (인플레·실물경기 선행)';
-      document.getElementById('pageSubtitle').textContent = 'WTI 원유(CL=F) vs NY Harbor ULSD 디젤(HO=F × 42갤런) 스프레드 & 3-2-1 정제마진 — 실물 물류·인플레이션·정유주 마진 추적';
+      document.getElementById('pageTitle').textContent = '⛽ WTI 원유 · 디젤 · 항공유 크랙 스프레드';
+      document.getElementById('pageSubtitle').textContent = 'WTI 원유(CL=F) vs ULSD 디젤(HO=F) · 미국 항공유(EIA USGC Jet Fuel) 크랙 스프레드 & 3-2-1 정제마진 — 실물 물류·항공·정유주 마진 추적';
       document.getElementById('metaBadges').innerHTML = `
         <span class="meta-pill">📅 기준일: ${{s.latestDate || '-'}}</span>
         <span class="meta-pill">🛢️ WTI $${{s.wti !== null && s.wti !== undefined ? s.wti.toFixed(2) : '-'}}</span>
-        <span class="meta-pill ${{s.statusCode === 'HOT' || s.statusCode === 'STRONG' ? 'up' : ''}}">🔥 디젤 스프레드 $${{s.dCrack !== null && s.dCrack !== undefined ? s.dCrack.toFixed(2) : '-'}}/bbl (${{escapeHtml(s.statusLabel || '-')}})</span>
+        <span class="meta-pill ${{s.statusCode === 'HOT' || s.statusCode === 'STRONG' ? 'up' : ''}}">🔥 디젤 $${{s.dCrack !== null && s.dCrack !== undefined ? s.dCrack.toFixed(2) : '-'}}/bbl</span>
+        <span class="meta-pill" style="background:#f5f3ff; color:#6d28d9; border-color:#ddd6fe;">✈️ 항공유 $${{s.jCrack !== null && s.jCrack !== undefined ? s.jCrack.toFixed(2) : '-'}}/bbl</span>
         <span class="meta-pill">🕒 ${{ed.updatedAt || '-'}}</span>
       `;
 
       if (!rows.length) {{
-        wrap.innerHTML = `<div class="flow-empty-guide"><h3>⛽ WTI · 디젤 스프레드 데이터가 아직 수집되지 않았습니다</h3><p><code>python energy_spread.py</code> 실행 시 WTI·ULSD 디젤·가솔린 스프레드가 자동 수집됩니다.</p></div>`;
+        wrap.innerHTML = `<div class="flow-empty-guide"><h3>⛽ WTI · 디젤 · 항공유 스프레드 데이터가 아직 수집되지 않았습니다</h3><p><code>python energy_spread.py</code> 실행 시 WTI·ULSD 디젤·항공유·가솔린 스프레드가 자동 수집됩니다.</p></div>`;
         return;
       }}
 
       const _fp = (v) => (v === null || v === undefined) ? '-' : `${{v > 0 ? '+' : ''}}${{v.toFixed(1)}}%`;
-      const _fd = (v) => (v === null || v === undefined) ? '-' : `${{v > 0 ? '+' : ''}}$${{Math.abs(v).toFixed(2)}}`;
+      const _fd = (v) => (v === null || v === undefined) ? '-' : `${{v > 0 ? '+' : '-'}}$${{Math.abs(v).toFixed(2)}}`;
 
       const kpiHtml = `
         <div class="re-kpi-grid">
@@ -16406,20 +16435,20 @@ def build_web_dashboard(here):
             <div class="re-kpi-val" style="color:#1d4ed8;">$${{s.wti !== null ? s.wti.toFixed(2) : '-'}} <span style="font-size:13px;" class="${{_usPctCls(s.wtiChg1d)}}">(${{_fp(s.wtiChg1d)}})</span></div>
             <div class="re-kpi-sub">1개월 <b class="${{_usPctCls(s.wtiChg1m)}}">${{_fp(s.wtiChg1m)}}</b> · 1년 <b class="${{_usPctCls(s.wtiChg1y)}}">${{_fp(s.wtiChg1y)}}</b></div>
           </div>
-          <div class="re-kpi-card">
-            <div class="re-kpi-lbl"><span>🚛 ULSD 디젤 (HO=F)</span><span class="re-kpi-dt">×42갤런</span></div>
-            <div class="re-kpi-val" style="color:#0f172a;">$${{s.diesel !== null ? s.diesel.toFixed(2) : '-'}} <span style="font-size:12px; color:#64748b;">/bbl</span></div>
-            <div class="re-kpi-sub">갤런당 <b>$${{s.hoGal !== null ? s.hoGal.toFixed(3) : '-'}}</b> · 1개월 <b class="${{_usPctCls(s.dieselChg1m)}}">${{_fp(s.dieselChg1m)}}</b></div>
-          </div>
           <div class="re-kpi-card" style="border-color:${{s.statusCode === 'HOT' ? '#fca5a5' : '#cbd5e1'}}; background:${{s.statusCode === 'HOT' ? '#fffbfb' : '#fff'}};">
             <div class="re-kpi-lbl"><span>🔥 디젤 크랙 스프레드</span><span class="re-kpi-dt" style="${{s.statusCode === 'HOT' ? 'background:#fee2e2; color:#b91c1c;' : ''}}">${{escapeHtml(s.statusLabel || '-')}}</span></div>
             <div class="re-kpi-val" style="color:#dc2626;">$${{s.dCrack !== null ? s.dCrack.toFixed(2) : '-'}} <span style="font-size:12px; color:#64748b;">/bbl</span></div>
-            <div class="re-kpi-sub">장기평균 <b>$${{s.avgCrackAll || '-'}}</b> 대비 <b>${{s.dCrack && s.avgCrackAll ? (s.dCrack / s.avgCrackAll).toFixed(2) + '배' : '-'}}</b> · 1M ${{_fd(s.dCrackDiff1m)}}</div>
+            <div class="re-kpi-sub">ULSD <b>$${{s.diesel !== null ? s.diesel.toFixed(2) : '-'}}</b> · 장기평균 <b>$${{s.avgCrackAll || '-'}}</b> (${{s.dCrack && s.avgCrackAll ? (s.dCrack / s.avgCrackAll).toFixed(2) + '배' : '-'}})</div>
+          </div>
+          <div class="re-kpi-card" style="border-color:#ddd6fe; background:#fdfcff;">
+            <div class="re-kpi-lbl"><span>✈️ 항공유 크랙 스프레드</span><span class="re-kpi-dt" style="background:#f5f3ff; color:#6d28d9;">EIA ${{escapeHtml((s.jetDate || '').slice(5))}}</span></div>
+            <div class="re-kpi-val" style="color:#7c3aed;">$${{s.jCrack !== null && s.jCrack !== undefined ? s.jCrack.toFixed(2) : '-'}} <span style="font-size:12px; color:#64748b;">/bbl</span></div>
+            <div class="re-kpi-sub">항공유 <b>$${{s.jet !== null && s.jet !== undefined ? s.jet.toFixed(2) : '-'}}</b> ($${{s.jetGal !== null && s.jetGal !== undefined ? s.jetGal.toFixed(3) : '-'}}/gal) · 장기평균 <b>$${{s.avgJetCrackAll || '-'}}</b> · 1M ${{_fd(s.jCrackDiff1m)}}</div>
           </div>
           <div class="re-kpi-card">
             <div class="re-kpi-lbl"><span>⛽ 3-2-1 정제마진 · 가솔린</span><span class="re-kpi-dt">정유주 지표</span></div>
             <div class="re-kpi-val" style="color:#0f766e;">$${{s.c321 !== null && s.c321 !== undefined ? s.c321.toFixed(2) : '-'}} <span style="font-size:12px; color:#64748b;">/bbl</span></div>
-            <div class="re-kpi-sub">가솔린 크랙 <b>$${{s.gCrack !== null && s.gCrack !== undefined ? s.gCrack.toFixed(2) : '-'}}</b> · (2가솔린+1디젤)/3-WTI</div>
+            <div class="re-kpi-sub">가솔린 크랙 <b>$${{s.gCrack !== null && s.gCrack !== undefined ? s.gCrack.toFixed(2) : '-'}}</b> · 디젤−항공유 <b>${{s.dCrack != null && s.jCrack != null ? _fd(s.dCrack - s.jCrack) : '-'}}</b></div>
           </div>
         </div>
       `;
@@ -16427,7 +16456,7 @@ def build_web_dashboard(here):
       const mainCardHtml = `
         <div class="semi-chart-card">
           <div class="re-ctrl-bar">
-            <div class="semi-chart-title">📈 WTI 원유 vs 디젤 크랙 스프레드 (${{rows[0].d}} ~ ${{rows[rows.length - 1].d}})</div>
+            <div class="semi-chart-title">📈 WTI 원유 vs 디젤 · 항공유 크랙 스프레드 (${{rows[0].d}} ~ ${{rows[rows.length - 1].d}})</div>
             <div class="flow-mode-group">
               <button class="flow-mode-btn ${{currentEnRange === '3M' ? 'active' : ''}}" onclick="setEnRange('3M')">3개월</button>
               <button class="flow-mode-btn ${{currentEnRange === '1Y' ? 'active' : ''}}" onclick="setEnRange('1Y')">1년</button>
@@ -16443,26 +16472,26 @@ def build_web_dashboard(here):
       const subCardHtml = `
         <div class="semi-chart-card">
           <div class="re-ctrl-bar">
-            <div class="semi-chart-title">${{currentEnSubTab === 'PRICE' ? '🚛 디젤($/bbl) vs WTI($/bbl) 배럴당 가격 & 스프레드 면적' : '⛽ 디젤 크랙 vs 가솔린 크랙 vs 3-2-1 정제마진 비교'}}</div>
+            <div class="semi-chart-title">${{currentEnSubTab === 'PRICE' ? '🚛 디젤 · ✈️ 항공유 vs WTI 배럴당 가격 ($/bbl)' : '⛽ 디젤 · 항공유 · 가솔린 크랙 & 3-2-1 정제마진 비교'}}</div>
             <div class="flow-mode-group">
-              <button class="flow-mode-btn ${{currentEnSubTab === 'PRICE' ? 'active' : ''}}" onclick="setEnSubTab('PRICE')">🚛 디젤 vs WTI 가격</button>
-              <button class="flow-mode-btn ${{currentEnSubTab === 'CRACKS' ? 'active' : ''}}" onclick="setEnSubTab('CRACKS')">⛽ 3-2-1 · 가솔린 크랙</button>
+              <button class="flow-mode-btn ${{currentEnSubTab === 'PRICE' ? 'active' : ''}}" onclick="setEnSubTab('PRICE')">🚛 디젤·항공유 vs WTI</button>
+              <button class="flow-mode-btn ${{currentEnSubTab === 'CRACKS' ? 'active' : ''}}" onclick="setEnSubTab('CRACKS')">⛽ 4대 크랙 마진 비교</button>
             </div>
           </div>
           <div id="enSubChartBox"></div>
           <div class="re-takeaway-box">
-            <div class="re-takeaway-title">💡 WTI · 디젤 크랙 스프레드 실전 해석 가이드</div>
+            <div class="re-takeaway-title">💡 WTI · 디젤 · 항공유 크랙 스프레드 실전 해석 가이드</div>
             <div class="re-takeaway-grid">
-              <div class="re-takeaway-card"><b>① 인플레이션·물류비 선행 지표</b><br/>디젤은 화물트럭·해운·철도·농기계의 핵심 연료입니다. 디젤 스프레드가 장기 평균($20~25)을 크게 상회($40↑)하면 실물 물류비·CPI/PPI 인플레 압력이 높아집니다.</div>
-              <div class="re-takeaway-card"><b>② OPEC 노이즈를 거른 실물 경기 온도계</b><br/>WTI 원유는 감산·지정학에 흔들리지만, 디젤 스프레드는 실제 공장·물류 수요와 정제 설비 타이트 정도를 반영합니다. 침체 직전에는 디젤 스프레드가 먼저 꺾입니다.</div>
-              <div class="re-takeaway-card"><b>③ 정유주 수익성 (정제마진) 핵심 동력</b><br/>SK이노베이션·S-Oil·GS 등 국내 정유사는 원유(WTI)를 사서 경유(디젤)·휘발유를 판매합니다. 디젤 크랙과 3-2-1 마진 강세는 정유사 실적 개선의 직접 신호입니다.</div>
+              <div class="re-takeaway-card"><b>① 인플레이션·물류비 선행 지표 (디젤)</b><br/>디젤은 화물트럭·해운·철도·농기계의 핵심 연료입니다. 디젤 스프레드가 장기 평균($20~25)을 크게 상회($40↑)하면 실물 물류비·CPI/PPI 인플레 압력이 높아집니다.</div>
+              <div class="re-takeaway-card"><b>② 정유주 고마진 & 항공주 비용 지표 (항공유)</b><br/>항공유(Jet Fuel)는 등유·경유와 같은 중간유분으로 정유사(S-Oil·SK이노베이션·GS) 핵심 수익원이며, 항공유 크랙 급등은 대한항공·LCC 등 항공사 유류비 부담으로 직결됩니다.</div>
+              <div class="re-takeaway-card"><b>③ 디젤 vs 항공유 스프레드 격차 체크</b><br/>평상시 항공유와 디젤은 유사하게 움직이나, 글로벌 여행·화물항공 성수기나 정제설비 트러블 시 항공유 크랙이 디젤을 추월하며 정제마진 슈퍼사이클 신호를 보냅니다.</div>
             </div>
           </div>
         </div>
       `;
 
       wrap.innerHTML = kpiHtml + mainCardHtml + subCardHtml;
-      _drawEnergyMainChart(document.getElementById('enMainChartBox'), rows, s.avgCrackAll);
+      _drawEnergyMainChart(document.getElementById('enMainChartBox'), rows, s.avgCrackAll, s.avgJetCrackAll);
       _drawEnergySubChart(document.getElementById('enSubChartBox'), rows);
     }}
 
