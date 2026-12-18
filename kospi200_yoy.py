@@ -7491,6 +7491,46 @@ def build_web_dashboard(here):
     .usm-idx-val {{ font-size: 19px; font-weight: 900; color: #0f172a; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }}
     .usm-idx-chg {{ font-size: 13.5px; font-weight: 900; display: flex; align-items: baseline; gap: 6px; font-variant-numeric: tabular-nums; }}
     .usm-idx-meta {{ font-size: 11px; color: #64748b; font-weight: 700; display: flex; gap: 8px; flex-wrap: wrap; margin-top: 2px; }}
+    .usm-idx-body {{
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 2px;
+      min-width: 0;
+    }}
+    .usm-idx-left {{
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+      flex: 0 1 auto;
+    }}
+    .usm-idx-spark-box {{
+      flex: 1 1 82px;
+      min-width: 62px;
+      max-width: 148px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 2px;
+    }}
+    .usm-idx-spark-svg {{
+      width: 100%;
+      height: 44px;
+      display: block;
+      overflow: visible;
+    }}
+    .usm-idx-spark-hl {{
+      font-size: 9.2px;
+      font-weight: 700;
+      color: #64748b;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      display: flex;
+      gap: 5px;
+      line-height: 1.1;
+    }}
     .usm-split {{
       display: grid;
       grid-template-columns: 1.7fr 1fr;
@@ -8954,7 +8994,14 @@ def build_web_dashboard(here):
       .usm-btag {{ min-width: 0; align-self: flex-start; }}
       .usm-idx-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }}
       .usm-idx-card.span-mob {{ grid-column: 1 / -1; }}
-      .usm-idx-val {{ font-size: 17px; }}
+      .usm-idx-val {{ font-size: 16px; }}
+      .usm-idx-body {{ gap: 6px; }}
+      .usm-idx-chg {{ font-size: 11.5px; gap: 4px; flex-wrap: wrap; }}
+      .usm-idx-spark-box {{ min-width: 48px; max-width: 88px; }}
+      .usm-idx-spark-svg {{ height: 36px; }}
+      .usm-idx-spark-hl {{ display: none; }}
+      .usm-idx-card.span-mob .usm-idx-spark-box {{ max-width: 150px; }}
+      .usm-idx-card.span-mob .usm-idx-spark-hl {{ display: flex; }}
       .usm-macro-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }}
       .usm-bt-grid {{ grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }}
       .usm-ss-grid {{ grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }}
@@ -11412,6 +11459,69 @@ def build_web_dashboard(here):
       return Number(v) > 0 ? 'pct-up' : (Number(v) < 0 ? 'pct-down' : '');
     }}
 
+    function _buildUsIdxSparkSvg(x, uid) {{
+      const pts = (x && Array.isArray(x.spark)) ? x.spark : [];
+      if (pts.length < 2) return '';
+      const vals = pts.map(p => Number(p[1])).filter(v => !Number.isNaN(v));
+      if (vals.length < 2) return '';
+      const prevC = (x.prevClose !== null && x.prevClose !== undefined && !Number.isNaN(Number(x.prevClose)))
+        ? Number(x.prevClose)
+        : vals[0];
+      const c = Number(x.chg1d || 0);
+      const strokeCol = c > 0 ? '#dc2626' : (c < 0 ? '#2563eb' : '#64748b');
+      const fillTop = c > 0 ? 'rgba(220,38,38,0.22)' : (c < 0 ? 'rgba(37,99,235,0.22)' : 'rgba(100,116,139,0.16)');
+      const fillBot = c > 0 ? 'rgba(220,38,38,0.01)' : (c < 0 ? 'rgba(37,99,235,0.01)' : 'rgba(100,116,139,0.01)');
+
+      const W = 132, H = 44, padX = 3, padY = 4;
+      const plotW = W - padX * 2;
+      const plotH = H - padY * 2;
+      let vMin = Math.min(...vals, prevC);
+      let vMax = Math.max(...vals, prevC);
+      const span = Math.max(vMax - vMin, Math.abs(prevC) * 0.0012 || 0.5);
+      vMin -= span * 0.08;
+      vMax += span * 0.08;
+      const xAt = (i) => padX + (i / Math.max(1, pts.length - 1)) * plotW;
+      const yAt = (v) => padY + ((vMax - v) / Math.max(1e-6, vMax - vMin)) * plotH;
+
+      const coords = pts.map((p, i) => [xAt(i), yAt(Number(p[1]))]);
+      const lineD = coords.map((pt, i) => `${{i === 0 ? 'M' : 'L'}}${{pt[0].toFixed(1)}},${{pt[1].toFixed(1)}}`).join(' ');
+      const lastPt = coords[coords.length - 1];
+      const baseY = H - padY;
+      const areaD = `${{lineD}} L${{lastPt[0].toFixed(1)}},${{baseY.toFixed(1)}} L${{coords[0][0].toFixed(1)}},${{baseY.toFixed(1)}} Z`;
+      const prevY = yAt(prevC);
+      const gradId = `usSpkG_${{uid}}`;
+
+      const hiVal = (x.dayHigh !== null && x.dayHigh !== undefined) ? Number(x.dayHigh) : Math.max(...vals);
+      const loVal = (x.dayLow !== null && x.dayLow !== undefined) ? Number(x.dayLow) : Math.min(...vals);
+      const fmtFull = (v) => Number(v).toLocaleString('en-US', {{ minimumFractionDigits: 2, maximumFractionDigits: 2 }});
+      const fmtMini = (v) => Number(v).toLocaleString('en-US', {{ maximumFractionDigits: Math.abs(v) >= 10000 ? 0 : 1 }});
+      const tStart = pts[0][0] || '';
+      const tEnd = pts[pts.length - 1][0] || '';
+      const dLbl = x.sparkDate ? `${{x.sparkDate}} ` : '';
+      const tipTxt = `${{x.label}} 하루 흐름 (${{dLbl}}${{tStart}}~${{tEnd}} ET) · 전일종가 ${{fmtFull(prevC)}} · 고 ${{fmtFull(hiVal)}} / 저 ${{fmtFull(loVal)}}`;
+
+      return `
+        <div class="usm-idx-spark-box" title="${{escapeHtml(tipTxt)}}">
+          <svg class="usm-idx-spark-svg" viewBox="0 0 ${{W}} ${{H}}" preserveAspectRatio="none" aria-label="${{escapeHtml(x.label)}} 하루 주가 흐름">
+            <defs>
+              <linearGradient id="${{gradId}}" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="${{fillTop}}"/>
+                <stop offset="100%" stop-color="${{fillBot}}"/>
+              </linearGradient>
+            </defs>
+            <line x1="${{padX}}" y1="${{prevY.toFixed(1)}}" x2="${{(W - padX).toFixed(1)}}" y2="${{prevY.toFixed(1)}}" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 2.5" opacity="0.85"/>
+            <path d="${{areaD}}" fill="url(#${{gradId}})"/>
+            <path d="${{lineD}}" fill="none" stroke="${{strokeCol}}" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="${{lastPt[0].toFixed(1)}}" cy="${{lastPt[1].toFixed(1)}}" r="2.6" fill="${{strokeCol}}" stroke="#ffffff" stroke-width="1.2"/>
+          </svg>
+          <div class="usm-idx-spark-hl">
+            <span><b style="color:#dc2626;">고</b> ${{fmtMini(hiVal)}}</span>
+            <span><b style="color:#2563eb;">저</b> ${{fmtMini(loVal)}}</span>
+          </div>
+        </div>
+      `;
+    }}
+
     function _usFmtMacroPrice(m) {{
       if (m.price === null || m.price === undefined) return '-';
       const p = Number(m.price);
@@ -11510,15 +11620,21 @@ def build_web_dashboard(here):
                 ? Number(x.price).toLocaleString('en-US', {{ minimumFractionDigits: 2, maximumFractionDigits: 2 }})
                 : '-';
               const mobSpan = (idx === majors.length - 1 && majors.length % 2 === 1) ? 'span-mob' : '';
+              const sparkHtml = _buildUsIdxSparkSvg(x, `${{(x.symbol || idx).replace(/[^A-Za-z0-9]/g, '')}}_${{idx}}`);
               return `<a class="usm-idx-card ${{dirCls}} ${{mobSpan}}" href="https://www.tradingview.com/symbols/${{encodeURIComponent(x.tvSymbol || x.symbol)}}/" target="_blank">
                 <div class="usm-idx-name">
                   <span>${{escapeHtml(x.label)}}</span>
                   <span style="font-size:10.5px; color:#64748b; font-weight:700;">${{escapeHtml(x.symbol.replace('^',''))}}</span>
                 </div>
-                <div class="usm-idx-val">${{priceTxt}}</div>
-                <div class="usm-idx-chg ${{_usPctCls(c)}}">
-                  <span>${{_usFmtPct(c)}}</span>
-                  <span style="font-size:11.5px; opacity:0.85;">${{absTxt}}</span>
+                <div class="usm-idx-body">
+                  <div class="usm-idx-left">
+                    <div class="usm-idx-val">${{priceTxt}}</div>
+                    <div class="usm-idx-chg ${{_usPctCls(c)}}">
+                      <span>${{_usFmtPct(c)}}</span>
+                      <span style="font-size:11.5px; opacity:0.85;">${{absTxt}}</span>
+                    </div>
+                  </div>
+                  ${{sparkHtml}}
                 </div>
                 <div class="usm-idx-meta">
                   <span>5일 <b class="${{_usPctCls(x.chg5d)}}">${{_usFmtPct(x.chg5d)}}</b></span>

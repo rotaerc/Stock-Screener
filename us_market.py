@@ -593,12 +593,23 @@ def fetch_nasdaq_universe():
         "Origin": "https://www.nasdaq.com",
         "Referer": "https://www.nasdaq.com/",
     }
-    r = requests.get(
-        "https://api.nasdaq.com/api/screener/stocks?tableonly=true&download=true",
-        headers=hdr,
-        timeout=25,
-    )
-    r.raise_for_status()
+    last_err = None
+    r = None
+    for attempt in range(2):
+        try:
+            r = requests.get(
+                "https://api.nasdaq.com/api/screener/stocks?tableonly=true&download=true",
+                headers=hdr,
+                timeout=18,
+            )
+            r.raise_for_status()
+            break
+        except Exception as e:
+            last_err = e
+            if attempt < 1:
+                time.sleep(2)
+    if r is None or r.status_code != 200:
+        raise last_err or RuntimeError("Nasdaq screener fetch failed")
     rows = (r.json().get("data") or {}).get("rows") or []
     parsed = []
     for row in rows:
@@ -1266,6 +1277,78 @@ def fetch_us3m_yield():
     return fetch_us_bond_yield("US3MT=RR", "TVC:US03MY")
 
 
+def fetch_us_index_intraday(sym):
+    """미국 주요 지수 최근 거래일 5분봉 장중 흐름(스파크라인용) 조회."""
+    try:
+        r = requests.get(
+            f"https://query1.finance.yahoo.com/v8/finance/chart/{urllib.parse.quote(sym)}",
+            params={"range": "5d", "interval": "5m"},
+            headers={"User-Agent": UA},
+            timeout=10,
+        )
+        if r.status_code != 200:
+            return sym, None
+        res_list = (r.json().get("chart") or {}).get("result") or []
+        if not res_list:
+            return sym, None
+        res = res_list[0]
+        meta = res.get("meta") or {}
+        ts_list = res.get("timestamp") or []
+        quote = ((res.get("indicators") or {}).get("quote") or [{}])[0]
+        closes = quote.get("close") or []
+        highs = quote.get("high") or []
+        lows = quote.get("low") or []
+        if not ts_list or not closes:
+            return sym, None
+
+        gmt_off = meta.get("gmtoffset")
+        if gmt_off is None:
+            gmt_off = -18000
+        et_tz = timezone(timedelta(seconds=int(gmt_off)))
+
+        rows = []
+        for i, t in enumerate(ts_list):
+            c = closes[i] if i < len(closes) else None
+            if c is None:
+                continue
+            dt = datetime.fromtimestamp(t, et_tz)
+            h = highs[i] if i < len(highs) and highs[i] is not None else c
+            l = lows[i] if i < len(lows) and lows[i] is not None else c
+            rows.append((dt, float(c), float(h), float(l)))
+        if len(rows) < 2:
+            return sym, None
+
+        last_d = rows[-1][0].date()
+        day_rows = [row for row in rows if row[0].date() == last_d]
+        if len(day_rows) < 2:
+            return sym, None
+
+        spark = [[dt.strftime("%H:%M"), round(c, 2)] for dt, c, _h, _l in day_rows]
+        hi_val = max(h for _dt, _c, h, _l in day_rows)
+        lo_val = min(l for _dt, _c, _h, l in day_rows)
+        rm_hi = meta.get("regularMarketDayHigh")
+        rm_lo = meta.get("regularMarketDayLow")
+        if rm_hi is not None:
+            try:
+                hi_val = max(hi_val, float(rm_hi))
+            except Exception:
+                pass
+        if rm_lo is not None:
+            try:
+                lo_val = min(lo_val, float(rm_lo))
+            except Exception:
+                pass
+
+        return sym, {
+            "spark": spark,
+            "dayHigh": round(hi_val, 2),
+            "dayLow": round(lo_val, 2),
+            "sparkDate": last_d.strftime("%Y-%m-%d"),
+        }
+    except Exception:
+        return sym, None
+
+
 def build_morning_briefing(major_indices, macro_indicators, fear_greed, big_tech, sector_etfs):
     """수집된 미국 마감 지수·매크로·심리·섹터 데이터를 기반으로 한국어 아침 시황 브리핑 자동 생성"""
     idx_map = {x["symbol"]: x for x in major_indices}
@@ -1435,14 +1518,53 @@ def classify_us_signal(chg1d, rvol):
     return ""
 
 
+def _load_fallback_universe_from_cache(here=HERE):
+    """api.nasdaq.com 일시 장애/타임아웃 시 직전 us_market.json 핵심 대형주 풀로 안전 폴백 (Yahoo 일봉으로 전 종목 최신화)."""
+    out = []
+    cache_path = os.path.join(here, "us_market.json")
+    if os.path.isfile(cache_path):
+        try:
+            with open(cache_path, "r", encoding="utf-8") as f:
+                prev = json.load(f)
+            for s in (prev.get("stocks") or []):
+                sym = str(s.get("symbol") or "").strip().upper()
+                if not sym:
+                    continue
+                dv_b = float(s.get("dollarVolB") or 0.0)
+                out.append({
+                    "symbol": sym,
+                    "name": s.get("name") or sym,
+                    "price": float(s.get("price") or 0.0),
+                    "chg1d": s.get("chg1d"),
+                    "volume": int(s.get("volume") or 0),
+                    "mcapB": float(s.get("mcapB") or 10.0),
+                    "dollarVol": dv_b * 1e9,
+                    "dollarVolB": dv_b,
+                    "turnoverPct": float(s.get("turnoverPct") or 0.0),
+                    "sector": s.get("sector") or "Technology",
+                    "sectorKo": s.get("sectorKo") or "기술",
+                    "industry": s.get("industry") or "",
+                })
+        except Exception:
+            pass
+    return out
+
+
 def collect_us_market(here=HERE):
     print("=" * 80)
     print(" ▶ 미국 시장 거래대금 · 거래량 급증(RVOL) · 섹터 자금 흐름 수집 시작")
     print("=" * 80)
 
     print("[1/3] Nasdaq 공식 스크리너 전체 미국 주식 스캔 중...")
-    universe = fetch_nasdaq_universe()
-    print(f"  - 유효 미국 보통주 {len(universe):,}종목 수집 완료")
+    try:
+        universe = fetch_nasdaq_universe()
+        print(f"  - 유효 미국 보통주 {len(universe):,}종목 수집 완료")
+    except Exception as e:
+        print(f"  [경고] Nasdaq 스크리너 응답 지연/오류({e}) -> 직전 핵심 대형주 풀로 폴백 진행")
+        universe = _load_fallback_universe_from_cache(here)
+        if not universe:
+            raise
+        print(f"  - 캐시 폴백 종목 {len(universe):,}종목 로드 완료 (Yahoo 일봉으로 최신화)")
 
     # 2) Yahoo v8 정밀 보강 대상 선별 (시총 $5B↑ 거래대금 TOP 100 + 급등/급락 모멘텀 TOP 35)
     large_caps = [s for s in universe if s["mcapB"] >= 5.0]
@@ -1481,6 +1603,7 @@ def collect_us_market(here=HERE):
 
     print(f"[2/3] Yahoo Finance 일봉 + 종목뉴스 + 테마 한국어뉴스 + 한국 관련주 코드 + CNN 공포탐욕 병렬 조회 중 (총 {len(all_fetch_syms)}티커)...")
     yahoo_stats = {}
+    index_intraday_map = {}
     stock_news_map = {}
     theme_news_map = {}
     kr_code_map = {}
@@ -1493,6 +1616,7 @@ def collect_us_market(here=HERE):
         fut_us3m = ex.submit(fetch_us3m_yield)
         fut_k2i = ex.submit(fetch_krx_night_futures, "KRX:K2I1!", True)
         fut_kqi = ex.submit(fetch_krx_night_futures, "KRX:KQI1!", False)
+        futs_idx_intra = [ex.submit(fetch_us_index_intraday, x[0]) for x in MAJOR_INDICES]
         futs_chart = [ex.submit(fetch_yahoo_1mo_stats, sym) for sym in all_fetch_syms]
         futs_snews = [ex.submit(fetch_yahoo_stock_news, sym) for sym in theme_syms]
         futs_tnews = [
@@ -1504,6 +1628,13 @@ def collect_us_market(here=HERE):
             sym, st = fut.result()
             if st:
                 yahoo_stats[sym] = st
+        for fut in as_completed(futs_idx_intra):
+            try:
+                sym, idata = fut.result()
+                if idata:
+                    index_intraday_map[sym] = idata
+            except Exception:
+                pass
         for fut in as_completed(futs_snews):
             sym, sn = fut.result()
             if sn:
@@ -1677,6 +1808,7 @@ def collect_us_market(here=HERE):
     major_indices_out = []
     for sym, label, desc, tv_sym in MAJOR_INDICES:
         st = yahoo_stats.get(sym) or {}
+        intra = index_intraday_map.get(sym) or {}
         major_indices_out.append({
             "symbol": sym,
             "label": label,
@@ -1689,6 +1821,10 @@ def collect_us_market(here=HERE):
             "chg5d": st.get("chg5d"),
             "chg1m": st.get("chg1m"),
             "tradeDate": st.get("tradeDate"),
+            "spark": intra.get("spark") or [],
+            "dayHigh": intra.get("dayHigh"),
+            "dayLow": intra.get("dayLow"),
+            "sparkDate": intra.get("sparkDate"),
         })
 
     macro_indicators_out = []
