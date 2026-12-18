@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-18 08:10",
-  "latestDate": "2026-12-16",
+  "updatedAt": "2026-12-18 20:08",
+  "latestDate": "2026-12-18",
   "source": "TrendForce (Weekly Radar, Press Center & Weekly Memory Spot Price Update)",
   "weeklyRadar": [
     {
@@ -121,64 +121,64 @@
     }
   ],
   "spotPrices": {
-    "dramUpdatedAt": "2026-12-17 18:10 (GMT+8)",
+    "dramUpdatedAt": "2026-12-18 18:10 (GMT+8)",
     "nandUpdatedAt": "2026-12-07 14:40 (GMT+8)",
     "dram": [
       {
         "item": "DDR5 16Gb (2Gx8) 4800/5600",
-        "high": 66.0,
-        "low": 36.0,
-        "avg": 52.0,
-        "chgPct": -0.95,
-        "chgText": "▼ -0.95 %"
+        "high": 65.0,
+        "low": 35.0,
+        "avg": 51.333,
+        "chgPct": -1.28,
+        "chgText": "▼ -1.28 %"
       },
       {
         "item": "DDR5 16Gb (2Gx8) eTT",
         "high": 32.0,
         "low": 29.0,
-        "avg": 30.25,
-        "chgPct": -0.82,
-        "chgText": "▼ -0.82 %"
+        "avg": 30.15,
+        "chgPct": -0.33,
+        "chgText": "▼ -0.33 %"
       },
       {
         "item": "DDR4 16Gb (2Gx8) 3200",
-        "high": 96.0,
-        "low": 39.0,
-        "avg": 67.5,
-        "chgPct": -1.46,
-        "chgText": "▼ -1.46 %"
+        "high": 95.0,
+        "low": 38.0,
+        "avg": 67.0,
+        "chgPct": -0.74,
+        "chgText": "▼ -0.74 %"
       },
       {
         "item": "DDR4 16Gb (2Gx8) eTT",
         "high": 11.0,
-        "low": 9.6,
-        "avg": 10.6,
-        "chgPct": -1.17,
-        "chgText": "▼ -1.17 %"
+        "low": 9.5,
+        "avg": 10.5,
+        "chgPct": -0.94,
+        "chgText": "▼ -0.94 %"
       },
       {
         "item": "DDR4 8Gb (1Gx8) 3200",
-        "high": 66.0,
-        "low": 23.6,
-        "avg": 39.36,
-        "chgPct": -1.11,
-        "chgText": "▼ -1.11 %"
+        "high": 65.0,
+        "low": 23.5,
+        "avg": 39.0,
+        "chgPct": -0.92,
+        "chgText": "▼ -0.92 %"
       },
       {
         "item": "DDR4 8Gb (1Gx8) eTT",
-        "high": 4.75,
+        "high": 4.7,
         "low": 4.1,
-        "avg": 4.52,
-        "chgPct": -1.31,
-        "chgText": "▼ -1.31 %"
+        "avg": 4.46,
+        "chgPct": -1.33,
+        "chgText": "▼ -1.33 %"
       },
       {
         "item": "DDR3 4Gb 512Mx8 1600/1866",
         "high": 23.5,
         "low": 9.15,
-        "avg": 13.891,
-        "chgPct": -0.99,
-        "chgText": "▼ -0.99 %"
+        "avg": 13.849,
+        "chgPct": -0.3,
+        "chgText": "▼ -0.30 %"
       }
     ],
     "nand": [
@@ -285,6 +285,23 @@
     }
   ],
   "researchReports": [
+    {
+      "date": "2026-12-18",
+      "url": "https://www.trendforce.com/presscenter/news/20261218-13365.html",
+      "titleEn": "Global Top Ten IC Design Houses Post 81% YoY Revenue Growth in 3Q26, with Custom Chip Business Driving Broadcom’s Industry-Leading Growth",
+      "titleKo": "글로벌 Top 10 IC 디자인 하우스는 맞춤형 칩 사업이 Broadcom의 업계 선도적인 성장을 주도하면서 3Q26에 81% YoY 매출 성장을 기록했습니다.",
+      "category": "AI·데이터센터",
+      "companies": [
+        "엔비디아"
+      ],
+      "direction": "MIXED",
+      "summaryKo": "TrendForce의 최신 IC 설계 산업 연구에 따르면 AI 수요 증가로 인해 NVIDIA와 Broadcom은 2026년 3분기에 세 자릿수 YoY 매출 성장을 달성했으며 상호 연결 및 네트워킹 칩 전문 공급업체도 혜택을 입은 것으로 나타났습니다. 세계 10대 팹리스 IC 설계 하우스의 총 매출은 전년 대비 81% 증가한 1,685억 7천만 달러에 달했습니다.",
+      "bulletsKo": [
+        "TrendForce의 최신 IC 설계 산업 연구에 따르면 AI 수요 증가로 인해 NVIDIA와 Broadcom은 2026년 3분기에 세 자릿수 YoY 매출 성장을 달성했으며 상호 연결 및 네트워킹 칩 전문 공급업체도 혜택을 입은 것으로 나타났습니다. 세계 10대 팹리스 IC 설계 하우스의 총 매출은 전년 대비 81% 증가한 1,685억 7천만 달러에 달했습니다.",
+        "TrendForce는 미국이 컴퓨팅 리소스에 대한 원격 액세스를 포함하기 위해 고급 칩 수출에 대한 기존 지리적 제한을 확대했다고 지적합니다. 이러한 제한이 향후 데이터 센터 건설에 영향을 미칠 경우 스위치 및 광 모듈과 같은 주요 구성 요소에 대한 수요도 영향을 받을 수 있습니다. 추가 개발에는 세심한 주의가 필요합니다.",
+        "4분기를 예상하면 IC 디자인 산업 매출은 지속적인 AI GPU 및 ASIC 출하와 NVIDIA의 Vera Rubin 및 AMD의 Helios 랙 규모 시스템 생산 증가로 인해 이익을 얻을 것으로 예상됩니다. ODM 및 OEM이 수출 규정 준수 검토를 강화하고 최종 고객을 위해 보다 엄격한 고객 파악(KYC) 절차를 시행하여 출하량이 약간 둔화될 수 있지만 업계 수익은 순차적 성장 모멘텀을 유지할 것으로 예상됩니다."
+      ]
+    },
     {
       "date": "2026-12-16",
       "url": "https://www.trendforce.com/presscenter/news/20261216-13355.html",
@@ -438,23 +455,6 @@
         "TrendForce의 최신 MLCC 산업 연구에 따르면 미국의 지속적인 인플레이션으로 인해 이자율이 높아지고 AI 애플리케이션이 주요 구성 요소의 생산 능력을 흡수하고 최종 제품 가격을 상승시키는 것으로 나타났습니다. 이러한 요인으로 인해 연말 성수기 가전제품 판매가 위축되고 있으며, AI 관련 MLCC 수요 강세와 소비자 수요 부진의 괴리가 더욱 확대되고 있다.",
         "가전제품 부문에서는 최종 시장 수요가 약하고 핵심 부품이 부족하여 ODM이 기존 주문을 이행하는 데 어려움을 겪고 있습니다. 예를 들어, 노트북 시장에서 브랜드가 조달하는 핵심 부품의 안전 재고 수준은 현재 평균 약 60%에 불과하며, 이는 역사적 수준인 약 90%보다 훨씬 낮습니다.",
         "이에 따라 ODM 업체들은 일부 출하를 2027년 1분기로 연기할 수밖에 없었다. 이러한 배경에서 소비자용 MLCC는 상대적으로 공급이 잘 되어 26년 4분기 일본과 한국 공급업체의 가전제품 MLCC에 대한 ODM 주문이 전분기 대비 20~25% 감소했다."
-      ]
-    },
-    {
-      "date": "2026-11-27",
-      "url": "https://www.trendforce.com/presscenter/news/20261127-13327.html",
-      "titleEn": "Limited Demand Visibility and Growing Supply Chain Caution Heighten Risk of DRAM Contract Price Declines in 2028",
-      "titleKo": "제한된 수요 가시성 및 공급망 확대에 대한 주의로 2028년 DRAM 계약 가격 하락 위험 증가",
-      "category": "DRAM·HBM",
-      "companies": [
-        "엔비디아"
-      ],
-      "direction": "DOWN",
-      "summaryKo": "TrendForce의 최신 메모리 업계 조사에 따르면 공급망 참여자들은 2026년 4분기 초부터 2027년과 2028년의 생산 및 판매 계획을 재평가하여 전반적인 DRAM 조달 모멘텀이 약간 둔화되었습니다.",
-      "bulletsKo": [
-        "TrendForce의 최신 메모리 업계 조사에 따르면 공급망 참여자들은 2026년 4분기 초부터 2027년과 2028년의 생산 및 판매 계획을 재평가하여 전반적인 DRAM 조달 모멘텀이 약간 둔화되었습니다.",
-        "이러한 우려가 커지는 것은 미국 중간 선거 결과가 향후 데이터 센터 개발 속도, 네오클라우드 제공업체에 대한 NVIDIA의 자금 조달 정책 변경 가능성, 고급 노드 칩 흐름 및 임대 컴퓨팅 리소스에 대한 액세스에 영향을 미치는 지정학적 제한에 영향을 미칠 수 있다는 우려에서 비롯됩니다.",
-        "이러한 발전이 수요에 어느 정도 영향을 미칠지 주변의 불확실성을 고려하여 TrendForce는 향후 2년 동안 DRAM 계약 가격 추세에 대한 두 가지 시나리오(기본 사례와 약세 사례)를 설명했습니다."
       ]
     }
   ]
