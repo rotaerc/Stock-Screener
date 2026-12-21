@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-21 15:37",
+  "updatedAt": "2026-12-21 16:20",
   "modes": {
     "us": {
       "sig": "60ed8bb47d010611247aa218",
@@ -26,10 +26,10 @@
       "head": "seed:screener"
     },
     "flow": {
-      "sig": "fe4844fcfc93a15333e0dda2",
-      "sentAt": "2026-12-21 11:02",
-      "sentTs": 1797818530,
-      "head": "seed:flow"
+      "sig": "531bea6eb6eb988b4bb5c7f3",
+      "sentAt": "2026-12-21 16:20",
+      "sentTs": 1797837651,
+      "head": "🏦 [키움 수급 업데이트 · 2026-12-21]"
     },
     "semicon": {
       "sig": "687d424613c8090f8805cb4d",
