@@ -59,13 +59,68 @@ def _fetch_yahoo_series(symbol, rng, interval):
     return out
 
 
+def _fetch_tv_jet_series():
+    """1순위: TradingView 공식 FRED:DJFUELUSGULF (EIA USGC 항공유 일별/월별, $/gal)."""
+    jet_d, jet_m = {}, {}
+    try:
+        import us_market as um
+        d_bars = um._fetch_tv_extended_bars("FRED:DJFUELUSGULF", "D", 1500)
+        for b in d_bars or []:
+            if len(b) >= 5 and b[4] is not None and float(b[4]) > 0:
+                dt = datetime.fromtimestamp(float(b[0]), tz=timezone.utc)
+                jet_d[dt.strftime("%Y-%m-%d")] = float(b[4])
+        m_bars = um._fetch_tv_extended_bars("FRED:DJFUELUSGULF", "1M", 360)
+        for b in m_bars or []:
+            if len(b) >= 5 and b[4] is not None and float(b[4]) > 0:
+                dt = datetime.fromtimestamp(float(b[0]), tz=timezone.utc)
+                jet_m[dt.strftime("%Y-%m")] = float(b[4])
+    except Exception as e:
+        print(f"  [경고] TradingView FRED:DJFUELUSGULF 조회 실패: {e}")
+    return jet_d, jet_m
+
+
+def _fetch_fred_jet_series():
+    """2순위: St. Louis Fed(FRED) 공식 DJFUELUSGULF 테이블 파싱 (1990~현재 일별 + 월평균 산출)."""
+    jet_d, jet_m = {}, {}
+    url = "https://fred.stlouisfed.org/data/DJFUELUSGULF.txt"
+    try:
+        r = requests.get(
+            url,
+            headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"},
+            timeout=20,
+        )
+        if r.status_code != 200:
+            return jet_d, jet_m
+        txt = r.text
+        for d_str, v_str in re.findall(
+            r"<th[^>]*>\s*(\d{4}-\d{2}-\d{2})\s*</th>\s*<td[^>]*>\s*([0-9]+\.[0-9]+)\s*</td>",
+            txt,
+        ):
+            fv = float(v_str)
+            if fv > 0:
+                jet_d[d_str] = fv
+        for d_str, v_str in re.findall(r"#(\d{4}-\d{2}-\d{2})\|([0-9]+\.[0-9]+)", txt):
+            fv = float(v_str)
+            if fv > 0:
+                jet_d[d_str] = fv
+        if jet_d:
+            by_ym = {}
+            for k, v in jet_d.items():
+                by_ym.setdefault(k[:7], []).append(v)
+            for ym, vals in by_ym.items():
+                jet_m[ym] = sum(vals) / len(vals)
+    except Exception as e:
+        print(f"  [경고] FRED DJFUELUSGULF 조회 실패: {e}")
+    return jet_d, jet_m
+
+
 def _fetch_eia_jet_daily():
-    """미국 EIA 공식 US Gulf Coast Kerosene-Type Jet Fuel 일별 현물가 ($/gal)."""
-    from bs4 import BeautifulSoup
+    """3순위: 미국 EIA 공식 US Gulf Coast Kerosene-Type Jet Fuel 일별 현물가 ($/gal)."""
     url = "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=EER_EPJK_PF4_RGC_DPG&f=D"
     out = {}
     try:
-        r = requests.get(url, headers={"User-Agent": UA}, timeout=20)
+        from bs4 import BeautifulSoup
+        r = requests.get(url, headers={"User-Agent": UA}, timeout=15)
         if r.status_code != 200:
             return out
         soup = BeautifulSoup(r.text, "html.parser")
@@ -94,12 +149,12 @@ def _fetch_eia_jet_daily():
 
 
 def _fetch_eia_jet_monthly():
-    """미국 EIA 공식 US Gulf Coast Kerosene-Type Jet Fuel 월별 평균 현물가 ($/gal)."""
-    from bs4 import BeautifulSoup
+    """3순위: 미국 EIA 공식 US Gulf Coast Kerosene-Type Jet Fuel 월별 평균 현물가 ($/gal)."""
     url = "https://www.eia.gov/dnav/pet/hist/LeafHandler.ashx?n=PET&s=EER_EPJK_PF4_RGC_DPG&f=M"
     out = {}
     try:
-        r = requests.get(url, headers={"User-Agent": UA}, timeout=20)
+        from bs4 import BeautifulSoup
+        r = requests.get(url, headers={"User-Agent": UA}, timeout=15)
         if r.status_code != 200:
             return out
         soup = BeautifulSoup(r.text, "html.parser")
@@ -119,6 +174,51 @@ def _fetch_eia_jet_monthly():
     except Exception as e:
         print(f"  [경고] EIA 월별 항공유 조회 실패: {e}")
     return out
+
+
+def _fetch_jet_fuel_all(prev_jet_d=None, prev_jet_m=None):
+    """3중 백업(TradingView FRED -> FRED 직접 -> EIA HTML) + 직전 저장 데이터 보존 병합."""
+    merged_d = dict(prev_jet_d or {})
+    merged_m = dict(prev_jet_m or {})
+
+    # 1순위: TradingView FRED:DJFUELUSGULF (초고속·403 없음)
+    tv_d, tv_m = _fetch_tv_jet_series()
+    if tv_d:
+        merged_d.update(tv_d)
+        print(f"  - 항공유(TradingView FRED:DJFUELUSGULF): 일봉 {len(tv_d)}일 (최신 {max(tv_d.keys())}) · 월봉 {len(tv_m)}개월")
+    if tv_m:
+        merged_m.update(tv_m)
+
+    # 2순위: TradingView가 부족하면 FRED 공식 데이터 테이블 폴백
+    if not tv_d or len(merged_m) < 100:
+        fr_d, fr_m = _fetch_fred_jet_series()
+        if fr_d:
+            merged_d.update(fr_d)
+            print(f"  - 항공유(FRED 직접 폴백): 일봉 {len(fr_d)}일 (최신 {max(fr_d.keys())})")
+        if fr_m:
+            merged_m.update(fr_m)
+
+    # 3순위: EIA 직접 페이지 (앞선 두 소스가 모두 비어 있을 때만 시도)
+    if not merged_d:
+        eia_d = _fetch_eia_jet_daily()
+        if eia_d:
+            merged_d.update(eia_d)
+    if not merged_m:
+        eia_m = _fetch_eia_jet_monthly()
+        if eia_m:
+            merged_m.update(eia_m)
+
+    # 일별 데이터가 충분한 최근 월은 일별 평균으로 월봉 정밀 보강
+    if merged_d:
+        by_ym = {}
+        for k, v in merged_d.items():
+            by_ym.setdefault(k[:7], []).append(v)
+        latest_ym = max(merged_d.keys())[:7]
+        for ym, vals in by_ym.items():
+            if len(vals) >= 5 or ym == latest_ym:
+                merged_m[ym] = sum(vals) / len(vals)
+
+    return merged_d, merged_m
 
 
 def _build_joined_rows(wti_map, ho_map, rb_map, jet_map=None):
@@ -174,6 +274,26 @@ def _classify_spread(val, avg_val):
 
 def collect_energy_spread(here=HERE):
     print("▶ WTI 원유(CL=F) · ULSD 디젤(HO=F) · 항공유(EIA Jet Fuel) · 가솔린(RB=F) 스프레드 수집 시작...")
+    out_path = os.path.join(here, "energy_spread.json")
+    prev_data = {}
+    if os.path.isfile(out_path):
+        try:
+            with open(out_path, "r", encoding="utf-8") as pf:
+                prev_data = json.load(pf) or {}
+        except Exception:
+            prev_data = {}
+
+    prev_jet_d = {
+        r["d"]: float(r["jetGal"])
+        for r in (prev_data.get("daily") or [])
+        if isinstance(r, dict) and r.get("d") and r.get("jetGal") is not None
+    }
+    prev_jet_m = {
+        r["d"]: float(r["jetGal"])
+        for r in (prev_data.get("monthly") or [])
+        if isinstance(r, dict) and r.get("d") and r.get("jetGal") is not None
+    }
+
     wti_d = _fetch_yahoo_series("CL=F", "5y", "1d")
     ho_d = _fetch_yahoo_series("HO=F", "5y", "1d")
     rb_d = _fetch_yahoo_series("RB=F", "5y", "1d")
@@ -182,16 +302,7 @@ def collect_energy_spread(here=HERE):
     ho_m = _fetch_yahoo_series("HO=F", "max", "1mo")
     rb_m = _fetch_yahoo_series("RB=F", "max", "1mo")
 
-    jet_d = _fetch_eia_jet_daily()
-    jet_m = _fetch_eia_jet_monthly()
-
-    # 당월 최신 월간 항공유는 일별 최신월 평균으로 보강
-    if jet_d:
-        latest_jet_ym = max(jet_d.keys())[:7]
-        if latest_jet_ym not in jet_m:
-            cur_m_vals = [v for k, v in jet_d.items() if k.startswith(latest_jet_ym)]
-            if cur_m_vals:
-                jet_m[latest_jet_ym] = sum(cur_m_vals) / len(cur_m_vals)
+    jet_d, jet_m = _fetch_jet_fuel_all(prev_jet_d, prev_jet_m)
 
     daily = _build_joined_rows(wti_d, ho_d, rb_d, jet_d)
     monthly = _build_joined_rows(wti_m, ho_m, rb_m, jet_m)
@@ -272,14 +383,6 @@ def collect_energy_spread(here=HERE):
     # 실제 가격·거래일 변경 감지용 시그니처 (주말/휴장 동일 수치 재실행 시 NEW 오탐 방지)
     now_kst = datetime.now(KST)
     data_sig = f"{summary.get('latestDate') or ''}|{summary.get('wti')}|{summary.get('diesel')}|{summary.get('dCrack')}|{summary.get('jetDate') or ''}|{summary.get('jCrack')}"
-    out_path = os.path.join(here, "energy_spread.json")
-    prev_data = {}
-    if os.path.isfile(out_path):
-        try:
-            with open(out_path, "r", encoding="utf-8") as pf:
-                prev_data = json.load(pf) or {}
-        except Exception:
-            prev_data = {}
     prev_sig = str(prev_data.get("dataSig") or "")
     if prev_sig and prev_sig == data_sig:
         last_changed_at = prev_data.get("lastChangedAt") or now_kst.strftime("%Y-%m-%d %H:%M")
