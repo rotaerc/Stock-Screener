@@ -263,12 +263,13 @@ jobs:
             python kospi200_yoy.py --no-push
           fi
 
-      - name: 최신 웹페이지(index.html)·데이터 GitHub 자동 저장
+      - name: 최신 웹페이지(index.html)·데이터 GitHub 자동 저장 및 텔레그램 알림
         if: steps.resolve_mode.outputs.mode != 'skip' && steps.resolve_mode.outputs.mode != 'flow'
         env:
           TZ: Asia/Seoul
           RUN_MODE: ${{ steps.resolve_mode.outputs.mode }}
           EVENT_NAME: ${{ github.event_name }}
+          SCHEDULE_CRON: ${{ github.event.schedule }}
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
@@ -277,8 +278,21 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add index.html version.json pc_sync_state.json hankyung_reports.json industry_reports.json op_estimate_history.json op_baseline.json quarterly_op_archive.json kr_stock_valuations.json kr_investor_history.json investor_flow.json semicon_cycle.json trendforce_weekly.json macro_realestate.json kb_realestate_regions.json us_macro_indicators.json energy_spread.json us_market.json global_newhighs.json kr_market.json kospi_top200_latest.xlsx kosdaq_top200_latest.xlsx
+          git add index.html version.json pc_sync_state.json telegram_notify_state.json hankyung_reports.json industry_reports.json op_estimate_history.json op_baseline.json quarterly_op_archive.json kr_stock_valuations.json kr_investor_history.json investor_flow.json semicon_cycle.json trendforce_weekly.json macro_realestate.json kb_realestate_regions.json us_macro_indicators.json energy_spread.json us_market.json global_newhighs.json kr_market.json kospi_top200_latest.xlsx kosdaq_top200_latest.xlsx
           if ! git diff --staged --quiet; then
+            SEND_TG=1
+            # NXT 프리마켓 10분 단위 자동 실행 시에는 08:02(개장)/08:32(중반)/08:51(마감) 핵심 시점에만 텔레그램 알림 발송
+            if [ "$EVENT_NAME" = "schedule" ] && [ "$SCHEDULE_CRON" = "2,12,22,32,42,51 23 * * 0-4" ]; then
+              KST_MIN=$((10#$(date +%M)))
+              if { [ "$KST_MIN" -ge 10 ] && [ "$KST_MIN" -lt 28 ]; } || { [ "$KST_MIN" -ge 40 ] && [ "$KST_MIN" -lt 48 ]; }; then
+                echo "NXT 프리마켓 중간 갱신(08:${KST_MIN}) — 텔레그램 중복 알림 생략"
+                SEND_TG=0
+              fi
+            fi
+            if [ "$SEND_TG" = "1" ]; then
+              python telegram_notify.py "$RUN_MODE" || true
+              git add telegram_notify_state.json || true
+            fi
             if [ "$RUN_MODE" = "reports" ]; then
               MSG="Auto-update corporate reports"
             elif [ "$RUN_MODE" = "us" ]; then
@@ -297,28 +311,5 @@ jobs:
             git commit -m "$MSG"
             git push || (git pull --rebase --autostash origin main && git push)
           else
-            echo "변경된 파일이 없어 커밋을 건너뜁니다."
+            echo "변경된 파일이 없어 커밋 및 텔레그램 알림을 건너뜁니다."
           fi
-
-      - name: 텔레그램 완료 알림 발송
-        if: steps.resolve_mode.outputs.mode != 'skip' && steps.resolve_mode.outputs.mode != 'flow'
-        env:
-          TZ: Asia/Seoul
-          RUN_MODE: ${{ steps.resolve_mode.outputs.mode }}
-          EVENT_NAME: ${{ github.event_name }}
-          SCHEDULE_CRON: ${{ github.event.schedule }}
-          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
-          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
-        run: |
-          # NXT 프리마켓 10분 단위 자동 실행 시에는 08:02(개장)/08:32(중반)/08:51(마감) 핵심 시점에만 텔레그램 알림 발송 (수동 실행은 항상 발송)
-          if [ "$EVENT_NAME" = "schedule" ] && [ "$SCHEDULE_CRON" = "2,12,22,32,42,51 23 * * 0-4" ]; then
-            KST_MIN=$((10#$(date +%M)))
-            if [ "$KST_MIN" -ge 10 ] && [ "$KST_MIN" -lt 28 ]; then
-              echo "NXT 프리마켓 중간 갱신(08:${KST_MIN}) — 웹페이지 갱신 완료 (텔레그램 중복 알림 생략)"
-              exit 0
-            elif [ "$KST_MIN" -ge 40 ] && [ "$KST_MIN" -lt 48 ]; then
-              echo "NXT 프리마켓 중간 갱신(08:${KST_MIN}) — 웹페이지 갱신 완료 (텔레그램 중복 알림 생략)"
-              exit 0
-            fi
-          fi
-          python telegram_notify.py "$RUN_MODE" || true

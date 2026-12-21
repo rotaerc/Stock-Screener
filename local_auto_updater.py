@@ -40,6 +40,7 @@ PUBLISH_FILES = [
     "index.html",
     "version.json",
     "pc_sync_state.json",
+    "telegram_notify_state.json",
     "hankyung_reports.json",
     "industry_reports.json",
     "op_estimate_history.json",
@@ -723,15 +724,22 @@ def run_update(mode, force=False, dry_run=False):
             return 2
 
         had_worker_alert = _record_pc_sync_state(updated_modes)
+
+        # index.html 무결성 통과 시에만 텔레그램 중복 체크·발송 → 갱신된 telegram_notify_state.json을 같은 커밋에 함께 푸시
+        ok_html_pre, _ = _verify_index_html_integrity()
+        if ok_html_pre:
+            if had_worker_alert:
+                _run_cmd([py, "telegram_notify.py", "worker_recovered"], timeout=30)
+
+            if _should_send_telegram(mode, force):
+                r_tg = _run_cmd([py, "telegram_notify.py", notify_mode], timeout=30)
+                if r_tg.stdout and r_tg.stdout.strip():
+                    for ln in r_tg.stdout.strip().splitlines():
+                        _log(f"  {ln.strip()}")
+            else:
+                _log(f"텔레그램 정기 알림 제외 구간(mode={mode}) — 발송 생략")
+
         _publish_to_github(mode)
-
-        if had_worker_alert:
-            _run_cmd([py, "telegram_notify.py", "worker_recovered"], timeout=30)
-
-        if _should_send_telegram(mode, force):
-            _run_cmd([py, "telegram_notify.py", notify_mode], timeout=30)
-        else:
-            _log("NXT 프리마켓 중간 갱신 — 텔레그램 중복 알림 생략")
 
         _log(f"=== PC 직접 업데이트 완료: mode={mode} ===")
         return 0

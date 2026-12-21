@@ -14,17 +14,204 @@
     python telegram_notify.py all        # 전체 업데이트 요약 알림
 """
 
+import hashlib
 import json
 import os
 import sys
+import time
 from datetime import datetime, timezone, timedelta
 
 import requests
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 ENV_PATH = os.path.join(HERE, ".env")
+NOTIFY_STATE_FILENAME = "telegram_notify_state.json"
 DASHBOARD_URL = "https://rotaerc.github.io/Stock-Screener/"
 KST = timezone(timedelta(hours=9))
+
+
+def _sha256_short(obj):
+    raw = json.dumps(obj, ensure_ascii=False, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    return hashlib.sha256(raw).hexdigest()[:24]
+
+
+def _file_md5_short(path):
+    if not os.path.isfile(path):
+        return ""
+    try:
+        h = hashlib.md5()
+        with open(path, "rb") as f:
+            for chunk in iter(lambda: f.read(65536), b""):
+                h.update(chunk)
+        return h.hexdigest()[:16]
+    except Exception:
+        return ""
+
+
+def _load_notify_state(here=HERE):
+    p = os.path.join(here, NOTIFY_STATE_FILENAME)
+    d = _read_json(p)
+    if isinstance(d, dict) and isinstance(d.get("modes"), dict):
+        return d
+    return {"updatedAt": "", "modes": {}}
+
+
+def _save_notify_state(state, here=HERE):
+    p = os.path.join(here, NOTIFY_STATE_FILENAME)
+    state["updatedAt"] = datetime.now(KST).strftime("%Y-%m-%d %H:%M")
+    try:
+        with open(p, "w", encoding="utf-8") as f:
+            json.dump(state, f, ensure_ascii=False, indent=2)
+    except Exception as e:
+        print(f"  [경고] {NOTIFY_STATE_FILENAME} 저장 실패: {e}")
+
+
+def _build_mode_fingerprint(mode, here=HERE):
+    """모드별 실제 콘텐츠 기준 결정적 지문(SHA-256) 생성 — 시각(now_kst) 변화만으로는 절대 바뀌지 않음."""
+    m = str(mode or "all").strip().lower()
+
+    if m == "us":
+        d = _read_json(os.path.join(here, "us_market.json")) or {}
+        mn = d.get("morning") or {}
+        idx_map = {x["symbol"]: x for x in (mn.get("majorIndices") or []) if isinstance(x, dict) and x.get("symbol")}
+        mac_map = {x["symbol"]: x for x in (mn.get("macroIndicators") or []) if isinstance(x, dict) and x.get("symbol")}
+        fg = mn.get("fearGreed") or {}
+        ss = sorted(mn.get("sectorStrength") or [], key=lambda x: x.get("avgChg1d") or -999, reverse=True)
+        payload = {
+            "tradeDate": d.get("tradeDate") or "",
+            "indices": [
+                [sym, (idx_map.get(sym) or {}).get("price"), (idx_map.get(sym) or {}).get("chg1d")]
+                for sym in ("^GSPC", "^IXIC", "^DJI", "^RUT", "^SOX")
+            ],
+            "krLead": [
+                [sym, (mac_map.get(sym) or {}).get("price"), (mac_map.get(sym) or {}).get("chg1d")]
+                for sym in ("KRX:K2I1!", "KRX:KQI1!", "EWY")
+            ],
+            "fg": round(fg["score"]) if fg.get("score") is not None else None,
+            "topThemes": [[x.get("name"), x.get("avgChg1d")] for x in ss[:3]],
+            "krImpactKo": mn.get("krImpactKo") or "",
+        }
+        return _sha256_short(payload)
+
+    if m == "reports":
+        d = _read_json(os.path.join(here, "hankyung_reports.json")) or {}
+        by_dt = d.get("byDate") or {}
+        latest_dt = sorted(by_dt.keys(), reverse=True)[0] if by_dt else (d.get("date") or "")
+        reps = by_dt.get(latest_dt) or d.get("reports") or []
+        rep_items = sorted(
+            [
+                [
+                    r.get("stock_name") or "",
+                    r.get("title") or "",
+                    r.get("target_change") or "",
+                    r.get("firm") or r.get("broker") or "",
+                ]
+                for r in reps
+                if isinstance(r, dict)
+            ]
+        )
+        ind = _read_json(os.path.join(here, "industry_reports.json")) or {}
+        ind_reps = ind.get("reports") or []
+        ind_latest = ind.get("latestDate") or ""
+        ind_items = sorted(
+            [
+                [r.get("date") or "", r.get("title") or ""]
+                for r in ind_reps
+                if isinstance(r, dict) and (not ind_latest or (r.get("date") or "") == ind_latest)
+            ]
+        )
+        return _sha256_short({
+            "corpDate": latest_dt,
+            "corpCount": len(reps),
+            "corpItems": rep_items,
+            "indDate": ind_latest,
+            "indCount": len(ind_reps),
+            "indItems": ind_items,
+        })
+
+    if m == "flow":
+        d = _read_json(os.path.join(here, "investor_flow.json")) or {}
+        by_dt = d.get("byDate") or {}
+        latest_dt = sorted(by_dt.keys(), reverse=True)[0] if by_dt else ""
+        snap = by_dt.get(latest_dt) or {}
+        invs = snap.get("investors") or snap
+        summary = {}
+        for key in ("foreign", "pension", "private"):
+            ent = invs.get(key) or {}
+            summary[key] = {
+                "buy": [[b.get("name", ""), b.get("amount", b.get("net"))] for b in (ent.get("buy") or [])[:5]],
+                "sell": [[s.get("name", ""), s.get("amount", s.get("net"))] for s in (ent.get("sell") or [])[:5]],
+            }
+        return _sha256_short({"latestDate": latest_dt, "summary": summary})
+
+    if m == "screener":
+        v = _read_json(os.path.join(here, "version.json")) or {}
+        kh = v.get("kospiHash") or _file_md5_short(os.path.join(here, "kospi_top200_latest.xlsx"))
+        qh = v.get("kosdaqHash") or _file_md5_short(os.path.join(here, "kosdaq_top200_latest.xlsx"))
+        op_h = _file_md5_short(os.path.join(here, "op_estimate_history.json"))
+        return _sha256_short({"kospiHash": kh, "kosdaqHash": qh, "opHistHash": op_h})
+
+    if m == "semicon":
+        d = _read_json(os.path.join(here, "semicon_cycle.json")) or {}
+        ser = d.get("series") or []
+        acts = [s for s in ser if s.get("cycle") is not None and not s.get("isForecast")]
+        fcs = [s for s in ser if s.get("cycle") is not None and s.get("isForecast")]
+        last_a = acts[-1] if acts else {}
+        return _sha256_short({
+            "actual": [last_a.get("ym"), last_a.get("cycle"), last_a.get("phase")],
+            "forecasts": [[x.get("ym"), x.get("cycle")] for x in fcs],
+        })
+
+    if m == "macro":
+        tf = _read_json(os.path.join(here, "trendforce_weekly.json")) or {}
+        um = _read_json(os.path.join(here, "us_macro_indicators.json")) or {}
+        en = _read_json(os.path.join(here, "energy_spread.json")) or {}
+        radar = tf.get("weeklyRadar") or []
+        latest_radar = radar[0] if radar and isinstance(radar[0], dict) else {}
+        return _sha256_short({
+            "tfDate": tf.get("latestDate") or "",
+            "tfRadarCnt": len(radar),
+            "tfRadarTop": latest_radar.get("title") or latest_radar.get("issue") or "",
+            "usMacroSig": um.get("dataSig") or um.get("lastDataChangeAt") or "",
+            "energySig": en.get("dataSig") or en.get("lastDataChangeAt") or "",
+        })
+
+    if m == "realestate":
+        kb = _read_json(os.path.join(here, "kb_realestate_regions.json")) or {}
+        re_d = _read_json(os.path.join(here, "macro_realestate.json")) or {}
+        return _sha256_short({
+            "kbLatestYm": kb.get("latestYm") or "",
+            "kbUpdateDate": kb.get("kbUpdateDate") or "",
+            "reLatestYm": re_d.get("latestYm") or "",
+        })
+
+    if m == "kr":
+        return _sha256_short({"text": _build_kr_text(here)})
+
+    # "all" 또는 기타: 주요 4대 콘텐츠 지문 조합
+    return _sha256_short({
+        "us": _build_mode_fingerprint("us", here),
+        "kr": _build_mode_fingerprint("kr", here),
+        "reports": _build_mode_fingerprint("reports", here),
+        "screener": _build_mode_fingerprint("screener", here),
+    })
+
+
+def seed_notify_state(here=HERE):
+    """현재 디스크의 최신 콘텐츠 지문을 telegram_notify_state.json에 초기 기록(알림 발송 없음)."""
+    state = _load_notify_state(here)
+    now_str = datetime.now(KST).strftime("%Y-%m-%d %H:%M")
+    now_ts = int(time.time())
+    modes = state.setdefault("modes", {})
+    for m in ("us", "kr", "reports", "screener", "flow", "semicon", "macro", "realestate", "all"):
+        modes[m] = {
+            "sig": _build_mode_fingerprint(m, here),
+            "sentAt": now_str,
+            "sentTs": now_ts,
+            "head": f"seed:{m}",
+        }
+    _save_notify_state(state, here)
+    return state
 
 
 def _load_telegram_cfg(env_path=ENV_PATH):
@@ -321,8 +508,10 @@ def check_and_alert_worker_stall(here=HERE, stale_min=30, cooldown_min=180):
     return ok
 
 
-def notify_update(mode="all", here=HERE):
-    """외부 스크립트 또는 GitHub Actions에서 호출하는 통합 알림 함수"""
+def notify_update(mode="all", here=HERE, force=False):
+    """외부 스크립트 또는 GitHub Actions에서 호출하는 통합 알림 함수.
+    직전 발송과 동일한 콘텐츠(지문 일치)이면 중복 알림을 자동으로 건너뜁니다.
+    """
     tok, cid = _load_telegram_cfg()
     if not tok or not cid:
         print("  [안내] TELEGRAM_BOT_TOKEN / TELEGRAM_CHAT_ID 미설정으로 텔레그램 알림 생략")
@@ -339,6 +528,28 @@ def notify_update(mode="all", here=HERE):
             f"👉 {DASHBOARD_URL}",
         ])
         return send_telegram_message(text, token=tok, chat_id=cid)
+
+    state = _load_notify_state(here)
+    prev_ent = (state.get("modes") or {}).get(m) or {}
+    cur_sig = _build_mode_fingerprint(m, here)
+    now_ts = time.time()
+
+    if not force:
+        if prev_ent.get("sig") and prev_ent.get("sig") == cur_sig:
+            print(
+                f"  [중복 생략] '{m}' 알림 내용이 직전 발송({prev_ent.get('sentAt') or '-'})과 동일하여 "
+                "텔레그램 발송을 건너뜁니다."
+            )
+            return False
+        if m == "kr":
+            prev_ts = float(prev_ent.get("sentTs") or 0)
+            if prev_ts > 0 and (now_ts - prev_ts) < 600:
+                print(
+                    f"  [쿨다운 생략] 'kr' 알림이 직전 발송({prev_ent.get('sentAt') or '-'}) 후 "
+                    f"{int((now_ts - prev_ts) // 60)}분 경과(10분 미만)로 건너뜁니다."
+                )
+                return False
+
     if m == "us":
         text = _build_us_text(here)
     elif m == "kr":
@@ -386,11 +597,27 @@ def notify_update(mode="all", here=HERE):
         lines.append(f"👉 {DASHBOARD_URL}")
         text = "\n".join(lines)
 
-    return send_telegram_message(text, token=tok, chat_id=cid)
+    ok = send_telegram_message(text, token=tok, chat_id=cid)
+    if ok:
+        state.setdefault("modes", {})[m] = {
+            "sig": cur_sig,
+            "sentAt": datetime.now(KST).strftime("%Y-%m-%d %H:%M"),
+            "sentTs": int(now_ts),
+            "head": (text.splitlines()[0] if text else "")[:80],
+        }
+        _save_notify_state(state, here)
+    return ok
 
 
 def main():
-    arg = (sys.argv[1] if len(sys.argv) > 1 else "test").strip().lower()
+    args = [a.strip() for a in sys.argv[1:] if a.strip()]
+    force = any(a.lower() == "--force" for a in args)
+    pos = [a for a in args if not a.startswith("--")]
+    arg = (pos[0] if pos else "test").lower()
+    if arg == "seed":
+        st = seed_notify_state(HERE)
+        print(f"★ {NOTIFY_STATE_FILENAME} 초기 지문 시딩 완료 ({len(st.get('modes') or {})}개 모드)")
+        sys.exit(0)
     if arg == "test":
         tok, cid = _load_telegram_cfg()
         if not tok:
@@ -414,7 +641,7 @@ def main():
         )
         sys.exit(0 if ok else 1)
 
-    notify_update(arg, HERE)
+    notify_update(arg, HERE, force=force)
 
 
 if __name__ == "__main__":

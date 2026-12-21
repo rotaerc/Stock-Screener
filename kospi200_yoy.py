@@ -23395,6 +23395,7 @@ def auto_push_to_github(here, commit_msg=None):
             "kr_market.py",
             "industry_reports.py",
             "telegram_notify.py",
+            "telegram_notify_state.json",
             "index.html",
             "version.json",
             "hankyung_reports.json",
