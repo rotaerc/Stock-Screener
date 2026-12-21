@@ -1,6 +1,6 @@
 {
   "latestDate": "2026-12-21",
-  "updatedAt": "2026-12-21 14:47",
+  "updatedAt": "2026-12-21 16:00",
   "retentionDays": 30,
   "scheduleInfo": "매일 2회 자동 업데이트 (09:15 · 16:03 KST)",
   "sources": {
@@ -41,7 +41,7 @@
         "report_idx": "nv_ind_47613",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/18/20261221_industry_22835000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47613",
-        "readCount": 1041,
+        "readCount": 1204,
         "pageCount": 17,
         "summary": [
           "Micron FQ1: 실적은 상회했으나 매출총이익률은 정체 Micron의 FQ1 실적은 가이던스 상단을 상회했으나 다음 날 주가는 6.2% 하락했다.",
@@ -84,7 +84,7 @@
         "report_idx": "nv_ind_47617",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261221_industry_273336000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47617",
-        "readCount": 628,
+        "readCount": 724,
         "pageCount": 30,
         "summary": [
           "데이터 포인트 및 주간 리뷰: 수요 약화 시그널에도 주가는 견조",
@@ -153,7 +153,7 @@
         "report_idx": "nv_ind_47615",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261221_industry_934608000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47615",
-        "readCount": 493,
+        "readCount": 567,
         "pageCount": 29,
         "summary": [
           "Weekly Issue: 아시아애서 입지가 좁아지는 중동 산유국",
@@ -259,7 +259,7 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47602",
         "naverCategory": "에너지",
-        "readCount": 923,
+        "readCount": 1066,
         "importanceScore": 91,
         "importanceGrade": "CORE",
         "importanceReasons": [
@@ -279,7 +279,7 @@
         "report_idx": "nv_ind_47604",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/61/20261221_industry_198939000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47604",
-        "readCount": 663,
+        "readCount": 743,
         "pageCount": 26,
         "summary": [
           "현대모비스 매수청구 불확실성 해소, 실증에 다가가고 있는 Boston Dynamics",
@@ -331,7 +331,7 @@
         "report_idx": "nv_ind_47611",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261221_industry_968216000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47611",
-        "readCount": 501,
+        "readCount": 570,
         "pageCount": 29,
         "summary": [
           "데이터 포인트 해석 및 투자 전략 : 대형주 매수",
@@ -383,7 +383,7 @@
         "report_idx": "nv_ind_47607",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/66/20261221_industry_326516000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47607",
-        "readCount": 925,
+        "readCount": 1067,
         "pageCount": 12,
         "summary": [
           "데이터센터가 가장 몰린 두 권역, 같은 날 장기 비용회수 제도 정비",
@@ -412,7 +412,7 @@
         "report_idx": "nv_ind_47606",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/66/20261221_industry_618394000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47606",
-        "readCount": 960,
+        "readCount": 1099,
         "pageCount": 7,
         "summary": [
           "같은 업종 PBR 상위 50%에 들지 못하면 주가 아닌 순자산으로 과세",
@@ -475,7 +475,7 @@
         "report_idx": "nv_ind_47596",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/64/20261221_industry_693052000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47596",
-        "readCount": 716,
+        "readCount": 789,
         "pageCount": 15,
         "summary": [
           "신조선가지수는 187.63pt(+0.01pt), 중고선가지수는 231.48pt(-0.04pt)를 기록",
@@ -522,7 +522,7 @@
         "report_idx": "nv_ind_47622",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/61/20261221_industry_859092000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47622",
-        "readCount": 867,
+        "readCount": 1031,
         "pageCount": 4,
         "summary": [
           "실적은 사상 최대이고, 수요는 여전히 공급을 웃돈다. 반면 소비자 수요 부진으로 현물가는 하락하고 있고, 대외 불확실성은 커졌으며, 원가는 오르고 있다. Micron 경영진은 이에 대한 답을 세 갈래로 제시했다. 시장의 우려에 대해서는 정량화하고, 물량은 계약으로 확보하며, 투자는 계약을 통해 확인되는 수요에 맞춰 집행하겠다는 것이다. 설사 업황이 약해지더라도 버틸 수 있는 수단을 공급...",
@@ -594,7 +594,7 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47603",
         "naverCategory": "건설",
-        "readCount": 528,
+        "readCount": 587,
         "importanceScore": 75,
         "importanceGrade": "CORE",
         "importanceReasons": [
@@ -624,7 +624,7 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47609",
         "naverCategory": "기타",
-        "readCount": 986,
+        "readCount": 1148,
         "importanceScore": 74,
         "importanceGrade": "CORE",
         "importanceReasons": [
@@ -642,7 +642,7 @@
         "report_idx": "nv_ind_47618",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/16/20261221_industry_712917000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47618",
-        "readCount": 809,
+        "readCount": 953,
         "pageCount": 4,
         "summary": [
           "국내은행 10월 말 연체율 0.65%(+7bp YoY)로 상승",
@@ -672,7 +672,7 @@
         "report_idx": "nv_ind_47612",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261221_industry_731915000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47612",
-        "readCount": 463,
+        "readCount": 532,
         "pageCount": 4,
         "summary": [
           "전주 주요 뉴스 기사 정리",
@@ -759,7 +759,8 @@
         "importanceReasons": [
           "오늘 5건 집중"
         ],
-        "isRoutine": false
+        "isRoutine": false,
+        "readCount": 0
       },
       {
         "date": "2026-12-21",
@@ -771,7 +772,7 @@
         "report_idx": "nv_ind_47600",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/21/20261221_industry_293796000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47600",
-        "readCount": 542,
+        "readCount": 596,
         "pageCount": 5,
         "summary": [
           "제도 개선은 긍정적, 추가 리레이팅은 ROE 회복이 관건",
@@ -816,7 +817,7 @@
         "report_idx": "nv_ind_47616",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261221_industry_55052000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47616",
-        "readCount": 428,
+        "readCount": 493,
         "pageCount": 16,
         "summary": [
           "열연 유통가: 92만원(WoW, +1.1%), 열연 수입유통가: 85만원(WoW, 0.0%), 철근 유통가: 75.5만원(WoW, -1.3%), 후판 유통가: 100만원(WoW, 0.0%)",
@@ -863,7 +864,7 @@
         "report_idx": "nv_ind_47614",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261221_industry_656409000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47614",
-        "readCount": 475,
+        "readCount": 542,
         "pageCount": 0,
         "summary": [
           "1) 2026년 12월 제약/바이오 산업 중간점검",
@@ -911,7 +912,7 @@
         "report_idx": "nv_ind_47620",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/16/20261221_industry_15936000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47620",
-        "readCount": 994,
+        "readCount": 1180,
         "pageCount": 4,
         "summary": [
           "사고 비용과 배당이 순이익을 넘으면 배당 위험",
@@ -968,7 +969,8 @@
         "importanceReasons": [
           "정책·실적"
         ],
-        "isRoutine": false
+        "isRoutine": false,
+        "readCount": 0
       },
       {
         "date": "2026-12-21",
@@ -980,7 +982,7 @@
         "report_idx": "nv_ind_47621",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/16/20261221_industry_713696000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47621",
-        "readCount": 894,
+        "readCount": 1064,
         "pageCount": 4,
         "summary": [
           "텐센트 그룹 보유 YG 지분율 4.3% 그대로, 보유 주체만 TME로",
@@ -1019,7 +1021,7 @@
         "report_idx": "nv_ind_47595",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/61/20261221_industry_852712000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47595",
-        "readCount": 623,
+        "readCount": 678,
         "pageCount": 0,
         "summary": [
           "[정유] 지정학 리스크 지속 vs 글로벌 원유 공급 증가",
@@ -1089,7 +1091,7 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47608",
         "naverCategory": "기타",
-        "readCount": 885,
+        "readCount": 1038,
         "importanceScore": 55,
         "importanceGrade": "NORMAL",
         "importanceReasons": [
@@ -1125,7 +1127,8 @@
         "importanceScore": 54,
         "importanceGrade": "NORMAL",
         "importanceReasons": [],
-        "isRoutine": false
+        "isRoutine": false,
+        "readCount": 0
       },
       {
         "date": "2026-12-21",
@@ -1168,35 +1171,8 @@
         "importanceScore": 51,
         "importanceGrade": "NORMAL",
         "importanceReasons": [],
-        "isRoutine": false
-      },
-      {
-        "date": "2026-12-21",
-        "title": "유틸리티/신재생 Weekly Power Up(12월 3주차); BAAJA, 선형발전기",
-        "sector": "전력·원전·에너지",
-        "naverCategory": "유틸리티",
-        "analyst": "",
-        "broker": "신한투자증권",
-        "report_idx": "nv_ind_47599",
-        "pdf_url": "https://stock.pstatic.net/stock-research/industry/21/20261221_industry_211402000.pdf",
-        "naver_url": "https://stock.naver.com/research/industry/47599",
-        "readCount": 973,
-        "pageCount": 0,
-        "summary": [
-          "[유틸리티/발전기자재] BAAJA 이후 달라지는 가스발전 투자 구도",
-          "12월 3일 제정된 BAAJA의 데이터센터 비용 부담 원칙이 발전사업 심사에 반영되기 시작. 16일 루이지애나는 Meta 데이터센터용 Entergy의 가스복합 7기(5.3GW) 건설을 승인. Meta의 20년간 최소요금 납부 및 40억달러 이상의 송변전 공사비 부담을 포함한 기존 합의가 BAAJA에 부합한다고 판단. 중도 해지 시 미회수 비용 정산 조항도 유틸리티의 투자비 회수 불확실성...",
-          "17일 Oracle·OpenAI 데이터센터에 발전용 가스를 공급할 Green Chile 가스관 등 천연가스 인프라 3건 승인. BAAJA의 인허가 간소화 취지에 부합하게 발전소의 가스 연소에 따른 온실가스 배출량을 가스관 환경심사에서 제외",
-          "16일 PJM 관할 13개 주와 워싱턴 D.C.는 BAAJA를 근거로 FERC에 주 정부의 시장제도 개편 참여 확대를 요구. 같은 날 PJM도 신규 발전설비 투자 유인 강화를 위해 현행 1년 단위 용량계약을 보완할 장기계약 도입을 검토"
-        ],
-        "topPicks": [],
-        "topPickNote": "",
-        "mentionedStocks": [],
-        "source": "네이버",
-        "bothSources": false,
-        "importanceScore": 46,
-        "importanceGrade": "NORMAL",
-        "importanceReasons": [],
-        "isRoutine": true
+        "isRoutine": false,
+        "readCount": 0
       },
       {
         "date": "2026-12-21",
@@ -1208,7 +1184,7 @@
         "report_idx": "nv_ind_47610",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/21/20261221_industry_243577000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47610",
-        "readCount": 782,
+        "readCount": 916,
         "pageCount": 0,
         "summary": [
           "엔터/미디어/레저 - 티빙 글로벌 진출 예고, 둠스데이 SCREENX/4DX 북미 예매 호조",
@@ -1229,7 +1205,35 @@
         ],
         "source": "네이버",
         "bothSources": false,
-        "importanceScore": 44,
+        "importanceScore": 47,
+        "importanceGrade": "NORMAL",
+        "importanceReasons": [],
+        "isRoutine": true
+      },
+      {
+        "date": "2026-12-21",
+        "title": "유틸리티/신재생 Weekly Power Up(12월 3주차); BAAJA, 선형발전기",
+        "sector": "전력·원전·에너지",
+        "naverCategory": "유틸리티",
+        "analyst": "",
+        "broker": "신한투자증권",
+        "report_idx": "nv_ind_47599",
+        "pdf_url": "https://stock.pstatic.net/stock-research/industry/21/20261221_industry_211402000.pdf",
+        "naver_url": "https://stock.naver.com/research/industry/47599",
+        "readCount": 1107,
+        "pageCount": 0,
+        "summary": [
+          "[유틸리티/발전기자재] BAAJA 이후 달라지는 가스발전 투자 구도",
+          "12월 3일 제정된 BAAJA의 데이터센터 비용 부담 원칙이 발전사업 심사에 반영되기 시작. 16일 루이지애나는 Meta 데이터센터용 Entergy의 가스복합 7기(5.3GW) 건설을 승인. Meta의 20년간 최소요금 납부 및 40억달러 이상의 송변전 공사비 부담을 포함한 기존 합의가 BAAJA에 부합한다고 판단. 중도 해지 시 미회수 비용 정산 조항도 유틸리티의 투자비 회수 불확실성...",
+          "17일 Oracle·OpenAI 데이터센터에 발전용 가스를 공급할 Green Chile 가스관 등 천연가스 인프라 3건 승인. BAAJA의 인허가 간소화 취지에 부합하게 발전소의 가스 연소에 따른 온실가스 배출량을 가스관 환경심사에서 제외",
+          "16일 PJM 관할 13개 주와 워싱턴 D.C.는 BAAJA를 근거로 FERC에 주 정부의 시장제도 개편 참여 확대를 요구. 같은 날 PJM도 신규 발전설비 투자 유인 강화를 위해 현행 1년 단위 용량계약을 보완할 장기계약 도입을 검토"
+        ],
+        "topPicks": [],
+        "topPickNote": "",
+        "mentionedStocks": [],
+        "source": "네이버",
+        "bothSources": false,
+        "importanceScore": 46,
         "importanceGrade": "NORMAL",
         "importanceReasons": [],
         "isRoutine": true
@@ -1244,7 +1248,7 @@
         "report_idx": "nv_ind_47597",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/39/20261221_industry_534690000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47597",
-        "readCount": 910,
+        "readCount": 1033,
         "pageCount": 0,
         "summary": [
           "‘슈퍼 엘니뇨’ 덮친 식품업계…내년 원가 방어 총력전",
@@ -1281,7 +1285,7 @@
         "report_idx": "nv_ind_47605",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/62/20261221_industry_3487000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47605",
-        "readCount": 467,
+        "readCount": 521,
         "pageCount": 0,
         "summary": [
           "SemiAnalysis, 테슬라와 SpaceX의 미국 내 태양광 제조설비 투자 현황 분석 결과 공개. 7~10월 중국의 대미 잉곳 성장장비 수출량 2,102대를 기반으로 연산 약 28GW의 잉곳 생산능력을 추정. 전량 가동 시 연간 폴리실리콘 소요량은 4.7만~5.6만톤. 테슬라의 잉곳 공장이 가동될 경우 초기 생산에 필요한 비중국산 폴리실리콘은 외부 조달이 필요할 것으로 판단",
@@ -1313,7 +1317,7 @@
         "report_idx": "nv_ind_47601",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/40/20261221_industry_270501000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47601",
-        "readCount": 817,
+        "readCount": 930,
         "pageCount": 1,
         "summary": [
           "엔씨가 내년 3월 정기 주주총회 등 절차를 거쳐 김택진 단독대표 체제로 전환할 계획이라고 밝혔으 며, 박병무 공동대표는 연임하지 않고 일정 기간 고문으로 활동할 예정임",
@@ -1356,6 +1360,34 @@
       },
       {
         "date": "2026-12-21",
+        "title": "[디지털자산] 디지털자산 Weekly 2026.12.18",
+        "sector": "인터넷·SW·게임",
+        "naverCategory": "기타",
+        "analyst": "",
+        "broker": "한화투자증권",
+        "report_idx": "nv_ind_47619",
+        "pdf_url": "https://stock.pstatic.net/stock-research/industry/16/20261221_industry_207164000.pdf",
+        "naver_url": "https://stock.naver.com/research/industry/47619",
+        "readCount": 871,
+        "pageCount": 0,
+        "summary": [
+          "2. 주요 Issue | ① Clear Street, 토큰화 미국채 펀드 CME 선물거래 증거금 수용",
+          "12월 14일, Avalanche 기반 기관용 결제·담보 이전 플랫폼 Lynq는 토큰화 미국채 Lynq를 통한 토큰화 담보 이전 및 선물거래 구조 펀드(TFND)를 선물거래 증거금으로 활용한 첫 사례를 발표. 디지털자산 투자회사 QCP가 펀드 지분을 선물중개회사 Clear Street에 담보로 제공해 CME 선물거래에 활용",
+          "QCP는 미국 은행 영업시간 외에 Lynq의 Avalanche L1 네트워크를 통해 토큰화 펀드 지분을 이전했으며, Clear Street는 이를 담보로 인정하고 거래한도를 조정해 규제 선물시장에서의 거래를 지원",
+          "Lynq의 Yield in Transit 기술을 통해 QCP는 담보 이전 직전까지 이자수익을 확보. 기존 은행 결제망에 의존하는 현금 사전예치 부담을 줄이고 유휴자금 활용도를 제고"
+        ],
+        "topPicks": [],
+        "topPickNote": "",
+        "mentionedStocks": [],
+        "source": "네이버",
+        "bothSources": false,
+        "importanceScore": 41,
+        "importanceGrade": "NORMAL",
+        "importanceReasons": [],
+        "isRoutine": true
+      },
+      {
+        "date": "2026-12-21",
         "title": "신한 운송 Weekly T.M.I; 택배 운임 정상화와 새벽배송 규제 논의",
         "sector": "조선·해운",
         "naverCategory": "항공운송",
@@ -1364,7 +1396,7 @@
         "report_idx": "nv_ind_47598",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/21/20261221_industry_206544000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47598",
-        "readCount": 515,
+        "readCount": 566,
         "pageCount": 0,
         "summary": [
           "Trend Comment: 택배 운임 정상화와 새벽배송 규제 논의",
@@ -1418,35 +1450,8 @@
         "importanceScore": 38,
         "importanceGrade": "NORMAL",
         "importanceReasons": [],
-        "isRoutine": true
-      },
-      {
-        "date": "2026-12-21",
-        "title": "[디지털자산] 디지털자산 Weekly 2026.12.18",
-        "sector": "인터넷·SW·게임",
-        "naverCategory": "기타",
-        "analyst": "",
-        "broker": "한화투자증권",
-        "report_idx": "nv_ind_47619",
-        "pdf_url": "https://stock.pstatic.net/stock-research/industry/16/20261221_industry_207164000.pdf",
-        "naver_url": "https://stock.naver.com/research/industry/47619",
-        "readCount": 736,
-        "pageCount": 0,
-        "summary": [
-          "2. 주요 Issue | ① Clear Street, 토큰화 미국채 펀드 CME 선물거래 증거금 수용",
-          "12월 14일, Avalanche 기반 기관용 결제·담보 이전 플랫폼 Lynq는 토큰화 미국채 Lynq를 통한 토큰화 담보 이전 및 선물거래 구조 펀드(TFND)를 선물거래 증거금으로 활용한 첫 사례를 발표. 디지털자산 투자회사 QCP가 펀드 지분을 선물중개회사 Clear Street에 담보로 제공해 CME 선물거래에 활용",
-          "QCP는 미국 은행 영업시간 외에 Lynq의 Avalanche L1 네트워크를 통해 토큰화 펀드 지분을 이전했으며, Clear Street는 이를 담보로 인정하고 거래한도를 조정해 규제 선물시장에서의 거래를 지원",
-          "Lynq의 Yield in Transit 기술을 통해 QCP는 담보 이전 직전까지 이자수익을 확보. 기존 은행 결제망에 의존하는 현금 사전예치 부담을 줄이고 유휴자금 활용도를 제고"
-        ],
-        "topPicks": [],
-        "topPickNote": "",
-        "mentionedStocks": [],
-        "source": "네이버",
-        "bothSources": false,
-        "importanceScore": 38,
-        "importanceGrade": "NORMAL",
-        "importanceReasons": [],
-        "isRoutine": true
+        "isRoutine": true,
+        "readCount": 0
       },
       {
         "date": "2026-12-21",
@@ -1489,7 +1494,8 @@
         "importanceScore": 35,
         "importanceGrade": "NORMAL",
         "importanceReasons": [],
-        "isRoutine": true
+        "isRoutine": true,
+        "readCount": 0
       },
       {
         "date": "2026-12-21",
@@ -1520,7 +1526,8 @@
         "importanceScore": 31,
         "importanceGrade": "NORMAL",
         "importanceReasons": [],
-        "isRoutine": true
+        "isRoutine": true,
+        "readCount": 0
       },
       {
         "date": "2026-12-21",
@@ -1563,7 +1570,8 @@
         "importanceScore": 24,
         "importanceGrade": "NORMAL",
         "importanceReasons": [],
-        "isRoutine": true
+        "isRoutine": true,
+        "readCount": 0
       }
     ],
     "2026-12-18": [
@@ -1642,7 +1650,7 @@
           "심층 54p"
         ],
         "isRoutine": false,
-        "readCount": 6803,
+        "readCount": 6815,
         "naver_url": "https://stock.naver.com/research/industry/47587",
         "naverCategory": "건설"
       },
@@ -1656,7 +1664,7 @@
         "report_idx": "nv_ind_47589",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261218_industry_546889000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47589",
-        "readCount": 3034,
+        "readCount": 3049,
         "pageCount": 10,
         "summary": [
           "다음주 투자 전략 및 이슈 점검",
@@ -1740,12 +1748,12 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47583",
         "naverCategory": "기타",
-        "readCount": 6687,
+        "readCount": 6697,
         "importanceScore": 78,
         "importanceGrade": "CORE",
         "importanceReasons": [
           "한경+네이버",
-          "조회 6,687"
+          "조회 6,697"
         ],
         "isRoutine": false
       },
@@ -1776,12 +1784,12 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47586",
         "naverCategory": "반도체",
-        "readCount": 7412,
+        "readCount": 7431,
         "importanceScore": 77,
         "importanceGrade": "CORE",
         "importanceReasons": [
           "한경+네이버",
-          "조회 7,412"
+          "조회 7,431"
         ],
         "isRoutine": false
       },
@@ -1795,7 +1803,7 @@
         "report_idx": "nv_ind_47590",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261218_industry_133767000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47590",
-        "readCount": 2460,
+        "readCount": 2473,
         "pageCount": 9,
         "summary": [
           "주간 커버리지 합산 수익률은 시장을 3.67% 상회했다. 16일 종가 기준 WTI 80.1달러/배럴(WoW -4.6%), 미국 천연가스 3.9달러/mmbtu(+6.0%), 아시아 LNG 현물 20.3달러/mmbtu(-23.7%), 호주산 유연탄 160.7달러/톤(+1.0%), 원/달러 환율 1,354.9원(+2.8%)을 기록했다. 유럽 가스 재고는 56.8%로 낮은 수준이지만 가격도 M...",
@@ -1828,7 +1836,7 @@
         "importanceGrade": "CORE",
         "importanceReasons": [
           "🎯 탑픽 2",
-          "조회 2,460"
+          "조회 2,473"
         ],
         "isRoutine": false
       },
@@ -1842,7 +1850,7 @@
         "report_idx": "nv_ind_47585",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/40/20261218_industry_312273000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47585",
-        "readCount": 2390,
+        "readCount": 2398,
         "pageCount": 5,
         "summary": [
           "What’s New: 1Q.27 실적은 컨센서스 상회",
@@ -1858,7 +1866,7 @@
         "importanceScore": 74,
         "importanceGrade": "CORE",
         "importanceReasons": [
-          "조회 2,390",
+          "조회 2,398",
           "오늘 3건 집중"
         ],
         "isRoutine": false
@@ -1873,7 +1881,7 @@
         "report_idx": "nv_ind_47593",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/16/20261218_industry_888270000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47593",
-        "readCount": 7408,
+        "readCount": 7497,
         "pageCount": 3,
         "summary": [
           "해약환급금준비금 완화 → 배당 재개에 대한 기대가 높아졌다",
@@ -1904,7 +1912,7 @@
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
           "🎯 탑픽 2",
-          "조회 7,408",
+          "조회 7,497",
           "오늘 3건 집중"
         ],
         "isRoutine": false
@@ -1919,7 +1927,7 @@
         "report_idx": "nv_ind_47588",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261218_industry_521865000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47588",
-        "readCount": 2439,
+        "readCount": 2454,
         "pageCount": 6,
         "summary": [
           "글로벌 ESS 케미스트리별 신규 설치 비중",
@@ -1942,7 +1950,7 @@
         "importanceScore": 69,
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
-          "조회 2,439"
+          "조회 2,454"
         ],
         "isRoutine": false
       },
@@ -2001,7 +2009,7 @@
         "report_idx": "nv_ind_47592",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/18/20261218_industry_866566000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47592",
-        "readCount": 6573,
+        "readCount": 6580,
         "pageCount": 0,
         "summary": [
           "[시장] 비트코인 $45K 회복, 기술주 랠리에 ECB 는 25bp 인상",
@@ -2016,7 +2024,7 @@
         "importanceScore": 67,
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
-          "조회 6,573"
+          "조회 6,580"
         ],
         "isRoutine": false
       },
@@ -2030,7 +2038,7 @@
         "report_idx": "nv_ind_47591",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261218_industry_576511000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47591",
-        "readCount": 2275,
+        "readCount": 2285,
         "pageCount": 5,
         "summary": [
           "일본 3Q26 Re: 우호적인 환율 효과+ 지역별 판가 조정",
@@ -2056,7 +2064,7 @@
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
           "🎯 탑픽 2",
-          "조회 2,275"
+          "조회 2,285"
         ],
         "isRoutine": false
       },
@@ -2105,7 +2113,7 @@
         "report_idx": "nv_ind_47594",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/21/20261218_industry_553537000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47594",
-        "readCount": 7032,
+        "readCount": 7117,
         "pageCount": 5,
         "summary": [
           "금 가격 및 금광 관련 비용 추이 ◆ 주요 조사기관별 예지보전 시장 규모 전망",
@@ -2132,7 +2140,7 @@
         "importanceScore": 45,
         "importanceGrade": "NORMAL",
         "importanceReasons": [
-          "조회 7,032"
+          "조회 7,117"
         ],
         "isRoutine": true
       },
@@ -2146,7 +2154,7 @@
         "report_idx": "nv_ind_47582",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/40/20261218_industry_219198000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47582",
-        "readCount": 6350,
+        "readCount": 6354,
         "pageCount": 1,
         "summary": [
           "카카오가 '카나나 스페이스'로 예고했던 AI 에이전트의 이름을 '하츠'로 바꿔 12월 29일 사전 신청 자 일부 대상 시범 서비스를 시작하는 것으로 알려짐",
@@ -2184,7 +2192,7 @@
         "importanceGrade": "NORMAL",
         "importanceReasons": [
           "한경+네이버",
-          "조회 6,350"
+          "조회 6,354"
         ],
         "isRoutine": true
       },
@@ -2198,7 +2206,7 @@
         "report_idx": "nv_ind_47584",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/63/20261218_industry_347055000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47584",
-        "readCount": 2509,
+        "readCount": 2518,
         "pageCount": 0,
         "summary": [
           "로봇 주요 뉴스(12/17)",
@@ -2219,7 +2227,7 @@
         "importanceScore": 39,
         "importanceGrade": "NORMAL",
         "importanceReasons": [
-          "조회 2,509"
+          "조회 2,518"
         ],
         "isRoutine": true
       },
