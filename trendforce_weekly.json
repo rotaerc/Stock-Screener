@@ -1,8 +1,23 @@
 {
-  "updatedAt": "2026-12-21 08:10",
-  "latestDate": "2026-12-18",
+  "updatedAt": "2026-12-21 20:08",
+  "latestDate": "2026-12-21",
   "source": "TrendForce (Weekly Radar, Press Center & Weekly Memory Spot Price Update)",
   "weeklyRadar": [
+    {
+      "issue": "#015",
+      "date": "2026-12-21",
+      "url": "https://insights.trendforce.com/p/weekly-radar-015",
+      "titleEn": "Weekly Radar 015: HDD Lead Times Hit 52 Weeks as 2028 Supply Falls Short",
+      "titleKo": "Weekly Radar 015: 2028년 공급 부족으로 HDD 리드 타임이 52주 증가",
+      "subtitleEn": "Meanwhile, DRAM lead times shorten for a third straight week.",
+      "subtitleKo": "한편, DRAM 리드타임은 3주 연속 단축됐다.",
+      "bulletsKo": [
+        "이번 주 부품 현황은 꾸준하게 유지됐지만, HDD와 DRAM 리드타임은 반대 방향으로 움직였다. HDD는 균형 수준의 3배 이상인 52주에 도달하는 반면 DRAM은 14주로 단축됩니다.",
+        "NDAA의 좌절에도 불구하고 미국 칩 수출 통제를 강화하려는 노력은 지난주 다시 탄력을 받았습니다. 상원은 AI 감시법, 매치법, 칩 보안법의 조항을 통합한 수출 통제 현대화법을 만장일치로 통과시켰으며 하원 심의는 12월 21일로 예정되어 있습니다.",
+        "마이크론의 실적은 기대치를 상회했지만, 회사는 2027년 메모리 수요에 대한 리스크를 지적했습니다. 특히 중국 고객 사이에서 소비자 재고가 증가함에 따라 재고 정상화가 핵심 주목 영역이 되었습니다. 삼성 칩 사업부는 12월 23일 HBM4 공급과 파운드리 활용에 초점을 맞춘 2027년 전략을 세웠다."
+      ],
+      "tableImageUrl": "https://substackcdn.com/image/fetch/$s_!Gpgr!,w_1456,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F45a17a2c-996a-487e-b6a7-dea0d0cc49e7_1920x1210.png"
+    },
     {
       "issue": "#014",
       "date": "2026-12-14",
@@ -105,98 +120,85 @@
         "메모리 공급업체는 기록적인 이익을 기록하고 있는 반면, 최대 고객사는 현금 유출이 증가하고 있습니다. 삼성·SK하이닉스 실적 발표…"
       ],
       "tableImageUrl": ""
-    },
-    {
-      "issue": "#007",
-      "date": "2026-10-26",
-      "url": "https://insights.trendforce.com/p/weekly-radar-007",
-      "titleEn": "Weekly Radar 007: NVIDIA Moves to Secure Substrate Capacity",
-      "titleKo": "Weekly Radar 007: NVIDIA, 기판 용량 확보로 전환",
-      "subtitleEn": "ABF stays Very Tight with little near-term relief.",
-      "subtitleKo": "ABF는 단기적인 완화가 거의 없이 매우 긴축 상태를 유지합니다.",
-      "bulletsKo": [
-        "ABF는 AI 공급망에서 가장 긴밀한 연결 고리 중 하나로 남아 있습니다. 리드 타임은 균형 잡힌 시장에서 12주인 데 비해 48~56주로 유지되며 단기적으로는 거의 완화되지 않습니다. NVIDIA는 공급망 파트너와 함께 향후 3년 동안 자사 제품의 기판 용량을 2.5배까지 늘릴 계획이며, 이는 제약이 얼마나 지속되는지를 강조합니다."
-      ],
-      "tableImageUrl": ""
     }
   ],
   "spotPrices": {
-    "dramUpdatedAt": "2026-12-18 18:10 (GMT+8)",
-    "nandUpdatedAt": "2026-12-07 14:40 (GMT+8)",
+    "dramUpdatedAt": "2026-12-21 18:10 (GMT+8)",
+    "nandUpdatedAt": "2026-12-14 14:40 (GMT+8)",
     "dram": [
       {
         "item": "DDR5 16Gb (2Gx8) 4800/5600",
-        "high": 65.0,
-        "low": 35.0,
-        "avg": 51.333,
-        "chgPct": -1.28,
-        "chgText": "▼ -1.28 %"
+        "high": 64.0,
+        "low": 34.5,
+        "avg": 50.833,
+        "chgPct": -0.97,
+        "chgText": "▼ -0.97 %"
       },
       {
         "item": "DDR5 16Gb (2Gx8) eTT",
-        "high": 32.0,
-        "low": 29.0,
-        "avg": 30.15,
-        "chgPct": -0.33,
-        "chgText": "▼ -0.33 %"
+        "high": 31.8,
+        "low": 28.7,
+        "avg": 30.0,
+        "chgPct": -0.5,
+        "chgText": "▼ -0.50 %"
       },
       {
         "item": "DDR4 16Gb (2Gx8) 3200",
-        "high": 95.0,
-        "low": 38.0,
-        "avg": 67.0,
-        "chgPct": -0.74,
-        "chgText": "▼ -0.74 %"
+        "high": 94.0,
+        "low": 37.0,
+        "avg": 66.25,
+        "chgPct": -1.12,
+        "chgText": "▼ -1.12 %"
       },
       {
         "item": "DDR4 16Gb (2Gx8) eTT",
-        "high": 11.0,
-        "low": 9.5,
-        "avg": 10.5,
-        "chgPct": -0.94,
-        "chgText": "▼ -0.94 %"
+        "high": 10.8,
+        "low": 9.4,
+        "avg": 10.4,
+        "chgPct": -0.95,
+        "chgText": "▼ -0.95 %"
       },
       {
         "item": "DDR4 8Gb (1Gx8) 3200",
-        "high": 65.0,
-        "low": 23.5,
-        "avg": 39.0,
-        "chgPct": -0.92,
-        "chgText": "▼ -0.92 %"
+        "high": 62.0,
+        "low": 23.4,
+        "avg": 38.8,
+        "chgPct": -0.51,
+        "chgText": "▼ -0.51 %"
       },
       {
         "item": "DDR4 8Gb (1Gx8) eTT",
-        "high": 4.7,
-        "low": 4.1,
-        "avg": 4.46,
-        "chgPct": -1.33,
-        "chgText": "▼ -1.33 %"
+        "high": 4.65,
+        "low": 4.05,
+        "avg": 4.4,
+        "chgPct": -1.35,
+        "chgText": "▼ -1.35 %"
       },
       {
         "item": "DDR3 4Gb 512Mx8 1600/1866",
         "high": 23.5,
         "low": 9.15,
         "avg": 13.849,
-        "chgPct": -0.3,
-        "chgText": "▼ -0.30 %"
+        "chgPct": 0.0,
+        "chgText": "— 0.00 %"
       }
     ],
     "nand": [
       {
         "item": "512Gb TLC Wafer",
-        "high": 15.0,
-        "low": 8.0,
-        "avg": 10.069,
-        "chgPct": -20.46,
-        "chgText": "▼ -20.46 %"
+        "high": 14.0,
+        "low": 7.5,
+        "avg": 9.375,
+        "chgPct": -6.89,
+        "chgText": "▼ -6.89 %"
       },
       {
         "item": "256Gb TLC Wafer",
-        "high": 15.5,
-        "low": 8.5,
-        "avg": 12.696,
-        "chgPct": -23.73,
-        "chgText": "▼ -23.73 %"
+        "high": 14.0,
+        "low": 7.5,
+        "avg": 11.571,
+        "chgPct": -8.86,
+        "chgText": "▼ -8.86 %"
       },
       {
         "item": "128Gb TLC Wafer",
@@ -210,25 +212,25 @@
         "item": "SLC 2Gb 256MBx8",
         "high": 4.75,
         "low": 4.4,
-        "avg": 4.59,
-        "chgPct": -0.11,
-        "chgText": "▼ -0.11 %"
+        "avg": 4.588,
+        "chgPct": -0.04,
+        "chgText": "▼ -0.04 %"
       },
       {
         "item": "MLC 64Gb 8GBx8",
         "high": 55.0,
-        "low": 42.3,
-        "avg": 45.087,
-        "chgPct": 0.41,
-        "chgText": "▲ 0.41 %"
+        "low": 42.8,
+        "avg": 45.333,
+        "chgPct": 0.55,
+        "chgText": "▲ 0.55 %"
       },
       {
         "item": "MLC 32Gb 4GBx8",
         "high": 24.0,
-        "low": 20.6,
-        "avg": 21.2,
-        "chgPct": 0.63,
-        "chgText": "▲ 0.63 %"
+        "low": 20.65,
+        "avg": 21.283,
+        "chgPct": 0.39,
+        "chgText": "▲ 0.39 %"
       }
     ]
   },
