@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-21 09:48",
+  "updatedAt": "2026-12-21 10:00",
   "modes": {
     "us": {
       "sig": "60ed8bb47d010611247aa218",
@@ -8,10 +8,10 @@
       "head": "seed:us"
     },
     "kr": {
-      "sig": "5e885c989ac5d3982039e50b",
-      "sentAt": "2026-12-21 09:48",
-      "sentTs": 1797814135,
-      "head": "seed:kr"
+      "sig": "d3fbb97bdb2afb64d6e63a46",
+      "sentAt": "2026-12-21 10:00",
+      "sentTs": 1797814821,
+      "head": "🇰🇷 [국내 시장 · NXT 업데이트 · 2026-12-21]"
     },
     "reports": {
       "sig": "0472f8877acbc49e20f59f3d",
