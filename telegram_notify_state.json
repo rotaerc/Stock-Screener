@@ -1,58 +1,58 @@
 {
-  "updatedAt": "2026-12-21 10:00",
+  "updatedAt": "2026-12-21 11:02",
   "modes": {
     "us": {
       "sig": "60ed8bb47d010611247aa218",
-      "sentAt": "2026-12-21 09:48",
-      "sentTs": 1797814135,
+      "sentAt": "2026-12-21 11:02",
+      "sentTs": 1797818530,
       "head": "seed:us"
     },
     "kr": {
-      "sig": "d3fbb97bdb2afb64d6e63a46",
-      "sentAt": "2026-12-21 10:00",
-      "sentTs": 1797814821,
-      "head": "🇰🇷 [국내 시장 · NXT 업데이트 · 2026-12-21]"
+      "sig": "819dd313c4188deab2f180b3",
+      "sentAt": "2026-12-21 11:02",
+      "sentTs": 1797818530,
+      "head": "seed:kr"
     },
     "reports": {
-      "sig": "0472f8877acbc49e20f59f3d",
-      "sentAt": "2026-12-21 09:48",
-      "sentTs": 1797814135,
+      "sig": "bb81eb6b746eb0422df44109",
+      "sentAt": "2026-12-21 11:02",
+      "sentTs": 1797818530,
       "head": "seed:reports"
     },
     "screener": {
       "sig": "71b018d9b0f66b41a69b1e10",
-      "sentAt": "2026-12-21 09:48",
-      "sentTs": 1797814135,
+      "sentAt": "2026-12-21 11:02",
+      "sentTs": 1797818530,
       "head": "seed:screener"
     },
     "flow": {
       "sig": "fe4844fcfc93a15333e0dda2",
-      "sentAt": "2026-12-21 09:48",
-      "sentTs": 1797814135,
+      "sentAt": "2026-12-21 11:02",
+      "sentTs": 1797818530,
       "head": "seed:flow"
     },
     "semicon": {
       "sig": "687d424613c8090f8805cb4d",
-      "sentAt": "2026-12-21 09:48",
-      "sentTs": 1797814135,
+      "sentAt": "2026-12-21 11:02",
+      "sentTs": 1797818530,
       "head": "seed:semicon"
     },
     "macro": {
-      "sig": "67d2ef045a61a26c682649ac",
-      "sentAt": "2026-12-21 09:48",
-      "sentTs": 1797814135,
+      "sig": "4d264379caeb1df2604320b5",
+      "sentAt": "2026-12-21 11:02",
+      "sentTs": 1797818530,
       "head": "seed:macro"
     },
     "realestate": {
       "sig": "a3684fca04ed59b339337b67",
-      "sentAt": "2026-12-21 09:48",
-      "sentTs": 1797814135,
+      "sentAt": "2026-12-21 11:02",
+      "sentTs": 1797818530,
       "head": "seed:realestate"
     },
     "all": {
-      "sig": "1e0fca530f472d65d26a0b84",
-      "sentAt": "2026-12-21 09:48",
-      "sentTs": 1797814135,
+      "sig": "efdc66e3925acb31073f3ddb",
+      "sentAt": "2026-12-21 11:02",
+      "sentTs": 1797818530,
       "head": "seed:all"
     }
   }

@@ -98,35 +98,17 @@ def _build_mode_fingerprint(mode, here=HERE):
         by_dt = d.get("byDate") or {}
         latest_dt = sorted(by_dt.keys(), reverse=True)[0] if by_dt else (d.get("date") or "")
         reps = by_dt.get(latest_dt) or d.get("reports") or []
-        rep_items = sorted(
-            [
-                [
-                    r.get("stock_name") or "",
-                    r.get("title") or "",
-                    r.get("target_change") or "",
-                    r.get("firm") or r.get("broker") or "",
-                ]
-                for r in reps
-                if isinstance(r, dict)
-            ]
-        )
-        ind = _read_json(os.path.join(here, "industry_reports.json")) or {}
-        ind_reps = ind.get("reports") or []
-        ind_latest = ind.get("latestDate") or ""
-        ind_items = sorted(
-            [
-                [r.get("date") or "", r.get("title") or ""]
-                for r in ind_reps
-                if isinstance(r, dict) and (not ind_latest or (r.get("date") or "") == ind_latest)
-            ]
-        )
+        ups = [r for r in reps if isinstance(r, dict) and r.get("target_change") == "상향"]
+        news = [r for r in reps if isinstance(r, dict) and r.get("target_change") == "신규"]
+        up_names = sorted({r.get("stock_name") or "" for r in ups if r.get("stock_name")})
+        new_names = sorted({r.get("stock_name") or "" for r in news if r.get("stock_name")})
+        # 같은 날짜에 단순 '유지' 리포트 건수만 늘고 목표가 상향/신규 종목·건수가 동일하면 중복 알림 차단
         return _sha256_short({
             "corpDate": latest_dt,
-            "corpCount": len(reps),
-            "corpItems": rep_items,
-            "indDate": ind_latest,
-            "indCount": len(ind_reps),
-            "indItems": ind_items,
+            "upCount": len(ups),
+            "newCount": len(news),
+            "upNames": up_names,
+            "newNames": new_names,
         })
 
     if m == "flow":
