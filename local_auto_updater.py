@@ -748,7 +748,7 @@ def run_update(mode, force=False, dry_run=False):
 
 
 def check_pc_fresh_skip(mode, cron=""):
-    """GitHub Actions 예약 실행(schedule) 시 PC가 이미 방금 업데이트했는지 확인합니다."""
+    """GitHub Actions 예약 실행(schedule) 시 PC가 이미 방금 업데이트했는지(또는 정상 가동 중인지) 확인합니다."""
     if not os.path.isfile(SYNC_STATE_PATH):
         return ""
     try:
@@ -756,8 +756,9 @@ def check_pc_fresh_skip(mode, cron=""):
             d = json.load(f)
         modes = d.get("modes") or {}
         now = time.time()
-        limits = {"kr": 240, "reports": 1500, "us": 1800, "screener": 2400, "semicon": 1500}
-        lim = limits.get(mode, 1500)
+        # GitHub Actions 크론이 1~2시간 지연 실행되어도 PC가 직전 슬롯을 이미 완료했으면 중복 실행 방지
+        limits = {"kr": 240, "reports": 7200, "us": 10800, "screener": 10800, "semicon": 10800}
+        lim = limits.get(mode, 3600)
         ent = modes.get(mode) or {}
         age = now - float(ent.get("ts") or 0)
         if age < lim:
@@ -767,6 +768,12 @@ def check_pc_fresh_skip(mode, cron=""):
                 if ind_age >= lim:
                     return ""
             return f"PC already updated '{mode}' {int(age)}s ago ({ent.get('at', '-')})"
+
+        # 평일 장중(08:00~20:05)에 삼성 노트북 워커가 최근 15분 내 정상 하트비트를 보내고 있으면
+        # 지연된 GitHub Actions 백업 크론의 이중 실행·알림을 차단
+        latest_ts = max((float(v.get("ts") or 0) for v in modes.values() if isinstance(v, dict)), default=0.0)
+        if latest_ts > 0 and (now - latest_ts) < 900 and mode in ("reports", "kr", "semicon"):
+            return f"PC worker is alive (last heartbeat {int(now - latest_ts)}s ago) — skip delayed backup '{mode}'"
     except Exception:
         pass
     return ""
