@@ -53,6 +53,7 @@ REGION_SPECS = [
     ("suwon",      "수원시 전체",          "경기남부",    "gg",  "4111000000"),
     ("yeongtong",  "수원시 영통구",        "경기남부",    "gg",  "4111700000"),
     ("hwaseong",   "화성시",               "경기남부",    "gg",  "4159000000"),
+    ("dongtan",    "화성시 동탄구",        "경기남부",    "gg",  "4159700000"),
     ("dongan",     "안양시 동안구(평촌)",  "경기남부",    "gg",  "4117300000"),
     ("gwangmyeong","광명시",               "경기남부",    "gg",  "4121000000"),
     ("hanam",      "하남시",               "경기남부",    "gg",  "4145000000"),
@@ -130,7 +131,7 @@ def _build_synthetic_gg_south(gg_map):
 
 
 def collect_kb_regions(here=HERE):
-    print("▶ KB부동산 18개 지역 월간 아파트 매매·전세지수 수집 시작...")
+    print(f"▶ KB부동산 {len(REGION_SPECS)}개 지역 월간 아파트 매매·전세지수 수집 시작...")
     upd_s_top, sale_top = _fetch_kb_scope("01", "")
     _, sale_gg = _fetch_kb_scope("01", "4100000000")
     _, jeon_top = _fetch_kb_scope("02", "")
@@ -186,9 +187,12 @@ def collect_kb_regions(here=HERE):
             "sale": s_arr,
             "jeonse": j_arr,
         })
+        _y1 = regions_out[-1]["yoy1y"]
+        _c3 = regions_out[-1]["chg3y"]
+        _fp = from_peak
         print(
             f"  [OK] {label:14s} | {first_ym}~{last_ym} | 매매={last_sale} "
-            f"(1년 {regions_out[-1]['yoy1y']:+.1f}% · 3년 {regions_out[-1]['chg3y'] or 0:+.1f}% · 고점比 {from_peak:+.1f}%)"
+            f"(1년 {f'{_y1:+.1f}%' if _y1 is not None else '-'} · 3년 {f'{_c3:+.1f}%' if _c3 is not None else '-'} · 고점比 {f'{_fp:+.1f}%' if _fp is not None else '-'})"
         )
 
     payload = {

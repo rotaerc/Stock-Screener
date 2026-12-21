@@ -17452,14 +17452,93 @@ def build_web_dashboard(here):
       renderRealEstateView();
       pushNavHistory();
     }}
+    const _RE_REGIONS = [
+      {{ id: 'seoul',     label: 'KB 서울 아파트',            short: '서울',      grp: '서울·전국', src: 're', saleKey: 'seoulSale',   yoyKey: 'seoulSaleYoY',   jeonKey: 'seoulJeonse', jeonYoyKey: 'seoulJeonseYoY', kbId: 'seoul' }},
+      {{ id: 'gangnam',   label: 'KB 강남 11개구 아파트',     short: '강남11구',  grp: '서울·전국', src: 're', saleKey: 'gangnamSale', yoyKey: 'gangnamSaleYoY', kbId: 'gangnam' }},
+      {{ id: 'nat',       label: 'KB 전국 아파트',            short: '전국',      grp: '서울·전국', src: 're', saleKey: 'natSale',     yoyKey: 'natSaleYoY',     kbId: 'national' }},
+      {{ id: 'gg_south',  label: 'KB 경기남부 (핵심 8개시)',  short: '경기남부',  grp: '경기남부·수원·화성', src: 'kb', kbId: 'gg_south' }},
+      {{ id: 'suwon',     label: 'KB 수원시 전체',            short: '수원시',    grp: '경기남부·수원·화성', src: 'kb', kbId: 'suwon' }},
+      {{ id: 'yeongtong', label: 'KB 수원시 영통구',          short: '수원영통',  grp: '경기남부·수원·화성', src: 'kb', kbId: 'yeongtong' }},
+      {{ id: 'hwaseong',  label: 'KB 화성시 전체',            short: '화성시',    grp: '경기남부·수원·화성', src: 'kb', kbId: 'hwaseong' }},
+      {{ id: 'dongtan',   label: 'KB 화성시 동탄구 (26.02~)', short: '동탄구',    grp: '경기남부·수원·화성', src: 'kb', kbId: 'dongtan' }},
+    ];
+    function _getReRegionCfg(regId) {{
+      return _RE_REGIONS.find(x => x.id === regId) || _RE_REGIONS[0];
+    }}
+    function _enrichReRowsWithRegion(rows, regId) {{
+      const cfg = _getReRegionCfg(regId);
+      const kb = KB_REG_DATA || {{ yms: [], regions: [] }};
+      const kbYms = Array.isArray(kb.yms) ? kb.yms : [];
+      const kbReg = (kb.regions || []).find(r => r.id === cfg.kbId) || null;
+      const saleByYm = {{}}, yoyByYm = {{}}, jeonByYm = {{}}, jeonYoyByYm = {{}};
+      if (kbReg && kbYms.length) {{
+        const sArr = kbReg.sale || [];
+        const jArr = kbReg.jeonse || [];
+        for (let i = 0; i < kbYms.length; i++) {{
+          const ym = kbYms[i];
+          const sv = sArr[i];
+          if (sv !== null && sv !== undefined && !isNaN(Number(sv))) {{
+            saleByYm[ym] = Number(sv);
+            if (i >= 12) {{
+              const p12 = sArr[i - 12];
+              if (p12 !== null && p12 !== undefined && Number(p12) > 0) {{
+                yoyByYm[ym] = Number((((Number(sv) / Number(p12)) - 1) * 100).toFixed(2));
+              }}
+            }}
+          }}
+          const jv = jArr[i];
+          if (jv !== null && jv !== undefined && !isNaN(Number(jv))) {{
+            jeonByYm[ym] = Number(jv);
+            if (i >= 12) {{
+              const jp12 = jArr[i - 12];
+              if (jp12 !== null && jp12 !== undefined && Number(jp12) > 0) {{
+                jeonYoyByYm[ym] = Number((((Number(jv) / Number(jp12)) - 1) * 100).toFixed(2));
+              }}
+            }}
+          }}
+        }}
+      }}
+      let hasYoY = false, firstYm = '';
+      const out = (rows || []).map(r => {{
+        const ym = r.ym;
+        const sale = (cfg.src === 're' && r[cfg.saleKey] !== null && r[cfg.saleKey] !== undefined)
+          ? Number(r[cfg.saleKey])
+          : (saleByYm[ym] !== undefined ? saleByYm[ym] : null);
+        const yoy = (cfg.src === 're' && r[cfg.yoyKey] !== null && r[cfg.yoyKey] !== undefined)
+          ? Number(r[cfg.yoyKey])
+          : (yoyByYm[ym] !== undefined ? yoyByYm[ym] : null);
+        const jeon = (cfg.jeonKey && r[cfg.jeonKey] !== null && r[cfg.jeonKey] !== undefined)
+          ? Number(r[cfg.jeonKey])
+          : (jeonByYm[ym] !== undefined ? jeonByYm[ym] : null);
+        const jeonYoy = (cfg.jeonYoyKey && r[cfg.jeonYoyKey] !== null && r[cfg.jeonYoyKey] !== undefined)
+          ? Number(r[cfg.jeonYoyKey])
+          : (jeonYoyByYm[ym] !== undefined ? jeonYoyByYm[ym] : null);
+        if (sale !== null && !firstYm) firstYm = ym;
+        if (yoy !== null) hasYoY = true;
+        return Object.assign({{}}, r, {{ _regSale: sale, _regYoY: yoy, _regJeon: jeon, _regJeonYoY: jeonYoy }});
+      }});
+      return {{ cfg, rows: out, hasYoY, firstYm, kbFirstYm: (kbReg && kbReg.firstYm) ? kbReg.firstYm : firstYm }};
+    }}
+
     function setReMode(m) {{ currentReMode = (m === 'IDX') ? 'IDX' : 'YOY'; renderRealEstateView(); }}
-    function setReRegion(r) {{ currentReRegion = r || 'seoul'; renderRealEstateView(); }}
+    function setReRegion(r) {{
+      currentReRegion = r || 'seoul';
+      const allS = (REALESTATE_DATA && REALESTATE_DATA.series) ? REALESTATE_DATA.series : [];
+      const info = _enrichReRowsWithRegion(allS, currentReRegion);
+      if (!info.hasYoY && currentReMode === 'YOY') {{
+        currentReMode = 'IDX';
+      }}
+      if (currentReRegion === 'dongtan' && (currentReRange === 'ALL' || currentReRange === '2008' || currentReRange === '2015')) {{
+        currentReRange = '2025';
+      }}
+      renderRealEstateView();
+    }}
     function setReRange(rg) {{ currentReRange = rg || 'ALL'; renderRealEstateView(); }}
     function toggleReKrRate() {{ currentReShowKrRate = !currentReShowKrRate; renderRealEstateView(); }}
     function setReSubTab(t) {{ currentReSubTab = (t === 'REAL') ? 'REAL' : 'JEONSE'; renderRealEstateView(); }}
     function setReKospiMode(m) {{ currentReKospiMode = (m === 'DUAL' || m === 'YOY') ? m : 'BASE100'; renderRealEstateView(); }}
 
-    function _drawReMainChart(container, rows, regimes) {{
+    function _drawReMainChart(container, rows, regimes, rCfgIn) {{
       if (!container || !rows.length) return;
       const W = 1040, H = 370;
       const padL = 52, padR = 56, padT = 26, padB = 34;
@@ -17468,13 +17547,8 @@ def build_web_dashboard(here):
       const xOf = (i) => padL + (n <= 1 ? plotW / 2 : (i / (n - 1)) * plotW);
 
       const isYoY = (currentReMode === 'YOY');
-      const regMap = {{
-        seoul: {{ saleKey: 'seoulSale', yoyKey: 'seoulSaleYoY', label: 'KB 서울 아파트' }},
-        gangnam: {{ saleKey: 'gangnamSale', yoyKey: 'gangnamSaleYoY', label: 'KB 강남 11개구 아파트' }},
-        nat: {{ saleKey: 'natSale', yoyKey: 'natSaleYoY', label: 'KB 전국 아파트' }},
-      }};
-      const rCfg = regMap[currentReRegion] || regMap.seoul;
-      const rField = isYoY ? rCfg.yoyKey : rCfg.saleKey;
+      const rCfg = rCfgIn || _getReRegionCfg(currentReRegion);
+      const rField = isYoY ? '_regYoY' : '_regSale';
 
       const usVals = rows.map(r => r.usRate).filter(v => v !== null && v !== undefined);
       const maxUs = usVals.length ? Math.max(...usVals) : 6.5;
@@ -17584,6 +17658,11 @@ def build_web_dashboard(here):
       const pathUs = buildPath(r => r.usRate, yL);
       const pathKr = currentReShowKrRate ? buildPath(r => r.krRate, yL) : '';
       const pathRe = buildPath(r => r[rField], yR);
+      const noYoyNoteHtml = (isYoY && rVals.length === 0)
+        ? `<g><rect x="${{padL + 16}}" y="${{padT + plotH / 2 - 22}}" width="${{plotW - 32}}" height="44" rx="8" fill="rgba(255,251,235,0.94)" stroke="#f59e0b" stroke-width="1.2"/>
+           <text x="${{padL + plotW / 2}}" y="${{padT + plotH / 2 - 2}}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#92400e">※ ${{escapeHtml(rCfg.label)}}은(는) 신설 구로 12개월 미만이라 YoY 산출 전입니다.</text>
+           <text x="${{padL + plotW / 2}}" y="${{padT + plotH / 2 + 14}}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#b45309">상단 '지수 추이' 버튼에서 2026-02~현재 흐름을 바로 확인하실 수 있습니다 (2027-02부터 YoY 자동 표시).</text></g>`
+        : '';
 
       container.innerHTML = `
         <svg viewBox="0 0 ${{W}} ${{H}}" style="width:100%; height:auto; display:block;">
@@ -17595,6 +17674,7 @@ def build_web_dashboard(here):
           ${{pathKr ? `<path d="${{pathKr}}" fill="none" stroke="#059669" stroke-width="1.8" stroke-dasharray="4 2.5" opacity="0.9"/>` : ''}}
           <path d="${{pathUs}}" fill="none" stroke="#1d4ed8" stroke-width="2.4"/>
           <path d="${{pathRe}}" fill="none" stroke="#dc2626" stroke-width="2.4"/>
+          ${{noYoyNoteHtml}}
           ${{xLblHtml}}
           <text x="${{padL}}" y="14" font-size="10.5" font-weight="800" fill="#1d4ed8">좌축: 기준금리 (%)</text>
           <text x="${{padL + plotW}}" y="14" text-anchor="end" font-size="10.5" font-weight="800" fill="#dc2626">우축: ${{escapeHtml(rCfg.label)}} (${{isYoY ? 'YoY %' : '지수'}})</text>
@@ -17640,11 +17720,14 @@ def build_web_dashboard(here):
           const sp = (r.spread !== null && r.spread !== undefined) ? ` (한·미차 ${{r.spread > 0 ? '+' : ''}}${{r.spread.toFixed(2)}}%p)` : '';
           lines.push(`• 한국 ${{kt}}: ${{r.krRate.toFixed(2)}}%${{sp}}`);
         }}
-        const sv = r[rCfg.saleKey], sy = r[rCfg.yoyKey];
+        const sv = r._regSale, sy = r._regYoY;
         if (sv !== null && sv !== undefined) {{
           lines.push(`• ${{rCfg.label}} 매매: ${{sv.toFixed(1)}} (YoY ${{sy !== null && sy !== undefined ? (sy > 0 ? '+' : '') + sy.toFixed(2) + '%' : '-'}})`);
         }}
-        if (r.seoulJeonse !== null && r.seoulJeonse !== undefined) {{
+        if (r._regJeon !== null && r._regJeon !== undefined) {{
+          const jy = r._regJeonYoY;
+          lines.push(`• ${{rCfg.label}} 전세: ${{r._regJeon.toFixed(1)}} (YoY ${{jy !== null && jy !== undefined ? (jy > 0 ? '+' : '') + jy.toFixed(2) + '%' : '-'}})`);
+        }} else if (r.seoulJeonse !== null && r.seoulJeonse !== undefined) {{
           const jy = r.seoulJeonseYoY;
           lines.push(`• KB 서울 전세: ${{r.seoulJeonse.toFixed(1)}} (YoY ${{jy !== null && jy !== undefined ? (jy > 0 ? '+' : '') + jy.toFixed(2) + '%' : '-'}})`);
         }}
@@ -17662,7 +17745,7 @@ def build_web_dashboard(here):
       }};
     }}
 
-    function _drawReKospiChart(container, rows, regimes) {{
+    function _drawReKospiChart(container, rows, regimes, rCfgIn) {{
       if (!container || !rows.length) return;
       const W = 1040, H = 310;
       const padL = 54, padR = 58, padT = 24, padB = 32;
@@ -17670,28 +17753,26 @@ def build_web_dashboard(here):
       const n = rows.length;
       const xOf = (i) => padL + (n <= 1 ? plotW / 2 : (i / (n - 1)) * plotW);
 
-      const regMap = {{
-        seoul: {{ saleKey: 'seoulSale', yoyKey: 'seoulSaleYoY', label: 'KB 서울 아파트' }},
-        gangnam: {{ saleKey: 'gangnamSale', yoyKey: 'gangnamSaleYoY', label: 'KB 강남 11개구' }},
-        nat: {{ saleKey: 'natSale', yoyKey: 'natSaleYoY', label: 'KB 전국 아파트' }},
-      }};
-      const rCfg = regMap[currentReRegion] || regMap.seoul;
+      const rCfg = rCfgIn || _getReRegionCfg(currentReRegion);
       const mode = currentReKospiMode || 'BASE100';
 
-      // 시작점 기준값 (BASE100 용)
-      const firstReRow = rows.find(r => r[rCfg.saleKey] !== null && r[rCfg.saleKey] !== undefined && r[rCfg.saleKey] > 0);
-      const firstKpRow = rows.find(r => r.kospi !== null && r.kospi !== undefined && r.kospi > 0);
-      const baseRe = firstReRow ? firstReRow[rCfg.saleKey] : 1;
+      // 시작점 기준값 (선택 지역과 코스피가 모두 존재하는 첫 월 기준 공정 비교)
+      const firstCommon = rows.find(r => r._regSale > 0 && r.kospi > 0);
+      const firstReRow = firstCommon || rows.find(r => r._regSale !== null && r._regSale !== undefined && r._regSale > 0);
+      const firstKpRow = firstCommon || rows.find(r => r.kospi !== null && r.kospi !== undefined && r.kospi > 0);
+      const anchorYm = firstCommon ? firstCommon.ym : (firstReRow ? firstReRow.ym : rows[0].ym);
+      const baseRe = firstReRow ? firstReRow._regSale : 1;
       const baseKp = firstKpRow ? firstKpRow.kospi : 1;
 
       const reVals = rows.map(r => {{
-        if (mode === 'YOY') return r[rCfg.yoyKey];
-        const v = r[rCfg.saleKey];
+        if (mode === 'YOY') return r._regYoY;
+        const v = r._regSale;
         if (v === null || v === undefined) return null;
         return mode === 'BASE100' ? (v / baseRe * 100) : v;
       }});
       const kpVals = rows.map(r => {{
         if (mode === 'YOY') return r.kospiYoY;
+        if (mode === 'BASE100' && r.ym < anchorYm) return null;
         const v = r.kospi;
         if (v === null || v === undefined) return null;
         return mode === 'BASE100' ? (v / baseKp * 100) : v;
@@ -17784,7 +17865,7 @@ def build_web_dashboard(here):
       }}
 
       const lAxisTitle = mode === 'BASE100'
-        ? `좌축: 시작월(${{rows[0].ym}})=100 기준`
+        ? `좌축: 기준월(${{anchorYm}})=100 기준`
         : `좌축: ${{rCfg.label}} (${{mode === 'YOY' ? 'YoY %' : '매매지수'}})`;
       const rAxisTitle = mode === 'BASE100'
         ? '우축: 시작월 대비 배수'
@@ -17823,12 +17904,12 @@ def build_web_dashboard(here):
           dotKp.setAttribute('cx', cx); dotKp.setAttribute('cy', yKp(kpVals[idx])); dotKp.style.display = '';
         }} else dotKp.style.display = 'none';
 
-        const reMult = (r[rCfg.saleKey] && baseRe) ? (r[rCfg.saleKey] / baseRe).toFixed(2) + '배' : '-';
+        const reMult = (r._regSale && baseRe) ? (r._regSale / baseRe).toFixed(2) + '배' : '-';
         const kpMult = (r.kospi && baseKp) ? (r.kospi / baseKp).toFixed(2) + '배' : '-';
         const ls = [
           `[${{r.ym}}] ${{rCfg.label}} vs 코스피`,
-          `• ${{rCfg.label}}: ${{r[rCfg.saleKey] !== null ? r[rCfg.saleKey].toFixed(1) : '-'}} (YoY ${{r[rCfg.yoyKey] !== null ? (r[rCfg.yoyKey] > 0 ? '+' : '') + r[rCfg.yoyKey].toFixed(1) + '%' : '-'}} · 시작比 ${{reMult}})`,
-          `• 코스피(KOSPI): ${{r.kospi !== null ? r.kospi.toLocaleString('ko-KR', {{maximumFractionDigits: 1}}) + 'pt' : '-'}} (YoY ${{r.kospiYoY !== null ? (r.kospiYoY > 0 ? '+' : '') + r.kospiYoY.toFixed(1) + '%' : '-'}} · 시작比 ${{kpMult}})`,
+          `• ${{rCfg.label}}: ${{r._regSale !== null && r._regSale !== undefined ? r._regSale.toFixed(1) : '-'}} (YoY ${{r._regYoY !== null && r._regYoY !== undefined ? (r._regYoY > 0 ? '+' : '') + r._regYoY.toFixed(1) + '%' : '-'}} · 기준比 ${{reMult}})`,
+          `• 코스피(KOSPI): ${{r.kospi !== null && r.kospi !== undefined ? r.kospi.toLocaleString('ko-KR', {{maximumFractionDigits: 1}}) + 'pt' : '-'}} (YoY ${{r.kospiYoY !== null && r.kospiYoY !== undefined ? (r.kospiYoY > 0 ? '+' : '') + r.kospiYoY.toFixed(1) + '%' : '-'}} · 기준比 ${{kpMult}})`,
           r.usRate !== null && r.usRate !== undefined ? `• 미국 기준금리: ${{r.usRate.toFixed(2)}}%` : '',
         ].filter(Boolean);
         tipBox.textContent = ls.join('\\n'); tipBox.style.display = 'block'; positionTip(e);
@@ -17839,7 +17920,7 @@ def build_web_dashboard(here):
       }};
     }}
 
-    function _drawReSubChart(container, rows, summary) {{
+    function _drawReSubChart(container, rows, summary, rCfgIn) {{
       if (!container || !rows.length) return;
       const W = 1040, H = 265;
       const padL = 52, padR = 54, padT = 24, padB = 30;
@@ -17849,10 +17930,11 @@ def build_web_dashboard(here):
 
       const isReal = (currentReSubTab === 'REAL');
       const isYoY = (currentReMode === 'YOY');
+      const rCfg = rCfgIn || _getReRegionCfg(currentReRegion);
 
       if (!isReal) {{
-        const k1 = isYoY ? 'seoulSaleYoY' : 'seoulSale';
-        const k2 = isYoY ? 'seoulJeonseYoY' : 'seoulJeonse';
+        const k1 = isYoY ? '_regYoY' : '_regSale';
+        const k2 = isYoY ? '_regJeonYoY' : '_regJeon';
         const vals = rows.flatMap(r => [r[k1], r[k2]]).filter(v => v !== null && v !== undefined);
         let mn = vals.length ? Math.min(...vals) : -15;
         let mx = vals.length ? Math.max(...vals) : 35;
@@ -17897,8 +17979,8 @@ def build_web_dashboard(here):
           <path d="${{bp(k1)}}" fill="none" stroke="#dc2626" stroke-width="2.2"/>
           <path d="${{bp(k2)}}" fill="none" stroke="#7c3aed" stroke-width="2.2"/>
           ${{xHtml}}
-          <text x="${{padL}}" y="14" font-size="10.5" font-weight="800" fill="#dc2626">■ 서울 매매 (${{isYoY ? 'YoY %' : '지수'}})</text>
-          <text x="${{padL + 135}}" y="14" font-size="10.5" font-weight="800" fill="#7c3aed">■ 서울 전세 (${{isYoY ? 'YoY %' : '지수'}})</text>
+          <text x="${{padL}}" y="14" font-size="10.5" font-weight="800" fill="#dc2626">■ ${{escapeHtml(rCfg.short || rCfg.label)}} 매매 (${{isYoY ? 'YoY %' : '지수'}})</text>
+          <text x="${{padL + 165}}" y="14" font-size="10.5" font-weight="800" fill="#7c3aed">■ ${{escapeHtml(rCfg.short || rCfg.label)}} 전세 (${{isYoY ? 'YoY %' : '지수'}})</text>
           <line id="reSubCross" x1="0" y1="${{padT}}" x2="0" y2="${{padT + plotH}}" stroke="#334155" stroke-width="1" stroke-dasharray="3 3" style="display:none;"/>
           <rect id="reSubHit" x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{plotH}}" fill="transparent" style="cursor:crosshair;"/>
         </svg>`;
@@ -17913,9 +17995,9 @@ def build_web_dashboard(here):
           const r = rows[idx];
           cross.setAttribute('x1', xOf(idx)); cross.setAttribute('x2', xOf(idx)); cross.style.display = '';
           const ls = [
-            `[${{r.ym}}] 서울 매매 vs 전세`,
-            `• 서울 매매: ${{r.seoulSale !== null ? r.seoulSale.toFixed(1) : '-'}} (YoY ${{r.seoulSaleYoY !== null ? (r.seoulSaleYoY > 0 ? '+' : '') + r.seoulSaleYoY.toFixed(2) + '%' : '-'}})`,
-            `• 서울 전세: ${{r.seoulJeonse !== null ? r.seoulJeonse.toFixed(1) : '-'}} (YoY ${{r.seoulJeonseYoY !== null ? (r.seoulJeonseYoY > 0 ? '+' : '') + r.seoulJeonseYoY.toFixed(2) + '%' : '-'}})`,
+            `[${{r.ym}}] ${{rCfg.label}} 매매 vs 전세`,
+            `• ${{rCfg.short || rCfg.label}} 매매: ${{r._regSale !== null && r._regSale !== undefined ? r._regSale.toFixed(1) : '-'}} (YoY ${{r._regYoY !== null && r._regYoY !== undefined ? (r._regYoY > 0 ? '+' : '') + r._regYoY.toFixed(2) + '%' : '-'}})`,
+            `• ${{rCfg.short || rCfg.label}} 전세: ${{r._regJeon !== null && r._regJeon !== undefined ? r._regJeon.toFixed(1) : '-'}} (YoY ${{r._regJeonYoY !== null && r._regJeonYoY !== undefined ? (r._regJeonYoY > 0 ? '+' : '') + r._regJeonYoY.toFixed(2) + '%' : '-'}})`,
           ];
           tipBox.textContent = ls.join('\\n'); tipBox.style.display = 'block'; positionTip(e);
         }};
@@ -18031,8 +18113,11 @@ def build_web_dashboard(here):
         return;
       }}
 
-      const cutYm = currentReRange === '2008' ? '2008-01' : (currentReRange === '2015' ? '2015-01' : '1995-01');
-      const rows = allSeries.filter(p => p.ym >= cutYm);
+      const cutYm = currentReRange === '2025' ? '2025-01' : (currentReRange === '2015' ? '2015-01' : (currentReRange === '2008' ? '2008-01' : '1995-01'));
+      const rawRows = allSeries.filter(p => p.ym >= cutYm);
+      const _enr = _enrichReRowsWithRegion(rawRows, currentReRegion);
+      const rows = _enr.rows;
+      const _rCfg = _enr.cfg;
 
       const spTxt = (s.spread !== null && s.spread !== undefined)
         ? `한·미 금리차 ${{s.spread > 0 ? '+' : ''}}${{s.spread.toFixed(2)}}%p`
@@ -18072,14 +18157,18 @@ def build_web_dashboard(here):
                 <button class="flow-mode-btn ${{currentReMode === 'IDX' ? 'active' : ''}}" onclick="setReMode('IDX')">지수 추이</button>
               </div>
               <select class="select-box" style="font-weight:700; font-size:12px;" onchange="setReRegion(this.value)">
-                <option value="seoul" ${{currentReRegion === 'seoul' ? 'selected' : ''}}>KB 서울 아파트</option>
-                <option value="gangnam" ${{currentReRegion === 'gangnam' ? 'selected' : ''}}>KB 강남 11개구</option>
-                <option value="nat" ${{currentReRegion === 'nat' ? 'selected' : ''}}>KB 전국 아파트</option>
+                <optgroup label="서울 · 전국">
+                  ${{_RE_REGIONS.filter(x => x.grp === '서울·전국').map(x => `<option value="${{x.id}}" ${{currentReRegion === x.id ? 'selected' : ''}}>${{escapeHtml(x.label)}}</option>`).join('')}}
+                </optgroup>
+                <optgroup label="경기남부 · 수원 · 화성">
+                  ${{_RE_REGIONS.filter(x => x.grp === '경기남부·수원·화성').map(x => `<option value="${{x.id}}" ${{currentReRegion === x.id ? 'selected' : ''}}>${{escapeHtml(x.label)}}</option>`).join('')}}
+                </optgroup>
               </select>
               <div class="flow-mode-group">
                 <button class="flow-mode-btn ${{currentReRange === 'ALL' ? 'active' : ''}}" onclick="setReRange('ALL')">전체(95~)</button>
                 <button class="flow-mode-btn ${{currentReRange === '2008' ? 'active' : ''}}" onclick="setReRange('2008')">08~</button>
                 <button class="flow-mode-btn ${{currentReRange === '2015' ? 'active' : ''}}" onclick="setReRange('2015')">15~</button>
+                <button class="flow-mode-btn ${{currentReRange === '2025' ? 'active' : ''}}" onclick="setReRange('2025')">25~</button>
               </div>
               <button class="nh-toggle-pill ${{currentReShowKrRate ? 'active' : ''}}" onclick="toggleReKrRate()">🇰🇷 한국금리</button>
             </div>
@@ -18087,27 +18176,28 @@ def build_web_dashboard(here):
           <div class="re-legend">
             <span class="re-leg-item"><span class="re-leg-dot" style="background:#1d4ed8;"></span>미국 기준금리 (Fed)</span>
             ${{currentReShowKrRate ? `<span class="re-leg-item"><span class="re-leg-dot" style="background:#059669;"></span>한국 기준금리 (95~98 콜금리)</span>` : ''}}
-            <span class="re-leg-item"><span class="re-leg-dot" style="background:#dc2626;"></span>KB 아파트 매매 (${{currentReMode === 'YOY' ? '전년동월비 %' : '매매지수'}})</span>
-            <span style="font-size:11px; color:#64748b; margin-left:auto;">※ 차트 위에 마우스를 올리면 월별 금리·금리차·서울 매매/전세 수치 확인</span>
+            <span class="re-leg-item"><span class="re-leg-dot" style="background:#dc2626;"></span>${{escapeHtml(_rCfg.label)}} 매매 (${{currentReMode === 'YOY' ? '전년동월비 %' : '매매지수'}})</span>
+            <span style="font-size:11px; color:#64748b; margin-left:auto;">※ 집계 시작: ${{escapeHtml(_enr.kbFirstYm || rows[0].ym)}}~ · 차트에 마우스를 올리면 월별 상세 수치 확인</span>
           </div>
           <div id="reMainChartBox"></div>
         </div>
       `;
 
-      // 기간 누적 배수 계산 (KB 선택지역 vs 코스피)
-      const _reFieldMap = {{ seoul: 'seoulSale', gangnam: 'gangnamSale', nat: 'natSale' }};
-      const _reLblMap = {{ seoul: 'KB 서울 아파트', gangnam: 'KB 강남 11개구', nat: 'KB 전국 아파트' }};
-      const _rkField = _reFieldMap[currentReRegion] || 'seoulSale';
-      const _rkLbl = _reLblMap[currentReRegion] || 'KB 서울 아파트';
-      const _r0 = rows.find(p => p[_rkField] > 0), _r1 = [...rows].reverse().find(p => p[_rkField] > 0);
-      const _k0 = rows.find(p => p.kospi > 0), _k1 = [...rows].reverse().find(p => p.kospi > 0);
-      const _reMulTxt = (_r0 && _r1) ? `${{(_r1[_rkField] / _r0[_rkField]).toFixed(2)}}배` : '-';
+      // 기간 누적 배수 계산 (선택 지역과 코스피가 모두 존재하는 첫 월 기준 공정 비교)
+      const _rkLbl = _rCfg.label;
+      const _c0 = rows.find(p => p._regSale > 0 && p.kospi > 0);
+      const _r0 = _c0 || rows.find(p => p._regSale > 0);
+      const _r1 = [...rows].reverse().find(p => p._regSale > 0);
+      const _k0 = _c0 || rows.find(p => p.kospi > 0);
+      const _k1 = [...rows].reverse().find(p => p.kospi > 0);
+      const _anchorYm = _c0 ? _c0.ym : (_r0 ? _r0.ym : rows[0].ym);
+      const _reMulTxt = (_r0 && _r1) ? `${{(_r1._regSale / _r0._regSale).toFixed(2)}}배` : '-';
       const _kpMulTxt = (_k0 && _k1) ? `${{(_k1.kospi / _k0.kospi).toFixed(2)}}배` : '-';
 
       const kospiCardHtml = `
         <div class="semi-chart-card">
           <div class="re-ctrl-bar">
-            <div class="semi-chart-title">🏢 ${{_rkLbl}} vs 🇰🇷 코스피(KOSPI) 장기 비교 (${{rows[0].ym}} ~ ${{rows[rows.length - 1].ym}})</div>
+            <div class="semi-chart-title">🏢 ${{escapeHtml(_rkLbl)}} vs 🇰🇷 코스피(KOSPI) 장기 비교 (${{_anchorYm}} ~ ${{rows[rows.length - 1].ym}})</div>
             <div class="re-ctrl-grp">
               <div class="flow-mode-group">
                 <button class="flow-mode-btn ${{currentReKospiMode === 'BASE100' ? 'active' : ''}}" onclick="setReKospiMode('BASE100')">시작월=100 누적</button>
@@ -18117,9 +18207,9 @@ def build_web_dashboard(here):
             </div>
           </div>
           <div class="re-legend">
-            <span class="re-leg-item"><span class="re-leg-dot" style="background:#dc2626;"></span>${{_rkLbl}} <b style="color:#dc2626;">(${{_reMulTxt}})</b></span>
+            <span class="re-leg-item"><span class="re-leg-dot" style="background:#dc2626;"></span>${{escapeHtml(_rkLbl)}} <b style="color:#dc2626;">(${{_reMulTxt}})</b></span>
             <span class="re-leg-item"><span class="re-leg-dot" style="background:#2563eb;"></span>코스피(KOSPI) <b style="color:#2563eb;">(${{_kpMulTxt}})</b></span>
-            <span style="font-size:11px; color:#64748b; margin-left:auto;">※ 시작월(${{rows[0].ym}}) 대비 누적 배수 · 최신 코스피 ${{s.kospi ? s.kospi.toLocaleString('ko-KR', {{maximumFractionDigits: 1}}) + 'pt' : '-'}}</span>
+            <span style="font-size:11px; color:#64748b; margin-left:auto;">※ 기준월(${{_anchorYm}}) 대비 누적 배수 · 최신 코스피 ${{s.kospi ? s.kospi.toLocaleString('ko-KR', {{maximumFractionDigits: 1}}) + 'pt' : '-'}}</span>
           </div>
           <div id="reKospiChartBox"></div>
         </div>
@@ -18128,9 +18218,9 @@ def build_web_dashboard(here):
       const subCardHtml = `
         <div class="semi-chart-card">
           <div class="re-ctrl-bar">
-            <div class="semi-chart-title">${{currentReSubTab === 'REAL' ? '⚖️ BIS 한국 실질 주택가격지수 (인플레 제거) vs 미국 기준금리' : '🔑 KB 서울 아파트 매매 vs 전세 추이 (바닥 지지·과열 비교)'}}</div>
+            <div class="semi-chart-title">${{currentReSubTab === 'REAL' ? '⚖️ BIS 한국 실질 주택가격지수 (인플레 제거) vs 미국 기준금리' : `🔑 ${{escapeHtml(_rkLbl)}} 매매 vs 전세 추이 (바닥 지지·과열 비교)`}}</div>
             <div class="flow-mode-group">
-              <button class="flow-mode-btn ${{currentReSubTab === 'JEONSE' ? 'active' : ''}}" onclick="setReSubTab('JEONSE')">🔑 서울 매매 vs 전세</button>
+              <button class="flow-mode-btn ${{currentReSubTab === 'JEONSE' ? 'active' : ''}}" onclick="setReSubTab('JEONSE')">🔑 ${{escapeHtml(_rCfg.short || '선택지역')}} 매매 vs 전세</button>
               <button class="flow-mode-btn ${{currentReSubTab === 'REAL' ? 'active' : ''}}" onclick="setReSubTab('REAL')">⚖️ BIS 실질 주택지수 (물가제거)</button>
             </div>
           </div>
@@ -18209,9 +18299,9 @@ def build_web_dashboard(here):
       `;
 
       wrap.innerHTML = kpiHtml + mainCardHtml + kospiCardHtml + subCardHtml + regimeCardHtml;
-      _drawReMainChart(document.getElementById('reMainChartBox'), rows, regimes);
-      _drawReKospiChart(document.getElementById('reKospiChartBox'), rows, regimes);
-      _drawReSubChart(document.getElementById('reSubChartBox'), rows, s);
+      _drawReMainChart(document.getElementById('reMainChartBox'), rows, regimes, _rCfg);
+      _drawReKospiChart(document.getElementById('reKospiChartBox'), rows, regimes, _rCfg);
+      _drawReSubChart(document.getElementById('reSubChartBox'), rows, s, _rCfg);
     }}
 
     function selectTrendforceView() {{
