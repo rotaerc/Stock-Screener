@@ -12742,6 +12742,7 @@ def build_web_dashboard(here):
     }}
     let currentKrMarketMode = (KR_DATA && KR_DATA.defaultMode) ? KR_DATA.defaultMode : 'KRX'; // 'KRX' | 'NXT'
     let currentKrSnapIdx = -1; // -1 = 최신 스냅샷, 0..N-1 = 특정 시간대 스냅샷 선택
+    let currentKrTimelineBase = 'PRE'; // 'PRE' (장전 기준 기본) | 'PREV' (직전 스냅샷) | '0'..'15' (특정 인덱스)
     let currentKrSsFilter = 'ALL'; // 'ALL' | 'UP' | 'DN'
     let currentKrSsSort = 'ABS'; // 'ABS' | 'DESC' | 'ASC' | 'DELTA' | 'VAL' | 'NAME'
     let currentKrSsQuery = '';
@@ -12869,6 +12870,47 @@ def build_web_dashboard(here):
     function setKrSnapIdx(idx) {{
       currentKrSnapIdx = idx;
       renderKrSectorStrengthBoard();
+    }}
+    function setKrTimelineBase(b) {{
+      currentKrTimelineBase = (b === undefined || b === null || b === '') ? 'PRE' : String(b);
+      renderKrMarketView();
+    }}
+    function _isKrPremarketSnap(sp) {{
+      if (!sp) return false;
+      if (sp.isPre) return true;
+      if (sp.slot && String(sp.slot).startsWith('pre_')) return true;
+      if (sp.mode === 'NXT' && sp.time && String(sp.time) < '09:00') return true;
+      return Boolean(sp.time && String(sp.time) < '09:00');
+    }}
+    function _getKrSnapSecMap(sp, isNxt) {{
+      if (!sp) return {{}};
+      // 장전(NXT 프리마켓) 스냅샷은 KRX 개장 전이므로 KRX 뷰에서도 실제 장전 등락(sectorsNxt)을 사용
+      if (_isKrPremarketSnap(sp)) {{
+        return sp.sectorsNxt || sp.sectors || {{}};
+      }}
+      return isNxt ? (sp.sectorsNxt || sp.sectors || {{}}) : (sp.sectorsKrx || sp.sectors || {{}});
+    }}
+    function _resolveKrBaseSnap(snaps, targetIdx, baseMode) {{
+      if (!Array.isArray(snaps) || targetIdx <= 0) return {{ snap: null, idx: -1, shortLbl: '직전' }};
+      const bm = String(baseMode || 'PRE');
+      if (bm === 'PREV') {{
+        const i = targetIdx - 1;
+        return {{ snap: snaps[i], idx: i, shortLbl: '직전' }};
+      }}
+      if (bm === 'PRE') {{
+        // targetIdx 이전의 가장 마지막 장전(NXT 프리마켓) 스냅샷 우선 선택
+        for (let i = targetIdx - 1; i >= 0; i--) {{
+          if (_isKrPremarketSnap(snaps[i])) {{
+            return {{ snap: snaps[i], idx: i, shortLbl: '장전' }};
+          }}
+        }}
+        return {{ snap: snaps[0], idx: 0, shortLbl: snaps[0].time || '첫 스냅샷' }};
+      }}
+      const numIdx = Number(bm);
+      if (!isNaN(numIdx) && numIdx >= 0 && numIdx < targetIdx) {{
+        return {{ snap: snaps[numIdx], idx: numIdx, shortLbl: _isKrPremarketSnap(snaps[numIdx]) ? '장전' : (snaps[numIdx].time || '선택') }};
+      }}
+      return {{ snap: snaps[0], idx: 0, shortLbl: _isKrPremarketSnap(snaps[0]) ? '장전' : (snaps[0].time || '첫 스냅샷') }};
     }}
     function setKrSsFilter(f) {{ currentKrSsFilter = f || 'ALL'; renderKrSectorStrengthBoard(); }}
     function setKrSsSort(s) {{ currentKrSsSort = s || 'ABS'; renderKrSectorStrengthBoard(); }}
@@ -13590,12 +13632,13 @@ def build_web_dashboard(here):
       const activeIdx = (currentKrSnapIdx >= 0 && currentKrSnapIdx < snaps.length) ? currentKrSnapIdx : (snaps.length - 1);
       const isViewingPast = (snaps.length > 0 && activeIdx >= 0 && activeIdx < snaps.length - 1);
       const activeSnap = activeIdx >= 0 ? snaps[activeIdx] : null;
-      const prevSnap = activeIdx >= 1 ? snaps[activeIdx - 1] : null;
+      const _baseInfo = _resolveKrBaseSnap(snaps, activeIdx, currentKrTimelineBase);
+      const prevSnap = _baseInfo.snap;
       const isNxt = (currentKrMarketMode === 'NXT');
 
       const getVal = (x) => {{
         if (isViewingPast && activeSnap) {{
-          const m = isNxt ? (activeSnap.sectorsNxt || activeSnap.sectors || {{}}) : (activeSnap.sectorsKrx || activeSnap.sectors || {{}});
+          const m = _getKrSnapSecMap(activeSnap, isNxt);
           if (m[x.id] !== undefined && m[x.id] !== null) return Number(m[x.id]);
         }}
         return Number(isNxt ? x.avgNxtChg : x.avgKrxChg) || 0;
@@ -13603,7 +13646,7 @@ def build_web_dashboard(here):
       const getDelta = (x) => {{
         if (!prevSnap) return null;
         const curV = getVal(x);
-        const pm = isNxt ? (prevSnap.sectorsNxt || prevSnap.sectors || {{}}) : (prevSnap.sectorsKrx || prevSnap.sectors || {{}});
+        const pm = _getKrSnapSecMap(prevSnap, isNxt);
         const prevV = pm[x.id];
         if (prevV === undefined || prevV === null) return null;
         return Number((curV - Number(prevV)).toFixed(2));
@@ -16024,15 +16067,19 @@ def build_web_dashboard(here):
       // 2) 국내 4대 주요 지표 카드
       const idxHtml = _buildKrIdxStripHtml(kd);
 
-      // 3) 시간대별 변화 추적 보드 (업데이트 시각마다 섹터·지수 변화 누적 표시)
+      // 3) 시간대별 변화 추적 보드 (기본: 장전 스냅샷 대비 · 직전/임의 시각 전환 가능)
       let timelineHtml = '';
       if (snaps.length >= 2) {{
-        const latestSp = snaps[snaps.length - 1];
-        const prevSp = snaps[snaps.length - 2];
+        const latestIdx = snaps.length - 1;
+        const latestSp = snaps[latestIdx];
+        const baseInfo = _resolveKrBaseSnap(snaps, latestIdx, currentKrTimelineBase);
+        const prevSp = baseInfo.snap || snaps[latestIdx - 1];
+        const baseIdx = baseInfo.idx;
+        const baseShort = baseInfo.shortLbl || '장전';
         const secList = kd.sectorStrength || [];
+        const mCur = _getKrSnapSecMap(latestSp, isNxt);
+        const mPrv = _getKrSnapSecMap(prevSp, isNxt);
         const withDelta = secList.map(s => {{
-          const mCur = isNxt ? (latestSp.sectorsNxt || latestSp.sectors || {{}}) : (latestSp.sectorsKrx || latestSp.sectors || {{}});
-          const mPrv = isNxt ? (prevSp.sectorsNxt || prevSp.sectors || {{}}) : (prevSp.sectorsKrx || prevSp.sectors || {{}});
           const cv = mCur[s.id], pv = mPrv[s.id];
           const dl = (cv !== undefined && pv !== undefined) ? Number((Number(cv) - Number(pv)).toFixed(2)) : null;
           return {{ ...s, _cur: cv, _prv: pv, _dl: dl }};
@@ -16041,15 +16088,32 @@ def build_web_dashboard(here):
         const topFade = [...withDelta].sort((a, b) => a._dl - b._dl).slice(0, 5);
         const topMoveTable = [...withDelta].sort((a, b) => Math.abs(b._dl) - Math.abs(a._dl)).slice(0, 10);
 
+        const isPreMode = (currentKrTimelineBase === 'PRE');
+        const isPrevMode = (currentKrTimelineBase === 'PREV');
+        const baseOptsHtml = snaps.slice(0, latestIdx).map((sp, i) => `
+          <option value="${{i}}" ${{String(currentKrTimelineBase) === String(i) ? 'selected' : ''}}>${{escapeHtml(sp.label)}} 대비</option>
+        `).join('');
+
         timelineHtml = `
           <div class="usm-card" id="krmTimelineCard">
-            <div class="usm-sec-title">
+            <div class="usm-sec-title" style="flex-wrap:wrap; gap:8px;">
               <span>🕒 시간대별 섹터 변화 추적 (${{escapeHtml(prevSp.label)}} → ${{escapeHtml(latestSp.label)}})</span>
-              <span style="font-size:11px; color:#64748b; font-weight:600;">오늘 총 ${{snaps.length}}회 스냅샷 비교 · 클릭 시 섹터 상세</span>
+              <span style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-left:auto;">
+                <div class="flow-mode-group">
+                  <button class="flow-mode-btn ${{isPreMode ? 'active' : ''}}" style="padding:3px 9px; font-size:11px;" onclick="setKrTimelineBase('PRE')">🌅 장전 대비</button>
+                  <button class="flow-mode-btn ${{isPrevMode ? 'active' : ''}}" style="padding:3px 9px; font-size:11px;" onclick="setKrTimelineBase('PREV')">⏱️ 직전 대비</button>
+                </div>
+                <select class="select-box" style="padding:3px 7px; font-size:11px; font-weight:700;" onchange="setKrTimelineBase(this.value)" title="비교 기준 스냅샷 선택">
+                  <option value="PRE" ${{isPreMode ? 'selected' : ''}}>기준: 장전(기본)</option>
+                  <option value="PREV" ${{isPrevMode ? 'selected' : ''}}>기준: 직전 스냅샷</option>
+                  ${{baseOptsHtml}}
+                </select>
+                <span style="font-size:11px; color:#64748b; font-weight:600;">오늘 총 ${{snaps.length}}회 스냅샷 · 클릭 시 상세</span>
+              </span>
             </div>
             <div class="usm-two-col" style="margin-bottom:12px;">
               <div>
-                <div style="font-size:11.5px; font-weight:900; color:#dc2626; margin-bottom:5px;">🔥 직전 대비 모멘텀 가속 TOP 5</div>
+                <div style="font-size:11.5px; font-weight:900; color:#dc2626; margin-bottom:5px;">🔥 ${{escapeHtml(baseShort)}} 대비 모멘텀 가속 TOP 5</div>
                 <div class="usm-mini-list">
                   ${{topAccel.map(s => `
                     <div class="usm-mini-row" style="cursor:pointer;" onclick="openKrThemeModal('${{s.id}}')">
@@ -16063,7 +16127,7 @@ def build_web_dashboard(here):
                 </div>
               </div>
               <div>
-                <div style="font-size:11.5px; font-weight:900; color:#2563eb; margin-bottom:5px;">❄️ 직전 대비 약세 전환 / 숨고르기 TOP 5</div>
+                <div style="font-size:11.5px; font-weight:900; color:#2563eb; margin-bottom:5px;">❄️ ${{escapeHtml(baseShort)}} 대비 약세 전환 / 숨고르기 TOP 5</div>
                 <div class="usm-mini-list">
                   ${{topFade.map(s => `
                     <div class="usm-mini-row" style="cursor:pointer;" onclick="openKrThemeModal('${{s.id}}')">
@@ -16082,18 +16146,26 @@ def build_web_dashboard(here):
                 <thead>
                   <tr>
                     <th class="lft">변동 큰 주요 섹터</th>
-                    ${{snaps.map(sp => `<th class="ctr">${{escapeHtml(sp.time)}}<div style="font-size:9.5px; font-weight:600; color:#64748b;">${{sp.kospiChg !== null && sp.kospiChg !== undefined ? 'KP ' + _usFmtPct(sp.kospiChg) : sp.mode}}</div></th>`).join('')}}
-                    <th class="ctr">직전 대비</th>
+                    ${{snaps.map((sp, i) => {{
+                      const isBaseCol = (i === baseIdx);
+                      const isPreCol = _isKrPremarketSnap(sp);
+                      const subTxt = isPreCol
+                        ? '장전 NXT'
+                        : (sp.kospiChg !== null && sp.kospiChg !== undefined ? 'KP ' + _usFmtPct(sp.kospiChg) : sp.mode);
+                      return `<th class="ctr" style="${{isBaseCol ? 'background:#fffbeb; color:#b45309;' : ''}}">${{escapeHtml(sp.time)}}${{isBaseCol ? '★' : ''}}<div style="font-size:9.5px; font-weight:700; color:${{isBaseCol ? '#b45309' : '#64748b'}};">${{subTxt}}</div></th>`;
+                    }}).join('')}}
+                    <th class="ctr">${{escapeHtml(baseShort)}} 대비</th>
                   </tr>
                 </thead>
                 <tbody>
                   ${{topMoveTable.map(s => `
                     <tr style="cursor:pointer;" onclick="openKrThemeModal('${{s.id}}')">
                       <td class="lft" style="font-weight:800; color:#0f172a;">${{s.icon || ''}} ${{escapeHtml(s.name)}}</td>
-                      ${{snaps.map(sp => {{
-                        const sm = isNxt ? (sp.sectorsNxt || sp.sectors || {{}}) : (sp.sectorsKrx || sp.sectors || {{}});
+                      ${{snaps.map((sp, i) => {{
+                        const sm = _getKrSnapSecMap(sp, isNxt);
                         const v = sm[s.id];
-                        return `<td class="ctr ${{_usPctCls(v)}}" style="font-weight:700;">${{_usFmtPct(v)}}</td>`;
+                        const isBaseCol = (i === baseIdx);
+                        return `<td class="ctr ${{_usPctCls(v)}}" style="font-weight:700;${{isBaseCol ? ' background:#fffbeb;' : ''}}">${{_usFmtPct(v)}}</td>`;
                       }}).join('')}}
                       <td class="ctr ${{s._dl > 0 ? 'pct-up' : (s._dl < 0 ? 'pct-down' : '')}}" style="font-weight:900;">${{s._dl > 0 ? '▲+' : (s._dl < 0 ? '▼' : '')}}${{Math.abs(s._dl).toFixed(2)}}%p</td>
                     </tr>
