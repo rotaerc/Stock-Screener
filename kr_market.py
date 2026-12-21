@@ -1954,31 +1954,79 @@ def collect_kr_market(here=HERE):
         "sectorsKrx": {s["id"]: s["avgKrxChg"] for s in sector_strength},
     }
 
-    # 직전 스냅샷과 5분 이내 동일 시각대 재실행이면 덮어쓰고, 아니면 새 타임슬롯으로 누적 (최대 16개 — 08:02~08:51 10분 단위 포함)
+    # 고정 시간대 슬롯(장전 2슬롯 + 정규장 매시 + 정규마감 + 애프터 3슬롯)으로 누적 —
+    # 2분/5분 잦은 업데이트에도 직전 시간대 스냅샷을 덮어쓰지 않고 온전히 보존!
     def _hm_to_min(hm):
         try:
-            h, m = hm.split(":")
+            h, m = str(hm or "").split(":")
             return int(h) * 60 + int(m)
         except Exception:
             return -999
 
-    snapshots = list(prev_snapshots)
-    if snapshots and abs(_hm_to_min(snapshots[-1].get("time", "")) - _hm_to_min(now_hhmm)) <= 5:
-        snapshots[-1] = cur_snap
-    else:
-        snapshots.append(cur_snap)
-    snapshots = snapshots[-16:]
+    def _snap_slot_id(hm):
+        mm = _hm_to_min(hm)
+        if mm < 0:
+            return "other"
+        if mm < 8 * 60 + 30:
+            return "pre_0820"
+        if mm < 9 * 60:
+            return "pre_0850"
+        if mm < 10 * 60:
+            return "krx_09"
+        if mm < 11 * 60:
+            return "krx_10"
+        if mm < 12 * 60:
+            return "krx_11"
+        if mm < 13 * 60:
+            return "krx_12"
+        if mm < 14 * 60:
+            return "krx_13"
+        if mm < 15 * 60:
+            return "krx_14"
+        if mm < 15 * 60 + 30:
+            return "krx_15"
+        if mm < 16 * 60:
+            return "krx_close"
+        if mm < 18 * 60:
+            return "aft_16"
+        if mm < 20 * 60:
+            return "aft_18"
+        return "aft_20"
 
-    # 직전 스냅샷 대비 섹터 등락 변화(deltaChg) 계산
-    prev_snap = snapshots[-2] if len(snapshots) >= 2 else None
+    cur_slot = _snap_slot_id(now_hhmm)
+    cur_snap["slot"] = cur_slot
+    cur_snap["isPre"] = cur_slot.startswith("pre_")
+
+    snapshots = []
+    seen_slots = {}
+    for sp in prev_snapshots:
+        sl = sp.get("slot") or _snap_slot_id(sp.get("time", ""))
+        sp_copy = dict(sp)
+        sp_copy["slot"] = sl
+        sp_copy["isPre"] = bool(sp.get("isPre") or sl.startswith("pre_") or sp.get("mode") == "NXT")
+        seen_slots[sl] = sp_copy
+    seen_slots[cur_slot] = cur_snap
+    snapshots = sorted(seen_slots.values(), key=lambda x: _hm_to_min(x.get("time", "")))[-16:]
+
+    # 기준 스냅샷(장전 완료 후에는 '장전 마지막 스냅샷' 기본, 장전 중에는 직전 스냅샷) 대비 섹터 변화(deltaChg) 계산
+    pre_snaps = [sp for sp in snapshots[:-1] if sp.get("isPre")]
+    if (not cur_snap["isPre"]) and pre_snaps:
+        prev_snap = pre_snaps[-1]
+    else:
+        prev_snap = snapshots[-2] if len(snapshots) >= 2 else None
     prev_snap_label = prev_snap.get("label") if prev_snap else ""
     for s in sector_strength:
         cur_v = s["avgNxtChg"] if default_mode == "NXT" else s["avgKrxChg"]
         if prev_snap:
-            pv = (prev_snap.get("sectors") or {}).get(s["id"])
-            s["deltaChg"] = round(cur_v - pv, 2) if (cur_v is not None and pv is not None) else None
+            is_prev_pre = bool(prev_snap.get("isPre") or prev_snap.get("mode") == "NXT")
             pv_nxt = (prev_snap.get("sectorsNxt") or prev_snap.get("sectors") or {}).get(s["id"])
-            pv_krx = (prev_snap.get("sectorsKrx") or prev_snap.get("sectors") or {}).get(s["id"])
+            pv_krx = (
+                (prev_snap.get("sectorsNxt") or prev_snap.get("sectors") or {}).get(s["id"])
+                if is_prev_pre
+                else (prev_snap.get("sectorsKrx") or prev_snap.get("sectors") or {}).get(s["id"])
+            )
+            pv = pv_nxt if default_mode == "NXT" else pv_krx
+            s["deltaChg"] = round(cur_v - pv, 2) if (cur_v is not None and pv is not None) else None
             s["deltaNxtChg"] = round(s["avgNxtChg"] - pv_nxt, 2) if pv_nxt is not None else None
             s["deltaKrxChg"] = round(s["avgKrxChg"] - pv_krx, 2) if pv_krx is not None else None
         else:
