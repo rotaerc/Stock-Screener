@@ -48,8 +48,8 @@ DELAY = 1.0
 SNP_CONSOL = "M"
 NEG_BASE_YOY = True
 HIGH_GROWTH = 50.0
-E3_JUMP = 20.0       
-E3_MIN_YOY = 20.0    
+E2_JUMP = 20.0
+E2_MIN_YOY = 20.0
 
 ETF_PREFIXES = (
     "KODEX ", "TIGER ", "KBSTAR ", "RISE ", "ACE ", "SOL ", "HANARO ",
@@ -459,34 +459,27 @@ def assign_years(periods):
 
 
 def _eval_window(base_ym, e1_ym, e2_ym, yoy_map, op_map, sales_map, cond2, is_announced_e1=False):
-    """주어진 (base, E1, E2) 분기 조합에 대해 성장조건(①), 분기마진(③), 통과 여부를 판정"""
+    """주어진 (base=E0, E1) 분기 조합에 대해 성장조건(①), 분기마진(③), 통과 여부를 판정
+    - 조건 ①: E1 YoY > E0 YoY (가속) 또는 E1 YoY >= 50% (고성장), 단 E1 YoY < 0이면 탈락
+    - 조건 ②: 연간 영업이익률 차년 > 당해 (cond2)
+    - 조건 ③: E0 영업이익률 < E1 영업이익률
+    """
     yb = yoy_map.get(base_ym)
     y1 = yoy_map.get(e1_ym)
     y2 = yoy_map.get(e2_ym)
 
-    both_neg = (y1 is not None and y2 is not None and y1 < 0 and y2 < 0)
-    acc1 = (yb is not None and y1 is not None and y1 > yb) and not both_neg
-    acc2 = (yb is not None and y2 is not None and y2 > yb) and not both_neg
-    high = (y1 is not None and y2 is not None and y1 >= HIGH_GROWTH and y2 >= HIGH_GROWTH)
+    e1_neg = (y1 is None or y1 < 0)
+    acc1 = (not e1_neg) and (yb is not None and y1 > yb)
+    high = (not e1_neg) and (y1 >= HIGH_GROWTH)
 
-    growth_label = "가속" if (acc1 or acc2) else ("고성장" if high else "")
-    cond1 = (acc1 or acc2 or high) and not both_neg
+    growth_label = "가속" if acc1 else ("고성장" if high else "")
+    cond1 = (acc1 or high) and (not e1_neg)
 
     m_base = op_margin(op_map.get(base_ym), sales_map.get(base_ym))
     m_e1 = op_margin(op_map.get(e1_ym), sales_map.get(e1_ym))
     m_e2 = op_margin(op_map.get(e2_ym), sales_map.get(e2_ym))
 
-    cond3 = (m_base is not None and m_e1 is not None and m_e2 is not None
-             and m_e1 > m_base and m_e2 > m_e1)
-
-    # ★ 실적 발표 종목 어닝 서프라이즈 보호 로직
-    if not cond3 and is_announced_e1:
-        op_b, op_1, op_2 = op_map.get(base_ym), op_map.get(e1_ym), op_map.get(e2_ym)
-        if (m_base is not None and m_e1 is not None and m_e2 is not None
-                and m_e1 > m_base and m_e2 > m_base
-                and op_b is not None and op_1 is not None and op_2 is not None
-                and op_b < op_1 < op_2):
-            cond3 = True
+    cond3 = (m_base is not None and m_e1 is not None and m_e1 > m_base)
 
     return {
         "passed": bool(cond1 and cond2 and cond3),
@@ -633,32 +626,32 @@ def build_record(code, name, q, a, price_info):
     y3 = yoy.get(R["E3"]) if R.get("E3") else None
 
     rec["가속폭_E1-기준(%p)"] = round(y1 - yb, 2) if (yb is not None and y1 is not None) else None
+    rec["가속폭_E2-E1(%p)"] = round(y2 - y1, 2) if (y1 is not None and y2 is not None) else None
     rec["가속폭_E2-기준(%p)"] = round(y2 - yb, 2) if (yb is not None and y2 is not None) else None
-    rec["가속폭_E3-E2(%p)"] = round(y3 - y2, 2) if (y2 is not None and y3 is not None) else None
 
     rec["성장조건"] = eval_main["growth_label"] or (eval_shift["growth_label"] if eval_shift else "")
-    rec["분기마진_기준<E1<E2"] = bool(eval_main["cond3"] or (eval_shift and eval_shift["cond3"]))
+    rec["분기마진_기준<E1"] = bool(eval_main["cond3"] or (eval_shift and eval_shift["cond3"]))
     rec["통과"] = bool(eval_main["passed"] or (eval_shift and eval_shift["passed"]))
 
-    rec["E3반등"], rec["E3반등사유"] = False, ""
-    if R["E3"]:
-        e3 = R["E3"]
-        raw3 = q.get("op_yoy_raw", {}).get(e3, "")
-        rec["YoY_E3표기"] = raw3
+    rec["E2반등"], rec["E2반등사유"] = False, ""
+    if R.get("E2"):
+        e2 = R["E2"]
+        raw2 = q.get("op_yoy_raw", {}).get(e2, "")
+        rec["YoY_E2표기"] = raw2
+        m_e1 = qm.get("E1")
         m_e2 = qm.get("E2")
-        m_e3 = qm.get("E3")
-        
-        turn = "흑자전환" in raw3
-        jump = (y2 is not None and y3 is not None
-                and (y3 - y2) >= E3_JUMP and y3 >= E3_MIN_YOY)
-        margin_up = m_e2 is not None and m_e3 is not None and m_e3 > m_e2
-        
-        if (turn or jump) and margin_up:
-            rec["E3반등"] = True
-            rec["E3반등사유"] = "흑자전환" if turn else "급반등"
 
-    # 메인 조건 통과 + E3에서도 추가 반등 성공 여부
-    rec["통과+E3반등"] = bool(rec["통과"] and rec["E3반등"])
+        turn = "흑자전환" in raw2
+        jump = (y1 is not None and y2 is not None
+                and (y2 - y1) >= E2_JUMP and y2 >= E2_MIN_YOY)
+        margin_up = m_e1 is not None and m_e2 is not None and m_e2 > m_e1
+
+        if (turn or jump) and margin_up:
+            rec["E2반등"] = True
+            rec["E2반등사유"] = "흑자전환" if turn else "급반등"
+
+    # 메인 조건 통과 + E2에서도 추가 반등 성공 여부
+    rec["통과+E2반등"] = bool(rec["통과"] and rec["E2반등"])
 
     # -------------------------------------------------------------------------
     # ★ [연속이익성장 조건]
@@ -1335,8 +1328,8 @@ def run_market(market, sess, here):
                 "현재가": fallback_quote[0],
                 "오늘등락율(%)": fallback_quote[1],
                 "통과": False,
-                "E3반등": False,
-                "통과+E3반등": False,
+                "E2반등": False,
+                "통과+E2반등": False,
                 "연속이익성장(연간+분기)": False,
                 "연속성장구간": ""
             }
@@ -1344,12 +1337,12 @@ def run_market(market, sess, here):
         rows.append(rec)
         
         tags = []
-        if rec.get("통과+E3반등"):
-            tags.append("★★통과+E3반등")
+        if rec.get("통과+E2반등"):
+            tags.append("★★통과+E2반등")
         elif rec.get("통과"):
             tags.append("★통과")
-        elif rec.get("E3반등"):
-            tags.append("E3반등")
+        elif rec.get("E2반등"):
+            tags.append("E2반등")
         if rec.get("연속이익성장(연간+분기)"):
             tags.append(f"◆연속성장({rec.get('연속성장구간')})")
         status_str = " / ".join(tags) if tags else "일반"
@@ -1373,7 +1366,7 @@ def run_market(market, sess, here):
         fixed_front = [
             '종목코드', '종목명', '섹터1', '섹터2', '현재가', '오늘등락율(%)', '52주최고가',
             '52주최고가대비하락률(%)', '52주최고가대비30%이상하락',
-            '통과', 'E3반등', '통과+E3반등', '연속이익성장(연간+분기)', '연속성장구간', '성장조건', 'E3반등사유'
+            '통과', 'E2반등', '통과+E2반등', '연속이익성장(연간+분기)', '연속성장구간', '성장조건', 'E2반등사유'
         ]
         # 그룹 A: 분기별 영업이익 상세(접힘) + 요약(표시)
         op_detail = sorted([c for c in cols if c.startswith("OP_")])
@@ -1381,11 +1374,11 @@ def run_market(market, sess, here):
 
         # 그룹 B: 분기별 YoY 상세(접힘) + 가속폭 요약(표시)
         yoy_detail = sorted([c for c in cols if c.startswith("YoY_")])
-        yoy_summary = [c for c in ['가속폭_E1-기준(%p)', '가속폭_E2-기준(%p)', '가속폭_E3-E2(%p)'] if c in cols]
+        yoy_summary = [c for c in ['가속폭_E1-기준(%p)', '가속폭_E2-E1(%p)', '가속폭_E2-기준(%p)'] if c in cols]
 
         # 그룹 C: 분기별 영업이익률 상세(접힘) + 분기마진 요약(표시)
         qm_detail = sorted([c for c in cols if c.startswith("분기영업이익률_")])
-        qm_summary = [c for c in ['분기마진_기준<E1<E2'] if c in cols]
+        qm_summary = [c for c in ['분기마진_기준<E1'] if c in cols]
 
         # 그룹 D: 연간 영업이익·이익률 상세(접힘) + 연간 요약(표시)
         ann_summary_names = ('연간OP_성장률(%)', '연간OP_차년>당해', '연간마진_개선폭(%p)', '연간마진_차년>당해')
@@ -1450,19 +1443,19 @@ def run_market(market, sess, here):
             "52주최고가대비30%이상하락": "52주 최고가 대비 현재가가 30% 이상 하락(조정)한 종목 여부",
             "통과": (
                 "[메인 스크리닝 통과 조건 (①+②+③ 동시 충족)]\n"
-                "① 분기 영업이익 YoY 가속(E1>E0 또는 E2>E0) 또는 고성장(E1·E2 모두 ≥50%)\n"
-                "   * 단, E1·E2 YoY가 둘 다 마이너스(<0)면 제외\n"
+                "① 분기 영업이익 YoY 가속(E1 > E0) 또는 고성장(E1 ≥ 50%)\n"
+                "   * 단, E1 YoY < 0이면 탈락\n"
                 "② 연간 영업이익률 개선 (차년도 > 당해연도)\n"
-                "③ 분기 영업이익률 연속 개선 (E0 < E1 < E2)"
+                "③ 분기 영업이익률 개선 (E0 < E1)"
             ),
-            "E3반등": (
-                "[E3(3번째 추정 분기) 반등 조건]\n"
-                "• E3 영업이익률 > E2 영업이익률 (분기 마진 상승) 이면서\n"
-                "• E3 YoY가 '흑자전환'이거나, E2 대비 +20%p 이상 급반등(이면서 E3 YoY ≥ 20%)"
+            "E2반등": (
+                "[E2(2번째 추정 분기) 반등 조건]\n"
+                "• E2 영업이익률 > E1 영업이익률 (분기 마진 상승) 이면서\n"
+                "• E2 YoY가 '흑자전환'이거나, E1 대비 +20%p 이상 급반등(이면서 E2 YoY ≥ 20%)"
             ),
-            "통과+E3반등": (
-                "[통과 + E3 추가반등]\n"
-                "메인 '통과' 조건(①+②+③)을 만족하면서 동시에 'E3반등' 조건까지 충족한 핵심 종목"
+            "통과+E2반등": (
+                "[통과 + E2 추가반등]\n"
+                "메인 '통과' 조건(①+②+③)을 만족하면서 동시에 'E2반등' 조건까지 충족한 핵심 종목"
             ),
             "연속이익성장(연간+분기)": (
                 "[연속이익성장 (연간+분기) 통과 조건]\n"
@@ -1477,19 +1470,19 @@ def run_market(market, sess, here):
                 "• E0~E2(E3미집계): E3 컨센서스 미집계 상태에서 E0~E2 3개 분기 연속 영업이익 증가"
             ),
             "성장조건": (
-                "• 가속: E1 또는 E2의 영업이익 YoY가 기준 분기(E0) YoY보다 상승\n"
-                "• 고성장: E1과 E2의 영업이익 YoY가 모두 50% 이상"
+                "• 가속: E1 영업이익 YoY가 기준 분기(E0) YoY보다 상승 (E1 YoY ≥ 0)\n"
+                "• 고성장: E1 영업이익 YoY가 50% 이상"
             ),
-            "E3반등사유": (
-                "• 흑자전환: E3 분기 전년동기대비 흑자전환 + 분기마진 상승\n"
-                "• 급반등: E3 YoY가 E2 YoY 대비 +20%p 이상 상승(최소 20% 이상) + 분기마진 상승"
+            "E2반등사유": (
+                "• 흑자전환: E2 분기 전년동기대비 흑자전환 + 분기마진 상승\n"
+                "• 급반등: E2 YoY가 E1 YoY 대비 +20%p 이상 상승(최소 20% 이상) + 분기마진 상승"
             ),
             "분기OP_연속성장": "분기 영업이익(억원)이 매 분기 연속 증가(E0 < E1 < E2 [< E3])했는지 여부\n(상단 [+] 버튼으로 분기별 영업이익 상세 열을 펼칠 수 있습니다)",
             "OP성장률_최종대비E0(%)": "기준 분기(E0) 영업이익 대비 최종 추정 분기(E3 또는 E2) 영업이익의 성장률(%)",
             "가속폭_E1-기준(%p)": "E1 분기 영업이익 YoY(%) - 기준 분기(E0) 영업이익 YoY(%) (%p 차이)\n(상단 [+] 버튼으로 분기별 YoY 상세 열을 펼칠 수 있습니다)",
+            "가속폭_E2-E1(%p)": "E2 분기 영업이익 YoY(%) - E1 분기 영업이익 YoY(%) (%p 차이)",
             "가속폭_E2-기준(%p)": "E2 분기 영업이익 YoY(%) - 기준 분기(E0) 영업이익 YoY(%) (%p 차이)",
-            "가속폭_E3-E2(%p)": "E3 분기 영업이익 YoY(%) - E2 분기 영업이익 YoY(%) (%p 차이)",
-            "분기마진_기준<E1<E2": "분기 영업이익률이 기준(E0) < E1 < E2 순서로 연속 상승했는지 여부\n(상단 [+] 버튼으로 분기별 영업이익률 상세 열을 펼칠 수 있습니다)",
+            "분기마진_기준<E1": "분기 영업이익률이 기준(E0) < E1 으로 상승했는지 여부\n(상단 [+] 버튼으로 분기별 영업이익률 상세 열을 펼칠 수 있습니다)",
             "연간OP_성장률(%)": "당해연도(E) 대비 차년도(E) 연간 영업이익 성장률(%)\n(상단 [+] 버튼으로 연간 상세 열을 펼칠 수 있습니다)",
             "연간OP_차년>당해": "차년도(E) 연간 영업이익이 당해연도(E)보다 크고 흑자(>0)인지 여부",
             "연간마진_개선폭(%p)": "차년도(E) 연간 영업이익률(%) - 당해연도(E) 연간 영업이익률(%) (%p 차이)",
@@ -1672,28 +1665,28 @@ def run_market(market, sess, here):
         df_pass = df_pass.sort_values(acc_col, ascending=False, na_position="last")
     df_pass = df_pass.reset_index(drop=True)
     
-    # 3. E3반등 후보 (미통과 종목 중 E3 반등): 흑자전환 우선, 가속폭_E3-E2 내림차순 정렬
-    if "E3반등" in full.columns:
-        df_reb = full[(full["E3반등"] == True) & (full["통과"] != True)].copy()
-        if not df_reb.empty and "E3반등사유" in df_reb.columns and "가속폭_E3-E2(%p)" in df_reb.columns:
-            df_reb["_turn"] = (df_reb["E3반등사유"] == "흑자전환").astype(int)
-            df_reb = df_reb.sort_values(["_turn", "가속폭_E3-E2(%p)"],
+    # 3. E2반등 후보 (미통과 종목 중 E2 반등): 흑자전환 우선, 가속폭_E2-E1 내림차순 정렬
+    if "E2반등" in full.columns:
+        df_reb = full[(full["E2반등"] == True) & (full["통과"] != True)].copy()
+        if not df_reb.empty and "E2반등사유" in df_reb.columns and "가속폭_E2-E1(%p)" in df_reb.columns:
+            df_reb["_turn"] = (df_reb["E2반등사유"] == "흑자전환").astype(int)
+            df_reb = df_reb.sort_values(["_turn", "가속폭_E2-E1(%p)"],
                                         ascending=[False, False], na_position="last")
             df_reb = df_reb.drop(columns="_turn").reset_index(drop=True)
     else:
         df_reb = full.iloc[0:0]
 
     # 4. 통과 또는 반등 종목 중 30% 이상 하락한 종목 필터
-    passed_or_reb = full[(full["통과"] == True) | (full["E3반등"] == True)].copy()
+    passed_or_reb = full[(full["통과"] == True) | (full["E2반등"] == True)].copy()
     target_down30 = passed_or_reb[passed_or_reb["52주최고가대비30%이상하락"] == True].copy()
 
     if not target_down30.empty and "52주최고가대비하락률(%)" in target_down30.columns:
         target_down30 = target_down30.sort_values("52주최고가대비하락률(%)", ascending=False).reset_index(drop=True)
 
-    # 5. 통과한 종목 중에서 E3에서 추가 반등까지 한 기업 리스트 (통과 == True & E3반등 == True)
-    df_pass_and_reb = full[(full["통과"] == True) & (full["E3반등"] == True)].copy()
-    if not df_pass_and_reb.empty and "가속폭_E3-E2(%p)" in df_pass_and_reb.columns:
-        df_pass_and_reb = df_pass_and_reb.sort_values("가속폭_E3-E2(%p)", ascending=False, na_position="last")
+    # 5. 통과한 종목 중에서 E2에서 추가 반등까지 한 기업 리스트 (통과 == True & E2반등 == True)
+    df_pass_and_reb = full[(full["통과"] == True) & (full["E2반등"] == True)].copy()
+    if not df_pass_and_reb.empty and "가속폭_E2-E1(%p)" in df_pass_and_reb.columns:
+        df_pass_and_reb = df_pass_and_reb.sort_values("가속폭_E2-E1(%p)", ascending=False, na_position="last")
     df_pass_and_reb = df_pass_and_reb.reset_index(drop=True)
 
     # 6. 연간 이익 성장 + 연간 마진 상승 + 분기 이익(E0~E3 또는 E3미집계시 E0~E2) 연속 성장 기업
@@ -1782,9 +1775,9 @@ def run_market(market, sess, here):
         sheets_to_write = [
             ("1_전체", df_all),
             ("2_통과", df_pass),
-            ("3_E3반등", df_reb),
+            ("3_E2반등", df_reb),
             ("4_30퍼하락", target_down30),
-            ("5_통과후E3반등", df_pass_and_reb),
+            ("5_통과후E2반등", df_pass_and_reb),
             ("6_연속이익성장(E3및E2)", df_seq_growth),
             ("7_예상이익상향", df_est_up),
             ("8_예상이익하향", df_est_down),
@@ -1808,9 +1801,9 @@ def run_market(market, sess, here):
         print("  - 비교할 이전 엑셀 파일이 없어 예상이익 변동 색채우기는 생략되었습니다.")
     print(f"  - 시트 1 [1_전체] 전체 종목 (시총순): {len(df_all)}개")
     print(f"  - 시트 2 [2_통과] 통과 종목: {len(df_pass)}개")
-    print(f"  - 시트 3 [3_E3반등] E3반등 후보 (미통과 중): {len(df_reb)}개")
+    print(f"  - 시트 3 [3_E2반등] E2반등 후보 (미통과 중): {len(df_reb)}개")
     print(f"  - 시트 4 [4_30퍼하락] 통과/반등 중 30% 하락: {len(target_down30)}개")
-    print(f"  - 시트 5 [5_통과후E3반등] 통과 + E3 추가반등 기업: {len(df_pass_and_reb)}개")
+    print(f"  - 시트 5 [5_통과후E2반등] 통과 + E2 추가반등 기업: {len(df_pass_and_reb)}개")
     if not df_pass_and_reb.empty:
         print(f"     ★ 해당 기업: {', '.join(df_pass_and_reb['종목명'].tolist())}")
     print(f"  - 시트 6 [6_연속이익성장(E3및E2)] 연간이익·마진성장 + 분기연속성장: {len(df_seq_growth)}개")
@@ -9633,8 +9626,10 @@ def build_web_dashboard(here):
     const SHEET_LABELS = {{
       "1_전체": "1_전체 (시총순)",
       "2_통과": "2_통과 ★",
+      "3_E2반등": "3_E2반등",
       "3_E3반등": "3_E3반등",
       "4_30퍼하락": "4_30%이상하락",
+      "5_통과후E2반등": "5_통과+E2반등 ★★",
       "5_통과후E3반등": "5_통과+E3반등 ★★",
       "6_연속이익성장(E3및E2)": "6_연속이익성장 ◆",
       "7_예상이익상향": "7_예상이익상향 ▲",
@@ -22525,17 +22520,22 @@ def build_web_dashboard(here):
       "52주최고가대비하락률(%)": "고점대비\\n하락(%)",
       "52주최고가대비30%이상하락": "30%↓",
       "통과": "통과",
+      "E2반등": "E2\\n반등",
+      "통과+E2반등": "통과+\\nE2",
       "E3반등": "E3\\n반등",
       "통과+E3반등": "통과+\\nE3",
       "연속이익성장(연간+분기)": "연속\\n성장",
       "연속성장구간": "성장\\n구간",
       "성장조건": "성장\\n조건",
+      "E2반등사유": "E2\\n사유",
       "E3반등사유": "E3\\n사유",
       "분기OP_연속성장": "분기OP\\n연속",
       "OP성장률_최종대비E0(%)": "OP성장\\n(%)",
       "가속폭_E1-기준(%p)": "가속폭\\nE1-E0",
+      "가속폭_E2-E1(%p)": "가속폭\\nE2-E1",
       "가속폭_E2-기준(%p)": "가속폭\\nE2-E0",
       "가속폭_E3-E2(%p)": "가속폭\\nE3-E2",
+      "분기마진_기준<E1": "분기\\n마진↑",
       "분기마진_기준<E1<E2": "분기\\n마진↑",
       "연간OP_성장률(%)": "연간OP\\n성장(%)",
       "연간OP_차년>당해": "연간OP\\n증가",
