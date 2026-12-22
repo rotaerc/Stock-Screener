@@ -246,6 +246,8 @@ def calc_yoy(cur, prev):
     if prev > 0 and cur > 0:
         return num, f"{num:.2f}"
     label = "적자전환" if prev > 0 else ("흑자전환" if cur > 0 else "적자지속")
+    if prev > 0:
+        return num, label
     return (num if (NEG_BASE_YOY and cur > 0) else None), label
 
 
