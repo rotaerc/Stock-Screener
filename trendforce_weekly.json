@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-22 08:10",
+  "updatedAt": "2026-12-22 20:08",
   "latestDate": "2026-12-21",
   "source": "TrendForce (Weekly Radar, Press Center & Weekly Memory Spot Price Update)",
   "weeklyRadar": [
@@ -123,56 +123,56 @@
     }
   ],
   "spotPrices": {
-    "dramUpdatedAt": "2026-12-21 18:10 (GMT+8)",
+    "dramUpdatedAt": "2026-12-22 18:10 (GMT+8)",
     "nandUpdatedAt": "2026-12-14 14:40 (GMT+8)",
     "dram": [
       {
         "item": "DDR5 16Gb (2Gx8) 4800/5600",
-        "high": 64.0,
+        "high": 63.0,
         "low": 34.5,
-        "avg": 50.833,
-        "chgPct": -0.97,
-        "chgText": "▼ -0.97 %"
+        "avg": 50.167,
+        "chgPct": -1.31,
+        "chgText": "▼ -1.31 %"
       },
       {
         "item": "DDR5 16Gb (2Gx8) eTT",
         "high": 31.8,
         "low": 28.7,
         "avg": 30.0,
-        "chgPct": -0.5,
-        "chgText": "▼ -0.50 %"
+        "chgPct": 0.0,
+        "chgText": "— 0.00 %"
       },
       {
         "item": "DDR4 16Gb (2Gx8) 3200",
         "high": 94.0,
         "low": 37.0,
-        "avg": 66.25,
-        "chgPct": -1.12,
-        "chgText": "▼ -1.12 %"
+        "avg": 66.0,
+        "chgPct": -0.38,
+        "chgText": "▼ -0.38 %"
       },
       {
         "item": "DDR4 16Gb (2Gx8) eTT",
-        "high": 10.8,
+        "high": 10.5,
         "low": 9.4,
-        "avg": 10.4,
-        "chgPct": -0.95,
-        "chgText": "▼ -0.95 %"
+        "avg": 10.313,
+        "chgPct": -0.84,
+        "chgText": "▼ -0.84 %"
       },
       {
         "item": "DDR4 8Gb (1Gx8) 3200",
-        "high": 62.0,
+        "high": 61.0,
         "low": 23.4,
-        "avg": 38.8,
-        "chgPct": -0.51,
-        "chgText": "▼ -0.51 %"
+        "avg": 38.56,
+        "chgPct": -0.62,
+        "chgText": "▼ -0.62 %"
       },
       {
         "item": "DDR4 8Gb (1Gx8) eTT",
-        "high": 4.65,
-        "low": 4.05,
-        "avg": 4.4,
-        "chgPct": -1.35,
-        "chgText": "▼ -1.35 %"
+        "high": 4.5,
+        "low": 4.0,
+        "avg": 4.34,
+        "chgPct": -1.36,
+        "chgText": "▼ -1.36 %"
       },
       {
         "item": "DDR3 4Gb 512Mx8 1600/1866",
