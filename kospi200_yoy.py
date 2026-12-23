@@ -11682,7 +11682,7 @@ def build_web_dashboard(here):
                 const f12 = (it.val && it.val.f12 != null && !isNaN(Number(it.val.f12))) ? `${{Number(it.val.f12).toFixed(1)}}배` : '-';
                 const mc = (it.val && it.val.mc) ? it.val.mc : '-';
                 const safeNm = escapeHtml(it.name).replace(/'/g, "\\'");
-                return `<tr onclick="openStock360Modal('${{it.code}}', '${{safeNm}}')">
+                return `<tr data-live-code="${{it.code}}" data-live-name="${{escapeHtml(it.name)}}" data-show-op-hist="1" onclick="if(typeof hideFloatingTips==='function')hideFloatingTips(); openStock360Modal('${{it.code}}', '${{safeNm}}')">
                   <td style="text-align:center;" onclick="event.stopPropagation(); toggleWatchlistStock('${{it.code}}', '${{safeNm}}'); renderRadarView();">
                     <span style="font-size:15px; cursor:pointer;">${{it.isWl ? '⭐' : '☆'}}</span>
                   </td>
@@ -11746,6 +11746,7 @@ def build_web_dashboard(here):
       ` : emptyMsg;
 
       wrap.innerHTML = kpiHtml + ctrlHtml + tblHtml;
+      if (typeof bindLiveQuotes === 'function') bindLiveQuotes();
     }}
 
     // ---------- 🔍 글로벌 종목 자동완성 ----------
@@ -18285,7 +18286,8 @@ def build_web_dashboard(here):
               `• 52주 최고: ${{x.high52 ? Number(x.high52).toLocaleString('ko-KR') + '원' : '-'}} / 역사적 최고: ${{x.highAll ? Number(x.highAll).toLocaleString('ko-KR') + '원' : '-'}}`,
               `• 세부산업: ${{x.industry || x.sector || '-'}}${{x.theme ? ' · 테마: ' + x.theme : ''}}`,
             ].join('&#10;');
-            return `<div class="krnh-row" title="${{escapeHtml(tip)}}" onclick="${{clickJs}}">
+            const lqAttrs = /^\\d{{6}}$/.test(cd) ? `data-live-code="${{cd}}" data-live-name="${{escapeHtml(x.name || cd)}}" data-show-op-hist="1"` : '';
+            return `<div class="krnh-row" ${{lqAttrs}} title="${{escapeHtml(tip)}}" onclick="if(typeof hideFloatingTips==='function')hideFloatingTips(); ${{clickJs}}">
               <div style="display:flex; align-items:center; gap:5px; min-width:0; flex-wrap:wrap;">
                 <span style="font-size:13px; font-weight:900; color:#0f172a;">${{escapeHtml(x.name || cd)}}</span>
                 ${{x.isAth ? '<span style="font-size:10px; font-weight:900; background:#fef3c7; color:#b45309; border:1px solid #fcd34d; padding:1px 5px; border-radius:999px;">👑역사적</span>' : ''}}
@@ -18314,6 +18316,7 @@ def build_web_dashboard(here):
       }};
 
       wrap.innerHTML = ctrlHtml + `<div class="krnh-grid">${{renderCol('코스피 (KOSPI)', '🔵', '#1d4ed8', kpItems)}}${{renderCol('코스닥 (KOSDAQ)', '🟣', '#6d28d9', kqItems)}}</div>`;
+      if (typeof bindLiveQuotes === 'function') bindLiveQuotes();
     }}
 
     function renderKrMarketView() {{
