@@ -3238,6 +3238,19 @@ def _load_kr_investor_history(here):
     return {"schema": 2, "updatedAt": "", "latestDate": "", "fields": ["ind", "frg", "inst", "fin", "trust", "priv", "pension", "ins", "bank", "etcCorp"], "days": []}
 
 
+def _load_kr_semco_ibiden(here):
+    json_path = os.path.join(here, "kr_semco_ibiden.json")
+    if os.path.isfile(json_path):
+        try:
+            with open(json_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if isinstance(data, dict) and isinstance(data.get("daily"), list):
+                return data
+        except Exception:
+            pass
+    return {"updatedAt": "", "tradeDate": "", "semco": {}, "ibiden": {}, "intraday": [], "daily": []}
+
+
 def _load_kr_sector_history(here):
     json_path = os.path.join(here, "kr_sector_history.json")
     if os.path.isfile(json_path):
@@ -3574,6 +3587,9 @@ def build_web_dashboard(here):
     kr_sec_hist_data = _load_kr_sector_history(here)
     print(f"  - [섹터추이] {len(kr_sec_hist_data.get('sectors') or [])}개 섹터 · {len(kr_sec_hist_data.get('dates') or [])}영업일 ({kr_sec_hist_data.get('startDate') or '-'} ~ {kr_sec_hist_data.get('endDate') or '-'})")
 
+    kr_si_data = _load_kr_semco_ibiden(here)
+    print(f"  - [삼성전기·이비덴] 당일 {len(kr_si_data.get('intraday') or [])}pts · 일봉 {len(kr_si_data.get('daily') or [])}일 ({kr_si_data.get('tradeDate') or '-'})")
+
     op_hist_raw = _load_op_estimate_history(here)
     op_hist_compact = {
         "quarter": op_hist_raw.get("quarter", _current_quarter_ym()),
@@ -3632,6 +3648,7 @@ def build_web_dashboard(here):
     kr_adr_payload = json.dumps(kr_adr_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     kr_nh_payload = json.dumps(kr_nh_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     kr_sec_hist_payload = json.dumps(kr_sec_hist_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    kr_si_payload = json.dumps(kr_si_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     industry_reports_payload = json.dumps(industry_reports_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     _now_kst = datetime.now(timezone(timedelta(hours=9)))
     page_build_id = _now_kst.strftime("%Y%m%d_%H%M%S")
@@ -3804,6 +3821,7 @@ def build_web_dashboard(here):
         "krAdrHash": _md5_short(kr_adr_payload),
         "krNhHash": _md5_short(kr_nh_payload),
         "krSecHistHash": _md5_short(kr_sec_hist_payload),
+        "semcoIbidenHash": _md5_short(kr_si_payload),
         "repHash": _md5_short(reports_payload),
         "indHash": _md5_short(industry_reports_payload),
         "krAt": kr_data.get("updatedAt") or "",
@@ -9014,6 +9032,33 @@ def build_web_dashboard(here):
       .top-pc-chip {{ font-size: 10px; padding: 2px 7px; }}
     }}
 
+    /* 삼성전기 vs 이비덴 실시간·기간별 비교 */
+    .krsi-kpi-grid {{
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 10px;
+    }}
+    .krsi-kpi-card {{
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 11px 14px;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
+      min-width: 0;
+    }}
+    .krsi-chart-card {{
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 13px;
+      padding: 12px 14px 10px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      margin-bottom: 10px;
+    }}
+    @media (max-width: 900px) {{
+      .krsi-kpi-grid {{ grid-template-columns: 1fr; }}
+    }}
+
     /* 국내 섹터 주간·월간·연간 상승·하락 그래프 */
     .krsp-grid {{
       display: grid;
@@ -10202,6 +10247,7 @@ def build_web_dashboard(here):
             <button class="flow-mode-btn" id="btnKrTabBriefing" onclick="setKrTab('BRIEFING')">🇰🇷 브리핑·섹터</button>
             <button class="flow-mode-btn" id="btnKrTabInvestor" onclick="setKrTab('INVESTOR')">📈 투자자 동향</button>
             <button class="flow-mode-btn" id="btnKrTabNqKospi" onclick="setKrTab('NQKOSPI')">🌐 나스닥선물·코스피</button>
+            <button class="flow-mode-btn" id="btnKrTabSemcoIbiden" onclick="setKrTab('SEMCO_IBIDEN')">🔌 삼성전기·이비덴</button>
             <button class="flow-mode-btn" id="btnKrTabAdr" onclick="setKrTab('ADR')">📊 ADR</button>
             <button class="flow-mode-btn" id="btnKrTabNewHigh" onclick="setKrTab('NEWHIGH')">🏆 신고가</button>
           </div>
@@ -10296,6 +10342,7 @@ def build_web_dashboard(here):
     let KR_ADR_DATA = {{ kospi: {{ daily: [], intraday: [] }}, kosdaq: {{ daily: [], intraday: [] }} }};
     let KR_NH_DATA = {{ updatedAt: '', tradeDate: '', latest: {{ high52: [], ath: [] }}, history: {{}} }};
     let KR_SEC_HIST_DATA = {{ updatedAt: '', dates: [], kospi: [], kosdaq: [], sectors: [] }};
+    let KR_SI_DATA = {{ updatedAt: '', tradeDate: '', semco: {{}}, ibiden: {{}}, intraday: [], daily: [] }};
     let INDUSTRY_REPORTS_DATA = {{ latestDate: '', byDate: {{}} }};
     let IND_BY_DATE = {{}};
     let IND_DATES = [];
@@ -10319,6 +10366,7 @@ def build_web_dashboard(here):
       kradr:     {{ file: 'kr_adr.json',               hashField: 'krAdrHash',     label: '국내 ADR' }},
       krnh:      {{ file: 'kr_newhighs.json',          hashField: 'krNhHash',      label: '국내 52주·역사적 신고가' }},
       krsechist: {{ file: 'kr_sector_history.json',    hashField: 'krSecHistHash', label: '국내 섹터 주간·월간·연간 추이' }},
+      semcoibiden: {{ file: 'kr_semco_ibiden.json',    hashField: 'semcoIbidenHash', label: '삼성전기 vs 이비덴 비교' }},
       energy:    {{ file: 'energy_spread.json',        hashField: 'energyHash',    label: 'WTI·디젤·항공유 스프레드' }},
       usmacro:   {{ file: 'us_macro_indicators.json',  hashField: 'usMacroHash',   label: '미국 거시지표' }},
       re:        {{ file: 'macro_realestate.json',     hashField: 'reHash',        label: '금리·부동산' }},
@@ -10370,6 +10418,8 @@ def build_web_dashboard(here):
         KR_NH_DATA = data;
       }} else if (key === 'krsechist') {{
         KR_SEC_HIST_DATA = data;
+      }} else if (key === 'semcoibiden') {{
+        KR_SI_DATA = data;
       }} else if (key === 'energy') {{
         ENERGY_DATA = data;
       }} else if (key === 'usmacro') {{
@@ -10765,6 +10815,7 @@ def build_web_dashboard(here):
       addTask('kradr', 'krAdrHash', 'kr_adr.json', '국내 ADR');
       addTask('krnh', 'krNhHash', 'kr_newhighs.json', '국내 신고가');
       addTask('krsechist', 'krSecHistHash', 'kr_sector_history.json', '국내 섹터 추이');
+      addTask('semcoibiden', 'semcoIbidenHash', 'kr_semco_ibiden.json', '삼성전기·이비덴');
       addTask('rep', 'repHash', 'hankyung_reports.json', '기업리포트');
       addTask('ind', 'indHash', 'industry_reports.json', '산업리포트');
 
@@ -10847,6 +10898,8 @@ def build_web_dashboard(here):
             KR_NH_DATA = data;
           }} else if (t.key === 'krsechist') {{
             KR_SEC_HIST_DATA = data;
+          }} else if (t.key === 'semcoibiden') {{
+            KR_SI_DATA = data;
           }} else if (t.key === 'rep') {{
             REPORTS_DATA = data;
             _rebuildReportsIndex(true);
@@ -10873,7 +10926,7 @@ def build_web_dashboard(here):
           const savedScrolls = _captureViewScrolls();
           const vm = currentViewMode;
           const shouldReRender =
-            (vm === 'KR' && (updatedKeys.has('kr') || updatedKeys.has('krinvhist') || updatedKeys.has('kradr') || updatedKeys.has('krnh') || updatedKeys.has('krsechist'))) ||
+            (vm === 'KR' && (updatedKeys.has('kr') || updatedKeys.has('krinvhist') || updatedKeys.has('kradr') || updatedKeys.has('krnh') || updatedKeys.has('krsechist') || updatedKeys.has('semcoibiden'))) ||
             (vm === 'US' && (updatedKeys.has('us') || updatedKeys.has('nh'))) ||
             (vm === 'FLOW' && updatedKeys.has('flow')) ||
             ((vm === 'SEMICON' || vm === 'ERA') && updatedKeys.has('semicon')) ||
@@ -14757,6 +14810,31 @@ def build_web_dashboard(here):
     let currentKrNhType = 'high52'; // 'high52' | 'ath'
     let currentKrNhDate = '';
     let currentKrNhQuery = '';
+    let currentKrSiPeriod = 'INTRA'; // 'INTRA' | 'WEEKLY' | 'MONTHLY' | 'YEARLY'
+    let currentKrSiBucket = '';
+    let currentKrSiMode = 'PCT';     // 'PCT' | 'DUAL'
+
+    function setKrSiPeriod(p) {{
+      currentKrSiPeriod = p || 'INTRA';
+      currentKrSiBucket = '';
+      if (currentViewMode === 'KR' && currentKrTab === 'SEMCO_IBIDEN') renderKrMarketView();
+    }}
+    function setKrSiBucket(k) {{
+      currentKrSiBucket = String(k || '');
+      if (currentViewMode === 'KR' && currentKrTab === 'SEMCO_IBIDEN') renderKrMarketView();
+    }}
+    function stepKrSiBucket(delta) {{
+      const keys = window._krSiBucketKeys || [];
+      if (!keys.length) return;
+      const curIdx = Math.max(0, keys.indexOf(currentKrSiBucket || keys[0]));
+      const nextIdx = Math.max(0, Math.min(keys.length - 1, curIdx + delta));
+      setKrSiBucket(keys[nextIdx]);
+    }}
+    function setKrSiMode(m) {{
+      currentKrSiMode = (m === 'DUAL') ? 'DUAL' : 'PCT';
+      if (currentViewMode === 'KR' && currentKrTab === 'SEMCO_IBIDEN') renderKrMarketView();
+    }}
+
     let currentKrSpPeriod = 'WEEKLY'; // 'WEEKLY' | 'MONTHLY' | 'YEARLY'
     let currentKrSpBucket = '';       // selected bucket key (empty = latest)
     let currentKrSpFilter = 'ALL';    // 'ALL' | 'UP' | 'DN' | 'TOPBOT'
@@ -14823,12 +14901,14 @@ def build_web_dashboard(here):
       const bA = document.getElementById('btnKrTabAdr');
       const bH = document.getElementById('btnKrTabNewHigh');
       const bS = document.getElementById('btnKrTabSecPerf');
+      const bSI = document.getElementById('btnKrTabSemcoIbiden');
       if (bB) bB.classList.toggle('active', currentKrTab === 'BRIEFING');
       if (bT) bT.classList.toggle('active', currentKrTab === 'THEMEMAP');
       if (bS) bS.classList.toggle('active', currentKrTab === 'SECPERF');
       if (bM) bM.classList.toggle('active', currentKrTab === 'MARKETMAP');
       if (bI) bI.classList.toggle('active', currentKrTab === 'INVESTOR');
       if (bN) bN.classList.toggle('active', currentKrTab === 'NQKOSPI');
+      if (bSI) bSI.classList.toggle('active', currentKrTab === 'SEMCO_IBIDEN');
       if (bA) bA.classList.toggle('active', currentKrTab === 'ADR');
       if (bH) bH.classList.toggle('active', currentKrTab === 'NEWHIGH');
       const mK = document.getElementById('btnKrModeKrx');
@@ -14836,7 +14916,7 @@ def build_web_dashboard(here):
       if (mK) mK.classList.toggle('active', currentKrMarketMode !== 'NXT');
       if (mN) mN.classList.toggle('active', currentKrMarketMode === 'NXT');
       if (mK && mK.parentElement) {{
-        mK.parentElement.style.display = (currentKrTab === 'INVESTOR' || currentKrTab === 'NQKOSPI' || currentKrTab === 'ADR' || currentKrTab === 'NEWHIGH' || currentKrTab === 'SECPERF') ? 'none' : '';
+        mK.parentElement.style.display = (currentKrTab === 'INVESTOR' || currentKrTab === 'NQKOSPI' || currentKrTab === 'SEMCO_IBIDEN' || currentKrTab === 'ADR' || currentKrTab === 'NEWHIGH' || currentKrTab === 'SECPERF') ? 'none' : '';
       }}
     }}
 
@@ -18839,6 +18919,421 @@ def build_web_dashboard(here):
       if (typeof bindLiveQuotes === 'function') bindLiveQuotes();
     }}
 
+    function _calcPearsonCorr(xs, ys) {{
+      const pairs = [];
+      for (let i = 0; i < Math.min(xs.length, ys.length); i++) {{
+        if (xs[i] !== null && xs[i] !== undefined && ys[i] !== null && ys[i] !== undefined && !isNaN(xs[i]) && !isNaN(ys[i])) {{
+          pairs.push([Number(xs[i]), Number(ys[i])]);
+        }}
+      }}
+      const n = pairs.length;
+      if (n < 3) return null;
+      const mx = pairs.reduce((a, p) => a + p[0], 0) / n;
+      const my = pairs.reduce((a, p) => a + p[1], 0) / n;
+      let num = 0, dx = 0, dy = 0;
+      for (const [x, y] of pairs) {{
+        const a = x - mx, b = y - my;
+        num += a * b; dx += a * a; dy += b * b;
+      }}
+      const den = Math.sqrt(dx * dy);
+      return den > 1e-9 ? Number((num / den).toFixed(2)) : null;
+    }}
+
+    function _drawSemcoIbidenCharts(mainEl, spreadEl, pts, opt) {{
+      if (!mainEl || !pts || pts.length < 2) {{
+        if (mainEl) mainEl.innerHTML = `<div style="padding:40px 12px; text-align:center; color:#94a3b8; font-size:12.5px;">표시할 차트 데이터가 부족합니다.</div>`;
+        if (spreadEl) spreadEl.innerHTML = '';
+        return;
+      }}
+      const isIntra = Boolean(opt.isIntra);
+      const isDual = (currentKrSiMode === 'DUAL');
+      const n = pts.length;
+      const W = 980, H = 310;
+      const padL = 56, padR = isDual ? 60 : 24, padT = 22, padB = 28;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const xOf = (i) => padL + (i / Math.max(1, n - 1)) * plotW;
+
+      let yS, yI, sMin, sMax, iMin, iMax;
+      if (isDual) {{
+        const sv = pts.map(p => p.sp).filter(v => v !== null && !isNaN(v));
+        const iv = pts.map(p => p.ip).filter(v => v !== null && !isNaN(v));
+        const sp0 = Math.min(...sv), sp1 = Math.max(...sv), sd = Math.max(1000, (sp1 - sp0) * 0.1);
+        const ip0 = Math.min(...iv), ip1 = Math.max(...iv), id = Math.max(20, (ip1 - ip0) * 0.1);
+        sMin = sp0 - sd; sMax = sp1 + sd;
+        iMin = ip0 - id; iMax = ip1 + id;
+        yS = (v) => padT + (1 - (v - sMin) / Math.max(1e-6, sMax - sMin)) * plotH;
+        yI = (v) => padT + (1 - (v - iMin) / Math.max(1e-6, iMax - iMin)) * plotH;
+      }} else {{
+        const allP = pts.flatMap(p => [p.sPct, p.iPct]).filter(v => v !== null && !isNaN(v));
+        let p0 = Math.min(0, ...allP), p1 = Math.max(0, ...allP);
+        const pd = Math.max(0.8, (p1 - p0) * 0.12);
+        sMin = p0 - pd; sMax = p1 + pd;
+        iMin = sMin; iMax = sMax;
+        yS = (v) => padT + (1 - (v - sMin) / Math.max(1e-6, sMax - sMin)) * plotH;
+        yI = yS;
+      }}
+
+      // Lunch shading for TSE (11:30~12:30) in intraday view
+      let lunchHtml = '';
+      if (isIntra) {{
+        const li0 = pts.findIndex(p => p.x >= '11:30');
+        let li1 = -1;
+        for (let k = n - 1; k >= 0; k--) {{ if (pts[k].x <= '12:30') {{ li1 = k; break; }} }}
+        if (li0 >= 0 && li1 > li0) {{
+          const lx0 = xOf(li0), lx1 = xOf(li1);
+          lunchHtml = `<rect x="${{lx0.toFixed(1)}}" y="${{padT}}" width="${{(lx1 - lx0).toFixed(1)}}" height="${{plotH}}" fill="rgba(148,163,184,0.14)"/>` +
+            `<text x="${{((lx0 + lx1) / 2).toFixed(1)}}" y="${{padT + 13}}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#64748b">🇯🇵 도쿄장 점심휴장 (11:30~12:30)</text>`;
+        }}
+      }}
+
+      let gridHtml = '';
+      for (let t = 0; t <= 4; t++) {{
+        const y = padT + (plotH * t / 4);
+        gridHtml += `<line x1="${{padL}}" y1="${{y.toFixed(1)}}" x2="${{padL + plotW}}" y2="${{y.toFixed(1)}}" stroke="#e2e8f0" stroke-width="1"/>`;
+        if (isDual) {{
+          const sv = sMax - (sMax - sMin) * (t / 4);
+          const iv = iMax - (iMax - iMin) * (t / 4);
+          gridHtml += `<text x="${{padL - 6}}" y="${{(y + 3.5).toFixed(1)}}" text-anchor="end" font-size="10" font-weight="800" fill="#2563eb">${{Math.round(sv).toLocaleString('ko-KR')}}</text>`;
+          gridHtml += `<text x="${{padL + plotW + 6}}" y="${{(y + 3.5).toFixed(1)}}" text-anchor="start" font-size="10" font-weight="800" fill="#ea580c">¥${{Math.round(iv).toLocaleString('ko-KR')}}</text>`;
+        }} else {{
+          const pv = sMax - (sMax - sMin) * (t / 4);
+          gridHtml += `<text x="${{padL - 6}}" y="${{(y + 3.5).toFixed(1)}}" text-anchor="end" font-size="10" font-weight="700" fill="#475569">${{pv > 0 ? '+' : ''}}${{pv.toFixed(Math.abs(pv) >= 20 ? 0 : 1)}}%</text>`;
+        }}
+      }}
+      if (!isDual) {{
+        const y0 = yS(0);
+        gridHtml += `<line x1="${{padL}}" y1="${{y0.toFixed(1)}}" x2="${{padL + plotW}}" y2="${{y0.toFixed(1)}}" stroke="#475569" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.75"/>`;
+      }}
+
+      // Build paths (handle null breaks cleanly for TSE lunch)
+      let dS = '', dI = '', opS = false, opI = false;
+      let lastSi = -1, lastIi = -1;
+      for (let i = 0; i < n; i++) {{
+        const cx = xOf(i).toFixed(1);
+        const sv = isDual ? pts[i].sp : pts[i].sPct;
+        const iv = isDual ? pts[i].ip : pts[i].iPct;
+        if (sv !== null && sv !== undefined && !isNaN(sv)) {{
+          dS += `${{opS ? 'L' : 'M'}}${{cx}},${{yS(sv).toFixed(1)}}`;
+          opS = true; lastSi = i;
+        }} else {{ opS = false; }}
+        if (iv !== null && iv !== undefined && !isNaN(iv)) {{
+          dI += `${{opI ? 'L' : 'M'}}${{cx}},${{yI(iv).toFixed(1)}}`;
+          opI = true; lastIi = i;
+        }} else {{ opI = false; }}
+      }}
+
+      let xHtml = '';
+      const ticks = Math.min(7, n);
+      for (let k = 0; k < ticks; k++) {{
+        const i = Math.round((n - 1) * k / Math.max(1, ticks - 1));
+        const anc = k === 0 ? 'start' : (k === ticks - 1 ? 'end' : 'middle');
+        const lbl = isIntra ? pts[i].x : (n > 200 ? pts[i].x.slice(2, 7) : pts[i].x.slice(5));
+        xHtml += `<text x="${{xOf(i).toFixed(1)}}" y="${{padT + plotH + 18}}" text-anchor="${{anc}}" font-size="10" font-weight="700" fill="#64748b">${{lbl}}</text>`;
+      }}
+
+      const lastSCircle = lastSi >= 0 ? `<circle cx="${{xOf(lastSi).toFixed(1)}}" cy="${{yS(isDual ? pts[lastSi].sp : pts[lastSi].sPct).toFixed(1)}}" r="4" fill="#2563eb" stroke="#fff" stroke-width="1.6"/>` : '';
+      const lastICircle = lastIi >= 0 ? `<circle cx="${{xOf(lastIi).toFixed(1)}}" cy="${{yI(isDual ? pts[lastIi].ip : pts[lastIi].iPct).toFixed(1)}}" r="4" fill="#ea580c" stroke="#fff" stroke-width="1.6"/>` : '';
+
+      mainEl.innerHTML = `<svg viewBox="0 0 ${{W}} ${{H}}" style="width:100%; height:auto; display:block;">
+        ${{lunchHtml}}
+        ${{gridHtml}}
+        <path d="${{dI}}" fill="none" stroke="#ea580c" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+        <path d="${{dS}}" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>
+        ${{lastICircle}}
+        ${{lastSCircle}}
+        ${{xHtml}}
+        <text x="${{padL}}" y="13" font-size="10.5" font-weight="900" fill="#2563eb">━ 삼성전기 (009150 · ${{isDual ? '좌축 원' : '%'}})</text>
+        <text x="${{padL + 195}}" y="13" font-size="10.5" font-weight="900" fill="#ea580c">━ 이비덴 (4062.T · ${{isDual ? '우축 엔' : '%'}})</text>
+        <line id="siCross" x1="0" y1="${{padT}}" x2="0" y2="${{padT + plotH}}" stroke="#334155" stroke-width="1" stroke-dasharray="3 3" style="display:none;"/>
+        <circle id="siDotS" cx="0" cy="0" r="4.5" fill="#2563eb" stroke="#fff" stroke-width="1.8" style="display:none;"/>
+        <circle id="siDotI" cx="0" cy="0" r="4.5" fill="#ea580c" stroke="#fff" stroke-width="1.8" style="display:none;"/>
+        <rect id="siHit" x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{plotH}}" fill="transparent" style="cursor:crosshair;"/>
+      </svg>`;
+
+      // Bottom Spread Mini-Chart (삼성전기 % - 이비덴 %)
+      if (spreadEl) {{
+        const SH = 96;
+        const sPadT = 14, sPadB = 14, sPlotH = SH - sPadT - sPadB;
+        const diffs = pts.map(p => (p.sPct != null && p.iPct != null) ? Number((p.sPct - p.iPct).toFixed(2)) : null);
+        const validD = diffs.filter(v => v !== null);
+        if (validD.length >= 2) {{
+          const mAbs = Math.max(0.8, ...validD.map(v => Math.abs(v))) * 1.15;
+          const yD = (v) => sPadT + (1 - (v + mAbs) / (2 * mAbs)) * sPlotH;
+          const yZ = yD(0);
+          let dPath = '', op = false;
+          for (let i = 0; i < n; i++) {{
+            if (diffs[i] !== null) {{
+              dPath += `${{op ? 'L' : 'M'}}${{xOf(i).toFixed(1)}},${{yD(diffs[i]).toFixed(1)}}`;
+              op = true;
+            }} else {{ op = false; }}
+          }}
+          spreadEl.innerHTML = `<svg viewBox="0 0 ${{W}} ${{SH}}" style="width:100%; height:auto; display:block; margin-top:4px; border-top:1px dashed #e2e8f0; padding-top:4px;">
+            <line x1="${{padL}}" y1="${{yZ.toFixed(1)}}" x2="${{padL + plotW}}" y2="${{yZ.toFixed(1)}}" stroke="#94a3b8" stroke-width="1" stroke-dasharray="3 3"/>
+            <text x="${{padL - 6}}" y="${{(sPadT + 5).toFixed(1)}}" text-anchor="end" font-size="9" font-weight="700" fill="#2563eb">+${{mAbs.toFixed(1)}}%p</text>
+            <text x="${{padL - 6}}" y="${{(yZ + 3).toFixed(1)}}" text-anchor="end" font-size="9" font-weight="700" fill="#64748b">0</text>
+            <text x="${{padL - 6}}" y="${{(sPadT + sPlotH).toFixed(1)}}" text-anchor="end" font-size="9" font-weight="700" fill="#ea580c">-${{mAbs.toFixed(1)}}%p</text>
+            <text x="${{padL}}" y="10" font-size="9.5" font-weight="800" fill="#475569">⚡ 상대 강도 스프레드 (삼성전기 − 이비덴 %p · (+)면 삼성전기 우위 / (−)면 이비덴 우위)</text>
+            <path d="${{dPath}}" fill="none" stroke="#6366f1" stroke-width="1.8"/>
+            <line id="siSpCross" x1="0" y1="${{sPadT}}" x2="0" y2="${{sPadT + sPlotH}}" stroke="#334155" stroke-width="1" stroke-dasharray="3 3" style="display:none;"/>
+          </svg>`;
+        }} else {{
+          spreadEl.innerHTML = '';
+        }}
+      }}
+
+      const svg = mainEl.querySelector('svg');
+      const hit = mainEl.querySelector('#siHit');
+      const cross = mainEl.querySelector('#siCross');
+      const spCross = spreadEl ? spreadEl.querySelector('#siSpCross') : null;
+      const dotS = mainEl.querySelector('#siDotS');
+      const dotI = mainEl.querySelector('#siDotI');
+      const tipBox = document.getElementById('tooltipBox');
+      if (!hit) return;
+
+      hit.onmousemove = (e) => {{
+        const rect = svg.getBoundingClientRect();
+        const relX = (e.clientX - rect.left) / rect.width * W;
+        const i = Math.max(0, Math.min(n - 1, Math.round((relX - padL) / plotW * (n - 1))));
+        const p = pts[i];
+        const cx = xOf(i);
+        cross.setAttribute('x1', cx); cross.setAttribute('x2', cx); cross.style.display = '';
+        if (spCross) {{ spCross.setAttribute('x1', cx); spCross.setAttribute('x2', cx); spCross.style.display = ''; }}
+        const sv = isDual ? p.sp : p.sPct;
+        const iv = isDual ? p.ip : p.iPct;
+        if (sv != null && !isNaN(sv)) {{ dotS.setAttribute('cx', cx); dotS.setAttribute('cy', yS(sv)); dotS.style.display = ''; }} else {{ dotS.style.display = 'none'; }}
+        if (iv != null && !isNaN(iv)) {{ dotI.setAttribute('cx', cx); dotI.setAttribute('cy', yI(iv)); dotI.style.display = ''; }} else {{ dotI.style.display = 'none'; }}
+        const spStr = p.sp != null ? `${{Math.round(p.sp).toLocaleString('ko-KR')}}원` : '-';
+        const ipStr = p.ip != null ? `¥${{Number(p.ip).toLocaleString('ko-KR')}}` : (isIntra && p.x >= '11:31' && p.x <= '12:29' ? '도쿄장 점심휴장' : '-');
+        const sPctStr = p.sPct != null ? `${{p.sPct > 0 ? '+' : ''}}${{p.sPct.toFixed(2)}}%` : '-';
+        const iPctStr = p.iPct != null ? `${{p.iPct > 0 ? '+' : ''}}${{p.iPct.toFixed(2)}}%` : '-';
+        const gap = (p.sPct != null && p.iPct != null) ? Number((p.sPct - p.iPct).toFixed(2)) : null;
+        const lines = [
+          `[${{isIntra ? (opt.tradeDate + ' ' + p.x) : p.x}}] 삼성전기 vs 이비덴`,
+          `• 🔵 삼성전기: ${{spStr}} (${{sPctStr}})`,
+          `• 🟠 이비덴: ${{ipStr}} (${{iPctStr}})`,
+        ];
+        if (gap !== null) {{
+          lines.push(`• ⚡ 스프레드(삼전−이비덴): ${{gap > 0 ? '+' : ''}}${{gap.toFixed(2)}}%p`);
+        }}
+        tipBox.textContent = lines.join('\\n');
+        tipBox.style.display = 'block';
+        positionTip(e);
+      }};
+      hit.onmouseleave = () => {{
+        cross.style.display = 'none';
+        if (spCross) spCross.style.display = 'none';
+        dotS.style.display = 'none';
+        dotI.style.display = 'none';
+        tipBox.style.display = 'none';
+      }};
+    }}
+
+    function renderKrSemcoIbidenView(kd, wrap) {{
+      if (!_LAZY_LOADED.has('semcoibiden')) {{
+        ensureLazy(['semcoibiden'], () => {{
+          if (currentViewMode === 'KR' && currentKrTab === 'SEMCO_IBIDEN') renderKrMarketView();
+        }}, {{ el: wrap, label: '삼성전기 vs 이비덴 실시간·기간별 데이터' }});
+        return;
+      }}
+      const si = KR_SI_DATA || {{ semco: {{}}, ibiden: {{}}, intraday: [], daily: [] }};
+      const sm = si.semco || {{}};
+      const ib = si.ibiden || {{}};
+      const daily = si.daily || [];
+      const intra = si.intraday || [];
+
+      document.getElementById('pageTitle').textContent = '🔌 삼성전기 (009150) vs 이비덴 (4062.T) 실시간 · 기간별 동조화';
+      document.getElementById('pageSubtitle').textContent = '글로벌 AI FC-BGA 패키지기판 양대 대장주 비교 — 당일 09:00~15:30 실시간 동조화 · 주간 · 월간 · 연간 누적 수익률 & 스프레드';
+      document.getElementById('metaBadges').innerHTML = `
+        <span class="meta-pill">📅 기준일: ${{escapeHtml(si.tradeDate || '-')}}</span>
+        <span class="meta-pill" style="background:#eff6ff; color:#1d4ed8; border-color:#bfdbfe;">🔵 삼성전기 ${{sm.price ? Number(sm.price).toLocaleString('ko-KR') + '원' : '-'}} (${{_usFmtPct(sm.chgPct)}})</span>
+        <span class="meta-pill" style="background:#fff7ed; color:#c2410c; border-color:#fdba74;">🟠 이비덴 ¥${{ib.price ? Number(ib.price).toLocaleString('ko-KR') : '-'}} (${{_usFmtPct(ib.chgPct)}})</span>
+        <span class="meta-pill">🕒 ${{escapeHtml(si.updatedAt || '-')}}</span>
+      `;
+
+      if (!daily.length && !intra.length) {{
+        wrap.innerHTML = `<div class="flow-empty-guide"><h3>🔌 삼성전기·이비덴 데이터가 아직 수집되지 않았습니다</h3><p><code>python kr_semco_ibiden.py</code> 실행 시 당일·3년 일봉 데이터가 생성됩니다.</p></div>`;
+        return;
+      }}
+
+      const isIntra = (currentKrSiPeriod === 'INTRA');
+      let pts = [];
+      let bktSelectorHtml = '';
+      let periodLabel = `당일 실시간 (${{si.tradeDate || '-'}} · 09:00~15:30)`;
+
+      if (isIntra) {{
+        pts = intra.map(r => ({{ x: String(r[0]), sp: r[1], sPct: r[2], ip: r[3], iPct: r[4] }}));
+      }} else {{
+        const dates = daily.map(r => r[0]);
+        const buckets = _krSpBuildBuckets(dates, currentKrSiPeriod);
+        if (currentKrSiPeriod === 'YEARLY' && dates.length > 260) {{
+          buckets.push({{ key: 'ALL_3Y', label: `전체 3년 (${{dates[0]}} ~ ${{dates[dates.length - 1]}})`, baseIdx: 0, startIdx: 0, endIdx: dates.length - 1 }});
+        }}
+        window._krSiBucketKeys = buckets.map(b => b.key);
+        const defBkt = (buckets.length > 1 && (buckets[1].endIdx - buckets[1].baseIdx) >= 2) ? buckets[1] : buckets[0];
+        const activeBkt = buckets.find(b => b.key === currentKrSiBucket) || defBkt;
+        currentKrSiBucket = activeBkt.key;
+        periodLabel = activeBkt.label;
+        const curBktIdx = Math.max(0, buckets.findIndex(b => b.key === activeBkt.key));
+        bktSelectorHtml = `
+          <div style="display:inline-flex; align-items:center; gap:4px;">
+            <button class="pg-btn" onclick="stepKrSiBucket(1)" ${{curBktIdx >= buckets.length - 1 ? 'disabled' : ''}} title="이전 기간">◀</button>
+            <select class="select-box" style="font-size:11.5px; font-weight:800; color:#1e3a8a; padding:4px 8px;" onchange="setKrSiBucket(this.value)">
+              ${{buckets.map(b => `<option value="${{escapeHtml(b.key)}}" ${{b.key === activeBkt.key ? 'selected' : ''}}>${{escapeHtml(b.label)}}</option>`).join('')}}
+            </select>
+            <button class="pg-btn" onclick="stepKrSiBucket(-1)" ${{curBktIdx <= 0 ? 'disabled' : ''}} title="다음 기간">▶</button>
+          </div>
+        `;
+        const b0 = daily[activeBkt.baseIdx];
+        const sBase = Number(b0[1] || 0), iBase = Number(b0[2] || 0);
+        for (let i = activeBkt.baseIdx; i <= activeBkt.endIdx; i++) {{
+          const r = daily[i];
+          const sp = Number(r[1]), ip = Number(r[2]);
+          pts.push({{
+            x: r[0],
+            sp,
+            sPct: sBase > 0 ? Number(((sp / sBase - 1) * 100).toFixed(2)) : 0,
+            ip,
+            iPct: iBase > 0 ? Number(((ip / iBase - 1) * 100).toFixed(2)) : 0,
+          }});
+        }}
+      }}
+
+      const lastS = [...pts].reverse().find(p => p.sPct != null);
+      const lastI = [...pts].reverse().find(p => p.iPct != null);
+      const perS = lastS ? lastS.sPct : (sm.chgPct ?? null);
+      const perI = lastI ? lastI.iPct : (ib.chgPct ?? null);
+      const spread = (perS != null && perI != null) ? Number((perS - perI).toFixed(2)) : null;
+      const corr = _calcPearsonCorr(pts.map(p => p.sPct), pts.map(p => p.iPct));
+
+      // Multi-period summary table helper
+      const calcBack = (daysBack, customStartDate = null) => {{
+        if (daily.length < 2) return {{ s: null, i: null }};
+        const last = daily[daily.length - 1];
+        let baseIdx = Math.max(0, daily.length - 1 - daysBack);
+        if (customStartDate) {{
+          const found = daily.findIndex(r => r[0] >= customStartDate);
+          baseIdx = found > 0 ? found - 1 : 0;
+        }}
+        const base = daily[baseIdx];
+        return {{
+          s: base[1] > 0 ? Number(((last[1] / base[1] - 1) * 100).toFixed(2)) : null,
+          i: base[2] > 0 ? Number(((last[2] / base[2] - 1) * 100).toFixed(2)) : null,
+        }};
+      }};
+      const yrNow = (daily.length ? daily[daily.length - 1][0].slice(0, 4) : '2026');
+      const sumRows = [
+        {{ lbl: '⚡ 당일 (오늘)', s: sm.chgPct, i: ib.chgPct }},
+        {{ lbl: '📅 최근 1주 (5거래일)', ...calcBack(5) }},
+        {{ lbl: '📆 최근 1개월 (21거래일)', ...calcBack(21) }},
+        {{ lbl: '📊 최근 3개월 (63거래일)', ...calcBack(63) }},
+        {{ lbl: `🗓️ ${{yrNow}} 연초대비 (YTD)`, ...calcBack(0, `${{yrNow}}-01-01`) }},
+        {{ lbl: '📈 최근 1년 (250거래일)', ...calcBack(250) }},
+      ];
+      const fmtP = (v) => v == null ? '-' : `<span class="${{v > 0 ? 'pct-up' : (v < 0 ? 'pct-down' : '')}}" style="font-weight:900;">${{v > 0 ? '+' : ''}}${{Number(v).toFixed(2)}}%</span>`;
+
+      const kpiHtml = `
+        <div class="krsi-kpi-grid">
+          <div class="krsi-kpi-card" style="border-left:4px solid #2563eb; cursor:pointer;" onclick="openStock360Modal('009150', '삼성전기')" title="클릭 → 삼성전기 360° 통합 카드">
+            <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:800; color:#475569;">
+              <span>🔵 삼성전기 (009150 · KRX)</span>
+              <span style="color:#2563eb;">360° 분석 →</span>
+            </div>
+            <div style="display:flex; align-items:baseline; gap:8px; margin-top:4px; flex-wrap:wrap; font-variant-numeric:tabular-nums;">
+              <span style="font-size:22px; font-weight:900; color:#0f172a;">${{sm.price ? Number(sm.price).toLocaleString('ko-KR') + '원' : '-'}}</span>
+              <span style="font-size:14px;">${{fmtP(perS)}}</span>
+            </div>
+            <div style="font-size:11px; color:#64748b; margin-top:3px; font-weight:700;">
+              선택구간 수익률 ${{perS != null ? `${{perS > 0 ? '+' : ''}}${{perS.toFixed(2)}}%` : '-'}}${{sm.nxtPrice ? ` · NXT ${{Number(sm.nxtPrice).toLocaleString('ko-KR')}}원 (${{_usFmtPct(sm.nxtChgPct)}})` : ''}}
+            </div>
+          </div>
+          <div class="krsi-kpi-card" style="border-left:4px solid #ea580c; cursor:pointer;" onclick="window.open('https://kr.tradingview.com/chart/?symbol=TSE:4062', '_blank', 'noopener')" title="클릭 → TradingView 이비덴 차트">
+            <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:800; color:#475569;">
+              <span>🟠 이비덴 (4062.T · 일본 TSE)</span>
+              <span style="color:#ea580c;">TradingView →</span>
+            </div>
+            <div style="display:flex; align-items:baseline; gap:8px; margin-top:4px; flex-wrap:wrap; font-variant-numeric:tabular-nums;">
+              <span style="font-size:22px; font-weight:900; color:#0f172a;">¥${{ib.price ? Number(ib.price).toLocaleString('ko-KR') : '-'}}</span>
+              <span style="font-size:14px;">${{fmtP(perI)}}</span>
+            </div>
+            <div style="font-size:11px; color:#64748b; margin-top:3px; font-weight:700;">
+              글로벌 AI FC-BGA 기판 1위 · 도쿄장 09:00~15:30 (점심 11:30~12:30)
+            </div>
+          </div>
+          <div class="krsi-kpi-card" style="border-left:4px solid #6366f1;">
+            <div style="display:flex; justify-content:space-between; font-size:12px; font-weight:800; color:#475569;">
+              <span>⚡ 스프레드 & 동조화 상관계수</span>
+              <span style="color:#6366f1;">r = ${{corr != null ? corr.toFixed(2) : '-'}}</span>
+            </div>
+            <div style="display:flex; align-items:baseline; gap:8px; margin-top:4px; flex-wrap:wrap; font-variant-numeric:tabular-nums;">
+              <span style="font-size:22px; font-weight:900; color:${{(spread || 0) >= 0 ? '#2563eb' : '#ea580c'}};">${{spread != null ? `${{spread > 0 ? '+' : ''}}${{spread.toFixed(2)}}%p` : '-'}}</span>
+              <span style="font-size:11.5px; font-weight:800; color:#475569;">${{spread == null ? '' : (spread > 0.5 ? '삼성전기 상대 강세' : (spread < -0.5 ? '이비덴 우위 · 키맞추기 주시' : '밀착 동조화 진행'))}}</span>
+            </div>
+            <div style="font-size:11px; color:#64748b; margin-top:3px; font-weight:700;">
+              삼성전기 − 이비덴 수익률 격차 · 장중 2분 단위 자동 갱신
+            </div>
+          </div>
+        </div>
+      `;
+
+      const ctrlHtml = `
+        <div class="kr-adr-ctrl-bar">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div class="flow-mode-group">
+              <button class="flow-mode-btn ${{currentKrSiPeriod === 'INTRA' ? 'active' : ''}}" style="padding:4px 10px; font-size:11.5px;" onclick="setKrSiPeriod('INTRA')">⚡ 당일(실시간)</button>
+              <button class="flow-mode-btn ${{currentKrSiPeriod === 'WEEKLY' ? 'active' : ''}}" style="padding:4px 10px; font-size:11.5px;" onclick="setKrSiPeriod('WEEKLY')">📅 주간</button>
+              <button class="flow-mode-btn ${{currentKrSiPeriod === 'MONTHLY' ? 'active' : ''}}" style="padding:4px 10px; font-size:11.5px;" onclick="setKrSiPeriod('MONTHLY')">📆 월간</button>
+              <button class="flow-mode-btn ${{currentKrSiPeriod === 'YEARLY' ? 'active' : ''}}" style="padding:4px 10px; font-size:11.5px;" onclick="setKrSiPeriod('YEARLY')">🗓️ 연간</button>
+            </div>
+            ${{bktSelectorHtml}}
+          </div>
+          <div class="flow-mode-group">
+            <button class="flow-mode-btn ${{currentKrSiMode === 'PCT' ? 'active' : ''}}" style="padding:4px 9px; font-size:11px;" onclick="setKrSiMode('PCT')">📊 등락률(%) 겹쳐보기</button>
+            <button class="flow-mode-btn ${{currentKrSiMode === 'DUAL' ? 'active' : ''}}" style="padding:4px 9px; font-size:11px;" onclick="setKrSiMode('DUAL')">💱 가격 이중축</button>
+          </div>
+        </div>
+      `;
+
+      const tblHtml = `
+        <div class="krsi-chart-card">
+          <div style="font-size:13px; font-weight:900; color:#0f172a; margin-bottom:8px;">📋 기간별 삼성전기 vs 이비덴 수익률 · 괴리 한눈에 비교</div>
+          <table class="s360-mini-tbl">
+            <thead>
+              <tr><th>비교 기간</th><th>🔵 삼성전기 (009150)</th><th>🟠 이비덴 (4062.T)</th><th>⚡ 격차 (삼전 − 이비덴)</th></tr>
+            </thead>
+            <tbody>
+              ${{sumRows.map(r => {{
+                const g = (r.s != null && r.i != null) ? Number((r.s - r.i).toFixed(2)) : null;
+                return `<tr>
+                  <td style="font-weight:800; color:#0f172a;">${{r.lbl}}</td>
+                  <td>${{fmtP(r.s)}}</td>
+                  <td>${{fmtP(r.i)}}</td>
+                  <td style="font-weight:900; color:${{(g || 0) >= 0 ? '#2563eb' : '#ea580c'}};">${{g != null ? `${{g > 0 ? '+' : ''}}${{g.toFixed(2)}}%p` : '-'}}</td>
+                </tr>`;
+              }}).join('')}}
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      wrap.innerHTML = kpiHtml + ctrlHtml + `
+        <div class="krsi-chart-card">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:6px;">
+            <div style="font-size:13.5px; font-weight:900; color:#0f172a;">📈 삼성전기 vs 이비덴 겹침 차트 — ${{escapeHtml(periodLabel)}}</div>
+            <span style="font-size:11px; color:#64748b; font-weight:700;">마우스 호버 → 시각별 가격·수익률·격차 확인</span>
+          </div>
+          <div id="krSiMainChart"></div>
+          <div id="krSiSpreadChart"></div>
+        </div>
+      ` + tblHtml;
+
+      _drawSemcoIbidenCharts(
+        document.getElementById('krSiMainChart'),
+        document.getElementById('krSiSpreadChart'),
+        pts,
+        {{ isIntra, tradeDate: si.tradeDate || '' }}
+      );
+    }}
+
     function renderKrMarketView() {{
       const wrap = document.getElementById('krMarketBodyWrap');
       if (!wrap) return;
@@ -18870,6 +19365,10 @@ def build_web_dashboard(here):
       }}
       if (currentKrTab === 'SECPERF') {{
         renderKrSecPerfView(kd, wrap);
+        return;
+      }}
+      if (currentKrTab === 'SEMCO_IBIDEN') {{
+        renderKrSemcoIbidenView(kd, wrap);
         return;
       }}
       const isNxt = (currentKrMarketMode === 'NXT');
@@ -26508,6 +27007,7 @@ def auto_push_to_github(here, commit_msg=None):
             "kr_adr.py",
             "kr_newhighs.py",
             "kr_sector_history.py",
+            "kr_semco_ibiden.py",
             "us_market.py",
             "global_newhighs.py",
             "kr_market.py",
@@ -26528,6 +27028,7 @@ def auto_push_to_github(here, commit_msg=None):
             "kr_adr.json",
             "kr_newhighs.json",
             "kr_sector_history.json",
+            "kr_semco_ibiden.json",
             "investor_flow.json",
             "semicon_cycle.json",
             "macro_realestate.json",

@@ -2226,6 +2226,11 @@ def collect_kr_market(here=HERE):
         kr_newhighs.collect_kr_newhighs(here=here)
     except Exception as e:
         print(f"  [경고] 국내 52주·역사적 신고가 수집 실패(계속 진행): {e}")
+    try:
+        import kr_semco_ibiden
+        kr_semco_ibiden.collect_semco_ibiden(here=here)
+    except Exception as e:
+        print(f"  [경고] 삼성전기·이비덴 비교 수집 실패(계속 진행): {e}")
     return payload
 
 

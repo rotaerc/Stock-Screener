@@ -54,6 +54,7 @@ PUBLISH_FILES = [
     "kr_adr.json",
     "kr_newhighs.json",
     "kr_sector_history.json",
+    "kr_semco_ibiden.json",
     "investor_flow.json",
     "semicon_cycle.json",
     "trendforce_weekly.json",

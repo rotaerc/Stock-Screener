@@ -287,7 +287,7 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add index.html version.json web_screener.json web_flow.json pc_sync_state.json telegram_notify_state.json hankyung_reports.json industry_reports.json op_estimate_history.json op_baseline.json quarterly_op_archive.json kr_stock_valuations.json kr_investor_history.json kr_adr.json kr_newhighs.json kr_sector_history.json investor_flow.json semicon_cycle.json trendforce_weekly.json macro_realestate.json kb_realestate_regions.json us_macro_indicators.json energy_spread.json us_market.json global_newhighs.json kr_market.json kospi_top200_latest.xlsx kosdaq_top200_latest.xlsx
+          git add index.html version.json web_screener.json web_flow.json pc_sync_state.json telegram_notify_state.json hankyung_reports.json industry_reports.json op_estimate_history.json op_baseline.json quarterly_op_archive.json kr_stock_valuations.json kr_investor_history.json kr_adr.json kr_newhighs.json kr_sector_history.json kr_semco_ibiden.json investor_flow.json semicon_cycle.json trendforce_weekly.json macro_realestate.json kb_realestate_regions.json us_macro_indicators.json energy_spread.json us_market.json global_newhighs.json kr_market.json kospi_top200_latest.xlsx kosdaq_top200_latest.xlsx
           if ! git diff --staged --quiet; then
             SEND_TG=1
             # NXT 프리마켓 10분 단위 자동 실행 시에는 08:02(개장)/08:32(중반)/08:51(마감) 핵심 시점에만 텔레그램 알림 발송
