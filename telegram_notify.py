@@ -453,9 +453,11 @@ def check_and_alert_worker_stall(here=HERE, stale_min=30, cooldown_min=180):
                 latest_ts = ts
                 latest_at = ent.get("at") or latest_at
 
+    # 장중 2분 주기 구간(08:15~15:35 KST)은 15분 이상 중단 시 즉시 경고, 애프터마켓은 30분 기준
+    eff_stale_min = 15 if (8 * 60 + 15 <= hm_min <= 15 * 60 + 35) else stale_min
     now_ts = time.time()
     age_sec = (now_ts - latest_ts) if latest_ts > 0 else 1e9
-    if age_sec < stale_min * 60:
+    if age_sec < eff_stale_min * 60:
         return False
 
     last_alert_ts = float(st.get("lastAlertTs") or 0)

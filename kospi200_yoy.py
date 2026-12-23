@@ -3238,6 +3238,19 @@ def _load_kr_investor_history(here):
     return {"schema": 2, "updatedAt": "", "latestDate": "", "fields": ["ind", "frg", "inst", "fin", "trust", "priv", "pension", "ins", "bank", "etcCorp"], "days": []}
 
 
+def _load_kr_newhighs(here):
+    json_path = os.path.join(here, "kr_newhighs.json")
+    if os.path.isfile(json_path):
+        try:
+            with open(json_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if isinstance(data, dict) and isinstance(data.get("latest"), dict):
+                return data
+        except Exception:
+            pass
+    return {"updatedAt": "", "tradeDate": "", "latest": {"high52": [], "ath": []}, "history": {}}
+
+
 def _load_kr_adr(here):
     json_path = os.path.join(here, "kr_adr.json")
     if os.path.isfile(json_path):
@@ -3541,6 +3554,10 @@ def build_web_dashboard(here):
     _adr_kq = (kr_adr_data.get("kosdaq") or {})
     print(f"  - [국내ADR] 코스피 {_adr_kp.get('adr') or '-'}%({len(_adr_kp.get('daily') or [])}일) · 코스닥 {_adr_kq.get('adr') or '-'}%({len(_adr_kq.get('daily') or [])}일)")
 
+    kr_nh_data = _load_kr_newhighs(here)
+    _knh_lt = kr_nh_data.get("latest") or {}
+    print(f"  - [국내신고가] 52주 {_knh_lt.get('high52Count') or 0}(코스피 {_knh_lt.get('kospi52Count') or 0} · 코스닥 {_knh_lt.get('kosdaq52Count') or 0}) · 역사적 {_knh_lt.get('athCount') or 0} ({kr_nh_data.get('tradeDate') or '-'})")
+
     op_hist_raw = _load_op_estimate_history(here)
     op_hist_compact = {
         "quarter": op_hist_raw.get("quarter", _current_quarter_ym()),
@@ -3597,6 +3614,7 @@ def build_web_dashboard(here):
     val_payload = json.dumps(val_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     kr_inv_hist_payload = json.dumps(kr_inv_hist_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     kr_adr_payload = json.dumps(kr_adr_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    kr_nh_payload = json.dumps(kr_nh_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     industry_reports_payload = json.dumps(industry_reports_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     _now_kst = datetime.now(timezone(timedelta(hours=9)))
     page_build_id = _now_kst.strftime("%Y%m%d_%H%M%S")
@@ -3730,11 +3748,19 @@ def build_web_dashboard(here):
         "us52": (newhighs_data.get("us") or {}).get("high52Count") or 0,
         "jp52": (newhighs_data.get("jp") or {}).get("high52Count") or 0,
     }
+    _krnh_meta = {
+        "high52Count": _knh_lt.get("high52Count") or 0,
+        "athCount": _knh_lt.get("athCount") or 0,
+        "kospi52Count": _knh_lt.get("kospi52Count") or 0,
+        "kosdaq52Count": _knh_lt.get("kosdaq52Count") or 0,
+        "tradeDate": kr_nh_data.get("tradeDate") or "",
+    }
     lazy_meta = {
         "screener": _scr_meta,
         "reports": _rep_meta,
         "indReports": _ind_meta,
         "newhighs": _nh_meta,
+        "krNh": _krnh_meta,
         "tf": _tf_meta,
         "usMacro": _um_meta,
         "energy": _en_meta,
@@ -3759,6 +3785,7 @@ def build_web_dashboard(here):
         "valHash": _md5_short(val_payload),
         "krInvHistHash": _md5_short(kr_inv_hist_payload),
         "krAdrHash": _md5_short(kr_adr_payload),
+        "krNhHash": _md5_short(kr_nh_payload),
         "repHash": _md5_short(reports_payload),
         "indHash": _md5_short(industry_reports_payload),
         "krAt": kr_data.get("updatedAt") or "",
@@ -8934,6 +8961,98 @@ def build_web_dashboard(here):
     }}
     @keyframes lazySpin {{ to {{ transform: rotate(360deg); }} }}
 
+    /* 상단바 삼성노트북(PC 워커) 실시간 가동 상태 배지 */
+    .top-pc-chip {{
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+      border: 1px solid #bbf7d0;
+      background: #f0fdf4;
+      color: #15803d;
+      font-variant-numeric: tabular-nums;
+      cursor: default;
+    }}
+    .top-pc-chip.warn {{
+      border-color: #fcd34d;
+      background: #fefce8;
+      color: #a16207;
+    }}
+    .top-pc-chip.err {{
+      border-color: #fca5a5;
+      background: #fef2f2;
+      color: #b91c1c;
+    }}
+    .top-pc-chip.idle {{
+      border-color: #cbd5e1;
+      background: #f8fafc;
+      color: #475569;
+    }}
+    @media (max-width: 768px) {{
+      .top-pc-chip {{ font-size: 10px; padding: 2px 7px; }}
+    }}
+
+    /* 국내 신고가(코스피·코스닥 2열 섹터별) */
+    .krnh-grid {{
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      align-items: start;
+    }}
+    .krnh-col {{
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 13px;
+      padding: 12px 13px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      min-width: 0;
+    }}
+    .krnh-col-head {{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 8px;
+      margin-bottom: 9px;
+      border-bottom: 1.5px solid #e2e8f0;
+    }}
+    .krnh-sec-box {{
+      margin-bottom: 10px;
+    }}
+    .krnh-sec-head {{
+      font-size: 11.5px;
+      font-weight: 900;
+      color: #334155;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 7px;
+      padding: 4px 8px;
+      margin-bottom: 5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }}
+    .krnh-row {{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 8px;
+      border-bottom: 1px solid #f1f5f9;
+      cursor: pointer;
+      border-radius: 6px;
+      transition: background 0.12s;
+    }}
+    .krnh-row:hover {{ background: #eff6ff; }}
+    .krnh-row:last-child {{ border-bottom: none; }}
+    @media (max-width: 1024px) {{
+      .krnh-grid {{ grid-template-columns: 1fr; }}
+    }}
+
     /* 국내 브리핑 — 코스피/코스닥 ADR (PC 1화면 2열 동시 비교) */
     .kr-adr-ctrl-bar {{
       display: flex;
@@ -9592,6 +9711,7 @@ def build_web_dashboard(here):
         <span>STOCK SCREENER</span>
       </div>
       <span class="top-date-chip" id="topDateChip"></span>
+      <span class="top-pc-chip" id="topPcStatusChip" title="삼성 노트북 자동 수집 가동 상태"></span>
       <span class="top-visitor-chip" id="topVisitorChip" title="오늘 방문자(브라우저당 1일 1회) · 누적 방문자 · 한국시간(KST) 기준"></span>
     </div>
     <div class="topbar-center">
@@ -9965,6 +10085,7 @@ def build_web_dashboard(here):
             <button class="flow-mode-btn" id="btnKrTabInvestor" onclick="setKrTab('INVESTOR')">📈 투자자 동향</button>
             <button class="flow-mode-btn" id="btnKrTabNqKospi" onclick="setKrTab('NQKOSPI')">🌐 나스닥선물·코스피</button>
             <button class="flow-mode-btn" id="btnKrTabAdr" onclick="setKrTab('ADR')">📊 ADR</button>
+            <button class="flow-mode-btn" id="btnKrTabNewHigh" onclick="setKrTab('NEWHIGH')">🏆 신고가</button>
           </div>
         </div>
         <div class="group-right">
@@ -10055,6 +10176,7 @@ def build_web_dashboard(here):
     let STOCK_VALUATIONS = {{}};
     let KR_INV_HIST_DATA = {{ days: [] }};
     let KR_ADR_DATA = {{ kospi: {{ daily: [], intraday: [] }}, kosdaq: {{ daily: [], intraday: [] }} }};
+    let KR_NH_DATA = {{ updatedAt: '', tradeDate: '', latest: {{ high52: [], ath: [] }}, history: {{}} }};
     let INDUSTRY_REPORTS_DATA = {{ latestDate: '', byDate: {{}} }};
     let IND_BY_DATE = {{}};
     let IND_DATES = [];
@@ -10076,6 +10198,7 @@ def build_web_dashboard(here):
       ind:       {{ file: 'industry_reports.json',     hashField: 'indHash',       label: '산업 리포트' }},
       krinvhist: {{ file: 'kr_investor_history.json',  hashField: 'krInvHistHash', label: '투자자 기간별 동향' }},
       kradr:     {{ file: 'kr_adr.json',               hashField: 'krAdrHash',     label: '국내 ADR' }},
+      krnh:      {{ file: 'kr_newhighs.json',          hashField: 'krNhHash',      label: '국내 52주·역사적 신고가' }},
       energy:    {{ file: 'energy_spread.json',        hashField: 'energyHash',    label: 'WTI·디젤·항공유 스프레드' }},
       usmacro:   {{ file: 'us_macro_indicators.json',  hashField: 'usMacroHash',   label: '미국 거시지표' }},
       re:        {{ file: 'macro_realestate.json',     hashField: 'reHash',        label: '금리·부동산' }},
@@ -10123,6 +10246,8 @@ def build_web_dashboard(here):
         KR_INV_HIST_DATA = data;
       }} else if (key === 'kradr') {{
         KR_ADR_DATA = data;
+      }} else if (key === 'krnh') {{
+        KR_NH_DATA = data;
       }} else if (key === 'energy') {{
         ENERGY_DATA = data;
       }} else if (key === 'usmacro') {{
@@ -10313,6 +10438,7 @@ def build_web_dashboard(here):
       }}
       renderDownloadButtons();
       renderTopDateChip();
+      setInterval(() => {{ if (typeof renderTopPcStatusChip === 'function') renderTopPcStatusChip(); }}, 30000);
       initReportsFilters();
       initFlowControls();
 
@@ -10515,6 +10641,7 @@ def build_web_dashboard(here):
       addTask('val', 'valHash', 'kr_stock_valuations.json', '종목 밸류에이션');
       addTask('krinvhist', 'krInvHistHash', 'kr_investor_history.json', '투자자 기간별 동향');
       addTask('kradr', 'krAdrHash', 'kr_adr.json', '국내 ADR');
+      addTask('krnh', 'krNhHash', 'kr_newhighs.json', '국내 신고가');
       addTask('rep', 'repHash', 'hankyung_reports.json', '기업리포트');
       addTask('ind', 'indHash', 'industry_reports.json', '산업리포트');
 
@@ -10524,6 +10651,7 @@ def build_web_dashboard(here):
         if (v.updatedAt) PAGE_VERSIONS.updatedAt = v.updatedAt;
         if (v.pcTs) PAGE_VERSIONS.pcTs = v.pcTs;
         if (v.pcAt) PAGE_VERSIONS.pcAt = v.pcAt;
+        if (typeof renderTopPcStatusChip === 'function') renderTopPcStatusChip();
         if (metaChanged) {{
           if (typeof renderSidebar === 'function') renderSidebar();
           if (typeof renderDownloadButtons === 'function') renderDownloadButtons();
@@ -10592,6 +10720,8 @@ def build_web_dashboard(here):
             KR_INV_HIST_DATA = data;
           }} else if (t.key === 'kradr') {{
             KR_ADR_DATA = data;
+          }} else if (t.key === 'krnh') {{
+            KR_NH_DATA = data;
           }} else if (t.key === 'rep') {{
             REPORTS_DATA = data;
             _rebuildReportsIndex(true);
@@ -10611,13 +10741,14 @@ def build_web_dashboard(here):
           PAGE_VERSIONS.updatedAt = v.updatedAt || PAGE_VERSIONS.updatedAt;
           if (v.pcTs) PAGE_VERSIONS.pcTs = v.pcTs;
           if (v.pcAt) PAGE_VERSIONS.pcAt = v.pcAt;
+          if (typeof renderTopPcStatusChip === 'function') renderTopPcStatusChip();
         }}
 
         if (updatedKeys.size > 0) {{
           const savedScrolls = _captureViewScrolls();
           const vm = currentViewMode;
           const shouldReRender =
-            (vm === 'KR' && (updatedKeys.has('kr') || updatedKeys.has('krinvhist') || updatedKeys.has('kradr'))) ||
+            (vm === 'KR' && (updatedKeys.has('kr') || updatedKeys.has('krinvhist') || updatedKeys.has('kradr') || updatedKeys.has('krnh'))) ||
             (vm === 'US' && (updatedKeys.has('us') || updatedKeys.has('nh'))) ||
             (vm === 'FLOW' && updatedKeys.has('flow')) ||
             ((vm === 'SEMICON' || vm === 'ERA') && updatedKeys.has('semicon')) ||
@@ -11009,12 +11140,53 @@ def build_web_dashboard(here):
       document.body.classList.remove('mobile-nav-open');
     }}
 
+    function renderTopPcStatusChip() {{
+      const el = document.getElementById('topPcStatusChip');
+      if (!el) return;
+      const pcTs = Number((PAGE_VERSIONS && PAGE_VERSIONS.pcTs) || 0);
+      const pcAt = String((PAGE_VERSIONS && PAGE_VERSIONS.pcAt) || '');
+      if (!pcTs) {{
+        el.className = 'top-pc-chip idle';
+        el.textContent = '💻 PC 상태 확인중';
+        return;
+      }}
+      const nowMs = Date.now();
+      const kstNow = new Date(nowMs + 9 * 3600 * 1000);
+      const dow = kstNow.getUTCDay(); // 0=일, 6=토
+      const hm = kstNow.getUTCHours() * 60 + kstNow.getUTCMinutes();
+      const isWeekday = (dow >= 1 && dow <= 5);
+      const isMainSession = isWeekday && (hm >= 8 * 60 + 5 && hm <= 15 * 60 + 40);
+      const isAfterSession = isWeekday && (hm > 15 * 60 + 40 && hm <= 20 * 60 + 10);
+      const ageMin = Math.max(0, Math.floor((nowMs / 1000 - pcTs) / 60));
+      const ageTxt = ageMin < 1 ? '방금' : (ageMin < 60 ? `${{ageMin}}분 전` : `${{Math.floor(ageMin / 60)}}시간 ${{ageMin % 60}}분 전`);
+      const hhmm = pcAt.length >= 16 ? pcAt.slice(11, 16) : (pcAt || '-');
+
+      let cls = 'top-pc-chip';
+      let txt = '';
+      if (isMainSession) {{
+        if (ageMin <= 10) {{ cls = 'top-pc-chip'; txt = `🟢 PC 정상 (${{ageTxt}})`; }}
+        else if (ageMin < 20) {{ cls = 'top-pc-chip warn'; txt = `🟡 PC 지연 (${{ageTxt}})`; }}
+        else {{ cls = 'top-pc-chip err'; txt = `🔴 PC 중단 의심 (${{ageTxt}})`; }}
+      }} else if (isAfterSession) {{
+        if (ageMin <= 15) {{ cls = 'top-pc-chip'; txt = `🟢 PC 정상 (${{ageTxt}})`; }}
+        else if (ageMin <= 30) {{ cls = 'top-pc-chip warn'; txt = `🟡 PC 지연 (${{ageTxt}})`; }}
+        else {{ cls = 'top-pc-chip err'; txt = `🔴 PC 확인 필요 (${{ageTxt}})`; }}
+      }} else {{
+        cls = 'top-pc-chip idle';
+        txt = `💻 PC 대기 (최근 ${{hhmm}})`;
+      }}
+      el.className = cls;
+      el.textContent = txt;
+      el.title = `삼성 노트북 마지막 자동 업데이트: ${{pcAt || '-'}} (${{ageTxt}}) · 장중 2분 주기 / 애프터마켓 5분 주기`;
+    }}
+
     function renderTopDateChip() {{
       const d = DB[currentMarket] || DB[marketKeys[0]];
       const dtStr = (d && d.updatedAt)
         ? d.updatedAt
         : ((LAZY_META && LAZY_META.screener && LAZY_META.screener.updatedAt) || (REPORTS_DATA && REPORTS_DATA.date) || (LAZY_META && LAZY_META.reports && LAZY_META.reports.date) || '');
       document.getElementById('topDateChip').textContent = `🕒 ${{dtStr}}`;
+      renderTopPcStatusChip();
     }}
 
     // =========================================================================
@@ -14456,6 +14628,13 @@ def build_web_dashboard(here):
     let currentKrNqLines = {{ nq: true, nqEtf: true, kp: true, kq: false, es: false }};
     let currentKrAdrRange = '1Y'; // 'INTRA' | '3M' | '6M' | '1Y' | '3Y' | 'ALL'
     let currentKrAdrShowIdx = true;
+    let currentKrNhType = 'high52'; // 'high52' | 'ath'
+    let currentKrNhDate = '';
+    let currentKrNhQuery = '';
+
+    function setKrNhType(t) {{ currentKrNhType = (t === 'ath') ? 'ath' : 'high52'; if (currentViewMode === 'KR' && currentKrTab === 'NEWHIGH') renderKrMarketView(); }}
+    function setKrNhDate(dt) {{ currentKrNhDate = String(dt || ''); if (currentViewMode === 'KR' && currentKrTab === 'NEWHIGH') renderKrMarketView(); }}
+    function setKrNhQuery(q) {{ currentKrNhQuery = String(q || ''); if (currentViewMode === 'KR' && currentKrTab === 'NEWHIGH') renderKrMarketView(); }}
 
     function setKrAdrRange(rng) {{
       currentKrAdrRange = rng || '1Y';
@@ -14473,18 +14652,20 @@ def build_web_dashboard(here):
       const bI = document.getElementById('btnKrTabInvestor');
       const bN = document.getElementById('btnKrTabNqKospi');
       const bA = document.getElementById('btnKrTabAdr');
+      const bH = document.getElementById('btnKrTabNewHigh');
       if (bB) bB.classList.toggle('active', currentKrTab === 'BRIEFING');
       if (bT) bT.classList.toggle('active', currentKrTab === 'THEMEMAP');
       if (bM) bM.classList.toggle('active', currentKrTab === 'MARKETMAP');
       if (bI) bI.classList.toggle('active', currentKrTab === 'INVESTOR');
       if (bN) bN.classList.toggle('active', currentKrTab === 'NQKOSPI');
       if (bA) bA.classList.toggle('active', currentKrTab === 'ADR');
+      if (bH) bH.classList.toggle('active', currentKrTab === 'NEWHIGH');
       const mK = document.getElementById('btnKrModeKrx');
       const mN = document.getElementById('btnKrModeNxt');
       if (mK) mK.classList.toggle('active', currentKrMarketMode !== 'NXT');
       if (mN) mN.classList.toggle('active', currentKrMarketMode === 'NXT');
       if (mK && mK.parentElement) {{
-        mK.parentElement.style.display = (currentKrTab === 'INVESTOR' || currentKrTab === 'NQKOSPI' || currentKrTab === 'ADR') ? 'none' : '';
+        mK.parentElement.style.display = (currentKrTab === 'INVESTOR' || currentKrTab === 'NQKOSPI' || currentKrTab === 'ADR' || currentKrTab === 'NEWHIGH') ? 'none' : '';
       }}
     }}
 
@@ -18014,6 +18195,127 @@ def build_web_dashboard(here):
       _drawKrAdrChart(document.getElementById('krAdrChartKosdaq'), kq, kqOpt);
     }}
 
+    function renderKrNewHighView(kd, wrap) {{
+      if (!_LAZY_LOADED.has('krnh')) {{
+        ensureLazy(['krnh'], () => {{
+          if (currentViewMode === 'KR' && currentKrTab === 'NEWHIGH') renderKrMarketView();
+        }}, {{ el: wrap, label: '국내 52주·역사적 신고가 데이터' }});
+        return;
+      }}
+      const d = KR_NH_DATA || {{ latest: {{ high52: [], ath: [] }}, history: {{}} }};
+      const hist = d.history || {{}};
+      const dates = Object.keys(hist).sort().reverse();
+      const useDt = (currentKrNhDate && hist[currentKrNhDate]) ? currentKrNhDate : '';
+      const snap = useDt ? hist[useDt] : (d.latest || {{ high52: [], ath: [] }});
+      const isAth = (currentKrNhType === 'ath');
+      const rawItems = isAth ? (snap.ath || []) : (snap.high52 || []);
+      const ql = currentKrNhQuery.trim().toLowerCase();
+      const items = ql
+        ? rawItems.filter(x =>
+            String(x.name || '').toLowerCase().includes(ql) ||
+            String(x.code || '').toLowerCase().includes(ql) ||
+            String(x.sector || '').toLowerCase().includes(ql) ||
+            String(x.industry || '').toLowerCase().includes(ql) ||
+            String(x.theme || '').toLowerCase().includes(ql)
+          )
+        : rawItems;
+
+      const kpItems = items.filter(x => x.market === 'KOSPI');
+      const kqItems = items.filter(x => x.market === 'KOSDAQ');
+
+      document.getElementById('pageTitle').textContent = '🏆 국내(코스피 · 코스닥) 52주 · 역사적 신고가';
+      document.getElementById('pageSubtitle').textContent = `${{d.criteria || '시총 500억↑ · 거래대금 5억↑ 보통주 기준'}} — 섹터별 묶음 · 종목 클릭 → 360° 통합 카드`;
+      document.getElementById('metaBadges').innerHTML = `
+        <span class="meta-pill">📅 기준일: ${{escapeHtml(snap.tradeDate || d.tradeDate || '-')}}</span>
+        <span class="meta-pill" style="background:#eff6ff; color:#1d4ed8; border-color:#bfdbfe;">🔵 코스피 52주 ${{snap.kospi52Count || 0}} · 👑역사적 ${{snap.kospiAthCount || 0}}</span>
+        <span class="meta-pill" style="background:#f5f3ff; color:#6d28d9; border-color:#ddd6fe;">🟣 코스닥 52주 ${{snap.kosdaq52Count || 0}} · 👑역사적 ${{snap.kosdaqAthCount || 0}}</span>
+        <span class="meta-pill">🕒 ${{escapeHtml(d.updatedAt || '-')}}</span>
+      `;
+
+      const dateOpts = `<option value="" ${{!useDt ? 'selected' : ''}}>최신 (${{escapeHtml(d.tradeDate || '-')}})</option>` +
+        dates.map(dt => `<option value="${{dt}}" ${{useDt === dt ? 'selected' : ''}}>${{dt}} (52주 ${{hist[dt].high52Count || 0}} / 역사적 ${{hist[dt].athCount || 0}})</option>`).join('');
+
+      const ctrlHtml = `
+        <div class="kr-adr-ctrl-bar">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div class="flow-mode-group">
+              <button class="flow-mode-btn ${{!isAth ? 'active' : ''}}" style="padding:4px 10px; font-size:11.5px;" onclick="setKrNhType('high52')">🔥 52주 신고가 (${{snap.high52Count || 0}})</button>
+              <button class="flow-mode-btn ${{isAth ? 'active' : ''}}" style="padding:4px 10px; font-size:11.5px;" onclick="setKrNhType('ath')">👑 역사적 신고가 (${{snap.athCount || 0}})</button>
+            </div>
+            <select class="select-box" style="font-size:11.5px; padding:4px 8px;" onchange="setKrNhDate(this.value)">${{dateOpts}}</select>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <input type="text" class="search-input" style="width:185px; padding:4px 9px; font-size:11.5px;" value="${{escapeHtml(currentKrNhQuery)}}" placeholder="종목·섹터·테마 필터..." oninput="setKrNhQuery(this.value)" />
+          </div>
+        </div>
+      `;
+
+      const renderCol = (title, icon, color, list) => {{
+        if (!list.length) {{
+          return `<div class="krnh-col">
+            <div class="krnh-col-head">
+              <div style="font-size:14px; font-weight:900; color:${{color}};">${{icon}} ${{title}}</div>
+              <span style="font-size:12px; font-weight:800; color:#64748b;">0종목</span>
+            </div>
+            <div style="padding:36px 10px; text-align:center; color:#94a3b8; font-size:12.5px;">해당 조건의 신고가 종목이 없습니다.</div>
+          </div>`;
+        }}
+        const bySec = new Map();
+        list.forEach(x => {{
+          const s = x.sector || '기타';
+          if (!bySec.has(s)) bySec.set(s, []);
+          bySec.get(s).push(x);
+        }});
+        const groups = Array.from(bySec.entries()).sort((a, b) => (b[1].length - a[1].length) || ((b[1][0].mcapEok || 0) - (a[1][0].mcapEok || 0)));
+
+        const body = groups.map(([sec, arr]) => {{
+          const rowsHtml = arr.map(x => {{
+            const chg = x.chg1d;
+            const chgCls = (chg || 0) > 0 ? 'pct-up' : ((chg || 0) < 0 ? 'pct-down' : '');
+            const chgStr = chg != null ? `${{chg > 0 ? '+' : ''}}${{Number(chg).toFixed(2)}}%` : '-';
+            const safeNm = escapeHtml(x.name || x.code).replace(/'/g, "\\'");
+            const cd = String(x.code || '');
+            const clickJs = /^\\d{{6}}$/.test(cd)
+              ? `openStock360Modal('${{cd}}', '${{safeNm}}')`
+              : `window.open('https://kr.tradingview.com/chart/?symbol=KRX:${{cd}}', '_blank', 'noopener')`;
+            const tip = [
+              `${{x.name}} (${{cd}} · ${{x.market}})`,
+              `• 시총: ${{x.mcapLabel || '-'}} · 거래대금: ${{x.valEok ? Math.round(x.valEok).toLocaleString('ko-KR') + '억' : '-'}}`,
+              `• 현재가: ${{x.price ? Number(x.price).toLocaleString('ko-KR') + '원' : '-'}} (당일고가 ${{x.high ? Number(x.high).toLocaleString('ko-KR') + '원' : '-'}})`,
+              `• 52주 최고: ${{x.high52 ? Number(x.high52).toLocaleString('ko-KR') + '원' : '-'}} / 역사적 최고: ${{x.highAll ? Number(x.highAll).toLocaleString('ko-KR') + '원' : '-'}}`,
+              `• 세부산업: ${{x.industry || x.sector || '-'}}${{x.theme ? ' · 테마: ' + x.theme : ''}}`,
+            ].join('&#10;');
+            return `<div class="krnh-row" title="${{escapeHtml(tip)}}" onclick="${{clickJs}}">
+              <div style="display:flex; align-items:center; gap:5px; min-width:0; flex-wrap:wrap;">
+                <span style="font-size:13px; font-weight:900; color:#0f172a;">${{escapeHtml(x.name || cd)}}</span>
+                ${{x.isAth ? '<span style="font-size:10px; font-weight:900; background:#fef3c7; color:#b45309; border:1px solid #fcd34d; padding:1px 5px; border-radius:999px;">👑역사적</span>' : ''}}
+                ${{x.streak >= 2 ? `<span style="font-size:10px; font-weight:800; background:#fee2e2; color:#b91c1c; padding:1px 5px; border-radius:999px;">${{x.streak}}일연속</span>` : ''}}
+                ${{x.theme ? `<span style="font-size:10px; font-weight:700; color:#64748b;">${{escapeHtml(x.theme)}}</span>` : ''}}
+              </div>
+              <div style="display:flex; align-items:center; gap:10px; flex-shrink:0; font-variant-numeric:tabular-nums;">
+                <span style="font-size:11.5px; font-weight:800; color:#475569;">${{escapeHtml(x.mcapLabel || '-')}}</span>
+                <span class="${{chgCls}}" style="font-size:12px; font-weight:900; min-width:54px; text-align:right;">${{chgStr}}</span>
+              </div>
+            </div>`;
+          }}).join('');
+          return `<div class="krnh-sec-box">
+            <div class="krnh-sec-head"><span>${{escapeHtml(sec)}}</span><span style="color:#64748b;">${{arr.length}}종목</span></div>
+            <div>${{rowsHtml}}</div>
+          </div>`;
+        }}).join('');
+
+        return `<div class="krnh-col">
+          <div class="krnh-col-head">
+            <div style="font-size:14.5px; font-weight:900; color:${{color}};">${{icon}} ${{title}}</div>
+            <span style="font-size:12px; font-weight:900; color:#334155; background:#f1f5f9; padding:2px 9px; border-radius:999px;">${{list.length}}종목 · ${{groups.length}}섹터</span>
+          </div>
+          ${{body}}
+        </div>`;
+      }};
+
+      wrap.innerHTML = ctrlHtml + `<div class="krnh-grid">${{renderCol('코스피 (KOSPI)', '🔵', '#1d4ed8', kpItems)}}${{renderCol('코스닥 (KOSDAQ)', '🟣', '#6d28d9', kqItems)}}</div>`;
+    }}
+
     function renderKrMarketView() {{
       const wrap = document.getElementById('krMarketBodyWrap');
       if (!wrap) return;
@@ -18037,6 +18339,10 @@ def build_web_dashboard(here):
       }}
       if (currentKrTab === 'ADR') {{
         renderKrAdrView(kd, wrap);
+        return;
+      }}
+      if (currentKrTab === 'NEWHIGH') {{
+        renderKrNewHighView(kd, wrap);
         return;
       }}
       const isNxt = (currentKrMarketMode === 'NXT');
@@ -25673,6 +25979,7 @@ def auto_push_to_github(here, commit_msg=None):
             "kr_stock_valuations.py",
             "kr_investor_history.py",
             "kr_adr.py",
+            "kr_newhighs.py",
             "us_market.py",
             "global_newhighs.py",
             "kr_market.py",
@@ -25691,6 +25998,7 @@ def auto_push_to_github(here, commit_msg=None):
             "kr_stock_valuations.json",
             "kr_investor_history.json",
             "kr_adr.json",
+            "kr_newhighs.json",
             "investor_flow.json",
             "semicon_cycle.json",
             "macro_realestate.json",

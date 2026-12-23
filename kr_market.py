@@ -2209,6 +2209,11 @@ def collect_kr_market(here=HERE):
         kr_adr.collect_kr_adr(here=here)
     except Exception as e:
         print(f"  [경고] 코스피/코스닥 ADR 수집 실패(계속 진행): {e}")
+    try:
+        import kr_newhighs
+        kr_newhighs.collect_kr_newhighs(here=here)
+    except Exception as e:
+        print(f"  [경고] 국내 52주·역사적 신고가 수집 실패(계속 진행): {e}")
     return payload
 
 
