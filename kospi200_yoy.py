@@ -13668,7 +13668,7 @@ def build_web_dashboard(here):
         <div class="usm-card">
           <div class="usm-sec-title">
             <span>📰 밤사이 뉴욕증시 마감 주요 뉴스 · 이슈</span>
-            <span style="font-size:11px; color:#64748b; font-weight:600;">Google 뉴스 한국어 자동 수집</span>
+            <span style="font-size:11px; color:#64748b; font-weight:600;">유사기사 중복제거 · 09:00까지 신규 자동갱신${{m.newsUpdatedAt ? ` (${{escapeHtml(String(m.newsUpdatedAt).slice(5))}})` : ''}}</span>
           </div>
           <div class="usm-news-list">
             ${{news.length ? news.map((n, idx) => `

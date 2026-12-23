@@ -51,6 +51,19 @@ $trUs = @(
 Register-OrUpdateTask -TaskName "StockScreener_US" -Action $actUs -Trigger $trUs -Settings $cfg `
     -Description "PC-First US Morning Briefing (NY DST auto-detect)"
 
+# 1-2. 미국 모닝 뉴스 신규 기사 자동 보강 (월~토 06:30~09:00 30분 간격 · 신규 기사 있을 때만 갱신)
+$actUsNews = New-ScheduledTaskAction -Execute "wscript.exe" -Argument "`"$vbs`" us_news" -WorkingDirectory $dir
+$trUsNews = @(
+    (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday,Tuesday,Wednesday,Thursday,Friday,Saturday -At "06:30"),
+    (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday,Tuesday,Wednesday,Thursday,Friday,Saturday -At "07:00"),
+    (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday,Tuesday,Wednesday,Thursday,Friday,Saturday -At "07:30"),
+    (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday,Tuesday,Wednesday,Thursday,Friday,Saturday -At "08:00"),
+    (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday,Tuesday,Wednesday,Thursday,Friday,Saturday -At "08:30"),
+    (New-ScheduledTaskTrigger -Weekly -DaysOfWeek Monday,Tuesday,Wednesday,Thursday,Friday,Saturday -At "09:00")
+)
+Register-OrUpdateTask -TaskName "StockScreener_US_News" -Action $actUsNews -Trigger $trUsNews -Settings $cfg `
+    -Description "PC-First US Morning News refresh up to 09:00 KST (only commits on new stories)"
+
 # 2. 국내 NXT 프리마켓 마감 정밀 트리거 (평일 월~금 08:49 · 08:00~08:48 2분 주기는 StockScreener_KR_Day가 담당)
 $actKr = New-ScheduledTaskAction -Execute "wscript.exe" -Argument "`"$vbs`" kr" -WorkingDirectory $dir
 $trKrPre = @(

@@ -28,3 +28,5 @@ _remote_bridge_state.json
 _worker_req_hash.txt
 _worker_tasks_hash.txt
 _python_path.txt
+
+_us_news_check_ts.txt

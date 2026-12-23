@@ -778,18 +778,229 @@ def fetch_cnn_fear_greed():
         return None
 
 
+# 미국 마감 뉴스 유사 기사 중복 제거용 불용어 및 토픽 분류 키워드
+_US_NEWS_STOPWORDS = {
+    "뉴욕증시", "미국증시", "뉴욕", "미국", "증시", "월가", "마감", "장마감",
+    "지수", "다우", "나스닥", "에스앤피", "속보", "긴급", "단독", "특징주",
+    "상승", "하락", "급등", "급락", "강세", "약세", "반등", "랠리", "혼조",
+    "일제", "일제히", "연속", "나흘", "사흘", "이틀", "하루", "다시", "속",
+    "우려", "기대", "훈풍", "여파", "영향", "전망", "주목", "오늘", "밤사이",
+    "글로벌", "글로벌마켓", "모닝", "브리핑", "굿모닝", "마켓", "시황", "종합",
+    "전날", "대비", "기록", "돌파", "유지", "확대", "축소", "최고", "최저",
+    "코스피", "국내", "시장", "투자", "종목", "주식", "기업", "대형", "주요",
+}
+
+_US_NEWS_PRECLOSE_PAT = re.compile(
+    r"(마감\s*\d+\s*시간\s*전|마감\s*임박|장\s*초반|장중|개장\s*초|개장\s*직후|프리마켓|출발\s*[\.,…]|국채선물|증시\s*실록|오늘의\s*채권분석|원/달러\s*환율\s*개장)",
+    re.IGNORECASE,
+)
+
+_US_NEWS_TOPIC_RULES = [
+    ("BOND_RATE",      ("국채", "채권", "10년물", "2년물", "금리", "수익률", "베어", "불스팁", "연준", "파월", "FOMC", "CPI", "PCE", "고용", "인플레")),
+    ("OIL_COMMODITY",  ("국제유가", "유가", "WTI", "브렌트", "원유", "금값", "구리", "원자재", "에너지", "OPEC", "중동", "호르무즈")),
+    ("FX_DOLLAR",      ("달러", "환율", "엔화", "원달러", "외환", "DXY")),
+    ("SEMICON_EXPORT", ("반도체", "엔비디아", "수출통제", "수출규제", "필라델피아", "브로드컴", "마이크론", "AMD", "TSMC", "칩", "HBM")),
+    ("BIGTECH_AI",     ("빅테크", "AI", "인공지능", "애플", "마이크로소프트", "알파벳", "구글", "메타", "아마존", "테슬라", "오픈AI", "앤트로픽", "클라우드")),
+]
+
+
+def _clean_news_title_for_sim(title):
+    t = str(title or "")
+    # 대괄호/소괄호 말머리 태그 제거: [속보], [뉴욕증시], [글로벌마켓 모닝 브리핑] 등
+    t = re.sub(r"\[[^\]]{1,30}\]", " ", t)
+    t = re.sub(r"\([^\)]{1,20}\)", " ", t)
+    t = re.sub(r"[‘’“”'\"`…⋯·•—–\-_,.:;!?%↑↓▲▼<>]", " ", t)
+    return re.sub(r"\s+", " ", t).strip()
+
+
+def _extract_news_tokens(title):
+    cleaned = _clean_news_title_for_sim(title)
+    raw = re.findall(r"[가-힣]{2,}|[A-Za-z]{2,}|[0-9]+(?:\.[0-9]+)?(?:년물|개월|조|억)?", cleaned)
+    tokens = set()
+    for w in raw:
+        wl = w.lower()
+        # 흔한 한국어 조사 끝자리 단순 정규화
+        for suf in ("에서", "으로", "까지", "부터", "에도", "에는", "들은", "들이", "은", "는", "이", "가", "을", "를", "에", "의", "도", "로", "와", "과"):
+            if len(wl) >= 3 and wl.endswith(suf):
+                wl = wl[:-len(suf)]
+                break
+        if len(wl) < 2 or wl in _US_NEWS_STOPWORDS:
+            continue
+        # 숫자만 있는 단순 퍼센트(예: 1.1, 0.85) 제외
+        if re.fullmatch(r"[0-9]+(?:\.[0-9]+)?", wl):
+            continue
+        tokens.add(wl)
+    return tokens
+
+
+def _char_bigrams(text):
+    s = re.sub(r"[^0-9A-Za-z가-힣]", "", _clean_news_title_for_sim(text)).lower()
+    for sw in ("뉴욕증시", "미국증시", "글로벌마켓", "모닝브리핑", "속보", "마감", "상승", "하락"):
+        s = s.replace(sw, "")
+    if len(s) < 2:
+        return set()
+    return {s[i:i+2] for i in range(len(s) - 1)}
+
+
+def _classify_news_topic(title):
+    tl = str(title or "").lower()
+    matched = []
+    for bucket, kws in _US_NEWS_TOPIC_RULES:
+        if any(k.lower() in tl for k in kws):
+            matched.append(bucket)
+    if not matched:
+        if any(k in tl for k in ("뉴욕증시", "미국증시", "3대 지수", "3대지수", "4대지수", "다우", "나스닥", "s&p")):
+            return "INDEX_CLOSE"
+        return "STOCK_MOVER"
+    # 지수 마감 종합 시황인지 판별 (제목 앞부분이 '뉴욕증시/미국증시' 마감 요약)
+    cleaned = _clean_news_title_for_sim(title)
+    if re.match(r"^(뉴욕\s*증시|미국\s*증시|뉴욕\s*3대|미\s*증시)", cleaned) and ("마감" in cleaned or "지수" in cleaned or "랠리" in cleaned):
+        return f"INDEX_{matched[0]}"
+    return matched[0]
+
+
+def _is_similar_news(a, b):
+    """두 한국어 미국증시 뉴스 헤드라인이 같은 이슈/유사 내용인지 판별."""
+    # 1) 정제 문자열 앞 16자 동일
+    na = re.sub(r"[^0-9A-Za-z가-힣]", "", _clean_news_title_for_sim(a["title"]))[:16]
+    nb = re.sub(r"[^0-9A-Za-z가-힣]", "", _clean_news_title_for_sim(b["title"]))[:16]
+    if na and na == nb:
+        return True
+
+    # 2) 핵심 토큰 교집합 / 포함률(containment)
+    ta, tb = a["_tokens"], b["_tokens"]
+    if ta and tb:
+        inter = len(ta & tb)
+        min_len = min(len(ta), len(tb))
+        union = len(ta | tb)
+        if inter >= 2 and (inter / max(1, min_len) >= 0.42 or inter / max(1, union) >= 0.30):
+            return True
+        # 같은 토픽이면서 핵심 고유명사/키워드가 2개 이상 겹치면 동일 이슈로 병합
+        if a["_topic"] == b["_topic"] and inter >= 2:
+            return True
+
+    # 3) 문자 2-gram Jaccard 유사도
+    ga, gb = a["_bg"], b["_bg"]
+    if ga and gb:
+        jacc = len(ga & gb) / max(1, len(ga | gb))
+        if jacc >= 0.28:
+            return True
+
+    # 4) 둘 다 단순 '뉴욕증시 마감 종합 시황(INDEX_*)'이고 같은 방향(상승/하락)이면 1개만 유지
+    if a["_topic"].startswith("INDEX") and b["_topic"].startswith("INDEX"):
+        if a["_dir"] and a["_dir"] == b["_dir"]:
+            return True
+        if a["_topic"] == b["_topic"]:
+            return True
+
+    return False
+
+
+def _headline_quality_score(item):
+    """비슷한 기사 중 대표 1개를 고를 때 품질 점수 (상세 분석 우선, 단순 [속보] 감점, 최신성 가점)."""
+    t = item["title"]
+    score = 0
+    if "[속보]" not in t and "[긴급]" not in t:
+        score += 12
+    if 22 <= len(t) <= 68:
+        score += 8
+    # 구체적 수치/종목/원인이 담긴 기사 우대
+    if re.search(r"[0-9]+(?:\.[0-9]+)?%", t):
+        score += 4
+    if any(p in (item.get("press") or "") for p in ("연합", "한국경제", "매일경제", "서울경제", "이데일리", "머니투데이", "블룸버그", "파이낸셜")):
+        score += 5
+    # 최근 발행 시간 가점 (시간당 +1, 최대 24)
+    score += min(24, max(0, (item.get("pubTs") or 0) // 3600 % 24))
+    return score
+
+
+def _dedupe_us_morning_news(raw_items, limit=10):
+    """시간순 정렬 + 의미·토큰 유사도 기반 중복 제거 + 토픽 다양성 확보."""
+    if not raw_items:
+        return []
+
+    now_ts = int(time.time())
+    # 최근 18시간 이내 기사 우선 (어제 마감 기사와 오늘 마감 기사가 섞이는 현상 방지)
+    fresh = [x for x in raw_items if x.get("pubTs", 0) >= now_ts - 18 * 3600]
+    pool = fresh if len(fresh) >= 5 else [x for x in raw_items if x.get("pubTs", 0) >= now_ts - 36 * 3600]
+    if not pool:
+        pool = list(raw_items)
+
+    # 전처리: 토큰, 2-gram, 토픽, 방향성 계산
+    enriched = []
+    seen_links = set()
+    for x in pool:
+        lk = x.get("link") or ""
+        if lk in seen_links:
+            continue
+        seen_links.add(lk)
+        t = x.get("title") or ""
+        # 마감 전 속보('마감 1시간 전', '장 초반' 등) 제외
+        if _US_NEWS_PRECLOSE_PAT.search(t):
+            continue
+        tl = t.lower()
+        # '나흘 랠리 마감…하락/↓' 오판 방지를 위해 실제 하락 신호(↓/하락/급락)를 먼저 판별
+        if "↓" in tl or any(k in tl for k in ("하락", "약세", "급락", "매도세", "뚝")):
+            d_sign = "DN"
+        elif "↑" in tl or any(k in tl for k in ("상승", "강세", "반등", "급등", "랠리")):
+            d_sign = "UP"
+        else:
+            d_sign = ""
+        ent = dict(x)
+        ent["_tokens"] = _extract_news_tokens(t)
+        ent["_bg"] = _char_bigrams(t)
+        ent["_topic"] = _classify_news_topic(t)
+        ent["_dir"] = d_sign
+        ent["_qscore"] = _headline_quality_score(ent)
+        enriched.append(ent)
+
+    # 최신순 + 품질순 정렬 (단, 아주 최신(2시간 이내) 기사가 먼저 고려되도록 2시간 버킷 + 품질점수)
+    enriched.sort(key=lambda x: (x.get("pubTs", 0) // 7200, x["_qscore"], x.get("pubTs", 0)), reverse=True)
+
+    selected = []
+    topic_counts = {}
+    index_close_count = 0
+
+    for cand in enriched:
+        if len(selected) >= limit:
+            break
+        # 1) 기존 선택 기사와 유사하면 스킵 (1개만 노출)
+        if any(_is_similar_news(cand, prev) for prev in selected):
+            continue
+        # 2) 일반 '뉴욕증시 마감 종합 시황'은 대표 1건만 유지 (비슷한 마감 요약 중복 완전 차단)
+        tp = cand["_topic"]
+        if tp.startswith("INDEX"):
+            if index_close_count >= 1:
+                continue
+        else:
+            # 같은 세부 토픽은 최대 2건으로 제한하여 다양한 밤사이 이슈 노출
+            if topic_counts.get(tp, 0) >= 2:
+                continue
+
+        selected.append(cand)
+        if tp.startswith("INDEX"):
+            index_close_count += 1
+        topic_counts[tp] = topic_counts.get(tp, 0) + 1
+
+    # 최종 표시 순서는 최신 발행 시각순
+    selected.sort(key=lambda x: x.get("pubTs", 0), reverse=True)
+    return [
+        {"title": x["title"], "press": x["press"], "link": x["link"], "pubKst": x["pubKst"]}
+        for x in selected[:limit]
+    ]
+
+
 def fetch_us_morning_news(limit=10):
-    """Google News KR RSS에서 밤사이 뉴욕증시 마감 주요 한국어 헤드라인 수집"""
+    """Google News KR RSS에서 밤사이 뉴욕증시 마감·빅테크·채권·유가·특징주 뉴스를 다각도 수집하고 유사 기사는 1건만 남김."""
     kst = timezone(timedelta(hours=9))
     queries = [
-        "뉴욕증시 마감 when:2d",
-        "미국증시 마감 when:2d",
+        "뉴욕증시 마감 when:1d",
+        "뉴욕증시 (엔비디아 OR 테슬라 OR 애플 OR 빅테크 OR 반도체 OR AI) when:1d",
+        "(뉴욕채권 OR 뉴욕유가 OR 국제유가 OR 미국 국채금리 OR 연준) when:1d",
+        "(미국증시 OR 월가) (특징주 OR 실적 OR 급등 OR 급락) when:1d",
     ]
-    items = []
-    seen_keys = set()
+    raw_items = []
     for q in queries:
-        if len(items) >= limit:
-            break
         try:
             url = (
                 "https://news.google.com/rss/search?"
@@ -799,7 +1010,7 @@ def fetch_us_morning_news(limit=10):
             if r.status_code != 200:
                 continue
             root = ET.fromstring(r.text)
-            for it in root.findall("./channel/item"):
+            for it in root.findall("./channel/item")[:18]:
                 raw_title = (it.findtext("title") or "").strip()
                 link = (it.findtext("link") or "").strip()
                 pub_raw = (it.findtext("pubDate") or "").strip()
@@ -814,11 +1025,6 @@ def fetch_us_morning_news(limit=10):
                         press = p_part.strip()
                 if not title or not link:
                     continue
-                # 유사 제목 중복 제거 (공백·기호 제거 후 앞 18자 비교)
-                norm = re.sub(r"[^0-9A-Za-z가-힣]", "", title)[:18]
-                if not norm or norm in seen_keys:
-                    continue
-                seen_keys.add(norm)
 
                 pub_ts = 0
                 pub_kst = ""
@@ -830,7 +1036,7 @@ def fetch_us_morning_news(limit=10):
                     except Exception:
                         pass
 
-                items.append({
+                raw_items.append({
                     "title": title,
                     "press": press or "뉴스",
                     "link": link,
@@ -840,12 +1046,45 @@ def fetch_us_morning_news(limit=10):
         except Exception:
             continue
 
-    items.sort(key=lambda x: x["pubTs"], reverse=True)
-    return [
-        {"title": x["title"], "press": x["press"], "link": x["link"], "pubKst": x["pubKst"]}
-        for x in items[:limit]
-    ]
+    return _dedupe_us_morning_news(raw_items, limit=limit)
 
+
+def refresh_us_morning_news(here=HERE, limit=10):
+    """아침 09:00 KST까지 미국 모닝 브리핑의 밤사이 뉴스만 초경량(2~3초) 갱신.
+    새로운(비중복) 기사가 생겼을 때만 us_market.json을 저장하고 True를 반환."""
+    json_path = os.path.join(here, "us_market.json")
+    if not os.path.isfile(json_path):
+        return False
+    try:
+        with open(json_path, "r", encoding="utf-8") as f:
+            data = json.load(f)
+    except Exception as e:
+        print(f"  [경고] us_market.json 로드 실패: {e}")
+        return False
+
+    if not isinstance(data, dict) or not isinstance(data.get("morning"), dict):
+        return False
+
+    new_news = fetch_us_morning_news(limit=limit)
+    if not new_news:
+        print("  [안내] 미국 모닝 뉴스 갱신 결과 없음 — 기존 유지")
+        return False
+
+    old_news = data["morning"].get("news") or []
+    old_sig = [re.sub(r"[^0-9A-Za-z가-힣]", "", (x.get("title") or ""))[:28] for x in old_news]
+    new_sig = [re.sub(r"[^0-9A-Za-z가-힣]", "", (x.get("title") or ""))[:28] for x in new_news]
+
+    if old_sig == new_sig:
+        print(f"  [유지] 미국 모닝 뉴스 변경 없음 ({len(new_news)}건 동일)")
+        return False
+
+    now_kst = datetime.now(timezone(timedelta(hours=9)))
+    data["morning"]["news"] = new_news
+    data["morning"]["newsUpdatedAt"] = now_kst.strftime("%Y-%m-%d %H:%M")
+    with open(json_path, "w", encoding="utf-8") as f:
+        json.dump(data, f, ensure_ascii=False, separators=(",", ":"))
+    print(f"  [OK] 미국 모닝 뉴스 갱신 완료: {len(old_news)}건 -> {len(new_news)}건 (신규 반영 · {data['morning']['newsUpdatedAt']} KST)")
+    return True
 
 def fetch_theme_kr_news(theme_id, query, limit=3):
     """특정 미국 테마 관련 최신 한국어 뉴스 헤드라인 수집 (Google News KR RSS)"""
@@ -2012,7 +2251,22 @@ def collect_us_market(here=HERE):
 
 
 def main():
-    skip_push = any(a.lower() == "--no-push" for a in sys.argv[1:])
+    args = {a.lower() for a in sys.argv[1:]}
+    skip_push = "--no-push" in args
+    if "--news-only" in args:
+        changed = refresh_us_morning_news(HERE)
+        if changed and ("--build" in args or not skip_push):
+            sys.path.insert(0, HERE)
+            import kospi200_yoy as screener
+            screener.build_web_dashboard(HERE)
+            if not skip_push:
+                screener.auto_push_to_github(
+                    HERE,
+                    commit_msg=f"Auto-update US morning news ({datetime.now().strftime('%Y-%m-%d %H:%M')})",
+                )
+        # 변경 여부를 호출자(local_auto_updater)가 알 수 있게 표준출력 마커 출력
+        print("US_NEWS_CHANGED=1" if changed else "US_NEWS_CHANGED=0")
+        return
     collect_us_market(HERE)
 
     sys.path.insert(0, HERE)

@@ -34,6 +34,7 @@ REMOTE_STATE_PATH = os.path.join(HERE, "_remote_bridge_state.json")
 WORKER_MODE_PATH = os.path.join(HERE, ".worker_mode")
 WORKER_REQ_HASH_PATH = os.path.join(HERE, "_worker_req_hash.txt")
 WORKER_TASKS_HASH_PATH = os.path.join(HERE, "_worker_tasks_hash.txt")
+US_NEWS_CHECK_TS_PATH = os.path.join(HERE, "_us_news_check_ts.txt")
 
 # Git 커밋 대상 데이터/웹 결과물 (개인 .env 나 미완성 코드 파일은 절대 건드리지 않음)
 PUBLISH_FILES = [
@@ -453,7 +454,7 @@ def _should_send_telegram(mode, force):
     if force:
         return True
     # 반도체 재고순환·트렌드포스(08:10)·새벽 거시/유가(01:00) 정기 체크는 텔레그램 알림 생략 (수동 --force 시에만 발송)
-    if mode in ("semicon", "trendforce", "macro_night"):
+    if mode in ("semicon", "trendforce", "macro_night", "us_news"):
         return False
     if mode != "kr":
         return True
@@ -525,6 +526,20 @@ def run_update(mode, force=False, dry_run=False):
                 last_mn_at = str(((st.get("modes") or {}).get("macro_night") or {}).get("at") or "")
                 if not last_mn_at.startswith(now.strftime("%Y-%m-%d")):
                     mode = "macro_night"
+            # 미국 모닝 브리핑 신규 뉴스 자동 갱신 (월~토 06:18~09:02 KST, 15분 간격 · 평일 08시대는 kr 모드에 편승)
+            if mode == "kr_tick" and now.weekday() <= 5:
+                _hm_now = now.hour * 60 + now.minute
+                _start_hm = (5 * 60 + 25) if _is_ny_dst_now() else (6 * 60 + 18)
+                _in_us_news_win = (_start_hm <= _hm_now < 8 * 60) or (now.weekday() == 5 and _start_hm <= _hm_now <= 9 * 60 + 2)
+                if _in_us_news_win:
+                    _last_un = 0.0
+                    try:
+                        if os.path.isfile(US_NEWS_CHECK_TS_PATH):
+                            _last_un = float(open(US_NEWS_CHECK_TS_PATH, "r", encoding="utf-8").read().strip() or 0)
+                    except Exception:
+                        _last_un = 0.0
+                    if (time.time() - _last_un) >= 900:
+                        mode = "us_news"
             if mode == "kr_tick":
                 last_ts = float(((st.get("modes") or {}).get("kr") or {}).get("ts") or 0)
                 if not _should_run_kr_tick(now, last_ts):
@@ -564,9 +579,47 @@ def run_update(mode, force=False, dry_run=False):
             if r.returncode != 0:
                 _log(f"[오류] us_market.py 실패(code={r.returncode}): {r.stderr.strip()[-240:]}")
                 return r.returncode
+            try:
+                with open(US_NEWS_CHECK_TS_PATH, "w", encoding="utf-8") as _uf:
+                    _uf.write(str(int(time.time())))
+            except Exception:
+                pass
             updated_modes.append("us")
 
+        elif mode == "us_news":
+            _log("  -> [미국 모닝 뉴스 체크] us_market.py --news-only 실행 중...")
+            rn = _run_cmd([py, "us_market.py", "--news-only", "--build", "--no-push"], timeout=90)
+            try:
+                with open(US_NEWS_CHECK_TS_PATH, "w", encoding="utf-8") as _uf:
+                    _uf.write(str(int(time.time())))
+            except Exception:
+                pass
+            if rn.returncode != 0:
+                _log(f"  [경고] 미국 모닝 뉴스 갱신 실패: {rn.stderr.strip()[-180:]}")
+                return rn.returncode
+            if "US_NEWS_CHANGED=1" not in (rn.stdout or ""):
+                _log("  -> [미국 모닝 뉴스] 새로운 뉴스 없음 — 커밋 생략")
+                return 0
+            _log("  -> [미국 모닝 뉴스] 신규 기사 감지 → index.html 갱신 완료")
+            updated_modes.append("us_news")
+
         elif mode == "kr":
+            # 평일 08:00~09:02 KST에는 15분마다 미국 모닝 뉴스 신규 기사도 함께 체크 (2~3초)
+            if now.weekday() < 5 and (now.hour == 8 or (now.hour == 9 and now.minute <= 2)):
+                try:
+                    _last_un = 0.0
+                    if os.path.isfile(US_NEWS_CHECK_TS_PATH):
+                        _last_un = float(open(US_NEWS_CHECK_TS_PATH, "r", encoding="utf-8").read().strip() or 0)
+                    if (time.time() - _last_un) >= 900:
+                        _log("  -> [미국 모닝 뉴스 · 09시까지 자동갱신] us_market.py --news-only 실행 중...")
+                        _rn = _run_cmd([py, "us_market.py", "--news-only", "--no-push"], timeout=60)
+                        with open(US_NEWS_CHECK_TS_PATH, "w", encoding="utf-8") as _uf:
+                            _uf.write(str(int(time.time())))
+                        if "US_NEWS_CHANGED=1" in (_rn.stdout or ""):
+                            _log("  -> [미국 모닝 뉴스] 신규 기사 반영 완료!")
+                            updated_modes.append("us_news")
+                except Exception as _une:
+                    _log(f"  [경고] 미국 모닝 뉴스 체크 오류(계속 진행): {_une}")
             # 일본 도쿄거래소(TSE 15:30 마감) 직후 하루 1회 일본 52주·역사적 신고가 최종 마감 반영
             if now.weekday() < 5 and now.hour == 15 and 34 <= now.minute <= 50:
                 try:
