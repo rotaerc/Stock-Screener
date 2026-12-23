@@ -1,6 +1,6 @@
 {
   "date": "2026-12-23",
-  "updatedAt": "2026-12-23 13:02",
+  "updatedAt": "2026-12-23 16:00",
   "retentionDays": 60,
   "sourceUrl": "https://consensus.hankyung.com/analysis/list?skinType=business",
   "dates": [
@@ -14271,6 +14271,27 @@
           "IBI363(PD-1xIL-2α biased)과 화학요법도 NSCLC 1L에서 cORR 81.8%를 기록하며, KEYNOTE-407(sqNSCLC 1L), KEYNOTE-189(sqNSCLC)의 62.2%, 48.3% 대비 우위를 확인. Innovent/Takeda는 IBI363의 NSCLC 1L에서의 글로벌 3상을 진행할 계획."
         ],
         "current_price": 13310.0
+      },
+      {
+        "date": "2026-12-23",
+        "stock_name": "아이티센글로벌",
+        "stock_code": "124500",
+        "title": "금 기반 스테이블 코인의 꿈",
+        "target_price": "0",
+        "target_change": "없음",
+        "opinion": "없음",
+        "analyst": "",
+        "broker": "대신증권",
+        "report_idx": "naver_98895",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/15/20261223_company_173101000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98895",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "IT 서비스에서 웹 3.0 ~ 서비스 업체로 거듭",
+          "동사 사업은 웹3.0(금 유통, 매출 비중 90%)과 IT서비스(매출 비중 10%)로 구성됨. 3Q26 TTM 연결 매출액 11조 3,517억원(+85.0% yoy), 영업이익 2,614억원(+76.6% yoy, OPM 2.3%), 지배주주순이익 657억원(+191% yoy)을 기록함. 매출의 90%를 차지하는 웹3.0 부문이 금 거래량 감소로 부진해지면서, 분기 영업이익은 4Q25 1..."
+        ],
+        "current_price": 20750.0
       }
     ]
   },
@@ -14599,6 +14620,27 @@
         "IBI363(PD-1xIL-2α biased)과 화학요법도 NSCLC 1L에서 cORR 81.8%를 기록하며, KEYNOTE-407(sqNSCLC 1L), KEYNOTE-189(sqNSCLC)의 62.2%, 48.3% 대비 우위를 확인. Innovent/Takeda는 IBI363의 NSCLC 1L에서의 글로벌 3상을 진행할 계획."
       ],
       "current_price": 13310.0
+    },
+    {
+      "date": "2026-12-23",
+      "stock_name": "아이티센글로벌",
+      "stock_code": "124500",
+      "title": "금 기반 스테이블 코인의 꿈",
+      "target_price": "0",
+      "target_change": "없음",
+      "opinion": "없음",
+      "analyst": "",
+      "broker": "대신증권",
+      "report_idx": "naver_98895",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/15/20261223_company_173101000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98895",
+      "source": "네이버",
+      "curated": false,
+      "summary": [
+        "IT 서비스에서 웹 3.0 ~ 서비스 업체로 거듭",
+        "동사 사업은 웹3.0(금 유통, 매출 비중 90%)과 IT서비스(매출 비중 10%)로 구성됨. 3Q26 TTM 연결 매출액 11조 3,517억원(+85.0% yoy), 영업이익 2,614억원(+76.6% yoy, OPM 2.3%), 지배주주순이익 657억원(+191% yoy)을 기록함. 매출의 90%를 차지하는 웹3.0 부문이 금 거래량 감소로 부진해지면서, 분기 영업이익은 4Q25 1..."
+      ],
+      "current_price": 20750.0
     }
   ],
   "reportCounts3m": {
@@ -14876,6 +14918,7 @@
     "122870": 12,
     "123330": 2,
     "123410": 2,
+    "124500": 1,
     "125490": 1,
     "126700": 1,
     "126720": 1,
@@ -21586,6 +21629,13 @@
         "2026-11-30",
         "하나증권",
         "친환경차 믹스가 끌어올린 수익성. P/E는 3.6배에 불과"
+      ]
+    ],
+    "124500": [
+      [
+        "2026-12-23",
+        "대신증권",
+        "금 기반 스테이블 코인의 꿈"
       ]
     ],
     "125490": [
