@@ -3629,15 +3629,127 @@ def build_web_dashboard(here):
     except Exception:
         pass
 
+    # 경량화 지연 로딩용 외부 번들 저장 (web_screener.json, web_flow.json)
+    web_screener_obj = {"db": datasets, "opHist": op_hist_compact}
+    web_screener_str = json.dumps(web_screener_obj, ensure_ascii=False, separators=(",", ":"))
+    web_flow_str = json.dumps(flow_inline, ensure_ascii=False, separators=(",", ":"))
+    try:
+        with open(os.path.join(here, "web_screener.json"), "w", encoding="utf-8") as _wsf:
+            _wsf.write(web_screener_str)
+        with open(os.path.join(here, "web_flow.json"), "w", encoding="utf-8") as _wff:
+            _wff.write(web_flow_str)
+    except Exception as _we:
+        print(f"  [경고] 지연 로딩 번들 저장 실패: {_we}")
+
+    # 사이드바 배지·상단 NEW 버튼용 초경량 메타 (~1KB)
+    _rep_by_date = reports_data.get("byDate") if isinstance(reports_data.get("byDate"), dict) and reports_data.get("byDate") else (
+        {reports_data["date"]: reports_data.get("reports") or []} if reports_data.get("date") else {}
+    )
+    _rep_dates = sorted(_rep_by_date.keys(), reverse=True)
+    _rep_latest = _rep_by_date.get(_rep_dates[0], []) if _rep_dates else []
+    _rep_meta = {
+        "date": _rep_dates[0] if _rep_dates else (reports_data.get("date") or ""),
+        "total": len(_rep_latest),
+        "up": sum(1 for _r in _rep_latest if _r.get("target_change") == "상향"),
+        "new": sum(1 for _r in _rep_latest if _r.get("target_change") == "신규"),
+        "down": sum(1 for _r in _rep_latest if _r.get("target_change") == "하향"),
+    }
+    _ind_by_date = industry_reports_data.get("byDate") if isinstance(industry_reports_data.get("byDate"), dict) else {}
+    _ind_dates = sorted(_ind_by_date.keys(), reverse=True)
+    _ind_latest = _ind_by_date.get(_ind_dates[0], []) if _ind_dates else []
+    _ind_meta = {
+        "latestDate": _ind_dates[0] if _ind_dates else (industry_reports_data.get("latestDate") or ""),
+        "total": len(_ind_latest),
+        "core": sum(1 for _r in _ind_latest if _r.get("importanceGrade") == "CORE"),
+    }
+    _tf_radars = trendforce_data.get("weeklyRadar") or []
+    _tf_spots = trendforce_data.get("weeklySpotReports") or []
+    _tf_ress = trendforce_data.get("researchReports") or []
+    _tf_r0 = _tf_radars[0] if _tf_radars else None
+    _tf_s0 = _tf_spots[0] if _tf_spots else None
+    _tf_p0 = _tf_ress[0] if _tf_ress else None
+    _tf_ld = trendforce_data.get("latestDate") or ((_tf_r0 or {}).get("date")) or ((_tf_p0 or {}).get("date")) or ((_tf_s0 or {}).get("date")) or ""
+    _tf_key = "|".join([_tf_ld, (_tf_r0 or {}).get("url") or "", (_tf_s0 or {}).get("url") or "", (_tf_p0 or {}).get("url") or ""])
+    _tf_cands = []
+    if _tf_r0:
+        _tf_cands.append((_tf_r0.get("date") or "", 3, f"Weekly Radar {_tf_r0.get('issue') or ''}".strip(), _tf_r0.get("titleKo") or _tf_r0.get("titleEn") or ""))
+    if _tf_s0:
+        _tf_cands.append((_tf_s0.get("date") or "", 2, "주간 메모리 현물 시황", _tf_s0.get("titleKo") or _tf_s0.get("titleEn") or ""))
+    if _tf_p0:
+        _tf_cands.append((_tf_p0.get("date") or "", 1, f"반도체 리서치 ({_tf_p0.get('category') or '반도체'})", _tf_p0.get("titleKo") or _tf_p0.get("titleEn") or ""))
+    _tf_cands.sort(key=lambda _x: (_x[0], _x[1]), reverse=True)
+    _tf_top = _tf_cands[0] if _tf_cands else (_tf_ld, 0, "트렌드포스 주간 리포트", "")
+    _tf_top_dt = _tf_top[0] or _tf_ld
+    _tf_meta = {
+        "hasData": bool(_tf_r0 or _tf_s0 or _tf_p0),
+        "key": _tf_key,
+        "latestDate": _tf_top_dt,
+        "shortDate": _tf_top_dt[5:].replace("-", "/") if len(_tf_top_dt) >= 10 else "",
+        "kind": _tf_top[2],
+        "headline": _tf_top[3],
+        "totalCount": len(_tf_radars) + len(_tf_spots) + len(_tf_ress),
+    }
+    _um_inds = us_macro_data.get("indicators") or []
+    _um_has = len(_um_inds) > 0
+    _um_key = str(us_macro_data.get("dataSig") or "").strip()
+    if not _um_key and _um_has:
+        _um_key = "|".join(
+            f"{_x.get('id') or ''}:{(_x.get('latest') or {}).get('date') or ''}:{(_x.get('latest') or {}).get('actual')}:{(_x.get('latest') or {}).get('forecast')}"
+            for _x in sorted(_um_inds, key=lambda _a: str(_a.get("id") or ""))
+        )
+    _um_chgs = [_x for _x in (us_macro_data.get("changedLabels") or []) if _x]
+    _um_rf0 = (us_macro_data.get("recentFeed") or [None])[0]
+    _um_hl = " · ".join(_um_chgs[:3]) if _um_chgs else (f"{_um_rf0.get('shortKo') or ''} ({_um_rf0.get('actual') if _um_rf0.get('actual') is not None else '-'})" if _um_rf0 else "미국 10대 거시지표")
+    _um_sd = str(us_macro_data.get("lastChangedAt") or "")[5:16] if us_macro_data.get("lastChangedAt") else (str(_um_rf0.get("date") or "")[5:] if _um_rf0 and _um_rf0.get("date") else "")
+    _um_meta = {"hasData": _um_has, "key": _um_key, "shortDate": _um_sd, "headline": _um_hl, "count": len(_um_inds)}
+    _en_sm = energy_data.get("summary") or {}
+    _en_has = (_en_sm.get("wti") is not None) or bool(energy_data.get("daily"))
+    _en_key = str(energy_data.get("dataSig") or "").strip() or (f"{_en_sm.get('latestDate') or ''}|{_en_sm.get('wti')}|{_en_sm.get('diesel')}|{_en_sm.get('dCrack')}" if _en_has else "")
+    _en_hl = (
+        f"WTI ${float(_en_sm['wti']):.2f} · 디젤 ${float(_en_sm['dCrack']):.2f}" + (f" · 항공유 ${float(_en_sm['jCrack']):.2f}" if _en_sm.get("jCrack") is not None else "")
+        if (_en_sm.get("wti") is not None and _en_sm.get("dCrack") is not None)
+        else "WTI · 디젤 · 항공유 스프레드"
+    )
+    _en_ld = str(_en_sm.get("latestDate") or "")
+    _en_meta = {
+        "hasData": _en_has,
+        "key": _en_key,
+        "shortDate": _en_ld[5:].replace("-", "/") if len(_en_ld) >= 10 else "",
+        "headline": _en_hl,
+        "dCrack": _en_sm.get("dCrack"),
+    }
+    _scr_meta = {
+        "marketKeys": list(datasets.keys()),
+        "updatedAt": (next(iter(datasets.values())).get("updatedAt") if datasets else "") or "",
+        "downloads": {
+            _m: {"downloadFile": _d.get("downloadFile") or "", "filename": _d.get("filename") or "", "updatedAt": _d.get("updatedAt") or ""}
+            for _m, _d in datasets.items()
+        },
+    }
+    _nh_meta = {
+        "us52": (newhighs_data.get("us") or {}).get("high52Count") or 0,
+        "jp52": (newhighs_data.get("jp") or {}).get("high52Count") or 0,
+    }
+    lazy_meta = {
+        "screener": _scr_meta,
+        "reports": _rep_meta,
+        "indReports": _ind_meta,
+        "newhighs": _nh_meta,
+        "tf": _tf_meta,
+        "usMacro": _um_meta,
+        "energy": _en_meta,
+    }
+    lazy_meta_payload = json.dumps(lazy_meta, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+
     page_versions = {
         "buildId": page_build_id,
         "updatedAt": _now_kst.strftime("%Y-%m-%d %H:%M:%S"),
         "uiHash": _ui_hash,
-        "screenerHash": _md5_short(json_payload + op_hist_payload),
+        "screenerHash": _md5_short(web_screener_str),
         "krHash": _md5_short(kr_payload),
         "usHash": _md5_short(us_payload),
         "nhHash": _md5_short(newhighs_payload),
-        "flowHash": _md5_short(flow_payload),
+        "flowHash": _md5_short(web_flow_str),
         "semiconHash": _md5_short(semicon_payload),
         "tfHash": _md5_short(trendforce_payload),
         "reHash": _md5_short(realestate_payload),
@@ -3653,6 +3765,7 @@ def build_web_dashboard(here):
         "usAt": us_data.get("updatedAt") or "",
         "pcAt": _pc_sync_at,
         "pcTs": _pc_sync_ts,
+        "lazyMeta": lazy_meta,
     }
     page_versions_json = json.dumps(page_versions, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     try:
@@ -8547,6 +8660,33 @@ def build_web_dashboard(here):
       border-radius: 2px;
       display: inline-block;
     }}
+    /* 탭별 지연 로딩(Lazy Load) 스피너 카드 */
+    .lazy-load-box {{
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding: 48px 18px;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      color: #475569;
+      font-size: 13px;
+      font-weight: 700;
+      text-align: center;
+      margin: 6px 0;
+    }}
+    .lazy-spin {{
+      width: 26px;
+      height: 26px;
+      border: 3px solid #e2e8f0;
+      border-top-color: #2563eb;
+      border-radius: 50%;
+      animation: lazySpin 0.75s linear infinite;
+    }}
+    @keyframes lazySpin {{ to {{ transform: rotate(360deg); }} }}
+
     /* 국내 브리핑 — 코스피/코스닥 ADR (PC 1화면 2열 동시 비교) */
     .kr-adr-ctrl-bar {{
       display: flex;
@@ -9637,32 +9777,162 @@ def build_web_dashboard(here):
     const PAGE_BUILD_ID = "{page_build_id}";
     let _activeBuildId = PAGE_BUILD_ID;
     const PAGE_VERSIONS = {page_versions_json};
-    const DB = {json_payload};
-    let REPORTS_DATA = {reports_payload};
-    const OP_HIST = {op_hist_payload};
-    let FLOW_DATA = {flow_payload};
-    let SEMICON_DATA = {semicon_payload};
-    let TRENDFORCE_DATA = {trendforce_payload};
-    let REALESTATE_DATA = {realestate_payload};
-    let US_MACRO_DATA = {us_macro_payload};
-    let KB_REG_DATA = {kb_reg_payload};
-    let ENERGY_DATA = {energy_payload};
+    let LAZY_META = {lazy_meta_payload};
     let US_DATA = {us_payload};
-    let GLOBAL_NH_DATA = {newhighs_payload};
     let KR_DATA = {kr_payload};
-    let STOCK_VALUATIONS_DATA = {val_payload};
-    let STOCK_VALUATIONS = (STOCK_VALUATIONS_DATA && STOCK_VALUATIONS_DATA.stocks) ? STOCK_VALUATIONS_DATA.stocks : {{}};
-    let KR_INV_HIST_DATA = {kr_inv_hist_payload};
-    let KR_ADR_DATA = {kr_adr_payload};
-    let INDUSTRY_REPORTS_DATA = {industry_reports_payload};
-    let IND_BY_DATE = (INDUSTRY_REPORTS_DATA && INDUSTRY_REPORTS_DATA.byDate) ? INDUSTRY_REPORTS_DATA.byDate : {{}};
-    let IND_DATES = Object.keys(IND_BY_DATE).sort().reverse();
-    let currentIndDate = IND_DATES[0] || (INDUSTRY_REPORTS_DATA && INDUSTRY_REPORTS_DATA.latestDate) || '';
+    // 아래 14종 무거운 데이터셋은 해당 탭 클릭 시 on-demand fetch()로 지연 로드 (초기 로딩 8.5MB -> 1.8MB 경량화)
+    let DB = {{}};
+    let REPORTS_DATA = {{ date: '', reports: [], byDate: {{}} }};
+    let OP_HIST = {{ quarter: '', stocks: {{}} }};
+    let OP_HIST_STOCKS = {{}};
+    let FLOW_DATA = {{ updatedAt: '', latestDate: '', latestWeek: '', dates: [], weeks: [], byDate: {{}}, byWeek: {{}}, marketCaps: {{}}, closeDates: [], dailyCloses: {{}}, hasFullArchive: false }};
+    let SEMICON_DATA = {{}};
+    let TRENDFORCE_DATA = {{}};
+    let REALESTATE_DATA = {{}};
+    let US_MACRO_DATA = {{}};
+    let KB_REG_DATA = {{}};
+    let ENERGY_DATA = {{}};
+    let GLOBAL_NH_DATA = {{}};
+    let STOCK_VALUATIONS_DATA = {{}};
+    let STOCK_VALUATIONS = {{}};
+    let KR_INV_HIST_DATA = {{ days: [] }};
+    let KR_ADR_DATA = {{ kospi: {{ daily: [], intraday: [] }}, kosdaq: {{ daily: [], intraday: [] }} }};
+    let INDUSTRY_REPORTS_DATA = {{ latestDate: '', byDate: {{}} }};
+    let IND_BY_DATE = {{}};
+    let IND_DATES = [];
+    let currentIndDate = (LAZY_META && LAZY_META.indReports && LAZY_META.indReports.latestDate) || '';
     let currentIndGrade = 'ALL'; // 'ALL' | 'CORE' | 'TOP'
     let currentIndHideRoutine = false;
     let currentIndOnlyTopPick = false;
-    const OP_HIST_STOCKS = (OP_HIST && OP_HIST.stocks) ? OP_HIST.stocks : {{}};
-    const marketKeys = Object.keys(DB);
+    let marketKeys = (LAZY_META && LAZY_META.screener && LAZY_META.screener.marketKeys && LAZY_META.screener.marketKeys.length)
+      ? LAZY_META.screener.marketKeys.slice()
+      : ['KOSPI', 'KOSDAQ'];
+
+    const _LAZY_LOADED = new Set();
+    const _LAZY_INFLIGHT = {{}};
+    const _LAZY_SPECS = {{
+      screener:  {{ file: 'web_screener.json',         hashField: 'screenerHash',  label: '한국 스크리너' }},
+      flow:      {{ file: 'web_flow.json',             hashField: 'flowHash',      label: '키움 수급 동향' }},
+      nh:        {{ file: 'global_newhighs.json',      hashField: 'nhHash',        label: '미·일 신고가' }},
+      rep:       {{ file: 'hankyung_reports.json',     hashField: 'repHash',       label: '기업 리포트' }},
+      ind:       {{ file: 'industry_reports.json',     hashField: 'indHash',       label: '산업 리포트' }},
+      krinvhist: {{ file: 'kr_investor_history.json',  hashField: 'krInvHistHash', label: '투자자 기간별 동향' }},
+      kradr:     {{ file: 'kr_adr.json',               hashField: 'krAdrHash',     label: '국내 ADR' }},
+      energy:    {{ file: 'energy_spread.json',        hashField: 'energyHash',    label: 'WTI·디젤·항공유 스프레드' }},
+      usmacro:   {{ file: 'us_macro_indicators.json',  hashField: 'usMacroHash',   label: '미국 거시지표' }},
+      re:        {{ file: 'macro_realestate.json',     hashField: 'reHash',        label: '금리·부동산' }},
+      kbreg:     {{ file: 'kb_realestate_regions.json',hashField: 'kbRegHash',     label: 'KB 아파트 지역' }},
+      semicon:   {{ file: 'semicon_cycle.json',        hashField: 'semiconHash',   label: '반도체·닷컴AI 사이클' }},
+      tf:        {{ file: 'trendforce_weekly.json',    hashField: 'tfHash',        label: '트렌드포스 주간 리포트' }},
+      val:       {{ file: 'kr_stock_valuations.json',  hashField: 'valHash',       label: '종목 밸류에이션' }},
+    }};
+
+    function _applyLazyData(key, data) {{
+      if (!data || typeof data !== 'object') return;
+      if (key === 'screener') {{
+        DB = (data.db && typeof data.db === 'object') ? data.db : {{}};
+        OP_HIST = (data.opHist && typeof data.opHist === 'object') ? data.opHist : {{ quarter: '', stocks: {{}} }};
+        OP_HIST_STOCKS = (OP_HIST && OP_HIST.stocks) ? OP_HIST.stocks : {{}};
+        const ks = Object.keys(DB);
+        if (ks.length) marketKeys = ks;
+        if (!DB[currentMarket] && marketKeys.length) currentMarket = marketKeys[0];
+        if (typeof _rebuildStockLookup === 'function') _rebuildStockLookup();
+        if (typeof applyScreenerCompareAll === 'function' && currentCompareMode === 'PREV') {{
+          applyScreenerCompareAll('PREV');
+        }}
+      }} else if (key === 'flow') {{
+        data.byDate = data.byDate || {{}};
+        data.byWeek = data.byWeek || {{}};
+        data.dates = data.dates && data.dates.length ? data.dates : Object.keys(data.byDate).sort().reverse();
+        data.weeks = data.weeks && data.weeks.length ? data.weeks : Object.keys(data.byWeek).sort().reverse();
+        FLOW_DATA = data;
+        fullFlowArchiveLoaded = !Boolean(data.hasFullArchive);
+        _privateAnnualCacheMap = {{}};
+        if (typeof initFlowControls === 'function') initFlowControls();
+        if (data.hasFullArchive && typeof loadFullFlowArchive === 'function') {{
+          setTimeout(() => loadFullFlowArchive(), 120);
+        }}
+      }} else if (key === 'nh') {{
+        GLOBAL_NH_DATA = data;
+      }} else if (key === 'rep') {{
+        REPORTS_DATA = data;
+        if (typeof _rebuildReportsIndex === 'function') _rebuildReportsIndex(false);
+        if (typeof initReportsFilters === 'function') initReportsFilters();
+      }} else if (key === 'ind') {{
+        INDUSTRY_REPORTS_DATA = data;
+        if (typeof _rebuildIndustryReportsIndex === 'function') _rebuildIndustryReportsIndex(false);
+      }} else if (key === 'krinvhist') {{
+        KR_INV_HIST_DATA = data;
+      }} else if (key === 'kradr') {{
+        KR_ADR_DATA = data;
+      }} else if (key === 'energy') {{
+        ENERGY_DATA = data;
+      }} else if (key === 'usmacro') {{
+        US_MACRO_DATA = data;
+      }} else if (key === 're') {{
+        REALESTATE_DATA = data;
+      }} else if (key === 'kbreg') {{
+        KB_REG_DATA = data;
+      }} else if (key === 'semicon') {{
+        SEMICON_DATA = data;
+      }} else if (key === 'tf') {{
+        TRENDFORCE_DATA = data;
+      }} else if (key === 'val') {{
+        STOCK_VALUATIONS_DATA = data;
+        STOCK_VALUATIONS = (data && data.stocks) ? data.stocks : {{}};
+      }}
+      _LAZY_LOADED.add(key);
+    }}
+
+    function _renderLazyLoadingBox(el, label, isTable = false, errMsg = '') {{
+      if (!el) return;
+      const body = errMsg
+        ? `<div class="lazy-load-box"><div style="font-size:20px;">⚠️</div><div>${{escapeHtml(errMsg)}}</div></div>`
+        : `<div class="lazy-load-box"><div class="lazy-spin"></div><div>${{escapeHtml(label || '데이터')}} 불러오는 중...</div></div>`;
+      if (isTable) {{
+        el.innerHTML = `<tr><td colspan="16" style="padding:14px;">${{body}}</td></tr>`;
+      }} else {{
+        el.innerHTML = body;
+      }}
+    }}
+
+    function ensureLazy(keys, onReady, opts = {{}}) {{
+      const list = Array.isArray(keys) ? keys : [keys];
+      const missing = list.filter(k => _LAZY_SPECS[k] && !_LAZY_LOADED.has(k));
+      if (!missing.length) {{
+        if (typeof onReady === 'function') onReady();
+        return Promise.resolve(true);
+      }}
+      if (opts.el) {{
+        const lbl = opts.label || _LAZY_SPECS[missing[0]].label;
+        _renderLazyLoadingBox(opts.el, lbl, Boolean(opts.isTable));
+      }}
+      const promises = missing.map(k => {{
+        if (_LAZY_INFLIGHT[k]) return _LAZY_INFLIGHT[k];
+        const sp = _LAZY_SPECS[k];
+        const ver = encodeURIComponent((PAGE_VERSIONS && PAGE_VERSIONS[sp.hashField]) || PAGE_BUILD_ID || '');
+        const p = fetch(`${{sp.file}}?v=${{ver}}`, {{ cache: 'default' }})
+          .then(r => {{ if (!r.ok) throw new Error(`HTTP ${{r.status}}`); return r.json(); }})
+          .then(data => {{ _applyLazyData(k, data); return true; }})
+          .catch(err => {{ console.warn(`[LazyLoad] ${{sp.file}} 로드 실패:`, err); return false; }})
+          .finally(() => {{ delete _LAZY_INFLIGHT[k]; }});
+        _LAZY_INFLIGHT[k] = p;
+        return p;
+      }});
+      return Promise.all(promises).then(results => {{
+        const ok = results.every(Boolean);
+        if (ok) {{
+          if (typeof onReady === 'function') onReady();
+        }} else if (opts.el) {{
+          const isFile = (window.location.protocol === 'file:');
+          const msg = isFile
+            ? '로컬 파일(file://) 직접 열기에서는 보안 정책상 탭별 JSON 로드가 제한됩니다. GitHub Pages 주소 또는 로컬 서버(http://)로 열어주세요.'
+            : `${{opts.label || _LAZY_SPECS[missing[0]].label}} 데이터를 불러오지 못했습니다. 잠시 후 탭을 다시 눌러주세요.`;
+          _renderLazyLoadingBox(opts.el, '', Boolean(opts.isTable), msg);
+        }}
+        return ok;
+      }});
+    }}
     let currentViewMode = 'SCREENER'; // 'SCREENER' | 'REPORTS'
     let currentCompareMode = 'BASE'; // 'BASE' (11/18 기준) | 'PREV' (어제 기준)
     let currentMarket = marketKeys.includes('KOSPI') ? 'KOSPI' : marketKeys[0];
@@ -9716,36 +9986,40 @@ def build_web_dashboard(here):
     _rebuildReportsIndex(false);
 
     const STOCK_LOOKUP = {{}};
-    marketKeys.forEach(mkt => {{
-      const d = DB[mkt];
-      const cols = d.columns.map(c => c.name);
-      const priceIdx = cols.indexOf('현재가');
-      const rateIdx = cols.indexOf('오늘등락율(%)');
-      const passIdx = cols.indexOf('통과');
-      const seqIdx = cols.indexOf('연속이익성장(연간+분기)');
-      const sec1Idx = cols.indexOf('섹터1');
-      const sec2Idx = cols.indexOf('섹터2');
-      const allSheet = d.sheets[0];
-      if (!allSheet) return;
-      allSheet.rows.forEach(r => {{
-        const cd = String(r.v[0] || '');
-        if (!cd) return;
-        const hasUp = r.t ? Object.values(r.t).some(v => String(v).startsWith('up')) : false;
-        const s1 = sec1Idx >= 0 ? String(r.v[sec1Idx] || '').trim() : '';
-        const s2 = sec2Idx >= 0 ? String(r.v[sec2Idx] || '').trim() : '';
-        STOCK_LOOKUP[cd] = {{
-          market: mkt,
-          price: priceIdx >= 0 ? r.v[priceIdx] : null,
-          rate: rateIdx >= 0 ? r.v[rateIdx] : null,
-          passed: passIdx >= 0 ? !!r.v[passIdx] : false,
-          seqGrowth: seqIdx >= 0 ? !!r.v[seqIdx] : false,
-          hasEstUp: hasUp,
-          sector1: s1,
-          sector2: s2,
-          sector: s2 || s1 || ''
-        }};
+    function _rebuildStockLookup() {{
+      Object.keys(STOCK_LOOKUP).forEach(k => delete STOCK_LOOKUP[k]);
+      Object.keys(DB || {{}}).forEach(mkt => {{
+        const d = DB[mkt];
+        if (!d || !d.columns || !d.sheets || !d.sheets[0]) return;
+        const cols = d.columns.map(c => c.name);
+        const priceIdx = cols.indexOf('현재가');
+        const rateIdx = cols.indexOf('오늘등락율(%)');
+        const passIdx = cols.indexOf('통과');
+        const seqIdx = cols.indexOf('연속이익성장(연간+분기)');
+        const sec1Idx = cols.indexOf('섹터1');
+        const sec2Idx = cols.indexOf('섹터2');
+        const allSheet = d.sheets[0];
+        allSheet.rows.forEach(r => {{
+          const cd = String(r.v[0] || '');
+          if (!cd) return;
+          const hasUp = r.t ? Object.values(r.t).some(v => String(v).startsWith('up')) : false;
+          const s1 = sec1Idx >= 0 ? String(r.v[sec1Idx] || '').trim() : '';
+          const s2 = sec2Idx >= 0 ? String(r.v[sec2Idx] || '').trim() : '';
+          STOCK_LOOKUP[cd] = {{
+            market: mkt,
+            price: priceIdx >= 0 ? r.v[priceIdx] : null,
+            rate: rateIdx >= 0 ? r.v[rateIdx] : null,
+            passed: passIdx >= 0 ? !!r.v[passIdx] : false,
+            seqGrowth: seqIdx >= 0 ? !!r.v[seqIdx] : false,
+            hasEstUp: hasUp,
+            sector1: s1,
+            sector2: s2,
+            sector: s2 || s1 || ''
+          }};
+        }});
       }});
-    }});
+    }}
+    _rebuildStockLookup();
 
     function getStockSector(code) {{
       const cd = String(code || '').trim();
@@ -9838,7 +10112,7 @@ def build_web_dashboard(here):
         isRestoringHistory = false;
       }}
       pushNavHistory(true);
-      loadFullFlowArchive();
+      // 7.9MB 전체 수급 아카이브는 수급 탭 진입 시에만 지연 로드
       initVisitorCounter();
       initAutoRefreshWatcher();
       if (restoredAutoState && typeof showWlToast === 'function') {{
@@ -9935,17 +10209,29 @@ def build_web_dashboard(here):
 
     async function _hotSwapUpdatedData(v) {{
       if (_hotSwapInFlight || _autoReloadInFlight) return;
+      let metaChanged = false;
+      if (v.lazyMeta && typeof v.lazyMeta === 'object') {{
+        LAZY_META = v.lazyMeta;
+        metaChanged = true;
+      }}
       const tasks = [];
       const q = encodeURIComponent(v.buildId || String(Date.now()));
-      const addTask = (key, hashField, file, label) => {{
+      const addTask = (key, hashField, file, label, alwaysInline = false) => {{
         if (v[hashField] && v[hashField] !== PAGE_VERSIONS[hashField]) {{
-          tasks.push({{ key, hashField, file, label, newHash: v[hashField] }});
+          if (alwaysInline || _LAZY_LOADED.has(key)) {{
+            tasks.push({{ key, hashField, file, label, newHash: v[hashField] }});
+          }} else {{
+            // 아직 열어보지 않은 지연 로드 탭은 해시만 갱신 (불필요한 트래픽 0)
+            PAGE_VERSIONS[hashField] = v[hashField];
+            metaChanged = true;
+          }}
         }}
       }};
-      addTask('kr', 'krHash', 'kr_market.json', '국내장');
-      addTask('us', 'usHash', 'us_market.json', '미국장');
+      addTask('kr', 'krHash', 'kr_market.json', '국내장', true);
+      addTask('us', 'usHash', 'us_market.json', '미국장', true);
+      addTask('screener', 'screenerHash', 'web_screener.json', '스크리너');
       addTask('nh', 'nhHash', 'global_newhighs.json', '미·일 신고가');
-      addTask('flow', 'flowHash', 'investor_flow.json', '수급');
+      addTask('flow', 'flowHash', fullFlowArchiveLoaded ? 'investor_flow.json' : 'web_flow.json', '수급');
       addTask('semicon', 'semiconHash', 'semicon_cycle.json', '반도체·닷컴AI');
       addTask('tf', 'tfHash', 'trendforce_weekly.json', '트렌드포스');
       addTask('re', 'reHash', 'macro_realestate.json', '금리·부동산');
@@ -9960,6 +10246,14 @@ def build_web_dashboard(here):
 
       if (!tasks.length) {{
         _activeBuildId = v.buildId;
+        PAGE_VERSIONS.buildId = v.buildId;
+        if (v.updatedAt) PAGE_VERSIONS.updatedAt = v.updatedAt;
+        if (v.pcTs) PAGE_VERSIONS.pcTs = v.pcTs;
+        if (v.pcAt) PAGE_VERSIONS.pcAt = v.pcAt;
+        if (metaChanged) {{
+          if (typeof renderSidebar === 'function') renderSidebar();
+          if (typeof renderDownloadButtons === 'function') renderDownloadButtons();
+        }}
         return;
       }}
 
@@ -9983,6 +10277,8 @@ def build_web_dashboard(here):
           }}
           if (t.key === 'kr') {{
             KR_DATA = data;
+          }} else if (t.key === 'screener') {{
+            _applyLazyData('screener', data);
           }} else if (t.key === 'us') {{
             US_DATA = data;
           }} else if (t.key === 'nh') {{
@@ -10058,10 +10354,12 @@ def build_web_dashboard(here):
             (vm === 'ENERGY' && updatedKeys.has('energy')) ||
             (vm === 'REPORTS' && updatedKeys.has('rep')) ||
             (vm === 'IND_REPORTS' && updatedKeys.has('ind')) ||
+            (vm === 'SCREENER' && (updatedKeys.has('screener') || updatedKeys.has('val') || updatedKeys.has('rep'))) ||
             (vm === 'HOME' && (updatedKeys.has('kr') || updatedKeys.has('us') || updatedKeys.has('flow') || updatedKeys.has('rep') || updatedKeys.has('ind')));
 
           if (shouldReRender) {{
-            if (vm === 'KR') renderKrMarketView();
+            if (vm === 'SCREENER') selectMarket(currentMarket);
+            else if (vm === 'KR') renderKrMarketView();
             else if (vm === 'US') renderUsMarketView();
             else if (vm === 'FLOW') renderFlowView();
             else if (vm === 'SEMICON') renderSemiconView();
@@ -10099,8 +10397,7 @@ def build_web_dashboard(here):
     function _processVersionUpdate(v) {{
       if (!v || !v.buildId || !_activeBuildId || v.buildId === _activeBuildId) return;
       const uiChanged = Boolean(v.uiHash && PAGE_VERSIONS.uiHash && v.uiHash !== PAGE_VERSIONS.uiHash);
-      const scrChanged = Boolean(v.screenerHash && PAGE_VERSIONS.screenerHash && v.screenerHash !== PAGE_VERSIONS.screenerHash);
-      const needsFullReload = uiChanged || scrChanged;
+      const needsFullReload = uiChanged;
 
       if (needsFullReload) {{
         if (_isUserBusyForReload()) {{
@@ -10436,13 +10733,23 @@ def build_web_dashboard(here):
 
     function renderTopDateChip() {{
       const d = DB[currentMarket] || DB[marketKeys[0]];
-      const dtStr = (d && d.updatedAt) ? d.updatedAt : (REPORTS_DATA.date || '');
+      const dtStr = (d && d.updatedAt)
+        ? d.updatedAt
+        : ((LAZY_META && LAZY_META.screener && LAZY_META.screener.updatedAt) || (REPORTS_DATA && REPORTS_DATA.date) || (LAZY_META && LAZY_META.reports && LAZY_META.reports.date) || '');
       document.getElementById('topDateChip').textContent = `🕒 ${{dtStr}}`;
     }}
 
     function handleGlobalSearch(rawQuery) {{
       const q = String(rawQuery || '').trim();
       if (!q) return;
+      if (!_LAZY_LOADED.has('screener')) {{
+        currentViewMode = 'SCREENER';
+        setScreenerVisibility(true);
+        ensureLazy(['screener', 'rep', 'val'], () => handleGlobalSearch(rawQuery), {{
+          el: document.getElementById('tableBody'), isTable: true, label: '종목 통합 검색 데이터'
+        }});
+        return;
+      }}
       const ql = q.toLowerCase();
       // 현재 시장에 매칭되면 현재 시장, 아니면 다른 시장에서 검색
       const checkMkt = (mkt) => {{
@@ -10567,6 +10874,20 @@ def build_web_dashboard(here):
     const TF_SEEN_STORAGE_KEY = 'tf_last_seen_key_v1';
 
     function _getTfUpdateInfo() {{
+      if (!_LAZY_LOADED.has('tf') && LAZY_META && LAZY_META.tf) {{
+        const m = LAZY_META.tf;
+        let seenKey = '';
+        try {{ seenKey = localStorage.getItem(TF_SEEN_STORAGE_KEY) || ''; }} catch (e) {{}}
+        return {{
+          hasNew: Boolean(m.hasData && m.key && seenKey !== m.key),
+          key: m.key || '',
+          latestDate: m.latestDate || '',
+          shortDate: m.shortDate || '',
+          kind: m.kind || '트렌드포스 주간 리포트',
+          headline: m.headline || '',
+          totalCount: Number(m.totalCount || 0),
+        }};
+      }}
       const tf = TRENDFORCE_DATA || {{}};
       const radars = tf.weeklyRadar || [];
       const spots = tf.weeklySpotReports || [];
@@ -10611,6 +10932,17 @@ def build_web_dashboard(here):
     const ENERGY_SEEN_STORAGE_KEY = 'energy_last_seen_key_v1';
 
     function _getUsMacroUpdateInfo() {{
+      if (!_LAZY_LOADED.has('usmacro') && LAZY_META && LAZY_META.usMacro) {{
+        const m = LAZY_META.usMacro;
+        let seenKey = '';
+        try {{ seenKey = localStorage.getItem(US_MACRO_SEEN_STORAGE_KEY) || ''; }} catch (e) {{}}
+        return {{
+          hasNew: Boolean(m.hasData && m.key && seenKey !== m.key),
+          key: m.key || '',
+          shortDate: m.shortDate || '',
+          headline: m.headline || '미국 10대 거시지표',
+        }};
+      }}
       const um = US_MACRO_DATA || {{}};
       const inds = um.indicators || [];
       const hasData = inds.length > 0;
@@ -10641,6 +10973,17 @@ def build_web_dashboard(here):
     }}
 
     function _getEnergyUpdateInfo() {{
+      if (!_LAZY_LOADED.has('energy') && LAZY_META && LAZY_META.energy) {{
+        const m = LAZY_META.energy;
+        let seenKey = '';
+        try {{ seenKey = localStorage.getItem(ENERGY_SEEN_STORAGE_KEY) || ''; }} catch (e) {{}}
+        return {{
+          hasNew: Boolean(m.hasData && m.key && seenKey !== m.key),
+          key: m.key || '',
+          shortDate: m.shortDate || '',
+          headline: m.headline || 'WTI · 디젤 · 항공유 스프레드',
+        }};
+      }}
       const en = ENERGY_DATA || {{}};
       const sm = en.summary || {{}};
       const hasData = (sm.wti !== null && sm.wti !== undefined) || (en.daily && en.daily.length > 0);
@@ -10739,10 +11082,13 @@ def build_web_dashboard(here):
 
     function renderSidebar() {{
       const nav = document.getElementById('sidebarNav');
-      const reps = getActiveReportsList();
-      const repUp = reps.filter(r => r.target_change === '상향').length;
-      const repNew = reps.filter(r => r.target_change === '신규').length;
-      const repDown = reps.filter(r => r.target_change === '하향').length;
+      const _repLoaded = _LAZY_LOADED.has('rep');
+      const _rm = (LAZY_META && LAZY_META.reports) || {{}};
+      const reps = _repLoaded ? getActiveReportsList() : [];
+      const repTotalCnt = _repLoaded ? reps.length : Number(_rm.total || 0);
+      const repUp = _repLoaded ? reps.filter(r => r.target_change === '상향').length : Number(_rm.up || 0);
+      const repNew = _repLoaded ? reps.filter(r => r.target_change === '신규').length : Number(_rm.new || 0);
+      const repDown = _repLoaded ? reps.filter(r => r.target_change === '하향').length : Number(_rm.down || 0);
       const curRepChg = document.getElementById('repChangeSelect') ? document.getElementById('repChangeSelect').value : '';
 
       const curD = DB[currentMarket] || DB[marketKeys[0]];
@@ -10765,7 +11111,8 @@ def build_web_dashboard(here):
       }}).join('');
 
       const dlLinks = marketKeys.map(m => {{
-        const d = DB[m];
+        const d = (DB && DB[m]) || (LAZY_META && LAZY_META.screener && LAZY_META.screener.downloads && LAZY_META.screener.downloads[m]);
+        if (!d || !d.downloadFile) return '';
         return `<a class="nav-item" href="${{d.downloadFile}}" download="${{d.filename}}">
           <span class="nav-item-left"><span>📥</span><span>${{m}} 엑셀(.xlsx)</span></span>
         </a>`;
@@ -10773,8 +11120,11 @@ def build_web_dashboard(here):
 
       const kstHourNav = new Date(Date.now() + 9 * 3600 * 1000).getUTCHours();
       const isKrHomeTime = (kstHourNav >= 9);
-      const indNavList = IND_BY_DATE[currentIndDate] || (IND_DATES.length ? IND_BY_DATE[IND_DATES[0]] : []) || [];
-      const indCoreNavCnt = indNavList.filter(r => r.importanceGrade === 'CORE').length;
+      const _indLoaded = _LAZY_LOADED.has('ind');
+      const _im = (LAZY_META && LAZY_META.indReports) || {{}};
+      const indNavList = _indLoaded ? (IND_BY_DATE[currentIndDate] || (IND_DATES.length ? IND_BY_DATE[IND_DATES[0]] : []) || []) : [];
+      const indNavCnt = _indLoaded ? indNavList.length : Number(_im.total || 0);
+      const indCoreNavCnt = _indLoaded ? indNavList.filter(r => r.importanceGrade === 'CORE').length : Number(_im.core || 0);
       nav.innerHTML = `
         <div class="nav-section">
           <div class="nav-section-title">미국 시장</div>
@@ -10806,11 +11156,11 @@ def build_web_dashboard(here):
           <div class="nav-section-title">기업 리포트</div>
           <button class="nav-item ${{isRep && currentReportViewMode === 'SHEET' && !curRepChg ? 'active' : ''}}" onclick="selectReportsView('', '', 'SHEET')">
             <span class="nav-item-left"><span>📋</span><span>리포트 장표</span></span>
-            <span class="nav-badge">${{reps.length}}</span>
+            <span class="nav-badge">${{repTotalCnt}}</span>
           </button>
           <button class="nav-item ${{isRep && currentReportViewMode === 'CARDS' && !curRepChg ? 'active' : ''}}" onclick="selectReportsView('', '', 'CARDS')">
             <span class="nav-item-left"><span>📰</span><span>오늘의 리포트</span></span>
-            <span class="nav-badge">${{reps.length}}</span>
+            <span class="nav-badge">${{repTotalCnt}}</span>
           </button>
           <button class="nav-item ${{isRep && curRepChg === '상향' ? 'active' : ''}}" onclick="selectReportsView('', '상향')">
             <span class="nav-item-left"><span>📈</span><span>목표가 상향</span></span>
@@ -10826,7 +11176,7 @@ def build_web_dashboard(here):
           </button>
           <button class="nav-item ${{currentViewMode === 'IND_REPORTS' ? 'active' : ''}}" onclick="selectIndustryReportsView()">
             <span class="nav-item-left"><span>🏭</span><span>산업 리포트</span></span>
-            <span class="nav-badge ${{indCoreNavCnt > 0 ? 'up' : ''}}">${{indNavList.length}}</span>
+            <span class="nav-badge ${{indCoreNavCnt > 0 ? 'up' : ''}}">${{indNavCnt}}</span>
           </button>
         </div>
         <div class="nav-divider"></div>
@@ -10866,7 +11216,9 @@ def build_web_dashboard(here):
             ${{(() => {{
               const ei = _getEnergyUpdateInfo();
               if (ei.hasNew) return `<span class="nav-badge tf-new">NEW</span>`;
-              const dc = ENERGY_DATA && ENERGY_DATA.summary && ENERGY_DATA.summary.dCrack;
+              const dc = _LAZY_LOADED.has('energy')
+                ? (ENERGY_DATA && ENERGY_DATA.summary && ENERGY_DATA.summary.dCrack)
+                : (LAZY_META && LAZY_META.energy ? LAZY_META.energy.dCrack : null);
               return (dc !== null && dc !== undefined)
                 ? `<span class="nav-badge" style="${{dc >= 40 ? 'background:#fee2e2; color:#b91c1c;' : ''}}">$${{Number(dc).toFixed(0)}}</span>`
                 : `<span class="nav-badge">유가</span>`;
@@ -10903,11 +11255,16 @@ def build_web_dashboard(here):
       _renderVisitorStats();
     }}
 
+    let _pendingScreenerSheet = '';
     function selectMarketAndSheet(mkt, sheetName) {{
       closeMobileNav();
+      _pendingScreenerSheet = sheetName || '';
       withSingleHistory(() => {{
         selectMarket(mkt);
-        if (sheetName) selectSheetByName(sheetName);
+        if (sheetName && _LAZY_LOADED.has('screener')) {{
+          _pendingScreenerSheet = '';
+          selectSheetByName(sheetName);
+        }}
       }});
     }}
 
@@ -11694,8 +12051,12 @@ def build_web_dashboard(here):
 
       document.getElementById('pageTitle').textContent = '🌅 미국 증시 모닝 브리핑';
       document.getElementById('pageSubtitle').textContent = '뉴욕 5대 지수 마감 · 채권·환율·원자재·VIX · CNN 공포탐욕 지수 · 빅테크/반도체 · 밤사이 주요 뉴스 (매일 장 마감 후 자동 갱신)';
-      const _nhUs52 = (GLOBAL_NH_DATA && GLOBAL_NH_DATA.us && GLOBAL_NH_DATA.us.high52Count) || 0;
-      const _nhJp52 = (GLOBAL_NH_DATA && GLOBAL_NH_DATA.jp && GLOBAL_NH_DATA.jp.high52Count) || 0;
+      const _nhUs52 = _LAZY_LOADED.has('nh')
+        ? ((GLOBAL_NH_DATA && GLOBAL_NH_DATA.us && GLOBAL_NH_DATA.us.high52Count) || 0)
+        : ((LAZY_META && LAZY_META.newhighs && LAZY_META.newhighs.us52) || 0);
+      const _nhJp52 = _LAZY_LOADED.has('nh')
+        ? ((GLOBAL_NH_DATA && GLOBAL_NH_DATA.jp && GLOBAL_NH_DATA.jp.high52Count) || 0)
+        : ((LAZY_META && LAZY_META.newhighs && LAZY_META.newhighs.jp52) || 0);
       document.getElementById('metaBadges').innerHTML = `
         <span class="meta-pill">📅 미국 거래일: ${{ud.tradeDate || '-'}}</span>
         <span class="meta-pill">🕒 업데이트: ${{ud.updatedAt || '-'}}</span>
@@ -12567,6 +12928,12 @@ def build_web_dashboard(here):
     }}
 
     function renderUsNewHighView(wrap) {{
+      if (!_LAZY_LOADED.has('nh')) {{
+        ensureLazy(['nh'], () => {{
+          if (currentViewMode === 'US' && currentUsTab === 'NEWHIGH') renderUsMarketView();
+        }}, {{ el: wrap, label: '미·일 신고가 데이터' }});
+        return;
+      }}
       const nh = GLOBAL_NH_DATA || {{ us: {{}}, jp: {{}}, history: {{ us: {{}}, jp: {{}} }} }};
       const usLatest = nh.us || {{}};
       const jpLatest = nh.jp || {{}};
@@ -14672,6 +15039,12 @@ def build_web_dashboard(here):
     }}
 
     function _renderKrInvestorHistoricalView(kd, wrap) {{
+      if (!_LAZY_LOADED.has('krinvhist')) {{
+        ensureLazy(['krinvhist'], () => {{
+          if (currentViewMode === 'KR' && currentKrTab === 'INVESTOR') renderKrMarketView();
+        }}, {{ el: wrap, label: '5년 투자자 기간별 동향' }});
+        return;
+      }}
       const pNameMap = {{ WEEKLY: '주간', MONTHLY: '월간', YEARLY: '연간' }};
       const pLabel = pNameMap[currentKrInvPeriod] || '기간별';
       const {{ rows: dailyRows, fields }} = _getKrInvAllDailyRows(kd);
@@ -16326,6 +16699,12 @@ def build_web_dashboard(here):
     }}
 
     function renderKrAdrView(kd, wrap) {{
+      if (!_LAZY_LOADED.has('kradr')) {{
+        ensureLazy(['kradr'], () => {{
+          if (currentViewMode === 'KR' && currentKrTab === 'ADR') renderKrMarketView();
+        }}, {{ el: wrap, label: '코스피·코스닥 ADR 데이터' }});
+        return;
+      }}
       const ad = KR_ADR_DATA || {{}};
       const kp = ad.kospi || {{ daily: [], intraday: [] }};
       const kq = ad.kosdaq || {{ daily: [], intraday: [] }};
@@ -17039,6 +17418,10 @@ def build_web_dashboard(here):
     function renderEnergySpreadView() {{
       const wrap = document.getElementById('energySpreadBodyWrap');
       if (!wrap) return;
+      if (!_LAZY_LOADED.has('energy')) {{
+        ensureLazy(['energy'], () => {{ if (currentViewMode === 'ENERGY') renderEnergySpreadView(); }}, {{ el: wrap, label: 'WTI·디젤·항공유 스프레드' }});
+        return;
+      }}
       const ed = ENERGY_DATA || {{ summary: {{}}, daily: [], monthly: [] }};
       const s = ed.summary || {{}};
       const rows = _enSliceRows(ed, currentEnRange);
@@ -17365,6 +17748,10 @@ def build_web_dashboard(here):
     function renderKbCompareView() {{
       const wrap = document.getElementById('kbCompareBodyWrap');
       if (!wrap) return;
+      if (!_LAZY_LOADED.has('kbreg')) {{
+        ensureLazy(['kbreg'], () => {{ if (currentViewMode === 'KB_COMPARE') renderKbCompareView(); }}, {{ el: wrap, label: 'KB 아파트 19개 지역 데이터' }});
+        return;
+      }}
       const kd = KB_REG_DATA || {{ yms: [], regions: [] }};
       const regs = kd.regions || [];
       const yms = kd.yms || [];
@@ -17786,6 +18173,10 @@ def build_web_dashboard(here):
     function renderUsMacroView() {{
       const wrap = document.getElementById('usMacroBodyWrap');
       if (!wrap) return;
+      if (!_LAZY_LOADED.has('usmacro')) {{
+        ensureLazy(['usmacro'], () => {{ if (currentViewMode === 'US_MACRO') renderUsMacroView(); }}, {{ el: wrap, label: '미국 10대 거시지표' }});
+        return;
+      }}
       const md = US_MACRO_DATA || {{ indicators: [], recentFeed: [], upcomingFeed: [] }};
       const inds = md.indicators || [];
       const active = inds.find(x => x.id === currentUmId) || inds[0] || null;
@@ -18610,6 +19001,10 @@ def build_web_dashboard(here):
     function renderRealEstateView() {{
       const wrap = document.getElementById('realEstateBodyWrap');
       if (!wrap) return;
+      if (!_LAZY_LOADED.has('re') || !_LAZY_LOADED.has('kbreg')) {{
+        ensureLazy(['re', 'kbreg'], () => {{ if (currentViewMode === 'REALESTATE') renderRealEstateView(); }}, {{ el: wrap, label: '금리·부동산 데이터' }});
+        return;
+      }}
       const rd = REALESTATE_DATA || {{ summary: {{}}, regimes: [], series: [] }};
       const s = rd.summary || {{}};
       const allSeries = rd.series || [];
@@ -18922,6 +19317,10 @@ def build_web_dashboard(here):
     function renderSemiconView() {{
       const wrap = document.getElementById('semiconBodyWrap');
       if (!wrap) return;
+      if (!_LAZY_LOADED.has('semicon')) {{
+        ensureLazy(['semicon'], () => {{ if (currentViewMode === 'SEMICON') renderSemiconView(); }}, {{ el: wrap, label: '반도체 재고순환 데이터' }});
+        return;
+      }}
       const sd = SEMICON_DATA || {{ series: [], hasKosisData: false, source: {{}} }};
       const allSeries = Array.isArray(sd.series) ? sd.series : [];
       const hasKosis = Boolean(sd.hasKosisData);
@@ -19540,6 +19939,10 @@ def build_web_dashboard(here):
     function renderSp500EraView() {{
       const wrap = document.getElementById('sp500EraBodyWrap');
       if (!wrap) return;
+      if (!_LAZY_LOADED.has('semicon')) {{
+        ensureLazy(['semicon'], () => {{ if (currentViewMode === 'ERA') renderSp500EraView(); }}, {{ el: wrap, label: '닷컴 vs AI 사이클 데이터' }});
+        return;
+      }}
       const sd = SEMICON_DATA || {{}};
       const era = sd.sp500EraCompare || {{}};
       const ns = era.netscape || null;
@@ -20230,6 +20633,10 @@ def build_web_dashboard(here):
     function renderTrendforceView() {{
       const wrap = document.getElementById('trendforceBodyWrap');
       if (!wrap) return;
+      if (!_LAZY_LOADED.has('tf')) {{
+        ensureLazy(['tf'], () => {{ if (currentViewMode === 'TRENDFORCE') renderTrendforceView(); }}, {{ el: wrap, label: '트렌드포스 주간 리포트' }});
+        return;
+      }}
       const tf = TRENDFORCE_DATA || {{}};
       const sp = tf.spotPrices || {{}};
       const dramList = sp.dram || [];
@@ -20586,6 +20993,20 @@ def build_web_dashboard(here):
       const splitBox = document.getElementById('homeMarketSplit');
       const sectorPanel = document.getElementById('homeSectorPanel');
       const top15Box = document.getElementById('homeTop15Grid');
+      if (!_LAZY_LOADED.has('flow')) {{
+        if (sectorPanel) sectorPanel.innerHTML = '';
+        if (top15Box) top15Box.innerHTML = '';
+        ensureLazy(['flow'], () => {{
+          if (currentViewMode === 'HOME') {{
+            refreshFlowPeriodSelect();
+            renderHomeView();
+          }}
+          ensureLazy(['screener', 'rep', 'val'], () => {{
+            if (currentViewMode === 'HOME') renderHomeView();
+          }});
+        }}, {{ el: splitBox, label: '수급 브리핑 데이터' }});
+        return;
+      }}
       const bucket = currentFlowMode === 'WEEKLY' ? ((FLOW_DATA && FLOW_DATA.byWeek) || {{}}) : ((FLOW_DATA && FLOW_DATA.byDate) || {{}});
       const snap = currentFlowKey ? bucket[currentFlowKey] : null;
       const periodTxt = snap
@@ -21379,6 +21800,20 @@ def build_web_dashboard(here):
       const insightBox = document.getElementById('flowInsightBox');
       const overlapBox = document.getElementById('flowOverlapBox');
       const grid = document.getElementById('flowGrid');
+      if (!_LAZY_LOADED.has('flow')) {{
+        if (insightBox) insightBox.innerHTML = '';
+        if (overlapBox) overlapBox.innerHTML = '';
+        ensureLazy(['flow'], () => {{
+          if (currentViewMode === 'FLOW') {{
+            refreshFlowPeriodSelect();
+            renderFlowView();
+          }}
+          ensureLazy(['screener', 'rep', 'val'], () => {{
+            if (currentViewMode === 'FLOW') renderFlowView();
+          }});
+        }}, {{ el: grid, label: '일간·주간·사모 수급 데이터' }});
+        return;
+      }}
       const bucket = currentFlowMode === 'WEEKLY' ? ((FLOW_DATA && FLOW_DATA.byWeek) || {{}}) : ((FLOW_DATA && FLOW_DATA.byDate) || {{}});
       const snap = currentFlowKey ? bucket[currentFlowKey] : null;
 
@@ -21937,9 +22372,19 @@ def build_web_dashboard(here):
     function selectIndustryReportsView(dateStr = null) {{
       closeMobileNav();
       currentViewMode = 'IND_REPORTS';
+      setScreenerVisibility(false);
+      if (!_LAZY_LOADED.has('ind')) {{
+        renderSidebar();
+        const tb = document.getElementById('indTopBriefing');
+        const rl = document.getElementById('indReportsList');
+        if (rl) rl.innerHTML = '';
+        ensureLazy(['ind'], () => {{
+          if (currentViewMode === 'IND_REPORTS') selectIndustryReportsView(dateStr);
+        }}, {{ el: tb || rl, label: '산업 리포트 데이터' }});
+        return;
+      }}
       if (dateStr && IND_BY_DATE[dateStr]) currentIndDate = dateStr;
       else if (!currentIndDate && IND_DATES.length) currentIndDate = IND_DATES[0];
-      setScreenerVisibility(false);
       populateIndDateSelect();
       refreshIndSectorSelect();
       renderSidebar();
@@ -22173,6 +22618,19 @@ def build_web_dashboard(here):
       if (bSheet) bSheet.classList.toggle('active', currentReportViewMode === 'SHEET');
       if (bCards) bCards.classList.toggle('active', currentReportViewMode === 'CARDS');
       setScreenerVisibility(false);
+      if (!_LAZY_LOADED.has('rep')) {{
+        renderSidebar();
+        const ss = document.getElementById('reportsSummarySheet');
+        const rg = document.getElementById('reportsGrid');
+        if (rg) rg.innerHTML = '';
+        ensureLazy(['rep', 'val'], () => {{
+          if (currentViewMode === 'REPORTS') selectReportsView(focusCode, filterChange, viewMode);
+          ensureLazy(['screener'], () => {{
+            if (currentViewMode === 'REPORTS') renderReportsGrid();
+          }});
+        }}, {{ el: ss || rg, label: '기업 리포트 데이터' }});
+        return;
+      }}
 
       if (focusCode) {{
         const fc6 = String(focusCode).trim().padStart(6, '0');
@@ -22678,6 +23136,21 @@ def build_web_dashboard(here):
       sortColIdx = -1;
       currentPage = 1;
       setScreenerVisibility(true);
+      if (!_LAZY_LOADED.has('screener') || !DB[currentMarket]) {{
+        document.getElementById('pageTitle').textContent = `${{currentMarket}} 상위 200`;
+        document.getElementById('pageSubtitle').textContent = '영업이익 성장 · 수익성 · 예상이익 변동 스크리너';
+        renderTopDateChip();
+        renderSidebar();
+        ensureLazy(['screener', 'rep', 'val'], () => {{
+          if (currentViewMode === 'SCREENER') {{
+            const ps = _pendingScreenerSheet;
+            _pendingScreenerSheet = '';
+            selectMarket(currentMarket);
+            if (ps) selectSheetByName(ps);
+          }}
+        }}, {{ el: document.getElementById('tableBody'), isTable: true, label: `${{currentMarket}} 스크리너 데이터` }});
+        return;
+      }}
       const d = DB[currentMarket];
       const activeCmpDate = d.activeCompareDate || d.baselineDate || '';
       const cmpTag = currentCompareMode === 'PREV'
@@ -24010,6 +24483,8 @@ def auto_push_to_github(here, commit_msg=None):
             "telegram_notify_state.json",
             "index.html",
             "version.json",
+            "web_screener.json",
+            "web_flow.json",
             "hankyung_reports.json",
             "industry_reports.json",
             "op_estimate_history.json",

@@ -39,6 +39,8 @@ WORKER_TASKS_HASH_PATH = os.path.join(HERE, "_worker_tasks_hash.txt")
 PUBLISH_FILES = [
     "index.html",
     "version.json",
+    "web_screener.json",
+    "web_flow.json",
     "pc_sync_state.json",
     "telegram_notify_state.json",
     "hankyung_reports.json",
