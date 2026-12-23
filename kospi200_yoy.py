@@ -16910,7 +16910,7 @@ def build_web_dashboard(here):
           `• 디젤 크랙 스프레드: $${{r.dCrack >= 0 ? '+' : ''}}${{r.dCrack.toFixed(2)}}/bbl (ULSD $${{r.diesel.toFixed(2)}})`,
           (r.jCrack !== null && r.jCrack !== undefined)
             ? `• 항공유 크랙 스프레드: $${{r.jCrack >= 0 ? '+' : ''}}${{r.jCrack.toFixed(2)}}/bbl (Jet $${{r.jet.toFixed(2)}} · $${{r.jetGal.toFixed(3)}}/gal)`
-            : '• 항공유 크랙 스프레드: EIA 미집계(1영업일 시차)',
+            : '• 항공유 크랙 스프레드: EIA 주간 일괄 발표 대기(매주 목 새벽 갱신)',
           `• WTI 원유 (CL=F): $${{r.wti.toFixed(2)}}/bbl`,
           r.gCrack !== null && r.gCrack !== undefined ? `• 가솔린 크랙: $${{r.gCrack.toFixed(2)}}/bbl · 3-2-1 마진: $${{r.c321 !== null ? r.c321.toFixed(2) : '-'}}/bbl` : '',
         ].filter(Boolean);
@@ -17021,13 +17021,13 @@ def build_web_dashboard(here):
           ? [
               `[${{r.d}}] 디젤 · 항공유 vs WTI (배럴당)`,
               `• ULSD 디젤: $${{r.diesel.toFixed(2)}}/bbl (스프레드 $${{r.dCrack.toFixed(2)}})`,
-              (r.jet !== null && r.jet !== undefined) ? `• 항공유 Jet: $${{r.jet.toFixed(2)}}/bbl (스프레드 $${{r.jCrack.toFixed(2)}})` : '• 항공유 Jet: EIA 미집계',
+              (r.jet !== null && r.jet !== undefined) ? `• 항공유 Jet: $${{r.jet.toFixed(2)}}/bbl (스프레드 $${{r.jCrack.toFixed(2)}})` : '• 항공유 Jet: EIA 주간 일괄 발표 대기(매주 목 새벽)',
               `• WTI 원유: $${{r.wti.toFixed(2)}}/bbl`,
             ]
           : [
               `[${{r.d}}] 정제마진 크랙 비교`,
               `• 디젤 크랙: $${{r.dCrack.toFixed(2)}}/bbl`,
-              (r.jCrack !== null && r.jCrack !== undefined) ? `• 항공유 크랙: $${{r.jCrack.toFixed(2)}}/bbl` : '• 항공유 크랙: EIA 미집계',
+              (r.jCrack !== null && r.jCrack !== undefined) ? `• 항공유 크랙: $${{r.jCrack.toFixed(2)}}/bbl` : '• 항공유 크랙: EIA 주간 일괄 발표 대기(매주 목 새벽)',
               `• 3-2-1 정제마진: $${{r.c321 !== null ? r.c321.toFixed(2) : '-'}}/bbl`,
               `• 가솔린 크랙: $${{r.gCrack !== null ? r.gCrack.toFixed(2) : '-'}}/bbl`,
             ];
@@ -17074,7 +17074,7 @@ def build_web_dashboard(here):
             <div class="re-kpi-sub">ULSD <b>$${{s.diesel !== null ? s.diesel.toFixed(2) : '-'}}</b> · 장기평균 <b>$${{s.avgCrackAll || '-'}}</b> (${{s.dCrack && s.avgCrackAll ? (s.dCrack / s.avgCrackAll).toFixed(2) + '배' : '-'}})</div>
           </div>
           <div class="re-kpi-card" style="border-color:#ddd6fe; background:#fdfcff;">
-            <div class="re-kpi-lbl"><span>✈️ 항공유 크랙 스프레드</span><span class="re-kpi-dt" style="background:#f5f3ff; color:#6d28d9;">EIA ${{escapeHtml((s.jetDate || '').slice(5))}}</span></div>
+            <div class="re-kpi-lbl"><span>✈️ 항공유 크랙 스프레드</span><span class="re-kpi-dt" style="background:#f5f3ff; color:#6d28d9;">EIA ${{escapeHtml((s.jetDate || '').slice(5))}} · 목 새벽 주간갱신</span></div>
             <div class="re-kpi-val" style="color:#7c3aed;">$${{s.jCrack !== null && s.jCrack !== undefined ? s.jCrack.toFixed(2) : '-'}} <span style="font-size:12px; color:#64748b;">/bbl</span></div>
             <div class="re-kpi-sub">항공유 <b>$${{s.jet !== null && s.jet !== undefined ? s.jet.toFixed(2) : '-'}}</b> ($${{s.jetGal !== null && s.jetGal !== undefined ? s.jetGal.toFixed(3) : '-'}}/gal) · 장기평균 <b>$${{s.avgJetCrackAll || '-'}}</b> · 1M ${{_fd(s.jCrackDiff1m)}}</div>
           </div>
