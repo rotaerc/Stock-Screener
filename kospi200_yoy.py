@@ -19293,25 +19293,89 @@ def build_web_dashboard(here):
         </div>
       `;
 
+      const fnAll = si.fundamentals || {{}};
+      const fs = fnAll.semco || {{}};
+      const fi = fnAll.ibiden || {{}};
+      const fxJpy = fnAll.jpyKrw || 8.25;
+      const fmtX = (v) => (v != null && !isNaN(Number(v))) ? `${{Number(v).toFixed(1)}}배` : '-';
+      const fmtPct = (v) => (v != null && !isNaN(Number(v))) ? `${{Number(v).toFixed(1)}}%` : '-';
+      const cmpPer12 = (fs.per12f && fi.per12f)
+        ? (() => {{
+            const diffPct = ((fs.per12f / fi.per12f - 1) * 100);
+            return diffPct < 0
+              ? `<span style="color:#15803d; font-weight:900;">삼성전기 ${{Math.abs(diffPct).toFixed(0)}}% 저평가</span>`
+              : `<span style="color:#c2410c; font-weight:900;">이비덴 ${{Math.abs(diffPct).toFixed(0)}}% 저평가</span>`;
+          }})()
+        : '-';
+      const cmpMcap = (fs.mcapKrwJo && fi.mcapKrwJo)
+        ? `<span style="color:#334155; font-weight:800;">삼성전기 ${{(fs.mcapKrwJo / fi.mcapKrwJo).toFixed(2)}}배</span>`
+        : '-';
+      const cmpPerFy = (fs.perFy && fi.perFy)
+        ? `<span style="color:${{fs.perFy < fi.perFy ? '#15803d' : '#c2410c'}}; font-weight:800;">${{fs.perFy < fi.perFy ? '삼전 ' + (fi.perFy - fs.perFy).toFixed(1) + '배↓' : '이비덴 ' + (fs.perFy - fi.perFy).toFixed(1) + '배↓'}}</span>`
+        : '-';
+      const cmpOpm = (fs.opm != null && fi.opm != null)
+        ? `<span style="color:${{fs.opm >= fi.opm ? '#2563eb' : '#ea580c'}}; font-weight:800;">${{fs.opm >= fi.opm ? '삼전 +' : '이비덴 +'}}${{Math.abs(fs.opm - fi.opm).toFixed(1)}}%p</span>`
+        : '-';
+      const cmpRoe = (fs.roe != null && fi.roe != null)
+        ? `<span style="color:${{fs.roe >= fi.roe ? '#2563eb' : '#ea580c'}}; font-weight:800;">${{fs.roe >= fi.roe ? '삼전 +' : '이비덴 +'}}${{Math.abs(fs.roe - fi.roe).toFixed(1)}}%p</span>`
+        : '-';
+      const cmpPbr = (fs.pbr && fi.pbr)
+        ? `<span style="color:${{fs.pbr < fi.pbr ? '#15803d' : '#c2410c'}}; font-weight:800;">${{fs.pbr < fi.pbr ? '삼전 낮음' : '이비덴 낮음'}}</span>`
+        : '-';
+
+      const valRows = [
+        ['💰 시가총액 (원화환산)', `<b>${{escapeHtml(fs.mcapLabel || '-')}}</b>`, `<b>${{escapeHtml(fi.mcapLabel || '-')}}</b> <span style="font-size:10.5px; color:#64748b;">(약 ${{escapeHtml(fi.mcapKrwLabel || '-')}})</span>`, cmpMcap],
+        ['⭐ 12개월 포워드 PER (12F)', `<b style="color:#2563eb; font-size:13px;">${{fmtX(fs.per12f)}}</b> <span style="font-size:10px; color:#94a3b8;">(${{escapeHtml(fs.per12fSrc || '12F')}})</span>`, `<b style="color:#ea580c; font-size:13px;">${{fmtX(fi.per12f)}}</b> <span style="font-size:10px; color:#94a3b8;">(${{escapeHtml(fi.per12fSrc || '12F')}})</span>`, cmpPer12],
+        ['📅 올해 추정 PER (FY)', `<b>${{fmtX(fs.perFy)}}</b>`, `<b>${{fmtX(fi.perFy)}}</b>`, cmpPerFy],
+        ['📊 직전 12개월 PER (TTM)', fmtX(fs.perTtm), fmtX(fi.perTtm), (fs.perTtm && fi.perTtm) ? `${{(fs.perTtm - fi.perTtm) > 0 ? '+' : ''}}${{(fs.perTtm - fi.perTtm).toFixed(1)}}배` : '-'],
+        ['📘 PBR / EV·EBITDA', `${{fmtX(fs.pbr)}} · ${{fmtX(fs.evEbitda)}}`, `${{fmtX(fi.pbr)}} · ${{fmtX(fi.evEbitda)}}`, cmpPbr],
+        ['🔥 영업이익률 (OPM, TTM)', `<b>${{fmtPct(fs.opm)}}</b> <span style="font-size:10px; color:#94a3b8;">(순익 ${{fmtPct(fs.npm)}})</span>`, `<b>${{fmtPct(fi.opm)}}</b> <span style="font-size:10px; color:#94a3b8;">(순익 ${{fmtPct(fi.npm)}})</span>`, cmpOpm],
+        ['💪 ROE (자기자본이익률)', fmtPct(fs.roe), fmtPct(fi.roe), cmpRoe],
+        ['🏭 매출 · 영업이익 (TTM)', `${{escapeHtml(fs.revLabel || '-')}} / ${{escapeHtml(fs.opLabel || '-')}}`, `<span style="font-size:10.5px;">${{escapeHtml(fi.revLabel || '-')}} / ${{escapeHtml(fi.opLabel || '-')}}</span>`, '실적 규모'],
+        ['🎯 애널리스트 목표가 (괴리)', `${{fs.targetPrice ? Number(fs.targetPrice).toLocaleString('ko-KR') + '원' : '-'}} <b class="pct-up">${{fs.targetGapPct != null ? `(${{fs.targetGapPct > 0 ? '+' : ''}}${{fs.targetGapPct}}%)` : ''}}</b>`, `${{fi.targetPrice ? '¥' + Number(fi.targetPrice).toLocaleString('ko-KR') : '-'}} <b class="pct-up">${{fi.targetGapPct != null ? `(${{fi.targetGapPct > 0 ? '+' : ''}}${{fi.targetGapPct}}%)` : ''}}</b>`, '컨센서스'],
+        ['📉 52주 최고가 대비 낙폭', `<span class="pct-down">${{fs.drop52Pct != null ? fs.drop52Pct.toFixed(1) + '%' : '-'}}</span> <span style="font-size:10px; color:#94a3b8;">(고 ${{fs.high52 ? Number(fs.high52).toLocaleString('ko-KR') : '-'}})</span>`, `<span class="pct-down">${{fi.drop52Pct != null ? fi.drop52Pct.toFixed(1) + '%' : '-'}}</span> <span style="font-size:10px; color:#94a3b8;">(고 ¥${{fi.high52 ? Number(fi.high52).toLocaleString('ko-KR') : '-'}})</span>`, `배당 ${{fs.divYield != null ? fs.divYield + '%' : '-'}} vs ${{fi.divYield != null ? fi.divYield + '%' : '-'}}`],
+      ];
+
       const tblHtml = `
-        <div class="krsi-chart-card">
-          <div style="font-size:13px; font-weight:900; color:#0f172a; margin-bottom:8px;">📋 기간별 삼성전기 vs 이비덴 수익률 · 괴리 한눈에 비교</div>
-          <table class="s360-mini-tbl">
-            <thead>
-              <tr><th>비교 기간</th><th>🔵 삼성전기 (009150)</th><th>🟠 이비덴 (4062.T)</th><th>⚡ 격차 (삼전 − 이비덴)</th></tr>
-            </thead>
-            <tbody>
-              ${{sumRows.map(r => {{
-                const g = (r.s != null && r.i != null) ? Number((r.s - r.i).toFixed(2)) : null;
-                return `<tr>
-                  <td style="font-weight:800; color:#0f172a;">${{r.lbl}}</td>
-                  <td>${{fmtP(r.s)}}</td>
-                  <td>${{fmtP(r.i)}}</td>
-                  <td style="font-weight:900; color:${{(g || 0) >= 0 ? '#2563eb' : '#ea580c'}};">${{g != null ? `${{g > 0 ? '+' : ''}}${{g.toFixed(2)}}%p` : '-'}}</td>
-                </tr>`;
-              }}).join('')}}
-            </tbody>
-          </table>
+        <div class="krsp-grid" style="grid-template-columns: 1.32fr 0.95fr;">
+          <div class="krsi-chart-card" style="margin-bottom:0;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+              <div style="font-size:13.5px; font-weight:900; color:#0f172a;">💎 밸류에이션 · 재무 핵심 비교 (PER · 12F PER · 시총)</div>
+              <span style="font-size:10.5px; color:#64748b; font-weight:700;">환율 ¥100 = ${{Math.round(fxJpy * 100).toLocaleString('ko-KR')}}원 · 외인 ${{escapeHtml(fs.foreignRate || '-')}}</span>
+            </div>
+            <table class="s360-mini-tbl">
+              <thead>
+                <tr><th>핵심 지표</th><th>🔵 삼성전기 (009150)</th><th>🟠 이비덴 (4062.T)</th><th>비교</th></tr>
+              </thead>
+              <tbody>
+                ${{valRows.map(([k, vs, vi, vc]) => `<tr>
+                  <td style="font-weight:800; color:#0f172a;">${{k}}</td>
+                  <td>${{vs}}</td>
+                  <td>${{vi}}</td>
+                  <td style="font-size:11px;">${{vc}}</td>
+                </tr>`).join('')}}
+              </tbody>
+            </table>
+          </div>
+          <div class="krsi-chart-card" style="margin-bottom:0;">
+            <div style="font-size:13.5px; font-weight:900; color:#0f172a; margin-bottom:8px;">📋 기간별 수익률 · 괴리 한눈에 비교</div>
+            <table class="s360-mini-tbl">
+              <thead>
+                <tr><th>비교 기간</th><th>🔵 삼성전기</th><th>🟠 이비덴</th><th>⚡ 격차</th></tr>
+              </thead>
+              <tbody>
+                ${{sumRows.map(r => {{
+                  const g = (r.s != null && r.i != null) ? Number((r.s - r.i).toFixed(2)) : null;
+                  return `<tr>
+                    <td style="font-weight:800; color:#0f172a;">${{r.lbl}}</td>
+                    <td>${{fmtP(r.s)}}</td>
+                    <td>${{fmtP(r.i)}}</td>
+                    <td style="font-weight:900; color:${{(g || 0) >= 0 ? '#2563eb' : '#ea580c'}};">${{g != null ? `${{g > 0 ? '+' : ''}}${{g.toFixed(2)}}%p` : '-'}}</td>
+                  </tr>`;
+                }}).join('')}}
+              </tbody>
+            </table>
+          </div>
         </div>
       `;
 

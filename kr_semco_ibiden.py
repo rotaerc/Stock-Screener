@@ -297,6 +297,252 @@ def _downsample_intraday(semco_min, ibiden_min, semco_prev, ibiden_prev):
     return rows
 
 
+
+def _fetch_jpy_krw():
+    """엔화(1엔) -> 원화 환율 조회 (Yahoo JPYKRW=X)."""
+    try:
+        r = requests.get(
+            "https://query1.finance.yahoo.com/v8/finance/chart/JPYKRW=X?range=5d&interval=1d",
+            headers=YH_HDR,
+            timeout=8,
+        )
+        if r.status_code == 200:
+            res = ((r.json().get("chart") or {}).get("result") or [None])[0]
+            if res:
+                p = _num((res.get("meta") or {}).get("regularMarketPrice"))
+                if p and 5.0 < p < 20.0:
+                    return round(p, 3)
+    except Exception:
+        pass
+    return 8.5
+
+
+def _fetch_tv_fundamentals(market, ticker):
+    cols = [
+        "close", "market_cap_basic", "price_earnings_ttm",
+        "earnings_per_share_forecast_next_fy", "price_book_fq",
+        "return_on_equity", "operating_margin", "net_margin",
+        "dividends_yield_current", "price_target_average",
+        "total_revenue_ttm", "oper_income_ttm", "net_income_ttm",
+        "enterprise_value_ebitda_ttm", "price_52_week_high", "price_52_week_low",
+    ]
+    try:
+        r = requests.post(
+            f"https://scanner.tradingview.com/{market}/scan",
+            headers={"User-Agent": UA, "Content-Type": "application/json", "Origin": "https://www.tradingview.com"},
+            json={"symbols": {"tickers": [ticker]}, "columns": cols},
+            timeout=10,
+        )
+        if r.status_code == 200:
+            rows = r.json().get("data") or []
+            if rows and rows[0].get("d"):
+                return dict(zip(cols, rows[0]["d"]))
+    except Exception:
+        pass
+    return {}
+
+
+def _fetch_sa_forward_pe(url):
+    """StockAnalysis에서 12개월 포워드 PER (Forward PE) 파싱."""
+    try:
+        import re
+        r = requests.get(url, headers={"User-Agent": UA}, timeout=10)
+        if r.status_code == 200:
+            m = re.search(r"Forward PE[^<]*</(?:a|td|span)>[\s\S]{0,180}?<td[^>]*>([^<]+)</td>", r.text)
+            if m:
+                v = _num(m.group(1))
+                if v and 0 < v < 500:
+                    return round(v, 2)
+    except Exception:
+        pass
+    return None
+
+
+def _fmt_krw_jo(krw_val):
+    if not krw_val or krw_val <= 0:
+        return "-"
+    eok = krw_val / 1e8
+    if eok >= 10000:
+        return f"{eok / 10000:.1f}조원"
+    return f"{int(round(eok)):,}억원"
+
+
+def _fmt_jpy_jo(jpy_val):
+    if not jpy_val or jpy_val <= 0:
+        return "-"
+    eok = jpy_val / 1e8
+    if eok >= 10000:
+        return f"{eok / 10000:.2f}조엔"
+    return f"{int(round(eok)):,}억엔"
+
+
+def _collect_fundamentals(here, semco_price, ibiden_price):
+    """삼성전기(009150) & 이비덴(4062.T) 밸류에이션·재무 상세 병렬 수집."""
+    import re
+    with ThreadPoolExecutor(max_workers=6) as ex:
+        fut_fx = ex.submit(_fetch_jpy_krw)
+        fut_tv_s = ex.submit(_fetch_tv_fundamentals, "korea", "KRX:009150")
+        fut_tv_i = ex.submit(_fetch_tv_fundamentals, "japan", "TSE:4062")
+        fut_nv_s = ex.submit(requests.get, "https://m.stock.naver.com/api/stock/009150/integration", headers=NAVER_HDR, timeout=10)
+        fut_nv_ib = ex.submit(requests.get, "https://api.stock.naver.com/stock/4062.T/basic", headers=NAVER_HDR, timeout=10)
+        fut_nv_ii = ex.submit(requests.get, "https://api.stock.naver.com/stock/4062.T/integration", headers=NAVER_HDR, timeout=10)
+        fut_sa_i = ex.submit(_fetch_sa_forward_pe, "https://stockanalysis.com/quote/tyo/4062/")
+        fut_sa_s = ex.submit(_fetch_sa_forward_pe, "https://stockanalysis.com/quote/krx/009150/")
+
+        jpy_krw = fut_fx.result()
+        tv_s = fut_tv_s.result() or {}
+        tv_i = fut_tv_i.result() or {}
+        sa_f12_i = fut_sa_i.result()
+        sa_f12_s = fut_sa_s.result()
+
+        nv_s = {}
+        try:
+            rs = fut_nv_s.result()
+            if rs.status_code == 200:
+                nv_s = rs.json() or {}
+        except Exception:
+            pass
+        nv_ib = {}
+        try:
+            rib = fut_nv_ib.result()
+            if rib.status_code == 200:
+                nv_ib = rib.json() or {}
+        except Exception:
+            pass
+        nv_ii = {}
+        try:
+            rii = fut_nv_ii.result()
+            if rii.status_code == 200:
+                nv_ii = rii.json() or {}
+        except Exception:
+            pass
+
+    # 로컬 kr_stock_valuations.json (FnGuide 12F PER)
+    local_val_s = {}
+    vp = os.path.join(here, "kr_stock_valuations.json")
+    if os.path.isfile(vp):
+        try:
+            with open(vp, "r", encoding="utf-8") as vf:
+                local_val_s = ((json.load(vf) or {}).get("stocks") or {}).get("009150") or {}
+        except Exception:
+            pass
+
+    nv_s_map = {it.get("code"): it.get("value") for it in (nv_s.get("totalInfos") or []) if isinstance(it, dict)}
+    nv_i_map = {it.get("code"): it.get("value") for it in (nv_ib.get("stockItemTotalInfos") or []) if isinstance(it, dict)}
+
+    def _pnum(raw):
+        if raw is None:
+            return None
+        m = re.search(r"-?[0-9][0-9,\.]*", str(raw))
+        return _num(m.group(0)) if m else None
+
+    # --- 삼성전기 (009150) ---
+    s_close = semco_price or _num(tv_s.get("close"))
+    s_mcap_krw = _num(tv_s.get("market_cap_basic"))
+    s_ttm_per = _pnum(nv_s_map.get("per")) or (_num(tv_s.get("price_earnings_ttm")))
+    s_fy_per = _pnum(nv_s_map.get("cnsPer"))
+    if not s_fy_per and s_close and _num(tv_s.get("earnings_per_share_forecast_next_fy")):
+        eps_fy = _num(tv_s.get("earnings_per_share_forecast_next_fy"))
+        if eps_fy and eps_fy > 0:
+            s_fy_per = round(s_close / eps_fy, 2)
+    s_f12_per = _num(local_val_s.get("f12")) or sa_f12_s or s_fy_per
+    s_f12_src = "FnGuide 12F" if local_val_s.get("f12") else ("StockAnalysis 12F" if sa_f12_s else "추정")
+    s_pbr = _pnum(nv_s_map.get("pbr")) or (_num(tv_s.get("price_book_fq")))
+    s_roe = _num(tv_s.get("return_on_equity"))
+    s_opm = _num(tv_s.get("operating_margin"))
+    s_npm = _num(tv_s.get("net_margin"))
+    s_evebitda = _num(tv_s.get("enterprise_value_ebitda_ttm"))
+    s_div = _pnum(nv_s_map.get("dividendYieldRatio")) or _num(tv_s.get("dividends_yield_current"))
+    s_tp = _pnum((nv_s.get("consensusInfo") or {}).get("priceTargetMean")) or _num(tv_s.get("price_target_average"))
+    s_h52 = _pnum(nv_s_map.get("highPriceOf52Weeks")) or _num(tv_s.get("price_52_week_high"))
+    s_l52 = _pnum(nv_s_map.get("lowPriceOf52Weeks")) or _num(tv_s.get("price_52_week_low"))
+    s_rev = _num(tv_s.get("total_revenue_ttm"))
+    s_op = _num(tv_s.get("oper_income_ttm"))
+
+    # --- 이비덴 (4062.T) ---
+    i_close = ibiden_price or _num(tv_i.get("close"))
+    i_mcap_jpy = _num(tv_i.get("market_cap_basic"))
+    i_mcap_krw = (i_mcap_jpy * jpy_krw) if (i_mcap_jpy and jpy_krw) else None
+    i_ttm_per = _num(tv_i.get("price_earnings_ttm")) or _pnum(nv_i_map.get("per"))
+    i_fy_per = None
+    if i_close and _num(tv_i.get("earnings_per_share_forecast_next_fy")):
+        ieps_fy = _num(tv_i.get("earnings_per_share_forecast_next_fy"))
+        if ieps_fy and ieps_fy > 0:
+            i_fy_per = round(i_close / ieps_fy, 2)
+    i_f12_per = sa_f12_i or i_fy_per
+    i_f12_src = "StockAnalysis 12F" if sa_f12_i else "TV FY추정"
+    i_pbr = _pnum(nv_i_map.get("pbr")) or _num(tv_i.get("price_book_fq"))
+    i_roe = _num(tv_i.get("return_on_equity"))
+    i_opm = _num(tv_i.get("operating_margin"))
+    i_npm = _num(tv_i.get("net_margin"))
+    i_evebitda = _num(tv_i.get("enterprise_value_ebitda_ttm"))
+    i_div = _pnum(nv_i_map.get("dividendYieldRatio")) or _num(tv_i.get("dividends_yield_current"))
+    i_tp = _pnum((nv_ii.get("consensusInfo") or {}).get("priceTargetMean")) or _num(tv_i.get("price_target_average"))
+    i_h52 = _pnum(nv_i_map.get("highPriceOf52Weeks")) or _num(tv_i.get("price_52_week_high"))
+    i_l52 = _pnum(nv_i_map.get("lowPriceOf52Weeks")) or _num(tv_i.get("price_52_week_low"))
+    i_rev_jpy = _num(tv_i.get("total_revenue_ttm"))
+    i_op_jpy = _num(tv_i.get("oper_income_ttm"))
+
+    def _r2(v):
+        return round(float(v), 2) if v is not None else None
+
+    def _gap(tp, cur):
+        return round((tp / cur - 1.0) * 100.0, 1) if (tp and cur and cur > 0) else None
+
+    def _drop52(cur, h52):
+        return round((cur / h52 - 1.0) * 100.0, 1) if (cur and h52 and h52 > 0) else None
+
+    return {
+        "jpyKrw": jpy_krw,
+        "semco": {
+            "mcapKrw": round(s_mcap_krw) if s_mcap_krw else None,
+            "mcapLabel": nv_s_map.get("marketValue") or _fmt_krw_jo(s_mcap_krw),
+            "mcapKrwJo": round(s_mcap_krw / 1e12, 2) if s_mcap_krw else None,
+            "perTtm": _r2(s_ttm_per),
+            "perFy": _r2(s_fy_per),
+            "per12f": _r2(s_f12_per),
+            "per12fSrc": s_f12_src,
+            "pbr": _r2(s_pbr),
+            "roe": _r2(s_roe),
+            "opm": _r2(s_opm),
+            "npm": _r2(s_npm),
+            "evEbitda": _r2(s_evebitda),
+            "divYield": _r2(s_div),
+            "targetPrice": round(s_tp) if s_tp else None,
+            "targetGapPct": _gap(s_tp, s_close),
+            "high52": round(s_h52) if s_h52 else None,
+            "low52": round(s_l52) if s_l52 else None,
+            "drop52Pct": _drop52(s_close, s_h52),
+            "revLabel": _fmt_krw_jo(s_rev),
+            "opLabel": _fmt_krw_jo(s_op),
+            "foreignRate": nv_s_map.get("foreignRate") or "",
+        },
+        "ibiden": {
+            "mcapJpy": round(i_mcap_jpy) if i_mcap_jpy else None,
+            "mcapLabel": _fmt_jpy_jo(i_mcap_jpy),
+            "mcapKrwLabel": _fmt_krw_jo(i_mcap_krw),
+            "mcapKrwJo": round(i_mcap_krw / 1e12, 2) if i_mcap_krw else None,
+            "perTtm": _r2(i_ttm_per),
+            "perFy": _r2(i_fy_per),
+            "per12f": _r2(i_f12_per),
+            "per12fSrc": i_f12_src,
+            "pbr": _r2(i_pbr),
+            "roe": _r2(i_roe),
+            "opm": _r2(i_opm),
+            "npm": _r2(i_npm),
+            "evEbitda": _r2(i_evebitda),
+            "divYield": _r2(i_div),
+            "targetPrice": round(i_tp, 1) if i_tp else None,
+            "targetGapPct": _gap(i_tp, i_close),
+            "high52": round(i_h52, 1) if i_h52 else None,
+            "low52": round(i_l52, 1) if i_l52 else None,
+            "drop52Pct": _drop52(i_close, i_h52),
+            "revLabel": f"{_fmt_jpy_jo(i_rev_jpy)} (약 {_fmt_krw_jo(i_rev_jpy * jpy_krw)})" if i_rev_jpy else "-",
+            "opLabel": f"{_fmt_jpy_jo(i_op_jpy)} (약 {_fmt_krw_jo(i_op_jpy * jpy_krw)})" if i_op_jpy else "-",
+        },
+    }
+
+
 def collect_semco_ibiden(here=HERE, force_daily=False):
     out_path = os.path.join(here, "kr_semco_ibiden.json")
     prev_data = {}
@@ -387,6 +633,11 @@ def collect_semco_ibiden(here=HERE, force_daily=False):
     if not intraday_rows and prev_data.get("intraday"):
         intraday_rows = prev_data["intraday"]
 
+    # 밸류에이션·재무 상세 (일 1회 또는 누락 시 자동 수집, 장중 2분 주기에는 캐시 재사용)
+    prev_fund = prev_data.get("fundamentals") or {}
+    need_fund = need_daily or not (prev_fund.get("semco") and prev_fund.get("ibiden") and prev_fund["ibiden"].get("per12f"))
+    fundamentals = _collect_fundamentals(here, semco_cur, ib_cur_use) if need_fund else prev_fund
+
     payload = {
         "updatedAt": now_dt.strftime("%Y-%m-%d %H:%M KST"),
         "tradeDate": trade_date,
@@ -415,6 +666,7 @@ def collect_semco_ibiden(here=HERE, force_daily=False):
         },
         "intraday": intraday_rows,
         "daily": daily_rows,
+        "fundamentals": fundamentals,
     }
 
     with open(out_path, "w", encoding="utf-8") as f:
