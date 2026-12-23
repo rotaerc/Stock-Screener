@@ -35,6 +35,7 @@ WORKER_MODE_PATH = os.path.join(HERE, ".worker_mode")
 WORKER_REQ_HASH_PATH = os.path.join(HERE, "_worker_req_hash.txt")
 WORKER_TASKS_HASH_PATH = os.path.join(HERE, "_worker_tasks_hash.txt")
 US_NEWS_CHECK_TS_PATH = os.path.join(HERE, "_us_news_check_ts.txt")
+US_MACRO_REL_CHECK_TS_PATH = os.path.join(HERE, "_us_macro_rel_check_ts.txt")
 
 # Git 커밋 대상 데이터/웹 결과물 (개인 .env 나 미완성 코드 파일은 절대 건드리지 않음)
 PUBLISH_FILES = [
@@ -452,6 +453,47 @@ def _publish_to_github(mode_label):
     return False
 
 
+def _has_due_us_macro_release(now_ts=None):
+    """us_macro_indicators.json의 upcomingFeed 발표 예정 시각이 +1분~+90분 경과했는지 판별.
+    실제 발표 직후 3분 간격으로 감지하여 즉시 수집·웹 갱신·텔레그램 알림을 트리거합니다."""
+    now_ts = float(now_ts if now_ts is not None else time.time())
+    # 3분(180초) 쿨다운 체크 (발표 직후 데이터 전파 지연 시 3분마다 재시도)
+    try:
+        if os.path.isfile(US_MACRO_REL_CHECK_TS_PATH):
+            last_chk = float(open(US_MACRO_REL_CHECK_TS_PATH, "r", encoding="utf-8").read().strip() or 0)
+            if (now_ts - last_chk) < 180:
+                return False, []
+    except Exception:
+        pass
+
+    um_path = os.path.join(HERE, "us_macro_indicators.json")
+    if not os.path.isfile(um_path):
+        return False, []
+    try:
+        with open(um_path, "r", encoding="utf-8") as f:
+            um = json.load(f) or {}
+    except Exception:
+        return False, []
+
+    due_labels = []
+    for ev in (um.get("upcomingFeed") or []):
+        if not isinstance(ev, dict):
+            continue
+        du = str(ev.get("dateUtc") or "").strip()
+        if not du:
+            continue
+        try:
+            dt_utc = datetime.fromisoformat(du.replace("Z", "+00:00"))
+            rel_ts = dt_utc.timestamp()
+            elapsed = now_ts - rel_ts
+            # 예정 발표 시각 +1분 ~ +90분 이내이면 즉시 감지 대상
+            if 60 <= elapsed <= 5400:
+                due_labels.append(str(ev.get("shortKo") or ev.get("indicatorId") or ""))
+        except Exception:
+            continue
+    return (len(due_labels) > 0), due_labels
+
+
 def _should_send_telegram(mode, force):
     if force:
         return True
@@ -524,7 +566,11 @@ def run_update(mode, force=False, dry_run=False):
                         st = json.load(f) or {}
                 except Exception:
                     st = {}
-            if now.hour == 1 and 0 <= now.minute <= 25:
+            # 미국 10대 핵심 거시지표(CPI·PCE·고용·GDP·FOMC 등) 예정 발표 시각 직후(+1분~+90분) 자동 감지
+            _has_due_um, _due_um_labels = _has_due_us_macro_release()
+            if _has_due_um:
+                mode = "us_macro_release"
+            if mode == "kr_tick" and now.hour == 1 and 0 <= now.minute <= 25:
                 last_mn_at = str(((st.get("modes") or {}).get("macro_night") or {}).get("at") or "")
                 if not last_mn_at.startswith(now.strftime("%Y-%m-%d")):
                     mode = "macro_night"
@@ -587,6 +633,38 @@ def run_update(mode, force=False, dry_run=False):
             except Exception:
                 pass
             updated_modes.append("us")
+
+        elif mode == "us_macro_release":
+            um_path = os.path.join(HERE, "us_macro_indicators.json")
+            prev_sig = ""
+            try:
+                if os.path.isfile(um_path):
+                    prev_sig = str((json.load(open(um_path, "r", encoding="utf-8")) or {}).get("dataSig") or "")
+            except Exception:
+                prev_sig = ""
+            _log("  -> [미국 거시지표 발표 감지] us_macro_indicators.py 즉시 수집 실행 중...")
+            rum = _run_cmd([py, "us_macro_indicators.py", "--no-build"], timeout=120)
+            try:
+                with open(US_MACRO_REL_CHECK_TS_PATH, "w", encoding="utf-8") as _mf:
+                    _mf.write(str(int(time.time())))
+            except Exception:
+                pass
+            if rum.returncode != 0:
+                _log(f"  [경고] us_macro_indicators.py 실패: {rum.stderr.strip()[-180:]}")
+                return rum.returncode
+            new_sig = ""
+            try:
+                if os.path.isfile(um_path):
+                    new_sig = str((json.load(open(um_path, "r", encoding="utf-8")) or {}).get("dataSig") or "")
+            except Exception:
+                new_sig = ""
+            if (not force) and prev_sig and new_sig == prev_sig:
+                _log("  -> [미국 거시지표 발표 대기] 실제 수치 아직 미반영 — 3분 뒤 재확인")
+                return 0
+            _log("  -> [미국 거시지표 발표 반영!] index.html 갱신 및 알림 발송 진행")
+            _run_cmd([py, "kospi200_yoy.py", "--html", "--no-push"], timeout=180)
+            updated_modes.append("us_macro")
+            notify_mode = "us_macro_release"
 
         elif mode == "us_news":
             _log("  -> [미국 모닝 뉴스 체크] us_market.py --news-only 실행 중...")

@@ -144,6 +144,13 @@ def _build_mode_fingerprint(mode, here=HERE):
             "forecasts": [[x.get("ym"), x.get("cycle")] for x in fcs],
         })
 
+    if m == "us_macro_release":
+        um = _read_json(os.path.join(here, "us_macro_indicators.json")) or {}
+        return _sha256_short({
+            "dataSig": um.get("dataSig") or "",
+            "changedLabels": um.get("changedLabels") or [],
+        })
+
     if m == "macro":
         tf = _read_json(os.path.join(here, "trendforce_weekly.json")) or {}
         um = _read_json(os.path.join(here, "us_macro_indicators.json")) or {}
@@ -546,6 +553,26 @@ def notify_update(mode="all", here=HERE, force=False):
         text = _build_flow_text(here)
     elif m == "semicon":
         text = _build_semicon_text(here)
+    elif m == "us_macro_release":
+        now_kst = datetime.now(KST).strftime("%Y-%m-%d %H:%M KST")
+        um = _read_json(os.path.join(here, "us_macro_indicators.json")) or {}
+        changed = set(um.get("changedLabels") or [])
+        recent = um.get("recentFeed") or []
+        picked = [r for r in recent if r.get("shortKo") in changed] if changed else recent[:3]
+        if not picked:
+            picked = recent[:3]
+        lines = [f"🇺🇸 [미국 거시지표 실제 발표 반영 · {now_kst}]"]
+        for r in picked[:5]:
+            unit = r.get("unit") or ""
+            act = r.get("actual")
+            fc = r.get("forecast")
+            prv = r.get("previous")
+            lbl = r.get("surpriseLabel") or ""
+            lines.append(
+                f"• {r.get('shortKo')}: 실제 {act}{unit} (예상 {fc if fc is not None else '-'}{unit} · 이전 {prv if prv is not None else '-'}{unit}) — {lbl}"
+            )
+        lines.append(f"👉 {DASHBOARD_URL}")
+        text = "\n".join(lines)
     elif m == "macro":
         now_kst = datetime.now(KST).strftime("%Y-%m-%d %H:%M KST")
         tf = _read_json(os.path.join(here, "trendforce_weekly.json")) or {}
