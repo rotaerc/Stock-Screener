@@ -8660,6 +8660,253 @@ def build_web_dashboard(here):
       border-radius: 2px;
       display: inline-block;
     }}
+    /* 글로벌 종목 360° 자동완성 검색창 */
+    .gsearch-wrap {{
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }}
+    .gsearch-drop {{
+      position: absolute;
+      top: calc(100% + 5px);
+      left: 0;
+      width: 380px;
+      max-width: 92vw;
+      max-height: 410px;
+      overflow-y: auto;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      border-radius: 12px;
+      box-shadow: 0 14px 36px rgba(15, 23, 42, 0.18);
+      z-index: 950;
+      display: none;
+      padding: 5px;
+    }}
+    .gsearch-drop.open {{ display: block; }}
+    .gsearch-item {{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.12s;
+    }}
+    .gsearch-item:hover, .gsearch-item.active {{ background: #eff6ff; }}
+    .gsearch-item-l {{ min-width: 0; display: flex; flex-direction: column; gap: 2px; }}
+    .gsearch-item-nm {{ font-size: 13px; font-weight: 800; color: #0f172a; display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }}
+    .gsearch-item-sub {{ font-size: 11px; color: #64748b; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }}
+    .gsearch-item-r {{ text-align: right; flex-shrink: 0; font-variant-numeric: tabular-nums; }}
+    .gsearch-foot {{ padding: 6px 10px 4px; font-size: 10.5px; color: #94a3b8; border-top: 1px dashed #e2e8f0; margin-top: 3px; display: flex; justify-content: space-between; }}
+
+    /* 교차 시그널 레이더 뷰 */
+    .radar-kpi-grid {{
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+      margin-bottom: 12px;
+    }}
+    .radar-kpi-card {{
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 11px 13px;
+      cursor: pointer;
+      transition: all 0.15s;
+      box-shadow: 0 1px 4px rgba(15, 23, 42, 0.03);
+    }}
+    .radar-kpi-card:hover {{ border-color: #93c5fd; transform: translateY(-1px); }}
+    .radar-kpi-card.active {{ border-color: #2563eb; background: #eff6ff; box-shadow: 0 3px 10px rgba(37, 99, 235, 0.12); }}
+    .radar-kpi-lbl {{ font-size: 11.5px; font-weight: 800; color: #475569; display: flex; justify-content: space-between; align-items: center; }}
+    .radar-kpi-val {{ font-size: 23px; font-weight: 900; color: #0f172a; margin-top: 4px; font-variant-numeric: tabular-nums; }}
+    .radar-kpi-sub {{ font-size: 11px; color: #64748b; margin-top: 2px; font-weight: 600; }}
+    .radar-chip {{
+      display: inline-flex;
+      align-items: center;
+      gap: 2px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 10.5px;
+      font-weight: 800;
+      white-space: nowrap;
+      line-height: 1.3;
+    }}
+    .radar-chip.earn {{ background: #dcfce7; color: #15803d; border: 1px solid #86efac; }}
+    .radar-chip.up {{ background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }}
+    .radar-chip.flow {{ background: #dbeafe; color: #1d4ed8; border: 1px solid #93c5fd; }}
+    .radar-chip.rep {{ background: #f3e8ff; color: #7e22ce; border: 1px solid #d8b4fe; }}
+    .radar-chip.mom {{ background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }}
+    .radar-chip.wl {{ background: #fef9c3; color: #a16207; border: 1px solid #fde047; }}
+    .radar-table-wrap {{
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 13px;
+      overflow-x: auto;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+    }}
+    .radar-table {{
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }}
+    .radar-table th {{
+      background: #f8fafc;
+      color: #475569;
+      font-weight: 800;
+      font-size: 11.5px;
+      padding: 9px 10px;
+      text-align: left;
+      border-bottom: 1px solid #e2e8f0;
+      white-space: nowrap;
+    }}
+    .radar-table td {{
+      padding: 9px 10px;
+      border-bottom: 1px solid #f1f5f9;
+      vertical-align: middle;
+    }}
+    .radar-table tbody tr {{ cursor: pointer; transition: background 0.12s; }}
+    .radar-table tbody tr:hover {{ background: #f8fafc; }}
+    .radar-mob-list {{ display: none; flex-direction: column; gap: 9px; }}
+    .radar-mob-card {{
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 11px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      cursor: pointer;
+    }}
+    .radar-cnt-pill {{
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 34px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 900;
+    }}
+    .radar-cnt-pill.s4 {{ background: #dc2626; color: #ffffff; }}
+    .radar-cnt-pill.s3 {{ background: #ea580c; color: #ffffff; }}
+    .radar-cnt-pill.s2 {{ background: #2563eb; color: #ffffff; }}
+    .radar-cnt-pill.s1 {{ background: #e2e8f0; color: #475569; }}
+
+    /* 종목 360° 통합 카드 모달 */
+    .s360-backdrop {{
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.56);
+      backdrop-filter: blur(2px);
+      z-index: 1200;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }}
+    .s360-backdrop.open {{ display: flex; }}
+    .s360-modal {{
+      width: 960px;
+      max-width: 98vw;
+      max-height: 90vh;
+      background: #f8fafc;
+      border-radius: 16px;
+      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.32);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      border: 1px solid #cbd5e1;
+    }}
+    .s360-head {{
+      background: #ffffff;
+      padding: 14px 18px 12px;
+      border-bottom: 1px solid #e2e8f0;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+    }}
+    .s360-body {{
+      padding: 14px 16px 18px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }}
+    .s360-grid {{
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }}
+    .s360-card {{
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }}
+    .s360-card-title {{
+      font-size: 13px;
+      font-weight: 900;
+      color: #0f172a;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid #f1f5f9;
+    }}
+    .s360-kv-grid {{
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+    }}
+    .s360-kv {{
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 7px 8px;
+    }}
+    .s360-kv-l {{ font-size: 10.5px; color: #64748b; font-weight: 700; }}
+    .s360-kv-v {{ font-size: 13.5px; color: #0f172a; font-weight: 900; margin-top: 2px; font-variant-numeric: tabular-nums; }}
+    .s360-mini-tbl {{
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 11.5px;
+      font-variant-numeric: tabular-nums;
+    }}
+    .s360-mini-tbl th {{ background: #f8fafc; color: #64748b; font-weight: 800; padding: 5px 6px; text-align: right; border-bottom: 1px solid #e2e8f0; }}
+    .s360-mini-tbl th:first-child, .s360-mini-tbl td:first-child {{ text-align: left; }}
+    .s360-mini-tbl td {{ padding: 5px 6px; text-align: right; border-bottom: 1px solid #f1f5f9; font-weight: 700; color: #1e293b; }}
+    .s360-rep-item {{
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      padding: 7px 9px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      text-decoration: none;
+      color: inherit;
+      transition: border-color 0.12s;
+    }}
+    .s360-rep-item:hover {{ border-color: #93c5fd; background: #eff6ff; }}
+    @media (max-width: 900px) {{
+      .radar-kpi-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }}
+      .s360-grid {{ grid-template-columns: 1fr; }}
+    }}
+    @media (max-width: 768px) {{
+      .radar-table-wrap {{ display: none; }}
+      .radar-mob-list {{ display: flex; }}
+      .s360-head {{ padding: 11px 12px; }}
+      .s360-body {{ padding: 10px 11px 14px; }}
+      .s360-kv-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }}
+    }}
+
     /* 탭별 지연 로딩(Lazy Load) 스피너 카드 */
     .lazy-load-box {{
       display: flex;
@@ -9348,7 +9595,10 @@ def build_web_dashboard(here):
       <span class="top-visitor-chip" id="topVisitorChip" title="오늘 방문자(브라우저당 1일 1회) · 누적 방문자 · 한국시간(KST) 기준"></span>
     </div>
     <div class="topbar-center">
-      <input type="text" id="globalSearchInput" class="global-search" placeholder="🔍 한국 종목 통합 검색 (Enter)" />
+      <div class="gsearch-wrap">
+        <input type="text" id="globalSearchInput" class="global-search" autocomplete="off" placeholder="🔍 종목 360° 통합 검색 (Ctrl+K)" />
+        <div class="gsearch-drop" id="globalSearchDrop"></div>
+      </div>
       <span class="top-disclaimer">본 자료는 투자 참고용이며 수치상 오류가 있을 수 있습니다.</span>
     </div>
     <div class="top-actions" id="dlActions"></div>
@@ -9666,6 +9916,10 @@ def build_web_dashboard(here):
       <div class="semi-body-wrap" id="energySpreadBodyWrap"></div>
     </div>
 
+    <div class="semicon-view" id="radarView">
+      <div class="semi-body-wrap" id="radarBodyWrap"></div>
+    </div>
+
     <div class="us-view" id="usMarketView">
       <div class="controls-panel" style="margin-bottom:10px;">
         <div class="filter-left">
@@ -9745,6 +9999,10 @@ def build_web_dashboard(here):
       <div class="wl-modal-body" id="ghUpdateModalBody" style="max-height:80vh; overflow-y:auto;"></div>
     </div>
   </div>
+  <div class="s360-backdrop" id="stock360Modal" onclick="if(event.target===this)closeStock360Modal()">
+    <div class="s360-modal" id="stock360ModalBox"></div>
+  </div>
+
   <div class="wl-modal-backdrop" id="watchlistModal" onclick="if(event.target===this)closeWatchlistModal()">
     <div class="wl-modal">
       <div class="wl-modal-head">
@@ -10070,8 +10328,24 @@ def build_web_dashboard(here):
       document.getElementById('flowSideSelect').addEventListener('change', renderFlowView);
       document.getElementById('flowSortSelect').addEventListener('change', renderFlowView);
 
-      document.getElementById('globalSearchInput').addEventListener('keydown', (e) => {{
-        if (e.key === 'Enter') handleGlobalSearch(e.target.value);
+      const _gsInp = document.getElementById('globalSearchInput');
+      if (_gsInp) {{
+        _gsInp.addEventListener('input', () => _onGlobalSearchInput(_gsInp.value));
+        _gsInp.addEventListener('focus', () => {{ if (_gsInp.value.trim()) _onGlobalSearchInput(_gsInp.value); }});
+        _gsInp.addEventListener('keydown', (e) => _onGlobalSearchKeydown(e));
+      }}
+      document.addEventListener('click', (e) => {{
+        if (!e.target.closest('.gsearch-wrap')) _closeGlobalSearchDrop();
+      }});
+      document.addEventListener('keydown', (e) => {{
+        if ((e.ctrlKey || e.metaKey) && String(e.key || '').toLowerCase() === 'k') {{
+          e.preventDefault();
+          const el = document.getElementById('globalSearchInput');
+          if (el) {{ el.focus(); el.select(); }}
+        }} else if (e.key === 'Escape') {{
+          closeStock360Modal();
+          _closeGlobalSearchDrop();
+        }}
       }});
 
       const hasUsMorning = US_DATA && US_DATA.morning && (US_DATA.morning.majorIndices || []).length > 0;
@@ -10354,11 +10628,13 @@ def build_web_dashboard(here):
             (vm === 'ENERGY' && updatedKeys.has('energy')) ||
             (vm === 'REPORTS' && updatedKeys.has('rep')) ||
             (vm === 'IND_REPORTS' && updatedKeys.has('ind')) ||
+            (vm === 'RADAR' && (updatedKeys.has('screener') || updatedKeys.has('flow') || updatedKeys.has('rep') || updatedKeys.has('val') || updatedKeys.has('kr'))) ||
             (vm === 'SCREENER' && (updatedKeys.has('screener') || updatedKeys.has('val') || updatedKeys.has('rep'))) ||
             (vm === 'HOME' && (updatedKeys.has('kr') || updatedKeys.has('us') || updatedKeys.has('flow') || updatedKeys.has('rep') || updatedKeys.has('ind')));
 
           if (shouldReRender) {{
-            if (vm === 'SCREENER') selectMarket(currentMarket);
+            if (vm === 'RADAR') renderRadarView();
+            else if (vm === 'SCREENER') selectMarket(currentMarket);
             else if (vm === 'KR') renderKrMarketView();
             else if (vm === 'US') renderUsMarketView();
             else if (vm === 'FLOW') renderFlowView();
@@ -10701,6 +10977,8 @@ def build_web_dashboard(here):
           selectKbCompareView();
         }} else if (st.view === 'ENERGY') {{
           selectEnergySpreadView();
+        }} else if (st.view === 'RADAR') {{
+          selectRadarView();
         }} else if (st.view === 'US') {{
           selectUsMarketView(st.usTab || 'MORNING');
         }} else if (st.view === 'KR') {{
@@ -10739,15 +11017,928 @@ def build_web_dashboard(here):
       document.getElementById('topDateChip').textContent = `🕒 ${{dtStr}}`;
     }}
 
+    // =========================================================================
+    // 🎯 교차 시그널 레이더 (실적 + 수급 + 리포트 + KRX/NXT + 관심종목)
+    // 🔍 글로벌 자동완성 + 종목 360° 통합 카드 모달
+    // =========================================================================
+    let currentRadarPreset = 'MULTI2'; // 'MULTI2' | 'MULTI3' | 'EARN_FLOW' | 'EARN_REP' | 'FLOW_REP' | 'WATCHLIST'
+    let currentRadarMarket = 'ALL';    // 'ALL' | 'KOSPI' | 'KOSDAQ'
+    let currentRadarSort = 'SCORE';    // 'SCORE' | 'SIGS' | 'FLOW5D' | 'CHG' | 'GAP'
+    let currentRadarQuery = '';
+    let _gsearchItems = [];
+    let _gsearchIdx = -1;
+    let _s360CurCode = '';
+    let _s360CurName = '';
+
+    function _parseNumLoose(v) {{
+      if (v === null || v === undefined || v === '') return null;
+      const n = Number(String(v).replace(/[,%원배조억+\\s]/g, ''));
+      return isNaN(n) ? null : n;
+    }}
+
+    function _buildRadarUniverse() {{
+      const map = new Map();
+      const ensure = (code, name, market) => {{
+        const cd = String(code || '').trim().padStart(6, '0');
+        if (!/^\\d{{6}}$/.test(cd)) return null;
+        let it = map.get(cd);
+        if (!it) {{
+          it = {{
+            code: cd,
+            name: name || cd,
+            market: market || '',
+            sector: '',
+            price: null,
+            chgPct: null,
+            hi52Drop: null,
+            // Screener
+            inScreener: false,
+            passed: false,
+            e2Rebound: false,
+            seqGrowth: false,
+            growthCond: '',
+            hasEstUp: false,
+            estUpCnt: 0,
+            estDownCnt: 0,
+            e0Yoy: null,
+            e1Yoy: null,
+            e0Margin: null,
+            e1Margin: null,
+            annualOpGrowth: null,
+            qRows: [],
+            // Flow (5D + Weekly)
+            flow5dTotal: 0,
+            flow5dByInv: {{ foreign: 0, pension: 0, private: 0 }},
+            flow5dDays: 0,
+            flowDayLog: [],
+            flowWeekTotal: 0,
+            flowBuyInvCount: 0,
+            // Reports (recent 14d & all)
+            repsAll: [],
+            repRecentCnt: 0,
+            repUpCnt: 0,
+            repNewCnt: 0,
+            repDownCnt: 0,
+            latestTarget: null,
+            latestTargetBroker: '',
+            latestTargetDate: '',
+            targetGapPct: null,
+            // Live KR market & Themes
+            themes: [],
+            liveKrxChg: null,
+            liveNxtChg: null,
+            liveValEok: null,
+            // Valuation
+            val: (STOCK_VALUATIONS && STOCK_VALUATIONS[cd]) || null,
+            // Watchlist
+            isWl: isInWatchlist(cd),
+          }};
+          map.set(cd, it);
+        }} else {{
+          if ((!it.name || it.name === cd) && name) it.name = name;
+          if (!it.market && market) it.market = market;
+        }}
+        return it;
+      }};
+
+      // 1) Screener DB (KOSPI + KOSDAQ)
+      Object.keys(DB || {{}}).forEach(mkt => {{
+        const d = DB[mkt];
+        if (!d || !d.columns || !d.sheets || !d.sheets[0]) return;
+        const cols = d.columns.map(c => c.name);
+        const ci = (nm) => cols.indexOf(nm);
+        const iCd = ci('종목코드'), iNm = ci('종목명'), iS1 = ci('섹터1'), iS2 = ci('섹터2');
+        const iPr = ci('현재가'), iRt = ci('오늘등락율(%)'), iDrop = ci('52주최고가대비하락률(%)');
+        const iPass = ci('통과'), iE2 = ci('E2반등'), iSeq = ci('연속이익성장(연간+분기)'), iGcond = ci('성장조건');
+        const iAnnG = ci('연간OP_성장률(%)');
+        const opCols = cols.map((c, idx) => (c.startsWith('OP_') ? {{ name: c.replace(/^OP_/, ''), idx }} : null)).filter(Boolean);
+        const yoyCols = cols.map((c, idx) => (c.startsWith('YoY_') && c.includes('%') ? {{ name: c, idx }} : null)).filter(Boolean);
+        const mgnCols = cols.map((c, idx) => (c.startsWith('분기영업이익률_') ? {{ name: c, idx }} : null)).filter(Boolean);
+
+        (d.sheets[0].rows || []).forEach(r => {{
+          const v = r.v || [];
+          const it = ensure(v[iCd], v[iNm], mkt);
+          if (!it) return;
+          it.inScreener = true;
+          it.market = mkt;
+          const s1 = iS1 >= 0 ? String(v[iS1] || '').trim() : '';
+          const s2 = iS2 >= 0 ? String(v[iS2] || '').trim() : '';
+          it.sector = s2 || s1 || it.sector;
+          if (iPr >= 0 && v[iPr] !== null && v[iPr] !== undefined) it.price = Number(v[iPr]);
+          if (iRt >= 0 && v[iRt] !== null && v[iRt] !== undefined) it.chgPct = Number(v[iRt]);
+          if (iDrop >= 0 && v[iDrop] !== null && v[iDrop] !== undefined) it.hi52Drop = Number(v[iDrop]);
+          it.passed = iPass >= 0 ? Boolean(v[iPass]) : false;
+          it.e2Rebound = iE2 >= 0 ? Boolean(v[iE2]) : false;
+          it.seqGrowth = iSeq >= 0 ? Boolean(v[iSeq]) : false;
+          it.growthCond = iGcond >= 0 ? String(v[iGcond] || '') : '';
+          if (iAnnG >= 0 && v[iAnnG] !== null && v[iAnnG] !== undefined) it.annualOpGrowth = Number(v[iAnnG]);
+          const tones = r.t ? Object.values(r.t) : [];
+          it.estUpCnt = tones.filter(x => String(x).startsWith('up')).length;
+          it.estDownCnt = tones.filter(x => String(x).startsWith('down')).length;
+          it.hasEstUp = it.estUpCnt > 0;
+          if (yoyCols.length >= 2) {{
+            it.e0Yoy = _parseNumLoose(v[yoyCols[0].idx]);
+            it.e1Yoy = _parseNumLoose(v[yoyCols[1].idx]);
+          }}
+          if (mgnCols.length >= 2) {{
+            it.e0Margin = _parseNumLoose(v[mgnCols[0].idx]);
+            it.e1Margin = _parseNumLoose(v[mgnCols[1].idx]);
+          }}
+          // Quarterly OP rows (last 6 quarters incl. estimates)
+          const tailOps = opCols.slice(-6);
+          it.qRows = tailOps.map(oc => ({{ q: oc.name, op: _parseNumLoose(v[oc.idx]) }}));
+        }});
+      }});
+
+      // 2) Flow Data (recent 5 trading days + latest week)
+      const fDates = ((FLOW_DATA && FLOW_DATA.dates) || []).slice(0, 5);
+      const daySetByCode = new Map();
+      fDates.forEach(dt => {{
+        const dayObj = FLOW_DATA.byDate && FLOW_DATA.byDate[dt];
+        const invs = dayObj && dayObj.investors;
+        if (!invs) return;
+        const perCodeDay = new Map();
+        ['foreign', 'pension', 'private'].forEach(invKey => {{
+          const obj = invs[invKey];
+          if (!obj) return;
+          const scanList = (arr) => {{
+            (arr || []).forEach(s => {{
+              const it = ensure(s.code, s.name, s.market);
+              if (!it) return;
+              const amt = Number(s.netAmt || 0);
+              it.flow5dTotal += amt;
+              it.flow5dByInv[invKey] += amt;
+              if (!perCodeDay.has(it.code)) perCodeDay.set(it.code, {{ dt, foreign: 0, pension: 0, private: 0, total: 0 }});
+              const drec = perCodeDay.get(it.code);
+              drec[invKey] += amt;
+              drec.total += amt;
+              if (it.chgPct === null && s.chgPct !== null && s.chgPct !== undefined) it.chgPct = Number(s.chgPct);
+            }});
+          }};
+          scanList(obj.buy);
+          scanList(obj.sell);
+        }});
+        perCodeDay.forEach((drec, cd) => {{
+          const it = map.get(cd);
+          if (!it) return;
+          it.flowDayLog.push(drec);
+          if (drec.total > 0) {{
+            if (!daySetByCode.has(cd)) daySetByCode.set(cd, new Set());
+            daySetByCode.get(cd).add(dt);
+          }}
+        }});
+      }});
+      daySetByCode.forEach((st, cd) => {{
+        const it = map.get(cd);
+        if (it) it.flow5dDays = st.size;
+      }});
+      // Latest week summary
+      const latestWk = (FLOW_DATA && FLOW_DATA.weeks && FLOW_DATA.weeks[0]) || '';
+      if (latestWk && FLOW_DATA.byWeek && FLOW_DATA.byWeek[latestWk] && FLOW_DATA.byWeek[latestWk].investors) {{
+        const winvs = FLOW_DATA.byWeek[latestWk].investors;
+        ['foreign', 'pension', 'private'].forEach(invKey => {{
+          const obj = winvs[invKey];
+          if (!obj) return;
+          (obj.buy || []).concat(obj.sell || []).forEach(s => {{
+            const it = ensure(s.code, s.name, s.market);
+            if (it) it.flowWeekTotal += Number(s.netAmt || 0);
+          }});
+        }});
+      }}
+      map.forEach(it => {{
+        let cnt = 0;
+        if (it.flow5dByInv.foreign > 0) cnt++;
+        if (it.flow5dByInv.pension > 0) cnt++;
+        if (it.flow5dByInv.private > 0) cnt++;
+        it.flowBuyInvCount = cnt;
+      }});
+
+      // 3) Reports (recent 14 dates)
+      const recentRepDates = new Set((REPORT_DATES || []).slice(0, 14));
+      Object.keys(REPORTS_BY_CODE || {{}}).forEach(cd => {{
+        const arr = REPORTS_BY_CODE[cd] || [];
+        if (!arr.length) return;
+        const r0 = arr[0];
+        const it = ensure(cd, r0.stock_name, '');
+        if (!it) return;
+        it.repsAll = arr;
+        arr.forEach(rep => {{
+          const rdt = rep._bucketDate || rep.date || '';
+          if (recentRepDates.has(rdt)) {{
+            it.repRecentCnt += 1;
+            if (rep.target_change === '상향') it.repUpCnt += 1;
+            else if (rep.target_change === '신규') it.repNewCnt += 1;
+            else if (rep.target_change === '하향') it.repDownCnt += 1;
+          }}
+          if (it.latestTarget === null) {{
+            const tp = _parseNumLoose(rep.target_price);
+            if (tp && tp > 0) {{
+              it.latestTarget = tp;
+              it.latestTargetBroker = rep.broker || '';
+              it.latestTargetDate = rep.date || rdt;
+            }}
+          }}
+        }});
+      }});
+
+      // 4) Live KR_DATA (KRX/NXT prices + 43 themes)
+      const kd = KR_DATA || {{}};
+      const applyLive = (s, isNxt) => {{
+        if (!s || !s.code) return;
+        const it = ensure(s.code, s.name, s.market || '');
+        if (!it) return;
+        const p = _parseNumLoose(s.price ?? s.close);
+        const c = _parseNumLoose(s.chgPct ?? s.krxChg ?? s.nxtChg);
+        if (p && p > 0) it.price = p;
+        if (c !== null) {{
+          if (isNxt) it.liveNxtChg = c;
+          else it.liveKrxChg = c;
+          it.chgPct = c;
+        }}
+        const ve = _parseNumLoose(s.valEok ?? s.amountEok);
+        if (ve && ve > 0) it.liveValEok = Math.max(it.liveValEok || 0, ve);
+      }};
+      (kd.krxTopVal || []).forEach(s => applyLive(s, false));
+      (kd.krxTopUp || []).forEach(s => applyLive(s, false));
+      (kd.nxtTopVal || []).forEach(s => applyLive(s, true));
+      (kd.nxtTopUp || []).forEach(s => applyLive(s, true));
+      (kd.sectorStrength || []).forEach(sec => {{
+        const secNm = sec.name || '';
+        (sec.stocks || []).forEach(s => {{
+          const it = ensure(s.code, s.name, s.market || '');
+          if (!it) return;
+          if (secNm && !it.themes.includes(secNm)) it.themes.push(secNm);
+          if (!it.sector && secNm) it.sector = secNm;
+          const p = _parseNumLoose(s.price);
+          if (p && p > 0) it.price = p;
+          const kc = _parseNumLoose(s.krxChg);
+          const nc = _parseNumLoose(s.nxtChg);
+          if (kc !== null) {{ it.liveKrxChg = kc; it.chgPct = kc; }}
+          if (nc !== null) {{ it.liveNxtChg = nc; if (it.chgPct === null) it.chgPct = nc; }}
+        }});
+      }});
+
+      // 5) Watchlist-only stocks (ensure visible when user filters by Watchlist)
+      (WATCHLIST || []).forEach(w => ensure(w.code, w.name, ''));
+
+      // 6) Finalize target gap + Confluence Signal Scoring
+      const out = [];
+      map.forEach(it => {{
+        if (!it.val && STOCK_VALUATIONS && STOCK_VALUATIONS[it.code]) it.val = STOCK_VALUATIONS[it.code];
+        const tp = it.latestTarget || (it.val && it.val.tp ? Number(it.val.tp) : null);
+        if (tp && it.price && it.price > 0) {{
+          it.latestTarget = tp;
+          it.targetGapPct = Number(((tp / it.price - 1) * 100).toFixed(1));
+        }}
+
+        const opH = (OP_HIST_STOCKS && OP_HIST_STOCKS[it.code]) || null;
+        it.opHist = opH;
+        const opHistUp = Boolean(opH && Number(opH.lv || 0) >= 1);
+
+        // 4 Core Signal Pillars
+        const sigEarn = Boolean(it.passed || it.hasEstUp || opHistUp);
+        const sigFlow = Boolean(it.flow5dTotal >= 30 || (it.flow5dTotal > 0 && (it.flow5dDays >= 2 || it.flowBuyInvCount >= 2)));
+        const sigRep  = Boolean(it.repUpCnt > 0 || it.repNewCnt > 0);
+        const sigMom  = Boolean((it.chgPct !== null && it.chgPct >= 2.0) || (it.liveValEok !== null && it.liveValEok >= 500));
+
+        let score = 0;
+        if (it.passed) score += 32;
+        if (it.e2Rebound) score += 10;
+        if (it.seqGrowth) score += 10;
+        if (it.hasEstUp) score += Math.min(20, 10 + it.estUpCnt * 3);
+        if (opHistUp) score += 8;
+        if (sigFlow) {{
+          score += 18 + Math.min(18, Math.round(Math.max(0, it.flow5dTotal) / 60)) + (it.flowBuyInvCount >= 2 ? 8 : 0);
+        }}
+        if (it.repUpCnt > 0) score += 22 + Math.min(10, (it.repUpCnt - 1) * 5);
+        if (it.repNewCnt > 0) score += 14;
+        if (it.repDownCnt > 0) score -= 10;
+        if (sigMom) score += 10 + Math.min(8, Math.max(0, Math.round((it.chgPct || 0) / 2)));
+
+        it.sigEarn = sigEarn;
+        it.sigFlow = sigFlow;
+        it.sigRep = sigRep;
+        it.sigMom = sigMom;
+        it.sigCount = (sigEarn ? 1 : 0) + (sigFlow ? 1 : 0) + (sigRep ? 1 : 0) + (sigMom ? 1 : 0);
+        it.score = Math.max(0, Math.round(score));
+        out.push(it);
+      }});
+      return out;
+    }}
+
+    function _renderRadarChipsHtml(it) {{
+      const chips = [];
+      if (it.passed) chips.push(`<span class="radar-chip earn">★실적통과</span>`);
+      if (it.hasEstUp) chips.push(`<span class="radar-chip up">▲OP상향(${{it.estUpCnt}})</span>`);
+      if (it.e2Rebound) chips.push(`<span class="radar-chip earn">⚡E2반등</span>`);
+      if (it.sigFlow) {{
+        const tags = [];
+        if (it.flow5dByInv.foreign > 0) tags.push('외');
+        if (it.flow5dByInv.pension > 0) tags.push('연');
+        if (it.flow5dByInv.private > 0) tags.push('사');
+        chips.push(`<span class="radar-chip flow">🏦${{tags.join('·') || '수급'}} +${{Math.round(it.flow5dTotal).toLocaleString('ko-KR')}}억</span>`);
+      }}
+      if (it.repUpCnt > 0) chips.push(`<span class="radar-chip rep">📈목표가↑(${{it.repUpCnt}})</span>`);
+      else if (it.repNewCnt > 0) chips.push(`<span class="radar-chip rep">✨신규리포트</span>`);
+      if (it.sigMom && it.chgPct !== null) chips.push(`<span class="radar-chip mom">🔥강세 ${{it.chgPct > 0 ? '+' : ''}}${{it.chgPct.toFixed(1)}}%</span>`);
+      if (it.isWl) chips.push(`<span class="radar-chip wl">⭐관심</span>`);
+      return chips.join(' ');
+    }}
+
+    function selectRadarView(preset = null) {{
+      closeMobileNav();
+      currentViewMode = 'RADAR';
+      if (preset) currentRadarPreset = preset;
+      setScreenerVisibility(false);
+      renderSidebar();
+      renderRadarView();
+      pushNavHistory();
+    }}
+    function setRadarPreset(p) {{ currentRadarPreset = p || 'MULTI2'; renderRadarView(); }}
+    function setRadarMarket(m) {{ currentRadarMarket = m || 'ALL'; renderRadarView(); }}
+    function setRadarSort(s) {{ currentRadarSort = s || 'SCORE'; renderRadarView(); }}
+    function setRadarQuery(q) {{ currentRadarQuery = String(q || ''); renderRadarView(); }}
+
+    function renderRadarView() {{
+      const wrap = document.getElementById('radarBodyWrap');
+      if (!wrap) return;
+      document.getElementById('pageTitle').textContent = '🎯 교차 시그널 레이더 (실적 · 수급 · 리포트 · 시세 통합)';
+      document.getElementById('pageSubtitle').textContent = '실적 가속 스크리너 + 외인·연기금·사모 5일 수급 + 목표가 상향 리포트 + KRX/NXT 장중 시세를 교차 포착 (종목 클릭 → 360° 통합 카드)';
+
+      if (!_LAZY_LOADED.has('screener') || !_LAZY_LOADED.has('flow') || !_LAZY_LOADED.has('rep')) {{
+        ensureLazy(['screener', 'flow', 'rep', 'val'], () => {{
+          if (currentViewMode === 'RADAR') renderRadarView();
+        }}, {{ el: wrap, label: '교차 시그널 통합 데이터 (실적·수급·리포트)' }});
+        return;
+      }}
+
+      const all = _buildRadarUniverse();
+      const cnt3 = all.filter(x => x.sigCount >= 3).length;
+      const cnt2 = all.filter(x => x.sigCount >= 2).length;
+      const cntEF = all.filter(x => x.passed && x.sigFlow).length;
+      const cntER = all.filter(x => x.passed && x.sigRep).length;
+      const cntFR = all.filter(x => x.sigFlow && x.sigRep).length;
+      const cntWl = all.filter(x => x.isWl).length;
+
+      document.getElementById('metaBadges').innerHTML = `
+        <span class="meta-pill" style="background:#fff7ed; color:#c2410c; border-color:#fdba74;">🔥 3중+ 강력교차 ${{cnt3}}종목</span>
+        <span class="meta-pill" style="background:#eff6ff; color:#1d4ed8; border-color:#bfdbfe;">🎯 2중+ 교차 ${{cnt2}}종목</span>
+        <span class="meta-pill" style="background:#f0fdf4; color:#15803d; border-color:#bbf7d0;">★ 실적+수급 ${{cntEF}}종목</span>
+        <span class="meta-pill">⭐ 관심종목 ${{cntWl}}종목</span>
+      `;
+
+      let list = all.filter(x => {{
+        if (currentRadarMarket !== 'ALL' && x.market !== currentRadarMarket) return false;
+        if (currentRadarPreset === 'MULTI3') return x.sigCount >= 3;
+        if (currentRadarPreset === 'MULTI2') return x.sigCount >= 2;
+        if (currentRadarPreset === 'EARN_FLOW') return x.passed && x.sigFlow;
+        if (currentRadarPreset === 'EARN_REP') return x.passed && x.sigRep;
+        if (currentRadarPreset === 'FLOW_REP') return x.sigFlow && x.sigRep;
+        if (currentRadarPreset === 'WATCHLIST') return x.isWl;
+        return x.sigCount >= 2;
+      }});
+
+      const ql = currentRadarQuery.trim().toLowerCase();
+      if (ql) {{
+        list = list.filter(x =>
+          x.name.toLowerCase().includes(ql) ||
+          x.code.includes(ql) ||
+          (x.sector || '').toLowerCase().includes(ql) ||
+          (x.themes || []).some(t => t.toLowerCase().includes(ql))
+        );
+      }}
+
+      list.sort((a, b) => {{
+        if (currentRadarSort === 'SIGS') return (b.sigCount - a.sigCount) || (b.score - a.score);
+        if (currentRadarSort === 'FLOW5D') return (b.flow5dTotal - a.flow5dTotal) || (b.score - a.score);
+        if (currentRadarSort === 'CHG') return ((b.chgPct ?? -999) - (a.chgPct ?? -999));
+        if (currentRadarSort === 'GAP') return ((b.targetGapPct ?? -999) - (a.targetGapPct ?? -999));
+        return (b.score - a.score) || (b.sigCount - a.sigCount) || (b.flow5dTotal - a.flow5dTotal);
+      }});
+
+      const kpiHtml = `
+        <div class="radar-kpi-grid">
+          <div class="radar-kpi-card ${{currentRadarPreset === 'MULTI3' ? 'active' : ''}}" onclick="setRadarPreset('MULTI3')">
+            <div class="radar-kpi-lbl"><span>🔥 3중+ 강력 교차</span><span style="color:#ea580c;">최우선 주목</span></div>
+            <div class="radar-kpi-val" style="color:#c2410c;">${{cnt3}}<span style="font-size:13px; color:#64748b; font-weight:700;"> 종목</span></div>
+            <div class="radar-kpi-sub">실적·수급·리포트·시세 3개↑ 동시 포착</div>
+          </div>
+          <div class="radar-kpi-card ${{currentRadarPreset === 'MULTI2' ? 'active' : ''}}" onclick="setRadarPreset('MULTI2')">
+            <div class="radar-kpi-lbl"><span>🎯 2중+ 교차 전체</span><span style="color:#2563eb;">기본 뷰</span></div>
+            <div class="radar-kpi-val" style="color:#1d4ed8;">${{cnt2}}<span style="font-size:13px; color:#64748b; font-weight:700;"> 종목</span></div>
+            <div class="radar-kpi-sub">독립 시그널 2개 이상 겹친 종목</div>
+          </div>
+          <div class="radar-kpi-card ${{currentRadarPreset === 'EARN_FLOW' ? 'active' : ''}}" onclick="setRadarPreset('EARN_FLOW')">
+            <div class="radar-kpi-lbl"><span>★ 실적통과 × 5일 수급</span><span style="color:#15803d;">기관·외인</span></div>
+            <div class="radar-kpi-val" style="color:#15803d;">${{cntEF}}<span style="font-size:13px; color:#64748b; font-weight:700;"> 종목</span></div>
+            <div class="radar-kpi-sub">E0→E1 통과 & 최근 5일 순매수 유입</div>
+          </div>
+          <div class="radar-kpi-card ${{currentRadarPreset === 'WATCHLIST' ? 'active' : ''}}" onclick="setRadarPreset('WATCHLIST')">
+            <div class="radar-kpi-lbl"><span>⭐ 내 관심종목 점검</span><span style="color:#a16207;">보유·관심</span></div>
+            <div class="radar-kpi-val" style="color:#a16207;">${{cntWl}}<span style="font-size:13px; color:#64748b; font-weight:700;"> 종목</span></div>
+            <div class="radar-kpi-sub">${{cntWl > 0 ? '별표 종목 실적·수급·리포트 한눈에' : '종목 좌측 ⭐ 눌러 관심종목 등록'}}</div>
+          </div>
+        </div>
+      `;
+
+      const presets = [
+        ['MULTI2', `🎯 2중+ 교차 (${{cnt2}})`],
+        ['MULTI3', `🔥 3중+ 강력 (${{cnt3}})`],
+        ['EARN_FLOW', `★ 실적+수급 (${{cntEF}})`],
+        ['EARN_REP', `📈 실적+목표가↑ (${{cntER}})`],
+        ['FLOW_REP', `🏦 수급+목표가↑ (${{cntFR}})`],
+        ['WATCHLIST', `⭐ 관심종목 (${{cntWl}})`],
+      ];
+
+      const ctrlHtml = `
+        <div class="kr-adr-ctrl-bar" style="margin-bottom:10px;">
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <div class="flow-mode-group">
+              ${{presets.map(([k, lbl]) => `<button class="flow-mode-btn ${{currentRadarPreset === k ? 'active' : ''}}" style="padding:4px 9px; font-size:11.5px;" onclick="setRadarPreset('${{k}}')">${{lbl}}</button>`).join('')}}
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <div class="flow-mode-group">
+              <button class="flow-mode-btn ${{currentRadarMarket === 'ALL' ? 'active' : ''}}" style="padding:4px 8px; font-size:11px;" onclick="setRadarMarket('ALL')">전체</button>
+              <button class="flow-mode-btn ${{currentRadarMarket === 'KOSPI' ? 'active' : ''}}" style="padding:4px 8px; font-size:11px;" onclick="setRadarMarket('KOSPI')">KOSPI</button>
+              <button class="flow-mode-btn ${{currentRadarMarket === 'KOSDAQ' ? 'active' : ''}}" style="padding:4px 8px; font-size:11px;" onclick="setRadarMarket('KOSDAQ')">KOSDAQ</button>
+            </div>
+            <select class="select-box" style="font-size:11.5px; padding:4px 8px;" onchange="setRadarSort(this.value)">
+              <option value="SCORE" ${{currentRadarSort === 'SCORE' ? 'selected' : ''}}>정렬: 종합점수순</option>
+              <option value="SIGS" ${{currentRadarSort === 'SIGS' ? 'selected' : ''}}>정렬: 교차수순</option>
+              <option value="FLOW5D" ${{currentRadarSort === 'FLOW5D' ? 'selected' : ''}}>정렬: 5일 수급순</option>
+              <option value="CHG" ${{currentRadarSort === 'CHG' ? 'selected' : ''}}>정렬: 오늘 등락순</option>
+              <option value="GAP" ${{currentRadarSort === 'GAP' ? 'selected' : ''}}>정렬: 목표가 괴리순</option>
+            </select>
+            <input type="text" class="search-input" style="width:165px; padding:4px 9px; font-size:11.5px;" value="${{escapeHtml(currentRadarQuery)}}" placeholder="종목·섹터 필터..." oninput="setRadarQuery(this.value)" />
+          </div>
+        </div>
+      `;
+
+      const shown = list.slice(0, 120);
+      const fmtChg = (v) => (v === null || v === undefined) ? '-' : `<span class="${{v > 0 ? 'pct-up' : (v < 0 ? 'pct-down' : '')}}" style="font-weight:800;">${{v > 0 ? '+' : ''}}${{Number(v).toFixed(2)}}%</span>`;
+      const fmtFlow = (v) => {{
+        const r = Math.round(v || 0);
+        if (!r) return '<span style="color:#94a3b8;">-</span>';
+        return `<span class="${{r > 0 ? 'pct-up' : 'pct-down'}}" style="font-weight:800;">${{r > 0 ? '+' : ''}}${{r.toLocaleString('ko-KR')}}억</span>`;
+      }};
+      const fmtYoy = (v) => (v === null || v === undefined) ? '-' : `${{v > 0 ? '+' : ''}}${{Number(v).toFixed(0)}}%`;
+
+      const emptyMsg = currentRadarPreset === 'WATCHLIST'
+        ? '<div class="lazy-load-box"><div>⭐ 등록된 관심종목이 없습니다.</div><div style="font-size:12px; color:#64748b;">종목 좌측의 별(☆) 버튼을 누르거나 상단 종목 검색(Ctrl+K)에서 관심종목을 추가해 보세요.</div></div>'
+        : '<div class="lazy-load-box"><div>조건에 해당하는 교차 시그널 종목이 없습니다.</div></div>';
+
+      const tblHtml = shown.length ? `
+        <div class="radar-table-wrap">
+          <table class="radar-table">
+            <thead>
+              <tr>
+                <th style="width:34px; text-align:center;">⭐</th>
+                <th style="width:52px; text-align:center;">교차</th>
+                <th>종목명 · 섹터</th>
+                <th>포착 시그널 (클릭 → 360° 통합 카드)</th>
+                <th style="text-align:right;">현재가 / 등락</th>
+                <th style="text-align:right;">실적 YoY (E0→E1)</th>
+                <th style="text-align:right;">5일 수급</th>
+                <th style="text-align:right;">목표가 / 괴리</th>
+                <th style="text-align:right;">시총 / 12F PER</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${{shown.map(it => {{
+                const cntCls = it.sigCount >= 4 ? 's4' : (it.sigCount === 3 ? 's3' : (it.sigCount === 2 ? 's2' : 's1'));
+                const f12 = (it.val && it.val.f12 != null && !isNaN(Number(it.val.f12))) ? `${{Number(it.val.f12).toFixed(1)}}배` : '-';
+                const mc = (it.val && it.val.mc) ? it.val.mc : '-';
+                const safeNm = escapeHtml(it.name).replace(/'/g, "\\'");
+                return `<tr onclick="openStock360Modal('${{it.code}}', '${{safeNm}}')">
+                  <td style="text-align:center;" onclick="event.stopPropagation(); toggleWatchlistStock('${{it.code}}', '${{safeNm}}'); renderRadarView();">
+                    <span style="font-size:15px; cursor:pointer;">${{it.isWl ? '⭐' : '☆'}}</span>
+                  </td>
+                  <td style="text-align:center;"><span class="radar-cnt-pill ${{cntCls}}">${{it.sigCount}}중</span></td>
+                  <td>
+                    <div style="font-weight:900; color:#0f172a; display:flex; align-items:center; gap:5px;">
+                      <span>${{escapeHtml(it.name)}}</span>
+                      <span style="font-size:10px; font-weight:700; color:#64748b; background:#f1f5f9; padding:1px 5px; border-radius:4px;">${{escapeHtml(it.market || it.code)}}</span>
+                    </div>
+                    <div style="font-size:11px; color:#64748b; margin-top:2px;">${{escapeHtml(it.sector || (it.themes[0] || '-'))}}</div>
+                  </td>
+                  <td><div style="display:flex; flex-wrap:wrap; gap:4px;">${{_renderRadarChipsHtml(it)}}</div></td>
+                  <td style="text-align:right; font-variant-numeric:tabular-nums;">
+                    <div style="font-weight:900; color:#0f172a;">${{it.price ? Number(it.price).toLocaleString('ko-KR') : '-'}}</div>
+                    <div style="font-size:11.5px;">${{fmtChg(it.chgPct)}}</div>
+                  </td>
+                  <td style="text-align:right; font-variant-numeric:tabular-nums; font-size:11.5px;">
+                    ${{it.inScreener ? `<div><b>${{fmtYoy(it.e0Yoy)}}</b> → <b style="color:#dc2626;">${{fmtYoy(it.e1Yoy)}}</b></div><div style="color:#64748b; font-size:10.5px;">마진 ${{it.e0Margin != null ? it.e0Margin.toFixed(1) : '-'}}→${{it.e1Margin != null ? it.e1Margin.toFixed(1) : '-'}}%</div>` : '<span style="color:#94a3b8;">-</span>'}}
+                  </td>
+                  <td style="text-align:right; font-variant-numeric:tabular-nums;">
+                    <div>${{fmtFlow(it.flow5dTotal)}}</div>
+                    <div style="font-size:10.5px; color:#64748b;">${{it.flow5dDays ? `${{it.flow5dDays}}일 순매수` : (it.flowWeekTotal ? `주간 ${{Math.round(it.flowWeekTotal) > 0 ? '+' : ''}}${{Math.round(it.flowWeekTotal)}}억` : '')}}</div>
+                  </td>
+                  <td style="text-align:right; font-variant-numeric:tabular-nums;">
+                    <div style="font-weight:800; color:#0f172a;">${{it.latestTarget ? Number(it.latestTarget).toLocaleString('ko-KR') : '-'}}</div>
+                    <div style="font-size:11px; font-weight:800; color:${{(it.targetGapPct || 0) > 0 ? '#dc2626' : '#64748b'}};">${{it.targetGapPct !== null ? `${{it.targetGapPct > 0 ? '+' : ''}}${{it.targetGapPct.toFixed(1)}}%` : ''}}</div>
+                  </td>
+                  <td style="text-align:right; font-variant-numeric:tabular-nums; font-size:11.5px;">
+                    <div style="font-weight:800; color:#334155;">${{escapeHtml(mc)}}</div>
+                    <div style="color:#64748b;">12F ${{f12}}</div>
+                  </td>
+                </tr>`;
+              }}).join('')}}
+            </tbody>
+          </table>
+        </div>
+        <div class="radar-mob-list">
+          ${{shown.map(it => {{
+            const cntCls = it.sigCount >= 4 ? 's4' : (it.sigCount === 3 ? 's3' : (it.sigCount === 2 ? 's2' : 's1'));
+            const safeNm = escapeHtml(it.name).replace(/'/g, "\\'");
+            return `<div class="radar-mob-card" onclick="openStock360Modal('${{it.code}}', '${{safeNm}}')">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px;">
+                <div style="display:flex; align-items:center; gap:6px; min-width:0;">
+                  <span class="radar-cnt-pill ${{cntCls}}">${{it.sigCount}}중</span>
+                  <span style="font-size:14px; font-weight:900; color:#0f172a; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">${{escapeHtml(it.name)}}</span>
+                  <span style="font-size:10.5px; color:#64748b;">${{escapeHtml(it.market)}}</span>
+                </div>
+                <div style="text-align:right; flex-shrink:0; font-variant-numeric:tabular-nums;">
+                  <span style="font-weight:900;">${{it.price ? Number(it.price).toLocaleString('ko-KR') : '-'}}</span>
+                  <span style="margin-left:4px; font-size:12px;">${{fmtChg(it.chgPct)}}</span>
+                </div>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:4px;">${{_renderRadarChipsHtml(it)}}</div>
+              <div style="display:flex; justify-content:space-between; font-size:11.5px; color:#475569; padding-top:4px; border-top:1px dashed #e2e8f0;">
+                <span>5일수급 ${{fmtFlow(it.flow5dTotal)}}</span>
+                <span>목표가 <b>${{it.latestTarget ? Number(it.latestTarget).toLocaleString('ko-KR') : '-'}}</b> ${{it.targetGapPct !== null ? `(${{it.targetGapPct > 0 ? '+' : ''}}${{it.targetGapPct.toFixed(0)}}%)` : ''}}</span>
+              </div>
+            </div>`;
+          }}).join('')}}
+        </div>
+      ` : emptyMsg;
+
+      wrap.innerHTML = kpiHtml + ctrlHtml + tblHtml;
+    }}
+
+    // ---------- 🔍 글로벌 종목 자동완성 ----------
+    function _searchAllStocks(q) {{
+      const ql = String(q || '').trim().toLowerCase();
+      if (!ql) return [];
+      const resMap = new Map();
+      const add = (code, name, market, sector, price, chgPct, passed, srcPrio) => {{
+        const cd = String(code || '').trim().padStart(6, '0');
+        if (!/^\\d{{6}}$/.test(cd)) return;
+        const nm = String(name || '');
+        const nl = nm.toLowerCase();
+        const sl = String(sector || '').toLowerCase();
+        if (!nl.includes(ql) && !cd.includes(ql) && !sl.includes(ql)) return;
+        let rank = srcPrio;
+        if (nl === ql || cd === ql) rank += 100;
+        else if (nl.startsWith(ql)) rank += 50;
+        else if (nl.includes(ql)) rank += 25;
+        if (passed) rank += 8;
+        const prev = resMap.get(cd);
+        if (!prev || rank > prev.rank) {{
+          resMap.set(cd, {{
+            code: cd,
+            name: nm || (prev ? prev.name : cd),
+            market: market || (prev ? prev.market : ''),
+            sector: sector || (prev ? prev.sector : ''),
+            price: price ?? (prev ? prev.price : null),
+            chgPct: chgPct ?? (prev ? prev.chgPct : null),
+            passed: Boolean(passed || (prev && prev.passed)),
+            rank,
+          }});
+        }}
+      }};
+
+      // 1) Inline KR_DATA (works instantaneously in 0ms!)
+      const kd = KR_DATA || {{}};
+      (kd.sectorStrength || []).forEach(sec => {{
+        (sec.stocks || []).forEach(s => add(s.code, s.name, s.market || '', sec.name || '', _parseNumLoose(s.price), _parseNumLoose(s.krxChg ?? s.nxtChg), false, 10));
+      }});
+      (kd.krxTopVal || []).concat(kd.krxTopUp || [], kd.nxtTopVal || [], kd.nxtTopUp || []).forEach(s => {{
+        add(s.code, s.name, s.market || '', '', _parseNumLoose(s.price), _parseNumLoose(s.chgPct), false, 12);
+      }});
+
+      // 2) Screener DB (when loaded)
+      Object.keys(DB || {{}}).forEach(mkt => {{
+        const d = DB[mkt];
+        if (!d || !d.columns || !d.sheets || !d.sheets[0]) return;
+        const cols = d.columns.map(c => c.name);
+        const iS1 = cols.indexOf('섹터1'), iS2 = cols.indexOf('섹터2'), iPr = cols.indexOf('현재가'), iRt = cols.indexOf('오늘등락율(%)'), iPass = cols.indexOf('통과');
+        (d.sheets[0].rows || []).forEach(r => {{
+          const v = r.v || [];
+          const sec = (iS2 >= 0 && v[iS2]) ? v[iS2] : (iS1 >= 0 ? v[iS1] : '');
+          add(v[0], v[1], mkt, sec, iPr >= 0 ? v[iPr] : null, iRt >= 0 ? v[iRt] : null, iPass >= 0 && Boolean(v[iPass]), 20);
+        }});
+      }});
+
+      // 3) Reports (when loaded)
+      Object.keys(REPORTS_BY_CODE || {{}}).forEach(cd => {{
+        const r0 = (REPORTS_BY_CODE[cd] || [])[0];
+        if (r0) add(cd, r0.stock_name, '', '', null, null, false, 8);
+      }});
+
+      return Array.from(resMap.values()).sort((a, b) => (b.rank - a.rank) || a.name.localeCompare(b.name, 'ko')).slice(0, 12);
+    }}
+
+    function _renderGlobalSearchDrop() {{
+      const drop = document.getElementById('globalSearchDrop');
+      if (!drop) return;
+      if (!_gsearchItems.length) {{
+        drop.classList.remove('open');
+        return;
+      }}
+      drop.innerHTML = _gsearchItems.map((it, idx) => {{
+        const safeNm = escapeHtml(it.name).replace(/'/g, "\\'");
+        const chgHtml = (it.chgPct !== null && it.chgPct !== undefined)
+          ? `<div style="font-size:11px; font-weight:800;" class="${{it.chgPct > 0 ? 'pct-up' : (it.chgPct < 0 ? 'pct-down' : '')}}">${{it.chgPct > 0 ? '+' : ''}}${{Number(it.chgPct).toFixed(2)}}%</div>`
+          : '';
+        return `<div class="gsearch-item ${{idx === _gsearchIdx ? 'active' : ''}}" onmousedown="event.preventDefault(); _selectGlobalSearchItem(${{idx}});">
+          <div class="gsearch-item-l">
+            <div class="gsearch-item-nm">
+              <span>${{escapeHtml(it.name)}}</span>
+              <span style="font-size:10px; color:#64748b; background:#f1f5f9; padding:1px 5px; border-radius:4px;">${{escapeHtml(it.code)}}</span>
+              ${{it.passed ? '<span class="radar-chip earn" style="font-size:9.5px; padding:1px 5px;">★통과</span>' : ''}}
+            </div>
+            <div class="gsearch-item-sub">${{escapeHtml(it.market || '')}}${{it.sector ? ' · ' + escapeHtml(it.sector) : ''}}</div>
+          </div>
+          <div class="gsearch-item-r">
+            <div style="font-size:12.5px; font-weight:900; color:#0f172a;">${{it.price ? Number(it.price).toLocaleString('ko-KR') : ''}}</div>
+            ${{chgHtml}}
+          </div>
+        </div>`;
+      }}).join('') + `<div class="gsearch-foot"><span>클릭 또는 Enter → 🔍 종목 360° 통합 카드</span><span>↑↓ 이동 · ESC 닫기</span></div>`;
+      drop.classList.add('open');
+    }}
+
+    function _closeGlobalSearchDrop() {{
+      const drop = document.getElementById('globalSearchDrop');
+      if (drop) drop.classList.remove('open');
+      _gsearchIdx = -1;
+    }}
+
+    function _selectGlobalSearchItem(idx) {{
+      const it = _gsearchItems[idx];
+      if (!it) return;
+      _closeGlobalSearchDrop();
+      openStock360Modal(it.code, it.name);
+    }}
+
+    function _onGlobalSearchInput(val) {{
+      const q = String(val || '').trim();
+      if (!q) {{
+        _gsearchItems = [];
+        _closeGlobalSearchDrop();
+        return;
+      }}
+      _gsearchItems = _searchAllStocks(q);
+      _gsearchIdx = _gsearchItems.length ? 0 : -1;
+      _renderGlobalSearchDrop();
+      if (!_LAZY_LOADED.has('screener') || !_LAZY_LOADED.has('rep')) {{
+        ensureLazy(['screener', 'flow', 'rep', 'val'], () => {{
+          const cur = (document.getElementById('globalSearchInput') || {{}}).value || '';
+          if (cur.trim() === q) {{
+            _gsearchItems = _searchAllStocks(q);
+            _gsearchIdx = _gsearchItems.length ? 0 : -1;
+            _renderGlobalSearchDrop();
+          }}
+        }});
+      }}
+    }}
+
+    function _onGlobalSearchKeydown(e) {{
+      const drop = document.getElementById('globalSearchDrop');
+      const isOpen = drop && drop.classList.contains('open') && _gsearchItems.length > 0;
+      if (e.key === 'ArrowDown' && isOpen) {{
+        e.preventDefault();
+        _gsearchIdx = (_gsearchIdx + 1) % _gsearchItems.length;
+        _renderGlobalSearchDrop();
+      }} else if (e.key === 'ArrowUp' && isOpen) {{
+        e.preventDefault();
+        _gsearchIdx = (_gsearchIdx - 1 + _gsearchItems.length) % _gsearchItems.length;
+        _renderGlobalSearchDrop();
+      }} else if (e.key === 'Enter') {{
+        e.preventDefault();
+        if (isOpen && _gsearchIdx >= 0 && _gsearchItems[_gsearchIdx]) {{
+          _selectGlobalSearchItem(_gsearchIdx);
+        }} else {{
+          handleGlobalSearch(e.target.value);
+        }}
+      }}
+    }}
+
+    // ---------- 🔍 종목 360° 통합 카드 모달 ----------
+    function closeStock360Modal() {{
+      const m = document.getElementById('stock360Modal');
+      if (m) m.classList.remove('open');
+    }}
+
+    function openStock360Modal(code, name = '') {{
+      const cd = String(code || '').trim().padStart(6, '0');
+      if (!/^\\d{{6}}$/.test(cd)) return;
+      _s360CurCode = cd;
+      _s360CurName = name || cd;
+      const modal = document.getElementById('stock360Modal');
+      const box = document.getElementById('stock360ModalBox');
+      if (!modal || !box) return;
+      modal.classList.add('open');
+
+      if (!_LAZY_LOADED.has('screener') || !_LAZY_LOADED.has('flow') || !_LAZY_LOADED.has('rep') || !_LAZY_LOADED.has('val')) {{
+        box.innerHTML = `
+          <div class="s360-head">
+            <div style="font-size:17px; font-weight:900; color:#0f172a;">🔍 ${{escapeHtml(_s360CurName)}} (${{cd}}) 360° 통합 분석</div>
+            <button class="wl-modal-close" onclick="closeStock360Modal()">✕</button>
+          </div>
+          <div class="s360-body" id="s360LoadArea"></div>
+        `;
+        ensureLazy(['screener', 'flow', 'rep', 'val'], () => {{
+          if (modal.classList.contains('open') && _s360CurCode === cd) {{
+            _renderStock360Body(cd, name);
+          }}
+        }}, {{ el: document.getElementById('s360LoadArea'), label: `${{_s360CurName}} 통합 데이터` }});
+        return;
+      }}
+      _renderStock360Body(cd, name);
+    }}
+
+    function _renderStock360Body(cd, fallbackName) {{
+      const box = document.getElementById('stock360ModalBox');
+      if (!box) return;
+      const uni = _buildRadarUniverse();
+      let it = uni.find(x => x.code === cd);
+      if (!it) {{
+        it = {{
+          code: cd, name: fallbackName || cd, market: '', sector: '', price: null, chgPct: null,
+          inScreener: false, passed: false, e2Rebound: false, seqGrowth: false, hasEstUp: false, estUpCnt: 0,
+          qRows: [], flow5dTotal: 0, flow5dByInv: {{ foreign: 0, pension: 0, private: 0 }}, flow5dDays: 0, flowDayLog: [], flowWeekTotal: 0,
+          repsAll: REPORTS_BY_CODE[cd] || [], repUpCnt: 0, repNewCnt: 0, latestTarget: null, targetGapPct: null,
+          themes: [], val: (STOCK_VALUATIONS && STOCK_VALUATIONS[cd]) || null, isWl: isInWatchlist(cd), sigCount: 0,
+        }};
+      }}
+      const safeNm = escapeHtml(it.name).replace(/'/g, "\\'");
+      const v = it.val || {{}};
+      const fPer = (v.per != null && !isNaN(Number(v.per))) ? `${{Number(v.per).toFixed(2)}}배` : '-';
+      const f12 = (v.f12 != null && !isNaN(Number(v.f12))) ? `${{Number(v.f12).toFixed(2)}}배` : '-';
+      const tp = it.latestTarget || (v.tp ? Number(v.tp) : null);
+      const gap = (tp && it.price) ? ((tp / it.price - 1) * 100) : it.targetGapPct;
+
+      // 1) Valuation card
+      const valCard = `
+        <div class="s360-card">
+          <div class="s360-card-title"><span>💰 밸류에이션 · 목표가</span><span style="font-size:11px; color:#64748b; font-weight:700;">${{escapeHtml(it.sector || '-')}}</span></div>
+          <div class="s360-kv-grid">
+            <div class="s360-kv"><div class="s360-kv-l">시가총액</div><div class="s360-kv-v">${{escapeHtml(v.mc || '-')}}</div></div>
+            <div class="s360-kv"><div class="s360-kv-l">현재 PER</div><div class="s360-kv-v">${{fPer}}</div></div>
+            <div class="s360-kv"><div class="s360-kv-l">12F 선행 PER</div><div class="s360-kv-v" style="color:#2563eb;">${{f12}}</div></div>
+            <div class="s360-kv"><div class="s360-kv-l">증권사 목표가</div><div class="s360-kv-v">${{tp ? Number(tp).toLocaleString('ko-KR') + '원' : '-'}}</div></div>
+            <div class="s360-kv"><div class="s360-kv-l">목표가 괴리율</div><div class="s360-kv-v" style="color:${{(gap || 0) > 0 ? '#dc2626' : '#475569'}};">${{gap != null ? `${{gap > 0 ? '+' : ''}}${{gap.toFixed(1)}}%` : '-'}}</div></div>
+            <div class="s360-kv"><div class="s360-kv-l">52주 고점 대비</div><div class="s360-kv-v" style="color:#2563eb;">${{it.hi52Drop != null ? `-${{Math.abs(it.hi52Drop).toFixed(1)}}%` : '-'}}</div></div>
+          </div>
+          ${{it.themes && it.themes.length ? `<div style="font-size:11px; color:#475569; margin-top:2px;"><b>소속 테마:</b> ${{it.themes.map(t => `<span style="display:inline-block; background:#f1f5f9; padding:1px 6px; border-radius:4px; margin:2px 2px 0 0; font-weight:700;">${{escapeHtml(t)}}</span>`).join('')}}</div>` : ''}}
+        </div>
+      `;
+
+      // 2) Earnings card
+      const opH = it.opHist;
+      const earnCard = `
+        <div class="s360-card">
+          <div class="s360-card-title">
+            <span>📊 분기 실적 추이 (영업이익 · 억원)</span>
+            <span style="font-size:11px; font-weight:800; color:${{it.passed ? '#15803d' : '#64748b'}};">${{it.passed ? '★ 스크리너 통과' : (it.inScreener ? '스크리너 포함' : '미포함')}}</span>
+          </div>
+          ${{it.qRows && it.qRows.length ? `
+            <table class="s360-mini-tbl">
+              <thead><tr><th>분기</th><th>영업이익(억)</th><th>구분</th></tr></thead>
+              <tbody>
+                ${{it.qRows.map(q => `<tr>
+                  <td>${{escapeHtml(q.q)}}</td>
+                  <td style="color:${{q.q.includes('(E)') ? '#1d4ed8' : '#0f172a'}};">${{q.op != null ? Number(q.op).toLocaleString('ko-KR', {{ maximumFractionDigits: 1 }}) : '-'}}</td>
+                  <td style="color:#64748b; font-size:10.5px;">${{q.q.includes('(E)') ? '컨센서스(E)' : '확정실적'}}</td>
+                </tr>`).join('')}}
+              </tbody>
+            </table>
+            <div style="font-size:11px; color:#475569; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; padding-top:4px; border-top:1px dashed #e2e8f0;">
+              <span>E0→E1 YoY: <b>${{it.e0Yoy != null ? it.e0Yoy.toFixed(1) + '%' : '-'}}</b> → <b style="color:#dc2626;">${{it.e1Yoy != null ? it.e1Yoy.toFixed(1) + '%' : '-'}}</b></span>
+              <span>마진: <b>${{it.e0Margin != null ? it.e0Margin.toFixed(1) : '-'}}%</b> → <b>${{it.e1Margin != null ? it.e1Margin.toFixed(1) : '-'}}%</b></span>
+            </div>
+            ${{opH && opH.cumPct != null ? `<div style="font-size:11px; font-weight:800; color:${{opH.cumPct > 0 ? '#dc2626' : '#2563eb'}};">• ${{escapeHtml(OP_HIST.quarter || '')}}(E) 컨센서스 누적 변동: ${{opH.cumPct > 0 ? '+' : ''}}${{Number(opH.cumPct).toFixed(2)}}% (상향 ${{opH.up || 0}}회 / 하향 ${{opH.dn || 0}}회)</div>` : ''}}
+          ` : '<div style="padding:18px 0; text-align:center; color:#94a3b8; font-size:12px;">KOSPI/KOSDAQ 200 스크리너 외 종목입니다.</div>'}}
+        </div>
+      `;
+
+      // 3) Investor Flow card
+      const fmtAmt = (n) => {{
+        const r = Math.round(n || 0);
+        if (!r) return '<span style="color:#94a3b8;">0억</span>';
+        return `<span class="${{r > 0 ? 'pct-up' : 'pct-down'}}">${{r > 0 ? '+' : ''}}${{r.toLocaleString('ko-KR')}}억</span>`;
+      }};
+      const flowCard = `
+        <div class="s360-card">
+          <div class="s360-card-title">
+            <span>🏦 최근 5영업일 · 주간 수급 (키움)</span>
+            <span style="font-size:11px; font-weight:800;">5일 합계 ${{fmtAmt(it.flow5dTotal)}}</span>
+          </div>
+          <div class="s360-kv-grid">
+            <div class="s360-kv"><div class="s360-kv-l">외국인 (5일)</div><div class="s360-kv-v">${{fmtAmt(it.flow5dByInv.foreign)}}</div></div>
+            <div class="s360-kv"><div class="s360-kv-l">연기금 (5일)</div><div class="s360-kv-v">${{fmtAmt(it.flow5dByInv.pension)}}</div></div>
+            <div class="s360-kv"><div class="s360-kv-l">사모펀드 (5일)</div><div class="s360-kv-v">${{fmtAmt(it.flow5dByInv.private)}}</div></div>
+          </div>
+          ${{it.flowDayLog && it.flowDayLog.length ? `
+            <table class="s360-mini-tbl">
+              <thead><tr><th>일자</th><th>외국인</th><th>연기금</th><th>사모</th><th>합계</th></tr></thead>
+              <tbody>
+                ${{it.flowDayLog.map(d => `<tr>
+                  <td>${{escapeHtml(d.dt.slice(5))}}</td>
+                  <td>${{fmtAmt(d.foreign)}}</td>
+                  <td>${{fmtAmt(d.pension)}}</td>
+                  <td>${{fmtAmt(d.private)}}</td>
+                  <td><b>${{fmtAmt(d.total)}}</b></td>
+                </tr>`).join('')}}
+              </tbody>
+            </table>
+          ` : '<div style="padding:14px 0; text-align:center; color:#94a3b8; font-size:12px;">최근 5영업일 상위 수급 포착 내역이 없습니다.</div>'}}
+        </div>
+      `;
+
+      // 4) Reports card
+      const reps = (it.repsAll || []).slice(0, 5);
+      const repCard = `
+        <div class="s360-card">
+          <div class="s360-card-title">
+            <span>📰 최근 증권사 리포트 (${{(it.repsAll || []).length}}건)</span>
+            <button class="rep-btn" style="padding:2px 8px; font-size:11px;" onclick="closeStock360Modal(); selectReportsView('${{cd}}');">리포트 탭에서 보기</button>
+          </div>
+          ${{reps.length ? reps.map(r => {{
+            const chg = r.target_change || '';
+            const chgClr = chg === '상향' ? '#dc2626' : (chg === '신규' ? '#2563eb' : (chg === '하향' ? '#0284c7' : '#64748b'));
+            const tpNum = _parseNumLoose(r.target_price);
+            return `<a class="s360-rep-item" href="${{escapeHtml(r.pdf_url || r.url || '#')}}" target="_blank" rel="noopener">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:6px; font-size:11px; color:#64748b; font-weight:700;">
+                <span>${{escapeHtml(r.date || r._bucketDate || '')}} · ${{escapeHtml(r.broker || '')}}</span>
+                <span style="color:${{chgClr}}; font-weight:900;">${{tpNum ? tpNum.toLocaleString('ko-KR') + '원' : ''}} ${{chg ? `[${{escapeHtml(chg)}}]` : ''}}</span>
+              </div>
+              <div style="font-size:12px; font-weight:800; color:#0f172a; line-height:1.35;">${{escapeHtml(r.title || '-')}}</div>
+            </a>`;
+          }}).join('') : '<div style="padding:18px 0; text-align:center; color:#94a3b8; font-size:12px;">보관 기간 내 등록된 기업 리포트가 없습니다.</div>'}}
+        </div>
+      `;
+
+      const chgCls = (it.chgPct || 0) > 0 ? 'pct-up' : ((it.chgPct || 0) < 0 ? 'pct-down' : '');
+      const chgStr = it.chgPct != null ? `${{it.chgPct > 0 ? '+' : ''}}${{Number(it.chgPct).toFixed(2)}}%` : '';
+
+      box.innerHTML = `
+        <div class="s360-head">
+          <div style="min-width:0;">
+            <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+              <span style="font-size:19px; font-weight:900; color:#0f172a;">${{escapeHtml(it.name)}}</span>
+              <span style="font-size:11.5px; font-weight:800; color:#475569; background:#f1f5f9; padding:2px 7px; border-radius:6px;">${{cd}} · ${{escapeHtml(it.market || 'KR')}}</span>
+              ${{it.price ? `<span style="font-size:17px; font-weight:900; color:#0f172a; font-variant-numeric:tabular-nums;">${{Number(it.price).toLocaleString('ko-KR')}}원</span>` : ''}}
+              ${{chgStr ? `<span class="${{chgCls}}" style="font-size:13.5px; font-weight:900;">${{chgStr}}</span>` : ''}}
+            </div>
+            <div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:7px;">
+              ${{_renderRadarChipsHtml(it) || '<span style="font-size:11px; color:#94a3b8;">활성 교차 시그널 없음</span>'}}
+            </div>
+          </div>
+          <div style="display:flex; align-items:center; gap:6px; flex-shrink:0;">
+            <button class="pe-pill-btn ${{it.isWl ? 'active' : ''}}" onclick="toggleWatchlistStock('${{cd}}', '${{safeNm}}'); _renderStock360Body('${{cd}}', '${{safeNm}}'); if(currentViewMode==='RADAR') renderRadarView();">
+              ${{it.isWl ? '⭐ 관심 등록됨' : '☆ 관심종목 추가'}}
+            </button>
+            <button class="wl-modal-close" onclick="closeStock360Modal()" title="닫기">✕</button>
+          </div>
+        </div>
+        <div class="s360-body">
+          <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+            <a class="rep-btn" href="https://finance.naver.com/item/main.naver?code=${{cd}}" target="_blank" rel="noopener">💚 네이버 증권</a>
+            <a class="rep-btn" href="https://kr.tradingview.com/chart/?symbol=KRX:${{cd}}" target="_blank" rel="noopener">📈 TradingView 차트</a>
+            ${{it.inScreener ? `<button class="rep-btn" onclick="closeStock360Modal(); selectMarketAndSheet('${{it.market}}', '1_전체'); setTimeout(() => {{ const inp = document.getElementById('searchInput'); if(inp){{ inp.value='${{safeNm}}'; renderTableBody(); }} }}, 60);">📊 스크리너에서 보기</button>` : ''}}
+          </div>
+          <div class="s360-grid">
+            ${{valCard}}
+            ${{earnCard}}
+            ${{flowCard}}
+            ${{repCard}}
+          </div>
+        </div>
+      `;
+    }}
+
     function handleGlobalSearch(rawQuery) {{
       const q = String(rawQuery || '').trim();
       if (!q) return;
+      _closeGlobalSearchDrop();
+      const hits = _searchAllStocks(q);
+      if (hits.length > 0 && (hits.length === 1 || hits[0].name.toLowerCase() === q.toLowerCase() || hits[0].code === q)) {{
+        openStock360Modal(hits[0].code, hits[0].name);
+        return;
+      }}
       if (!_LAZY_LOADED.has('screener')) {{
-        currentViewMode = 'SCREENER';
-        setScreenerVisibility(true);
-        ensureLazy(['screener', 'rep', 'val'], () => handleGlobalSearch(rawQuery), {{
-          el: document.getElementById('tableBody'), isTable: true, label: '종목 통합 검색 데이터'
+        ensureLazy(['screener', 'flow', 'rep', 'val'], () => {{
+          const hits2 = _searchAllStocks(q);
+          if (hits2.length > 0) openStock360Modal(hits2[0].code, hits2[0].name);
+          else {{ currentRadarQuery = q; selectRadarView('MULTI2'); }}
         }});
+        return;
+      }}
+      if (hits.length > 0) {{
+        openStock360Modal(hits[0].code, hits[0].name);
         return;
       }}
       const ql = q.toLowerCase();
@@ -11140,6 +12331,10 @@ def build_web_dashboard(here):
             <span class="nav-item-left"><span>🇰🇷</span><span>국내 브리핑</span></span>
             ${{isKrHomeTime ? '<span class="nav-badge" style="background:#dbeafe; color:#1d4ed8;">HOME</span>' : ''}}
           </button>
+          <button class="nav-item ${{currentViewMode === 'RADAR' ? 'active' : ''}}" onclick="selectRadarView()">
+            <span class="nav-item-left"><span>🎯</span><span>교차 시그널 레이더</span></span>
+            <span class="nav-badge" style="background:#fef3c7; color:#b45309;">통합</span>
+          </button>
         </div>
         <div class="nav-divider"></div>
         <div class="nav-section">
@@ -11281,6 +12476,7 @@ def build_web_dashboard(here):
       const showUm = (!showScreener && currentViewMode === 'US_MACRO');
       const showKb = (!showScreener && currentViewMode === 'KB_COMPARE');
       const showEn = (!showScreener && currentViewMode === 'ENERGY');
+      const showRadar = (!showScreener && currentViewMode === 'RADAR');
       const showUs = (!showScreener && currentViewMode === 'US');
       const showKr = (!showScreener && currentViewMode === 'KR');
       document.getElementById('sheetTabs').style.display = showScreener ? 'flex' : 'none';
@@ -11308,6 +12504,8 @@ def build_web_dashboard(here):
       if (kbv) kbv.classList.toggle('active', showKb);
       const env = document.getElementById('energySpreadView');
       if (env) env.classList.toggle('active', showEn);
+      const rdv = document.getElementById('radarView');
+      if (rdv) rdv.classList.toggle('active', showRadar);
       const uv = document.getElementById('usMarketView');
       if (uv) uv.classList.toggle('active', showUs);
       const kv = document.getElementById('krMarketView');
