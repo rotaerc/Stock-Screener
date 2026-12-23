@@ -2204,6 +2204,11 @@ def collect_kr_market(here=HERE):
         f"NXT {len(nxt_stocks)}종목 / 총 {total_nxt_val_eok:,.0f}억 · 국내 {len(sector_strength)}테마)"
     )
     print("  - NXT 거래대금 TOP 5:", [(x["name"], f"{x['nxtChg']:+.2f}%", f"{x['nxtValEok']:,.0f}억") for x in nxt_top_val[:5]])
+    try:
+        import kr_adr
+        kr_adr.collect_kr_adr(here=here)
+    except Exception as e:
+        print(f"  [경고] 코스피/코스닥 ADR 수집 실패(계속 진행): {e}")
     return payload
 
 
