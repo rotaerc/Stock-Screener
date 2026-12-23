@@ -1,9 +1,10 @@
 {
-  "date": "2026-12-22",
-  "updatedAt": "2026-12-23 08:01",
+  "date": "2026-12-23",
+  "updatedAt": "2026-12-23 09:12",
   "retentionDays": 60,
   "sourceUrl": "https://consensus.hankyung.com/analysis/list?skinType=business",
   "dates": [
+    "2026-12-23",
     "2026-12-22",
     "2026-12-21",
     "2026-12-18",
@@ -13944,322 +13945,348 @@
         "target_change_pct": -26.5,
         "current_price": 178500.0
       }
+    ],
+    "2026-12-23": [
+      {
+        "date": "2026-12-23",
+        "stock_name": "에스티팜",
+        "stock_code": "237690",
+        "title": "수주성장과 증설효과 실적 가시화가 재평가의 핵심",
+        "target_price": "0",
+        "opinion": "투자의견없음",
+        "analyst": "박선영,정수현",
+        "broker": "한국IR협의회",
+        "report_idx": "655114",
+        "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=655114",
+        "current_price": 83900.0,
+        "target_change": "없음",
+        "summary": [
+          "에스티팜은 글로벌 3위권의 올리고뉴클레오타이드 생산역량을 보유한 RNA 치료제 CDMO 전문기업",
+          "상업용 올리고 매출 성장과 수주잔고 확대: 3Q26 누적 올리고 매출액은 1,886억원(+26.0% YoY), 9월 말 수주잔고는 3.25억달러(+45.7% YTD)를 기록. 상업화 물량 확대와 신규 프로젝트 확보, 적응증 다변화를 통해 중장기 매출 성장의 가시성 확대",
+          "생산 경쟁력 강화 및 성장동력 다변화: 제2올리고동 가동 본격화와 기존 생산설비의 공정 효율화, 차세대 합성기술 개발을 통한 생산성 및 원가 경쟁력 강화 추진. Conjugation, sgRNA, mRNA 분야의 신규 프로젝트 확보를 통해 중장기 성장동력 다변화",
+          "2026년 예상 실적 기준 PER 30.4배, PBR 2.7배, PSR 4.3배 수준으로 최근 5개년 밸류에이션 밴드 하단부에 위치. 외형 성장에도 2개 분기 연속 영업이익 컨센서스를 하회하며 주가 조정. 상업화 물량 확대와 생산설비 가동률 상승을 통한 수익성 개선이 기업가치 재평가의 핵심"
+        ],
+        "source": "한경",
+        "curated": false
+      },
+      {
+        "date": "2026-12-23",
+        "stock_name": "SK텔레콤",
+        "stock_code": "017670",
+        "title": "AIDC를 위한 실탄은 충분",
+        "target_price": "0",
+        "opinion": "Buy",
+        "analyst": "김회재",
+        "broker": "대신증권",
+        "report_idx": "655109",
+        "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=655109",
+        "target_change": "없음",
+        "summary": [
+          "AIDC를 위한 실탄은 충분"
+        ],
+        "source": "한경",
+        "curated": false
+      },
+      {
+        "date": "2026-12-23",
+        "stock_name": "삼성중공업",
+        "stock_code": "010140",
+        "title": "FLNG와 환헤지는 방어, FDC는 공격 카드",
+        "target_price": "0",
+        "opinion": "Buy",
+        "analyst": "양승윤",
+        "broker": "유진투자증권",
+        "report_idx": "655105",
+        "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=655105",
+        "current_price": 16060.0,
+        "target_change": "없음",
+        "summary": [
+          "동사의 4Q26 실적은 매출액 3조 5,050억원(+24%yoy), 영업이익 4,124 억원(+39%yoy, OPM 11.8%)으로 컨센서스(4,200억원) 부합 예상. 3Q에 빠졌던 조업일수가 돌아오며 매출과 수익성 모두 전분기 대비 회복할 전망. 임단협 타결금은 3Q에 반영됐고, 4Q에는 연말 성과급 일부 반영 가능성.",
+          "상선 수익성은 꾸준히 올라가는 흐름. 3Q26 상선 매출 중 2022년 저선가 수주분 비중은 약 15%까지 낮아졌고, 2024년 이후 수주분이 약 55%를 차지. 4Q26에는 60%대로 올라설 것으로 전망함. 3Q 매출에 적용된 평균 선물환율은 약 1,300원이나, 환율이 높았던 2024~2026년 수주분 비중이 커지며 적용 환율도 점차 올라갈 것(1,400원 이상). 고선가·고환율에...",
+          "해양도 FLNG 중심으로 안정적인 고마진 실적이 이어지는 중. 페트로나스 ZFLNG는 2027년 2월 인도 예정이며, Coral Norte·Cedar는 공정률 약 50%, Delfin 1호기는 설계 단계. FLNG 파이프라인도 늘어나는 중. 바로 협 상 가능한 물량만 미국 Delfin 2·3호기와 캐나다 Western LNG 등 4기이 며, 아르헨티나·모잠비크 추가 프로젝트를 지속 공략...",
+          "기대가 큰 FDC는 수주 시점이 2027년으로 밀렸으나 건조 일정은 그대로 유지. 50MW급 2기를 2027년 상세설계·생산에 들어가 2028년까지 미국 으로 보내는 일정이며, 임차인 협의 단계로 추정됨. 국내에서 건조하면 공급 기간을 최단 12개월로 줄여 미국 육상 데이터센터보다 약 1년 빠르게 공급 할 수 있다는 것이 회사 설명. 거제 1도크 등 유휴 설비를 활용해 상선 생산 과 겹..."
+        ],
+        "source": "한경",
+        "curated": false
+      },
+      {
+        "date": "2026-12-23",
+        "stock_name": "삼성전자",
+        "stock_code": "005930",
+        "title": "목표주가를 건드릴 변수는 없다",
+        "target_price": "350,000",
+        "target_change": "유지",
+        "opinion": "매수",
+        "analyst": "",
+        "broker": "IBK투자증권",
+        "report_idx": "naver_98886",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/40/20261223_company_883831000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98886",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "4분기 실적 전망치 하향 삼성전자의 26년 4분기 매출액은 26년 3분기 대비 8.8% 증가한 212.5조원으로 예 상한다.",
+          "원/달러 환율이 예상 대비 낮은 영향이 일 부 반영되었고, DS 사업부는 물량과 가격 모두 하향 조정된 영향이다.",
+          "삼성전자의 26년 4분기 영업이익은 26년 3분기 대비 16.8% 증가한 125.4조원으로 예상한다."
+        ],
+        "prev_target_price": 350000,
+        "target_change_pct": 0.0,
+        "current_price": 178900.0
+      },
+      {
+        "date": "2026-12-23",
+        "stock_name": "알트",
+        "stock_code": "459550",
+        "title": "2027년 신제품 출시로 분위기 반전",
+        "target_price": "0",
+        "target_change": "없음",
+        "opinion": "없음",
+        "analyst": "",
+        "broker": "IBK투자증권",
+        "report_idx": "naver_98884",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/40/20261223_company_755530000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98884",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "틈새 시장을 공략하는 스마트 디바이스 전문기업",
+          "알트는 스마트폰과 셋톱박스 등 스마트 디바이스를 공급하는 기업으로, 키즈폰/시니어폰 등 특정 고객층에 특화된 제품을 통해 틈새시장을 공략하고 있다. 대표 제품은 고령층을 타깃으로 한 ‘스타일 폴더’ 시리즈로, 1·2세대를 거치며 누적 판매량 110만 대를 기록했다. 셋톱박스 사업은 SK브로드밴드향 공급이 주를 이루며, 성숙기에 진입한 국내 IPTV 시장 특성상 기존 가입자의 기기 교체를..."
+        ],
+        "current_price": 1265.0
+      },
+      {
+        "date": "2026-12-23",
+        "stock_name": "LG생활건강",
+        "stock_code": "051900",
+        "title": "2027년 사업 재편 및 수익성 정상화의 시기",
+        "target_price": "270,000",
+        "target_change": "신규",
+        "opinion": "없음",
+        "analyst": "",
+        "broker": "IBK투자증권",
+        "report_idx": "naver_98883",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/40/20261223_company_11597000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98883",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "- 목표주가 270,000 - - EPS(26) 8,564 - - EPS(27) 11,576 - - LG생활건강 주가추이 (단위:십억원,배) 2024 2025 2026F 2027F 2028F 매출액 6,812 6,355 6,351 6,590 6,838 영업이익 459 171 291 400 415 세전이익 317 -63 191 252 266 지배주주순이익 189 -100 147 198 1..."
+        ],
+        "current_price": 235000.0
+      },
+      {
+        "date": "2026-12-23",
+        "stock_name": "에이치엘지노믹스",
+        "stock_code": "0156T0",
+        "title": "2029년을 위한 숨 고르기",
+        "target_price": "0",
+        "target_change": "없음",
+        "opinion": "없음",
+        "analyst": "",
+        "broker": "IBK투자증권",
+        "report_idx": "naver_98881",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/40/20261223_company_884715000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98881",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "2000년 설립된 원료의약품(제조공정이 완료된 완제의약품의 주원료가 되는 의약품) 생산 업체이다. 3Q26 누적 매출 기준 심혈관계가 51.0%, 호흡기계가 27.8%를 차지하며 만성질환 중심의 포트폴리오를 보유하고 있다.",
+          "3Q26 기준 최대주주는 안과, 심혈관계 의약품에 강점을 가지고 있는 한림제약(지분율 66.1%)이다. 3Q26 누적 매출 중 한림제약을 포함한 특수관계인 비중은 62.0%로 2025년 54.6% 대비 7.4%p 확대됐다. 동사는 안정적인 최대주주향 매출을 기반으로 외부 고객사 확대를 추진하고 있다."
+        ],
+        "current_price": 7240.0
+      },
+      {
+        "date": "2026-12-23",
+        "stock_name": "지구홀딩스",
+        "stock_code": "221800",
+        "title": "파종 구간, 열매는 아직",
+        "target_price": "0",
+        "target_change": "없음",
+        "opinion": "없음",
+        "analyst": "",
+        "broker": "신한투자증권",
+        "report_idx": "naver_98880",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/21/20261223_company_943857000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98880",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "2개 사업부문, 4개 자회사로 구성된 투자 지주 회사",
+          "2026년 5월 물적분할로 지주회사 체제 전환. 헬스케어는 유투바이오(지분율 100%, 체외진단 수탁검사)와 유투엑스랩(84.3%, 임상 검체 분석)으로 구성. 컨슈머는 뉴럴아케이드(51.8%, 운세 앱)와 행어(43.0%, 헤어 브랜드 아르베)로 보유. 3Q26 누계 매출 비중 헬스케어 84.7%, 컨슈머 15.5%"
+        ],
+        "current_price": 3070.0
+      }
     ]
   },
   "reports": [
     {
-      "date": "2026-12-22",
-      "stock_name": "LG유플러스",
-      "stock_code": "032640",
-      "title": "본업의 안정적 흐름 속 성과급 규모가 변수",
-      "target_price": "22,000",
-      "opinion": "매수",
-      "analyst": "김태현, 고혁진",
-      "broker": "IBK투자증권",
-      "report_idx": "655096",
-      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=655096",
-      "current_price": 14600.0,
-      "target_change": "유지",
-      "prev_target_price": 22000,
-      "target_change_pct": 0.0,
-      "summary": [
-        "모바일 1,652.6 1,660.2 1,686.7 1,698.7 1,677.4 1,683.4 1,740.7 1,748.0 6,667.1 6,698.2 6,849.5",
-        "스마트홈 656.3 663.8 665.5 656.4 678.6 685.0 686.1 674.8 2,589.9 2,642.0 2,724.6",
-        "전화 84.5 83.3 80.6 84.4 82.6 81.6 78.5 83.0 339.6 332.8 325.8",
-        "기업인프라 435.6 464.4 472.2 603.7 472.6 499.2 545.9 714.8 1,807.7 1,975.9 2,232.5"
-      ],
-      "source": "한경",
-      "curated": false
-    },
-    {
-      "date": "2026-12-22",
-      "stock_name": "에이엘티",
-      "stock_code": "172670",
-      "title": "메모리 컨트롤러가 이끄는 실적 도약",
+      "date": "2026-12-23",
+      "stock_name": "에스티팜",
+      "stock_code": "237690",
+      "title": "수주성장과 증설효과 실적 가시화가 재평가의 핵심",
       "target_price": "0",
       "opinion": "투자의견없음",
-      "analyst": "오정하,권지승",
+      "analyst": "박선영,정수현",
       "broker": "한국IR협의회",
-      "report_idx": "655095",
-      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=655095",
-      "current_price": 7470.0,
+      "report_idx": "655114",
+      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=655114",
+      "current_price": 83900.0,
       "target_change": "없음",
       "summary": [
-        "AI 데이터센터향 eSSD 수요 확대에 따른 메모리 컨트롤러 테스트 매출 성장. 2026년 약 205억원의 설비투자를 통해 연간 매출액 기준 생산 능력 320억원에서 500억원으로 확대. 2027년 증설 효과의 온기 반영 및 eSSD 테스트 품목 확대에 따른 성장 기대",
-        "2027년 고객사의 CIS 외주 물량 재배분 과정에서 신규 수주 가능성 부각. 일정 수준의 물량 보장을 전제로 고객사와 협의 진행 중. 신규 CIS 물량 확보 효과는 실적 추정치에 미반영했으며, 2027년 1분기 중 협의 결과 확인 필요",
-        "2027년 연결 매출액 745억원(+19.6% YoY), 영업이익 97억원(+153.4% YoY), 영업이익률 13.0%(+6.9%p YoY) 전망. MC 테스트 물 량 확대와 이연된 DDI 물량 유입에 따른 영업레버리지 효과 본격화 예상. 증설 이후 높은 가동률 유지 여부가 수익성 개선의 핵심 변수"
+        "에스티팜은 글로벌 3위권의 올리고뉴클레오타이드 생산역량을 보유한 RNA 치료제 CDMO 전문기업",
+        "상업용 올리고 매출 성장과 수주잔고 확대: 3Q26 누적 올리고 매출액은 1,886억원(+26.0% YoY), 9월 말 수주잔고는 3.25억달러(+45.7% YTD)를 기록. 상업화 물량 확대와 신규 프로젝트 확보, 적응증 다변화를 통해 중장기 매출 성장의 가시성 확대",
+        "생산 경쟁력 강화 및 성장동력 다변화: 제2올리고동 가동 본격화와 기존 생산설비의 공정 효율화, 차세대 합성기술 개발을 통한 생산성 및 원가 경쟁력 강화 추진. Conjugation, sgRNA, mRNA 분야의 신규 프로젝트 확보를 통해 중장기 성장동력 다변화",
+        "2026년 예상 실적 기준 PER 30.4배, PBR 2.7배, PSR 4.3배 수준으로 최근 5개년 밸류에이션 밴드 하단부에 위치. 외형 성장에도 2개 분기 연속 영업이익 컨센서스를 하회하며 주가 조정. 상업화 물량 확대와 생산설비 가동률 상승을 통한 수익성 개선이 기업가치 재평가의 핵심"
       ],
       "source": "한경",
       "curated": false
     },
     {
-      "date": "2026-12-22",
-      "stock_name": "LIG디펜스앤에어로스페이스",
-      "stock_code": "079550",
-      "title": "단기·중장기 모두 비중 확대에 매력적인 시점",
-      "target_price": "720,000",
-      "opinion": "Buy",
-      "analyst": "채운샘",
-      "broker": "한화투자증권",
-      "report_idx": "655092",
-      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=655092",
-      "target_change": "상향",
-      "summary": [
-        "Analyst 채운샘 unsam1@hanwha.com 3772-8419 Buy (유지) 목표주가(상향): 720,000원 현재 주가(12/21) 418,500원 상승여력 ▲72% 시가총액 92,070억원 발행주식수 22,000천주 52 주 최고가 / 최저가 1,020,000 / 297,000원 90 일 일평균 거래대금 650.48억원 외국인 지분율 28.3% 주주 구성 엘아이지 (외 9..."
-      ],
-      "source": "한경",
-      "curated": false
-    },
-    {
-      "date": "2026-12-22",
-      "stock_name": "알멕",
-      "stock_code": "354320",
-      "title": "궤도 진입 준비 완료",
-      "target_price": "85,000",
-      "opinion": "Buy",
-      "analyst": "강민아",
-      "broker": "대신증권",
-      "report_idx": "655087",
-      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=655087",
-      "target_change": "신규",
-      "summary": [
-        "궤도 진입 준비 완료"
-      ],
-      "source": "한경",
-      "curated": false
-    },
-    {
-      "date": "2026-12-22",
-      "stock_name": "포스코인터내셔널",
-      "stock_code": "047050",
-      "title": "수확의 해",
-      "target_price": "80,000",
-      "opinion": "Buy",
-      "analyst": "강민아",
-      "broker": "대신증권",
-      "report_idx": "655086",
-      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=655086",
-      "target_change": "신규",
-      "summary": [
-        "수확의 해"
-      ],
-      "source": "한경",
-      "curated": false
-    },
-    {
-      "date": "2026-12-22",
-      "stock_name": "고려아연",
-      "stock_code": "010130",
-      "title": "트럼프가 샤라웃한 주식",
-      "target_price": "1,200,000",
-      "opinion": "Buy",
-      "analyst": "강민아",
-      "broker": "대신증권",
-      "report_idx": "655085",
-      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=655085",
-      "target_change": "신규",
-      "summary": [
-        "희소금속은 부산 물에서 회수해 2026년 가격 조정 국면에서도 GPM 70%대를 유지. Project Crucible(총투자비 74억 달러)은 1Q27년 착공해 1Q30년 전 공정 가동을 목 표. 투자비의 90% 이상을 미국 정부와 전략적 투자자가 부담하며, 가동 후 EBITDA는 1.36조원으로 25년 연결 EBITDA(1.59조원)의 약 85% 규모. 4Q26 저점 통과, 2027년..."
-      ],
-      "source": "한경",
-      "curated": false
-    },
-    {
-      "date": "2026-12-22",
-      "stock_name": "코스모로보틱스",
-      "stock_code": "439960",
-      "title": "미국 진출이 기대되는 영·유아용 재활로봇 전문기업",
+      "date": "2026-12-23",
+      "stock_name": "SK텔레콤",
+      "stock_code": "017670",
+      "title": "AIDC를 위한 실탄은 충분",
       "target_price": "0",
-      "opinion": "nr",
-      "analyst": "박종선",
+      "opinion": "Buy",
+      "analyst": "김회재",
+      "broker": "대신증권",
+      "report_idx": "655109",
+      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=655109",
+      "target_change": "없음",
+      "summary": [
+        "AIDC를 위한 실탄은 충분"
+      ],
+      "source": "한경",
+      "curated": false
+    },
+    {
+      "date": "2026-12-23",
+      "stock_name": "삼성중공업",
+      "stock_code": "010140",
+      "title": "FLNG와 환헤지는 방어, FDC는 공격 카드",
+      "target_price": "0",
+      "opinion": "Buy",
+      "analyst": "양승윤",
       "broker": "유진투자증권",
-      "report_idx": "655083",
-      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=655083",
-      "current_price": 5880.0,
+      "report_idx": "655105",
+      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=655105",
+      "current_price": 16060.0,
       "target_change": "없음",
       "summary": [
-        "기업 개요 ‘14년 엑소아틀레트러시아 설립, ‘16년 국내 엑소아틀레트아시아 설립. ‘24 년 코스모로보틱스 사명 변경. 동사는 성인용 하지 외골격 보행보조 및 보행 재활로봇, 유소년용 하지 보행보조 및 보행재활로봇, 근력보조로봇, 가정용 의료기기(FDA Home Use) 제품의 제조, 판매를 수행. 기술성장기업(기술 특 례상장)으로서 코스닥 시장에 신규 상장함. 주요 제품별(‘25년...",
-        "투자포인트 ⑴: 웨어러블 로봇 시장 성장과 함께 실적 성장 기대. ① 글로벌 웨어러블 로봇시장은 연평균(‘25~’30) 35% 성장할 것으로 전망. ② 동사는 재활훈련부터 보행, 근력보조를 위한 성인용, 청소년용, 유아용 등 전(全) 세대 재활로봇 라인업을 보유하고 있음. ③ 또한, 5개국의 해외법 인과 14개국의 현제 파트너를 통해 글로벌 직접 판매 및 파트너십 유통망 을 구축함. 이...",
-        "투자포인트 ⑵: 국내 및 미국 등을 중심으로 매출 성장을 기대. ① 국내 시장은 ‘26년 7월 31일부터 로봇 보행훈련의 건강보험 선별급여 대상이 18세 이하 뇌성마비 등 중추신경계 질환 환자까지 확대되어 동사의 소아용 제품인 밤비니 틴즈 및 밤비니 키즈 제품을 중심으로 소아재활 시장 에서의 확대 적용에 따라 매출 성장을 기대함. ② 미국 진출을 위해 소화재 활로봇의 FDA 승인을 추진...",
-        "실적 전망: ‘27년부터 본격적인 매출 성장, ‘28년부터 영업 흑자전환 기대. 당사추정 ‘26년 예상실적(연결 기준)은 부진할 것으로 예상함. 전쟁 장기화 에 따른 러시아 및 유럽 등의 예산축소 영향으로 추정함. 그러나 ‘27년부터 높은 매출 성장세를 기대함. 국내 시장의 우호적인 정책 변화로 인한 매출 성장세 전환은 물론, 미국 FDA 승인을 기점으로 소화재활로봇을 중심으로 본격적으..."
+        "동사의 4Q26 실적은 매출액 3조 5,050억원(+24%yoy), 영업이익 4,124 억원(+39%yoy, OPM 11.8%)으로 컨센서스(4,200억원) 부합 예상. 3Q에 빠졌던 조업일수가 돌아오며 매출과 수익성 모두 전분기 대비 회복할 전망. 임단협 타결금은 3Q에 반영됐고, 4Q에는 연말 성과급 일부 반영 가능성.",
+        "상선 수익성은 꾸준히 올라가는 흐름. 3Q26 상선 매출 중 2022년 저선가 수주분 비중은 약 15%까지 낮아졌고, 2024년 이후 수주분이 약 55%를 차지. 4Q26에는 60%대로 올라설 것으로 전망함. 3Q 매출에 적용된 평균 선물환율은 약 1,300원이나, 환율이 높았던 2024~2026년 수주분 비중이 커지며 적용 환율도 점차 올라갈 것(1,400원 이상). 고선가·고환율에...",
+        "해양도 FLNG 중심으로 안정적인 고마진 실적이 이어지는 중. 페트로나스 ZFLNG는 2027년 2월 인도 예정이며, Coral Norte·Cedar는 공정률 약 50%, Delfin 1호기는 설계 단계. FLNG 파이프라인도 늘어나는 중. 바로 협 상 가능한 물량만 미국 Delfin 2·3호기와 캐나다 Western LNG 등 4기이 며, 아르헨티나·모잠비크 추가 프로젝트를 지속 공략...",
+        "기대가 큰 FDC는 수주 시점이 2027년으로 밀렸으나 건조 일정은 그대로 유지. 50MW급 2기를 2027년 상세설계·생산에 들어가 2028년까지 미국 으로 보내는 일정이며, 임차인 협의 단계로 추정됨. 국내에서 건조하면 공급 기간을 최단 12개월로 줄여 미국 육상 데이터센터보다 약 1년 빠르게 공급 할 수 있다는 것이 회사 설명. 거제 1도크 등 유휴 설비를 활용해 상선 생산 과 겹..."
       ],
       "source": "한경",
       "curated": false
     },
     {
-      "date": "2026-12-22",
-      "stock_name": "LX인터내셔널",
-      "stock_code": "001120",
-      "title": "좋은 시황에 덜 좋은 실적",
-      "target_price": "60,000",
-      "target_change": "하향",
-      "opinion": "Buy",
+      "date": "2026-12-23",
+      "stock_name": "삼성전자",
+      "stock_code": "005930",
+      "title": "목표주가를 건드릴 변수는 없다",
+      "target_price": "350,000",
+      "target_change": "유지",
+      "opinion": "매수",
       "analyst": "",
-      "broker": "하나증권",
-      "report_idx": "naver_98878",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/57/20261222_company_168989000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98878",
+      "broker": "IBK투자증권",
+      "report_idx": "naver_98886",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/40/20261223_company_883831000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98886",
       "source": "네이버",
       "curated": false,
       "summary": [
-        "목표주가 60,000원으로 하향, 투자의견 매수 유지",
-        "LX인터내셔널 목표주가 60,000원으로 9.1% 하향하며 투자의견 매수를 유지한다. 2027년 예상 BPS에 목표 PBR 0.8배를 적용했다. 4분기 실적은 시장 컨센서스에 부합할 전망이다. 최근 발전용 유연탄 가격은 중동 전쟁 프리미엄과 낮은 유럽 가스 재고 등으로 높은 레벨을 유지하고 있다. 시황은 견조하나 인도네시아 내수 공급 정책 변화에 의한 자체 광산 판매처 및 도급 물량 변..."
+        "4분기 실적 전망치 하향 삼성전자의 26년 4분기 매출액은 26년 3분기 대비 8.8% 증가한 212.5조원으로 예 상한다.",
+        "원/달러 환율이 예상 대비 낮은 영향이 일 부 반영되었고, DS 사업부는 물량과 가격 모두 하향 조정된 영향이다.",
+        "삼성전자의 26년 4분기 영업이익은 26년 3분기 대비 16.8% 증가한 125.4조원으로 예상한다."
       ],
-      "prev_target_price": 66007,
-      "target_change_pct": -9.1,
-      "current_price": 32500.0
+      "prev_target_price": 350000,
+      "target_change_pct": 0.0,
+      "current_price": 178900.0
     },
     {
-      "date": "2026-12-22",
-      "stock_name": "사피엔반도체",
-      "stock_code": "452430",
-      "title": "[IPO 주관사 업데이트] 제품 매출 확대 구간 진입",
-      "target_price": "0",
-      "target_change": "없음",
-      "opinion": "없음",
-      "analyst": "",
-      "broker": "하나증권",
-      "report_idx": "naver_98877",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/57/20261222_company_470645000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98877",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "2027년 스마트 글라스 출시 본격화",
-        "빅테크 기업들은 차세대 컴퓨팅 플랫폼 선점을 위해 스마트 글라스 개발과 출시에 속도를 내고 있다. 스마트폰은 화면을 중심으로 사용자와 상호작용하는 기기라면, 스마트 글라스는 음성, 시야, 주변 상황을 기반으로 AI 서비스를 제공한다. 사용자가 기기를 의식하지 않고 AI를 활용할 수 있다는 점이 가장 큰 차이점이다. Rokid는 2026년 10월 Micro LED가 적용된 Rokid Gl..."
-      ],
-      "current_price": 29250.0
-    },
-    {
-      "date": "2026-12-22",
-      "stock_name": "에스피소프트",
-      "stock_code": "443670",
-      "title": "전환이 필요한 시점",
+      "date": "2026-12-23",
+      "stock_name": "알트",
+      "stock_code": "459550",
+      "title": "2027년 신제품 출시로 분위기 반전",
       "target_price": "0",
       "target_change": "없음",
       "opinion": "없음",
       "analyst": "",
       "broker": "IBK투자증권",
-      "report_idx": "naver_98875",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/40/20261222_company_884246000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98875",
+      "report_idx": "naver_98884",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/40/20261223_company_755530000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98884",
       "source": "네이버",
       "curated": false,
       "summary": [
-        "3Q26 Review: 주력 사업 부진 지속",
-        "에스피소프트는 MS(마이크로소프트)의 소프트웨어 라이선스 유통을 주력으로 하는 기업용 IT 서비스 전문기업이다. 동사의 3Q26 매출액은 129.5억원(-1.7%, YoY), 영업이익은 5.8억원(-50.4%, YoY)으로, 외형과 수익성 모두 전년 동기 대비 부진했다. 기업들의 클라우드 서비스 이용 확대에 따른 SPLA(서버용 소프트웨어 구독 서비스) 수요 둔화와 웹하드 시장 위축으로..."
+        "틈새 시장을 공략하는 스마트 디바이스 전문기업",
+        "알트는 스마트폰과 셋톱박스 등 스마트 디바이스를 공급하는 기업으로, 키즈폰/시니어폰 등 특정 고객층에 특화된 제품을 통해 틈새시장을 공략하고 있다. 대표 제품은 고령층을 타깃으로 한 ‘스타일 폴더’ 시리즈로, 1·2세대를 거치며 누적 판매량 110만 대를 기록했다. 셋톱박스 사업은 SK브로드밴드향 공급이 주를 이루며, 성숙기에 진입한 국내 IPTV 시장 특성상 기존 가입자의 기기 교체를..."
       ],
-      "current_price": 7320.0
+      "current_price": 1265.0
     },
     {
-      "date": "2026-12-22",
-      "stock_name": "다원넥스뷰",
-      "stock_code": "323350",
-      "title": "예상대로 견고한 하반기",
+      "date": "2026-12-23",
+      "stock_name": "LG생활건강",
+      "stock_code": "051900",
+      "title": "2027년 사업 재편 및 수익성 정상화의 시기",
+      "target_price": "270,000",
+      "target_change": "신규",
+      "opinion": "없음",
+      "analyst": "",
+      "broker": "IBK투자증권",
+      "report_idx": "naver_98883",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/40/20261223_company_11597000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98883",
+      "source": "네이버",
+      "curated": false,
+      "summary": [
+        "- 목표주가 270,000 - - EPS(26) 8,564 - - EPS(27) 11,576 - - LG생활건강 주가추이 (단위:십억원,배) 2024 2025 2026F 2027F 2028F 매출액 6,812 6,355 6,351 6,590 6,838 영업이익 459 171 291 400 415 세전이익 317 -63 191 252 266 지배주주순이익 189 -100 147 198 1..."
+      ],
+      "current_price": 235000.0
+    },
+    {
+      "date": "2026-12-23",
+      "stock_name": "에이치엘지노믹스",
+      "stock_code": "0156T0",
+      "title": "2029년을 위한 숨 고르기",
+      "target_price": "0",
+      "target_change": "없음",
+      "opinion": "없음",
+      "analyst": "",
+      "broker": "IBK투자증권",
+      "report_idx": "naver_98881",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/40/20261223_company_884715000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98881",
+      "source": "네이버",
+      "curated": false,
+      "summary": [
+        "2000년 설립된 원료의약품(제조공정이 완료된 완제의약품의 주원료가 되는 의약품) 생산 업체이다. 3Q26 누적 매출 기준 심혈관계가 51.0%, 호흡기계가 27.8%를 차지하며 만성질환 중심의 포트폴리오를 보유하고 있다.",
+        "3Q26 기준 최대주주는 안과, 심혈관계 의약품에 강점을 가지고 있는 한림제약(지분율 66.1%)이다. 3Q26 누적 매출 중 한림제약을 포함한 특수관계인 비중은 62.0%로 2025년 54.6% 대비 7.4%p 확대됐다. 동사는 안정적인 최대주주향 매출을 기반으로 외부 고객사 확대를 추진하고 있다."
+      ],
+      "current_price": 7240.0
+    },
+    {
+      "date": "2026-12-23",
+      "stock_name": "지구홀딩스",
+      "stock_code": "221800",
+      "title": "파종 구간, 열매는 아직",
       "target_price": "0",
       "target_change": "없음",
       "opinion": "없음",
       "analyst": "",
       "broker": "신한투자증권",
-      "report_idx": "naver_98874",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/21/20261222_company_33862000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98874",
+      "report_idx": "naver_98880",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/21/20261223_company_943857000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98880",
       "source": "네이버",
       "curated": false,
       "summary": [
-        "DRAM 증설, FC-BGA 고도화에 따른 성장 가시성 확보",
-        "주력 사업은 1) 프로브카드 탐침 접합, 2) 패키징향 FC-BGA(고다층/대면적화) 솔더볼 마이크로 리페어, 3) 디스플레이/태양광 내 페로브스카이트향 정밀 가공, 패터닝 장비. 최종 고객은 국내외 반도체 업체, 2차 협력사. AI 투자 확대 → 주요 고객사 프로브카드 수요 증가로 장비 수요 증가"
+        "2개 사업부문, 4개 자회사로 구성된 투자 지주 회사",
+        "2026년 5월 물적분할로 지주회사 체제 전환. 헬스케어는 유투바이오(지분율 100%, 체외진단 수탁검사)와 유투엑스랩(84.3%, 임상 검체 분석)으로 구성. 컨슈머는 뉴럴아케이드(51.8%, 운세 앱)와 행어(43.0%, 헤어 브랜드 아르베)로 보유. 3Q26 누계 매출 비중 헬스케어 84.7%, 컨슈머 15.5%"
       ],
-      "current_price": 15700.0
-    },
-    {
-      "date": "2026-12-22",
-      "stock_name": "글로벌텍스프리",
-      "stock_code": "204620",
-      "title": "물 들어올 때 노 젓는 중",
-      "target_price": "9,000",
-      "target_change": "신규",
-      "opinion": "매수",
-      "analyst": "",
-      "broker": "IBK투자증권",
-      "report_idx": "naver_98873",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/40/20261222_company_46843000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98873",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "우호적인 인바운드 정책과 예상보다 더 빠른 외국인 소비 성장률",
-        "텍스리펀드 사업의 시장규모가 예상보다 더 빠르게 성장하고 있다. 2026년 1~10월 외국인 관광객 카드 소비금액은 전년대비 +47% 증가해, 동 기간 입국자 수 증가율 +22%를 크게 상회했다. 특히 중국인 소비금액은 +186% 증가(동 기간 중국인 입국자수 증가율은 +29%)하며 외국인 소비 측면에서 가장 중요한 국가는 여전히 중국임을 증명했다. 이런 상황에서 정부는 외국인 관광객..."
-      ],
-      "current_price": 6300.0
-    },
-    {
-      "date": "2026-12-22",
-      "stock_name": "더블유게임즈",
-      "stock_code": "192080",
-      "title": "이제는 이익에 충실해지는 시간",
-      "target_price": "87,000",
-      "target_change": "유지",
-      "opinion": "Buy",
-      "analyst": "",
-      "broker": "키움증권",
-      "report_idx": "naver_98872",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/39/20261222_company_906937000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98872",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "이제는 이익에 충실해지는 시간"
-      ],
-      "prev_target_price": 87000,
-      "target_change_pct": 0.0,
-      "current_price": 61800.0
-    },
-    {
-      "date": "2026-12-22",
-      "stock_name": "인텔리안테크",
-      "stock_code": "189300",
-      "title": "위성통신 랠리의 숨은 진주",
-      "target_price": "89,000",
-      "target_change": "신규",
-      "opinion": "매수",
-      "analyst": "",
-      "broker": "IBK투자증권",
-      "report_idx": "naver_98869",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/40/20261222_company_573984000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98869",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "스페이스X의 독주? 통신은 독점이 불가능한 시장!",
-        "발사 기술, 위성 수, 지상통신 연결 등 위성통신 시장은 스타링크의 압도적인 독주가 지속되고 있다. 그러나 통신 산업은 구조적으로 특정 단일 사업자의 완전 독점이 불가능한 시장이다. 1) 단일 망으로의 트래픽 쏠림은 네트워크 과부하 및 품질 저하로 직결된다. 지상 이동통신 시장에서는 국가별 최소 3개 이상의 통신 사업자 환경을 유지하고 있는데, 이는 국가별 규제 정책과 주파수 할당 정책..."
-      ],
-      "current_price": 66200.0
-    },
-    {
-      "date": "2026-12-22",
-      "stock_name": "NC",
-      "stock_code": "036570",
-      "title": "스크램블리 인수로 완성한 모바일 캐주얼 시너지",
-      "target_price": "250,000",
-      "target_change": "하향",
-      "opinion": "매수",
-      "analyst": "",
-      "broker": "IBK투자증권",
-      "report_idx": "naver_98868",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/40/20261222_company_777920000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98868",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "캐주얼 포트폴리오에 결제형 리워드 축 추가",
-        "NC가 자회사 베로플레이를 통해 이탈리아 모바일 리워드 플랫폼 스크램블리(Scrambly) 지분 70%를 1억 2,600만 달러(약 1,686억 원)에 인수한다. 대금은 NC가 보유한 달러로 베로플레이 유상증자에 참여해 마련하며, 2027년 1월 지급 예정이다. 베로플레이(Veroplay Limited)는 NC가 2026년 설립한 지분 100% 종속회사로, 모바일 캐주얼 사업의 글로벌...",
-        "스크램블리는 게임 플레이, 걷기, 설문 등에 포인트를 주고, 이를 현금이나 기프트 카드로 바꿔 주는 리워드 앱 운영사다. 북미 중심으로 2022년에 설립되었으며, 누적 가입자는 1,200만 명 이상이다. 외부 개발사 게임 유통과 인앱결제에 강점이 있어, 광고 수익과 자체 개발 중심인 저스트플레이와 수익 구조가 겹치지 않는다. 비게임 리워드 영역 확장과 아시아 시장 진출도 추진할 계획이다.",
-        "NC가 제시한 스크램블리의 2025년 실적은 매출 2,600만 달러(약 348억 원), 영업이익 270만 달러(약 36억 원)이고, 2026년 예상 실적은 매출 8,300만 달러(약 1,111억 원), 영업이익 1,800만 달러(약 241억 원)이다. 인수가 기준 지분 100% 가치는 약 1억 8,000만 달러(약 2,409억 원)로 2026년 예상 영업이익의 약 10배, 매출의 약 2..."
-      ],
-      "prev_target_price": 340000,
-      "target_change_pct": -26.5,
-      "current_price": 178500.0
+      "current_price": 3070.0
     }
   ],
   "reportCounts3m": {
@@ -14334,7 +14361,7 @@
     "005850": 5,
     "005870": 1,
     "005880": 1,
-    "005930": 27,
+    "005930": 28,
     "005940": 6,
     "006260": 6,
     "006280": 6,
@@ -14358,7 +14385,7 @@
     "009900": 2,
     "010060": 7,
     "010130": 7,
-    "010140": 16,
+    "010140": 17,
     "010400": 1,
     "010580": 1,
     "010640": 1,
@@ -14380,9 +14407,10 @@
     "014790": 2,
     "0147B0": 1,
     "014830": 6,
+    "0156T0": 1,
     "0158S0": 1,
     "016360": 4,
-    "017670": 21,
+    "017670": 22,
     "017800": 1,
     "017940": 1,
     "017960": 1,
@@ -14444,7 +14472,7 @@
     "049470": 1,
     "051370": 2,
     "051600": 6,
-    "051900": 7,
+    "051900": 8,
     "051910": 7,
     "052400": 6,
     "052710": 3,
@@ -14587,11 +14615,13 @@
     "216080": 1,
     "217330": 1,
     "217590": 1,
+    "221800": 1,
     "222040": 1,
     "222800": 9,
     "229640": 5,
     "232530": 1,
     "232680": 2,
+    "237690": 9,
     "238540": 1,
     "240550": 1,
     "241710": 8,
@@ -14699,6 +14729,7 @@
     "456010": 2,
     "457600": 1,
     "459100": 1,
+    "459550": 1,
     "460470": 1,
     "460870": 2,
     "460930": 1,
@@ -15988,6 +16019,11 @@
     ],
     "005930": [
       [
+        "2026-12-23",
+        "IBK투자증권",
+        "목표주가를 건드릴 변수는 없다"
+      ],
+      [
         "2026-12-17",
         "DS투자증권",
         "4Q26 Pre: 스팟 가격 너머의 투자포인트"
@@ -16841,6 +16877,11 @@
     ],
     "010140": [
       [
+        "2026-12-23",
+        "유진투자증권",
+        "FLNG와 환헤지는 방어, FDC는 공격 카드"
+      ],
+      [
         "2026-11-27",
         "iM증권",
         "변동성이 커질 수록 빛나는 조선사"
@@ -17323,6 +17364,13 @@
         "인내의 구간"
       ]
     ],
+    "0156T0": [
+      [
+        "2026-12-23",
+        "IBK투자증권",
+        "2029년을 위한 숨 고르기"
+      ]
+    ],
     "0158S0": [
       [
         "2026-12-14",
@@ -17353,6 +17401,11 @@
       ]
     ],
     "017670": [
+      [
+        "2026-12-23",
+        "대신증권",
+        "AIDC를 위한 실탄은 충분"
+      ],
       [
         "2026-12-18",
         "IBK투자증권",
@@ -19157,6 +19210,11 @@
       ]
     ],
     "051900": [
+      [
+        "2026-12-23",
+        "IBK투자증권",
+        "2027년 사업 재편 및 수익성 정상화의 시기"
+      ],
       [
         "2026-12-01",
         "대신증권",
@@ -22152,6 +22210,13 @@
         "[AI] 선박·해양용 케이블을 생산하는 전선 제조기업"
       ]
     ],
+    "221800": [
+      [
+        "2026-12-23",
+        "신한투자증권",
+        "파종 구간, 열매는 아직"
+      ]
+    ],
     "222040": [
       [
         "2026-11-23",
@@ -22250,6 +22315,53 @@
         "2026-11-05",
         "유안타증권",
         "기술 경쟁력 부각 시점"
+      ]
+    ],
+    "237690": [
+      [
+        "2026-12-23",
+        "한국IR협의회",
+        "수주성장과 증설효과 실적 가시화가 재평가의 핵심"
+      ],
+      [
+        "2026-10-29",
+        "하나증권",
+        "환율 영향을 뒤집을 수주를 기다리며 (3Q26 Re)"
+      ],
+      [
+        "2026-10-28",
+        "유안타증권",
+        "3Q26Re: 아쉬운 수익성"
+      ],
+      [
+        "2026-10-28",
+        "대신증권",
+        "제품 믹스 및 환율 부담, 신규 수주는 지속"
+      ],
+      [
+        "2026-10-28",
+        "IBK투자증권",
+        "아쉬운 이익, 두터워진 수주"
+      ],
+      [
+        "2026-10-28",
+        "신한투자증권",
+        "단기 수익성보다 높아진 잠재력에 주목"
+      ],
+      [
+        "2026-10-28",
+        "키움증권",
+        "약화된 투자 심리에 소폭 하회에도 주가는 발작"
+      ],
+      [
+        "2026-10-28",
+        "미래에셋증권",
+        "3Q26 Review: 환율 부담에도 성장세 지속"
+      ],
+      [
+        "2026-09-28",
+        "대신증권",
+        "올리고 수주 확대, 2027년 성장 가시성 강화"
       ]
     ],
     "238540": [
@@ -24104,6 +24216,13 @@
         "2026-12-03",
         "신한투자증권",
         "충전 사업 확대: 모바일, EV 다음은 로봇"
+      ]
+    ],
+    "459550": [
+      [
+        "2026-12-23",
+        "IBK투자증권",
+        "2027년 신제품 출시로 분위기 반전"
       ]
     ],
     "460470": [
