@@ -53,6 +53,7 @@ PUBLISH_FILES = [
     "kr_investor_history.json",
     "kr_adr.json",
     "kr_newhighs.json",
+    "kr_sector_history.json",
     "investor_flow.json",
     "semicon_cycle.json",
     "trendforce_weekly.json",
@@ -642,6 +643,8 @@ def run_update(mode, force=False, dry_run=False):
                 try:
                     _log("  -> [투자자 기간별 히스토리] kr_investor_history.py 증분 갱신")
                     r_ih = _run_cmd([py, "kr_investor_history.py", "--no-build"], timeout=60)
+                    _log("  -> [국내 섹터 주간·월간·연간] kr_sector_history.py 갱신")
+                    _run_cmd([py, "kr_sector_history.py"], timeout=90)
                     if r_ih.returncode != 0:
                         _log(f"  [경고] kr_investor_history.py 오류(계속 진행): {r_ih.stderr.strip()[-160:]}")
                 except Exception as _ihe:
@@ -744,6 +747,8 @@ def run_update(mode, force=False, dry_run=False):
             # 트렌드포스 주간 리포트·현물가 (월요일 저녁 발간분 포함 저녁 20:08에도 체크)
             _log("  -> [투자자 기간별 히스토리] kr_investor_history.py 증분 갱신")
             _run_cmd([py, "kr_investor_history.py", "--no-build"], timeout=60)
+            _log("  -> [국내 섹터 주간·월간·연간] kr_sector_history.py 갱신")
+            _run_cmd([py, "kr_sector_history.py"], timeout=90)
             _log("  -> [트렌드포스 주간 리포트] trendforce_weekly.py 실행")
             rtf_s = _run_cmd([py, "trendforce_weekly.py", "--no-build"], timeout=240)
             if rtf_s.returncode != 0:
