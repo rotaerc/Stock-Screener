@@ -3238,6 +3238,19 @@ def _load_kr_investor_history(here):
     return {"schema": 2, "updatedAt": "", "latestDate": "", "fields": ["ind", "frg", "inst", "fin", "trust", "priv", "pension", "ins", "bank", "etcCorp"], "days": []}
 
 
+def _load_kr_adr(here):
+    json_path = os.path.join(here, "kr_adr.json")
+    if os.path.isfile(json_path):
+        try:
+            with open(json_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if isinstance(data, dict) and isinstance(data.get("kospi"), dict):
+                return data
+        except Exception:
+            pass
+    return {"updatedAt": "", "tradeDate": "", "kospi": {"daily": [], "intraday": []}, "kosdaq": {"daily": [], "intraday": []}}
+
+
 def _load_quarterly_op_archive(here):
     json_path = os.path.join(here, "quarterly_op_archive.json")
     if os.path.isfile(json_path):
@@ -3523,6 +3536,11 @@ def build_web_dashboard(here):
     _ih_rng = f"{_ih_days[0][0]} ~ {_ih_days[-1][0]}" if _ih_days else "-"
     print(f"  - [투자자히스토리] 5년 일별 {len(_ih_days)}영업일 로드 ({_ih_rng})")
 
+    kr_adr_data = _load_kr_adr(here)
+    _adr_kp = (kr_adr_data.get("kospi") or {})
+    _adr_kq = (kr_adr_data.get("kosdaq") or {})
+    print(f"  - [국내ADR] 코스피 {_adr_kp.get('adr') or '-'}%({len(_adr_kp.get('daily') or [])}일) · 코스닥 {_adr_kq.get('adr') or '-'}%({len(_adr_kq.get('daily') or [])}일)")
+
     op_hist_raw = _load_op_estimate_history(here)
     op_hist_compact = {
         "quarter": op_hist_raw.get("quarter", _current_quarter_ym()),
@@ -3578,6 +3596,7 @@ def build_web_dashboard(here):
     kr_payload = json.dumps(kr_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     val_payload = json.dumps(val_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     kr_inv_hist_payload = json.dumps(kr_inv_hist_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    kr_adr_payload = json.dumps(kr_adr_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     industry_reports_payload = json.dumps(industry_reports_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     _now_kst = datetime.now(timezone(timedelta(hours=9)))
     page_build_id = _now_kst.strftime("%Y%m%d_%H%M%S")
@@ -3627,6 +3646,7 @@ def build_web_dashboard(here):
         "energyHash": _md5_short(energy_payload),
         "valHash": _md5_short(val_payload),
         "krInvHistHash": _md5_short(kr_inv_hist_payload),
+        "krAdrHash": _md5_short(kr_adr_payload),
         "repHash": _md5_short(reports_payload),
         "indHash": _md5_short(industry_reports_payload),
         "krAt": kr_data.get("updatedAt") or "",
@@ -8527,11 +8547,121 @@ def build_web_dashboard(here):
       border-radius: 2px;
       display: inline-block;
     }}
+    /* 국내 브리핑 — 코스피/코스닥 ADR (PC 1화면 2열 동시 비교) */
+    .kr-adr-ctrl-bar {{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 8px 12px;
+      margin-bottom: 10px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.03);
+    }}
+    .kr-adr-grid {{
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+      align-items: stretch;
+    }}
+    .kr-adr-card {{
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 13px;
+      padding: 12px 14px 10px;
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      min-width: 0;
+    }}
+    .kr-adr-head {{
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }}
+    .kr-adr-val-row {{
+      display: flex;
+      align-items: baseline;
+      gap: 7px;
+      flex-wrap: wrap;
+    }}
+    .kr-adr-num {{
+      font-size: 25px;
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -0.02em;
+      font-variant-numeric: tabular-nums;
+    }}
+    .kr-adr-badge {{
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+      font-size: 11px;
+      font-weight: 900;
+      padding: 3px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }}
+    .kr-adr-badge.overheat {{ background: #fee2e2; color: #b91c1c; border: 1px solid #fca5a5; }}
+    .kr-adr-badge.strong {{ background: #fef3c7; color: #b45309; border: 1px solid #fcd34d; }}
+    .kr-adr-badge.neu {{ background: #f1f5f9; color: #475569; border: 1px solid #cbd5e1; }}
+    .kr-adr-badge.cool {{ background: #dbeafe; color: #1d4ed8; border: 1px solid #93c5fd; }}
+    .kr-adr-badge.oversold {{ background: #1d4ed8; color: #ffffff; border: 1px solid #1e40af; }}
+    .kr-adr-breadth {{
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 9px;
+      padding: 6px 9px;
+    }}
+    .kr-adr-bbar {{
+      display: flex;
+      height: 7px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: #e2e8f0;
+      gap: 1px;
+    }}
+    .kr-adr-bleg {{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      flex-wrap: wrap;
+    }}
+    .kr-adr-foot {{
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 11px;
+      font-weight: 700;
+      color: #64748b;
+      padding-top: 4px;
+      border-top: 1px dashed #e2e8f0;
+      font-variant-numeric: tabular-nums;
+    }}
+    @media (max-width: 1024px) {{
+      .kr-adr-grid {{ grid-template-columns: 1fr; }}
+    }}
     @media (max-width: 640px) {{
       .krmm-card {{ padding: 5px; }}
       .krmm-canvas {{ height: 470px; }}
       .krmm-sec-head {{ height: 17px; line-height: 17px; font-size: 10px; }}
-      #btnKrTabNqKospi {{ grid-column: 1 / -1; }}
+      .kr-adr-card {{ padding: 10px 11px; }}
+      .kr-adr-num {{ font-size: 21px; }}
     }}
     /* 나스닥 100 선물 vs 코스피 장중(08:00~20:00) 오버레이 */
     .krnq-kpi-grid {{
@@ -9440,6 +9570,7 @@ def build_web_dashboard(here):
             <button class="flow-mode-btn" id="btnKrTabBriefing" onclick="setKrTab('BRIEFING')">🇰🇷 브리핑·섹터</button>
             <button class="flow-mode-btn" id="btnKrTabInvestor" onclick="setKrTab('INVESTOR')">📈 투자자 동향</button>
             <button class="flow-mode-btn" id="btnKrTabNqKospi" onclick="setKrTab('NQKOSPI')">🌐 나스닥선물·코스피</button>
+            <button class="flow-mode-btn" id="btnKrTabAdr" onclick="setKrTab('ADR')">📊 ADR</button>
           </div>
         </div>
         <div class="group-right">
@@ -9522,6 +9653,7 @@ def build_web_dashboard(here):
     let STOCK_VALUATIONS_DATA = {val_payload};
     let STOCK_VALUATIONS = (STOCK_VALUATIONS_DATA && STOCK_VALUATIONS_DATA.stocks) ? STOCK_VALUATIONS_DATA.stocks : {{}};
     let KR_INV_HIST_DATA = {kr_inv_hist_payload};
+    let KR_ADR_DATA = {kr_adr_payload};
     let INDUSTRY_REPORTS_DATA = {industry_reports_payload};
     let IND_BY_DATE = (INDUSTRY_REPORTS_DATA && INDUSTRY_REPORTS_DATA.byDate) ? INDUSTRY_REPORTS_DATA.byDate : {{}};
     let IND_DATES = Object.keys(IND_BY_DATE).sort().reverse();
@@ -9822,6 +9954,7 @@ def build_web_dashboard(here):
       addTask('energy', 'energyHash', 'energy_spread.json', 'WTI·디젤 스프레드');
       addTask('val', 'valHash', 'kr_stock_valuations.json', '종목 밸류에이션');
       addTask('krinvhist', 'krInvHistHash', 'kr_investor_history.json', '투자자 기간별 동향');
+      addTask('kradr', 'krAdrHash', 'kr_adr.json', '국내 ADR');
       addTask('rep', 'repHash', 'hankyung_reports.json', '기업리포트');
       addTask('ind', 'indHash', 'industry_reports.json', '산업리포트');
 
@@ -9887,6 +10020,8 @@ def build_web_dashboard(here):
             STOCK_VALUATIONS = (data && data.stocks) ? data.stocks : {{}};
           }} else if (t.key === 'krinvhist') {{
             KR_INV_HIST_DATA = data;
+          }} else if (t.key === 'kradr') {{
+            KR_ADR_DATA = data;
           }} else if (t.key === 'rep') {{
             REPORTS_DATA = data;
             _rebuildReportsIndex(true);
@@ -9912,7 +10047,7 @@ def build_web_dashboard(here):
           const savedScrolls = _captureViewScrolls();
           const vm = currentViewMode;
           const shouldReRender =
-            (vm === 'KR' && (updatedKeys.has('kr') || updatedKeys.has('krinvhist'))) ||
+            (vm === 'KR' && (updatedKeys.has('kr') || updatedKeys.has('krinvhist') || updatedKeys.has('kradr'))) ||
             (vm === 'US' && (updatedKeys.has('us') || updatedKeys.has('nh'))) ||
             (vm === 'FLOW' && updatedKeys.has('flow')) ||
             ((vm === 'SEMICON' || vm === 'ERA') && updatedKeys.has('semicon')) ||
@@ -12754,6 +12889,17 @@ def build_web_dashboard(here):
     let currentKrNqSpan = 'DAY20'; // 'DAY20' (국내장 08~20시 기본) | 'FULL23' (23시간 전체 08~익07 / EDT 07~익06) | 'ZOOM' (진행구간 확대)
     let currentKrNqDualAxis = true; // true: 왼쪽 나스닥선물 / 오른쪽 코스피 이중축, false: 단일축
     let currentKrNqLines = {{ nq: true, nqEtf: true, kp: true, kq: false, es: false }};
+    let currentKrAdrRange = '1Y'; // 'INTRA' | '3M' | '6M' | '1Y' | '3Y' | 'ALL'
+    let currentKrAdrShowIdx = true;
+
+    function setKrAdrRange(rng) {{
+      currentKrAdrRange = rng || '1Y';
+      if (currentViewMode === 'KR' && currentKrTab === 'ADR') renderKrMarketView();
+    }}
+    function toggleKrAdrIdx() {{
+      currentKrAdrShowIdx = !currentKrAdrShowIdx;
+      if (currentViewMode === 'KR' && currentKrTab === 'ADR') renderKrMarketView();
+    }}
 
     function updateKrControlButtons() {{
       const bB = document.getElementById('btnKrTabBriefing');
@@ -12761,17 +12907,19 @@ def build_web_dashboard(here):
       const bM = document.getElementById('btnKrTabMarketMap');
       const bI = document.getElementById('btnKrTabInvestor');
       const bN = document.getElementById('btnKrTabNqKospi');
+      const bA = document.getElementById('btnKrTabAdr');
       if (bB) bB.classList.toggle('active', currentKrTab === 'BRIEFING');
       if (bT) bT.classList.toggle('active', currentKrTab === 'THEMEMAP');
       if (bM) bM.classList.toggle('active', currentKrTab === 'MARKETMAP');
       if (bI) bI.classList.toggle('active', currentKrTab === 'INVESTOR');
       if (bN) bN.classList.toggle('active', currentKrTab === 'NQKOSPI');
+      if (bA) bA.classList.toggle('active', currentKrTab === 'ADR');
       const mK = document.getElementById('btnKrModeKrx');
       const mN = document.getElementById('btnKrModeNxt');
       if (mK) mK.classList.toggle('active', currentKrMarketMode !== 'NXT');
       if (mN) mN.classList.toggle('active', currentKrMarketMode === 'NXT');
       if (mK && mK.parentElement) {{
-        mK.parentElement.style.display = (currentKrTab === 'INVESTOR' || currentKrTab === 'NQKOSPI') ? 'none' : '';
+        mK.parentElement.style.display = (currentKrTab === 'INVESTOR' || currentKrTab === 'NQKOSPI' || currentKrTab === 'ADR') ? 'none' : '';
       }}
     }}
 
@@ -15994,6 +16142,301 @@ def build_web_dashboard(here):
       `;
     }}
 
+    function _krAdrBadgeCls(code) {{
+      const c = String(code || '').toUpperCase();
+      if (c === 'OVERHEAT') return 'overheat';
+      if (c === 'STRONG') return 'strong';
+      if (c === 'COOL') return 'cool';
+      if (c === 'OVERSOLD') return 'oversold';
+      return 'neu';
+    }}
+    function _krAdrZoneText(v) {{
+      if (v === null || v === undefined || isNaN(Number(v))) return '-';
+      const n = Number(v);
+      if (n >= 120) return '🔥 과열권 (120↑)';
+      if (n >= 100) return '🌤️ 강세·우위';
+      if (n >= 80) return '⚖️ 중립·약세';
+      if (n >= 75) return '💧 침체 진입 (80↓)';
+      return '🧊 과매도·바닥권 (75↓)';
+    }}
+
+    function _drawKrAdrChart(container, mktData, opt) {{
+      if (!container || !mktData) return;
+      const isIntra = (currentKrAdrRange === 'INTRA');
+      let pts = [];
+      if (isIntra) {{
+        pts = (mktData.intraday || []).map(p => ({{ x: String(p[0] || ''), adr: Number(p[1]), idx: null }}));
+        if (pts.length === 1 && mktData.prevAdr !== null && mktData.prevAdr !== undefined && !isNaN(Number(mktData.prevAdr))) {{
+          pts.unshift({{ x: '전일종가', adr: Number(mktData.prevAdr), idx: null }});
+        }}
+      }} else {{
+        const all = (mktData.daily || []).map(p => ({{ x: String(p[0] || ''), adr: Number(p[1]), idx: (p[2] !== null && p[2] !== undefined) ? Number(p[2]) : null }}));
+        const cntMap = {{ '3M': 65, '6M': 130, '1Y': 250, '3Y': 750, 'ALL': 99999 }};
+        const take = cntMap[currentKrAdrRange] || 250;
+        pts = all.length > take ? all.slice(all.length - take) : all;
+      }}
+      if (pts.length < 2) {{
+        container.innerHTML = `<div style="padding:40px 12px; text-align:center; color:#94a3b8; font-size:12.5px;">표시할 ADR 데이터가 아직 부족합니다.</div>`;
+        return;
+      }}
+
+      const showIdx = Boolean(currentKrAdrShowIdx && !isIntra && pts.some(p => p.idx !== null && !isNaN(p.idx)));
+      const W = 580, H = 315;
+      const padL = 44, padR = showIdx ? 52 : 20, padT = 20, padB = 28;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const n = pts.length;
+      const xOf = (i) => padL + (n <= 1 ? plotW / 2 : (i / (n - 1)) * plotW);
+
+      const adrs = pts.map(p => p.adr).filter(v => !isNaN(v));
+      let aMin = Math.min(...adrs, 70);
+      let aMax = Math.max(...adrs, 128);
+      aMin = Math.max(40, Math.floor((aMin - 4) / 10) * 10);
+      aMax = Math.ceil((aMax + 6) / 10) * 10;
+      const yA = (v) => padT + (1 - (v - aMin) / Math.max(1e-6, aMax - aMin)) * plotH;
+
+      let iMin = 0, iMax = 100, yI = () => padT;
+      if (showIdx) {{
+        const ivs = pts.map(p => p.idx).filter(v => v !== null && !isNaN(v));
+        const rawMin = Math.min(...ivs), rawMax = Math.max(...ivs);
+        const sp = Math.max(10, (rawMax - rawMin) * 0.08);
+        iMin = rawMin - sp;
+        iMax = rawMax + sp;
+        yI = (v) => padT + (1 - (v - iMin) / Math.max(1e-6, iMax - iMin)) * plotH;
+      }}
+
+      const y120 = yA(120), y100 = yA(100), y75 = yA(75);
+      const hotTop = padT;
+      const hotH = Math.max(0, Math.min(padT + plotH, y120) - hotTop);
+      const coldTop = Math.max(padT, Math.min(padT + plotH, y75));
+      const coldH = Math.max(0, (padT + plotH) - coldTop);
+
+      let gridHtml = '';
+      for (let t = 0; t <= 4; t++) {{
+        const y = padT + (plotH * t / 4);
+        const av = aMax - (aMax - aMin) * (t / 4);
+        gridHtml += `<line x1="${{padL}}" y1="${{y.toFixed(1)}}" x2="${{padL + plotW}}" y2="${{y.toFixed(1)}}" stroke="#e2e8f0" stroke-width="1"/>`;
+        gridHtml += `<text x="${{padL - 6}}" y="${{(y + 3.5).toFixed(1)}}" text-anchor="end" font-size="10" font-weight="700" fill="${{opt.adrColor}}">${{Math.round(av)}}</text>`;
+        if (showIdx) {{
+          const iv = iMax - (iMax - iMin) * (t / 4);
+          gridHtml += `<text x="${{padL + plotW + 6}}" y="${{(y + 3.5).toFixed(1)}}" text-anchor="start" font-size="9.5" font-weight="700" fill="${{opt.idxColor}}">${{Math.round(iv).toLocaleString('ko-KR')}}</text>`;
+        }}
+      }}
+
+      let refHtml = '';
+      if (aMax >= 120 && aMin <= 120) {{
+        refHtml += `<rect x="${{padL}}" y="${{hotTop.toFixed(1)}}" width="${{plotW}}" height="${{hotH.toFixed(1)}}" fill="rgba(220,38,38,0.07)"/>`;
+        refHtml += `<line x1="${{padL}}" y1="${{y120.toFixed(1)}}" x2="${{padL + plotW}}" y2="${{y120.toFixed(1)}}" stroke="#dc2626" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.85"/>`;
+        refHtml += `<text x="${{padL + 5}}" y="${{(y120 - 3).toFixed(1)}}" font-size="9.2" font-weight="800" fill="#dc2626">120 과열</text>`;
+      }}
+      if (aMax >= 100 && aMin <= 100) {{
+        refHtml += `<line x1="${{padL}}" y1="${{y100.toFixed(1)}}" x2="${{padL + plotW}}" y2="${{y100.toFixed(1)}}" stroke="#94a3b8" stroke-width="1.1" stroke-dasharray="3 3"/>`;
+        refHtml += `<text x="${{padL + 5}}" y="${{(y100 - 3).toFixed(1)}}" font-size="9" font-weight="700" fill="#64748b">100 균형</text>`;
+      }}
+      if (aMax >= 75 && aMin <= 75) {{
+        refHtml += `<rect x="${{padL}}" y="${{coldTop.toFixed(1)}}" width="${{plotW}}" height="${{coldH.toFixed(1)}}" fill="rgba(37,99,235,0.08)"/>`;
+        refHtml += `<line x1="${{padL}}" y1="${{y75.toFixed(1)}}" x2="${{padL + plotW}}" y2="${{y75.toFixed(1)}}" stroke="#2563eb" stroke-width="1.2" stroke-dasharray="4 3" opacity="0.85"/>`;
+        refHtml += `<text x="${{padL + 5}}" y="${{(y75 + 10.5).toFixed(1)}}" font-size="9.2" font-weight="800" fill="#2563eb">75 침체</text>`;
+      }}
+
+      let dAdr = '', dIdx = '', opIdx = false;
+      for (let i = 0; i < n; i++) {{
+        const cx = xOf(i).toFixed(1);
+        dAdr += `${{i === 0 ? 'M' : 'L'}}${{cx}},${{yA(pts[i].adr).toFixed(1)}}`;
+        if (showIdx) {{
+          if (pts[i].idx !== null && !isNaN(pts[i].idx)) {{
+            dIdx += `${{opIdx ? 'L' : 'M'}}${{cx}},${{yI(pts[i].idx).toFixed(1)}}`;
+            opIdx = true;
+          }} else {{
+            opIdx = false;
+          }}
+        }}
+      }}
+      const lastPt = pts[n - 1];
+      const lx = xOf(n - 1), ly = yA(lastPt.adr);
+
+      // X-axis labels (5 evenly spaced ticks)
+      let xHtml = '';
+      const ticks = 5;
+      for (let k = 0; k < ticks; k++) {{
+        const i = Math.round((n - 1) * k / (ticks - 1));
+        const rawX = pts[i].x;
+        const lbl = isIntra ? rawX : (currentKrAdrRange === 'ALL' || currentKrAdrRange === '3Y' ? rawX.slice(2, 7) : rawX.slice(5));
+        const anc = k === 0 ? 'start' : (k === ticks - 1 ? 'end' : 'middle');
+        xHtml += `<text x="${{xOf(i).toFixed(1)}}" y="${{padT + plotH + 17}}" text-anchor="${{anc}}" font-size="9.8" font-weight="700" fill="#64748b">${{escapeHtml(lbl)}}</text>`;
+      }}
+
+      const cid = opt.key;
+      container.innerHTML = `<svg viewBox="0 0 ${{W}} ${{H}}" style="width:100%; height:auto; display:block;">
+        ${{gridHtml}}
+        ${{refHtml}}
+        ${{showIdx && dIdx ? `<path d="${{dIdx}}" fill="none" stroke="${{opt.idxColor}}" stroke-width="1.5" opacity="0.58"/>` : ''}}
+        <path d="${{dAdr}}" fill="none" stroke="${{opt.adrColor}}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>
+        <circle cx="${{lx.toFixed(1)}}" cy="${{ly.toFixed(1)}}" r="3.8" fill="${{opt.adrColor}}" stroke="#ffffff" stroke-width="1.6"/>
+        ${{xHtml}}
+        <text x="${{padL}}" y="12" font-size="9.8" font-weight="800" fill="${{opt.adrColor}}">좌축: 20일 ADR (%)</text>
+        ${{showIdx ? `<text x="${{padL + plotW}}" y="12" text-anchor="end" font-size="9.8" font-weight="800" fill="${{opt.idxColor}}">우축: ${{escapeHtml(opt.shortIdx)}} 지수</text>` : ''}}
+        <line id="adrCross_${{cid}}" x1="0" y1="${{padT}}" x2="0" y2="${{padT + plotH}}" stroke="#334155" stroke-width="1" stroke-dasharray="3 3" style="display:none;"/>
+        <circle id="adrDotA_${{cid}}" cx="0" cy="0" r="4.3" fill="${{opt.adrColor}}" stroke="#ffffff" stroke-width="1.8" style="display:none;"/>
+        <circle id="adrDotI_${{cid}}" cx="0" cy="0" r="3.8" fill="${{opt.idxColor}}" stroke="#ffffff" stroke-width="1.6" style="display:none;"/>
+        <rect id="adrHit_${{cid}}" x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{plotH}}" fill="transparent" style="cursor:crosshair;"/>
+      </svg>`;
+
+      const svg = container.querySelector('svg');
+      const hit = container.querySelector(`#adrHit_${{cid}}`);
+      const cross = container.querySelector(`#adrCross_${{cid}}`);
+      const dotA = container.querySelector(`#adrDotA_${{cid}}`);
+      const dotI = container.querySelector(`#adrDotI_${{cid}}`);
+      const tipBox = document.getElementById('tooltipBox');
+      if (!hit) return;
+
+      hit.onmousemove = (e) => {{
+        const rect = svg.getBoundingClientRect();
+        const relX = (e.clientX - rect.left) / rect.width * W;
+        const i = Math.max(0, Math.min(n - 1, Math.round((relX - padL) / plotW * (n - 1))));
+        const pt = pts[i];
+        const prevPt = i > 0 ? pts[i - 1] : null;
+        const cx = xOf(i);
+        cross.setAttribute('x1', cx); cross.setAttribute('x2', cx); cross.style.display = '';
+        dotA.setAttribute('cx', cx); dotA.setAttribute('cy', yA(pt.adr)); dotA.style.display = '';
+        if (showIdx && pt.idx !== null && !isNaN(pt.idx)) {{
+          dotI.setAttribute('cx', cx); dotI.setAttribute('cy', yI(pt.idx)); dotI.style.display = '';
+        }} else {{
+          dotI.style.display = 'none';
+        }}
+        const diff = prevPt ? Number((pt.adr - prevPt.adr).toFixed(2)) : null;
+        const diffTxt = diff !== null ? ` (${{diff > 0 ? '+' : ''}}${{diff.toFixed(2)}}%p)` : '';
+        const lines = [
+          `[${{isIntra ? (mktData.latestDate + ' ' + pt.x) : pt.x}}] ${{opt.title}}`,
+          `• 20일 ADR: ${{pt.adr.toFixed(2)}}%${{diffTxt}}`,
+          `• 구간 판정: ${{_krAdrZoneText(pt.adr)}}`,
+        ];
+        if (pt.idx !== null && !isNaN(pt.idx)) {{
+          lines.push(`• ${{opt.shortIdx}} 지수: ${{pt.idx.toLocaleString('ko-KR', {{ minimumFractionDigits: 2, maximumFractionDigits: 2 }})}}`);
+        }}
+        tipBox.textContent = lines.join('\\n');
+        tipBox.style.display = 'block';
+        positionTip(e);
+      }};
+      hit.onmouseleave = () => {{
+        cross.style.display = 'none';
+        dotA.style.display = 'none';
+        dotI.style.display = 'none';
+        tipBox.style.display = 'none';
+      }};
+    }}
+
+    function renderKrAdrView(kd, wrap) {{
+      const ad = KR_ADR_DATA || {{}};
+      const kp = ad.kospi || {{ daily: [], intraday: [] }};
+      const kq = ad.kosdaq || {{ daily: [], intraday: [] }};
+
+      document.getElementById('pageTitle').textContent = '📊 코스피 · 코스닥 ADR (등락비율 · 20일)';
+      document.getElementById('pageSubtitle').textContent = '최근 20거래일 (상승종목수 합계 ÷ 하락종목수 합계) × 100 — 시장 과열(120↑) · 바닥권(75↓) 동시 추적';
+      document.getElementById('metaBadges').innerHTML = `
+        <span class="meta-pill">📅 기준일: ${{escapeHtml(ad.tradeDate || kp.latestDate || '-')}}</span>
+        <span class="meta-pill" style="background:#fef2f2; color:#b91c1c; border-color:#fecaca;">코스피 ADR ${{kp.adr !== null && kp.adr !== undefined ? Number(kp.adr).toFixed(2) + '%' : '-'}}</span>
+        <span class="meta-pill" style="background:#f5f3ff; color:#6d28d9; border-color:#ddd6fe;">코스닥 ADR ${{kq.adr !== null && kq.adr !== undefined ? Number(kq.adr).toFixed(2) + '%' : '-'}}</span>
+        <span class="meta-pill">🕒 ${{escapeHtml(ad.updatedAt || '-')}}</span>
+      `;
+
+      if (!(kp.daily || []).length && !(kq.daily || []).length) {{
+        wrap.innerHTML = `<div class="flow-empty-guide"><h3>📊 코스피·코스닥 ADR 데이터가 아직 수집되지 않았습니다</h3><p><code>python kr_adr.py</code> 실행 시 7년 일별·장중 ADR 데이터가 자동 생성됩니다.</p></div>`;
+        return;
+      }}
+
+      const ranges = [
+        ['INTRA', '당일(5분)'],
+        ['3M', '3개월'],
+        ['6M', '6개월'],
+        ['1Y', '1년'],
+        ['3Y', '3년'],
+        ['ALL', '전체(7년)'],
+      ];
+
+      const ctrlHtml = `
+        <div class="kr-adr-ctrl-bar">
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <div class="flow-mode-group">
+              ${{ranges.map(([k, lbl]) => `<button class="flow-mode-btn ${{currentKrAdrRange === k ? 'active' : ''}}" style="padding:4px 10px; font-size:11.5px;" onclick="setKrAdrRange('${{k}}')">${{lbl}}</button>`).join('')}}
+            </div>
+            <button class="nh-toggle-pill ${{currentKrAdrShowIdx && currentKrAdrRange !== 'INTRA' ? 'active' : ''}}" style="${{currentKrAdrRange === 'INTRA' ? 'opacity:0.45;' : ''}}" onclick="toggleKrAdrIdx()">📈 지수 함께 보기</button>
+          </div>
+          <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:11px; font-weight:800; color:#475569;">
+            <span style="color:#dc2626;">🔥 120↑ 과열</span>
+            <span style="color:#64748b;">· ⚖️ 100 균형 ·</span>
+            <span style="color:#2563eb;">🧊 75↓ 침체(과매도)</span>
+          </div>
+        </div>
+      `;
+
+      const buildCardHtml = (mkt, opt) => {{
+        const adrVal = (mkt.adr !== null && mkt.adr !== undefined) ? Number(mkt.adr) : null;
+        const diff = (mkt.diff1d !== null && mkt.diff1d !== undefined) ? Number(mkt.diff1d) : null;
+        const diffCls = diff === null ? '' : (diff > 0 ? 'pct-up' : (diff < 0 ? 'pct-down' : ''));
+        const diffTxt = diff !== null ? `${{diff > 0 ? '▲+' : (diff < 0 ? '▼' : '')}}${{Math.abs(diff).toFixed(2)}}%p` : '';
+        const b = mkt.breadth || {{}};
+        const up = Number(b.rise || 0), st = Number(b.steady || 0), dn = Number(b.fall || 0);
+        const tot = Math.max(1, up + st + dn);
+        const upW = (up / tot * 100).toFixed(1), stW = (st / tot * 100).toFixed(1), dnW = (dn / tot * 100).toFixed(1);
+
+        // Compute range min/max for footer
+        const arr = currentKrAdrRange === 'INTRA'
+          ? (mkt.intraday || []).map(p => Number(p[1]))
+          : (() => {{
+              const all = (mkt.daily || []).map(p => Number(p[1]));
+              const take = ({{ '3M': 65, '6M': 130, '1Y': 250, '3Y': 750, 'ALL': 99999 }})[currentKrAdrRange] || 250;
+              return all.length > take ? all.slice(all.length - take) : all;
+            }})();
+        const hi = arr.length ? Math.max(...arr) : null;
+        const lo = arr.length ? Math.min(...arr) : null;
+        const idxP = mkt.indexPrice ? Number(mkt.indexPrice).toLocaleString('ko-KR', {{ minimumFractionDigits: 2, maximumFractionDigits: 2 }}) : '-';
+        const idxC = (mkt.indexChgPct !== null && mkt.indexChgPct !== undefined) ? _usFmtPct(mkt.indexChgPct) : '';
+
+        return `
+          <div class="kr-adr-card">
+            <div class="kr-adr-head">
+              <div>
+                <div style="font-size:13.5px; font-weight:900; color:#0f172a; display:flex; align-items:center; gap:6px;">
+                  <span>${{opt.icon}} ${{escapeHtml(opt.title)}}</span>
+                  <span style="font-size:11.5px; font-weight:800; color:#475569; font-variant-numeric:tabular-nums;">${{idxP}} <b class="${{_usPctCls(mkt.indexChgPct)}}">${{idxC}}</b></span>
+                </div>
+                <div class="kr-adr-val-row" style="margin-top:3px;">
+                  <span class="kr-adr-num" style="color:${{opt.adrColor}};">${{adrVal !== null ? adrVal.toFixed(2) + '%' : '-'}}</span>
+                  ${{diffTxt ? `<span class="${{diffCls}}" style="font-size:12px; font-weight:900;">${{diffTxt}}</span>` : ''}}
+                  <span style="font-size:10.5px; color:#64748b; font-weight:700;">전일 ${{mkt.prevAdr !== null && mkt.prevAdr !== undefined ? Number(mkt.prevAdr).toFixed(2) + '%' : '-'}}</span>
+                </div>
+              </div>
+              <span class="kr-adr-badge ${{_krAdrBadgeCls(mkt.statusCode)}}">${{escapeHtml(mkt.statusKo || '-')}}</span>
+            </div>
+            <div class="kr-adr-breadth">
+              <div class="kr-adr-bleg">
+                <span style="color:#dc2626;">▲ 상승 ${{up.toLocaleString('ko-KR')}}${{b.upper ? ` (상한 ${{b.upper}})` : ''}}</span>
+                <span style="color:#64748b;">보합 ${{st.toLocaleString('ko-KR')}}</span>
+                <span style="color:#2563eb;">▼ 하락 ${{dn.toLocaleString('ko-KR')}}${{b.lower ? ` (하한 ${{b.lower}})` : ''}}</span>
+              </div>
+              <div class="kr-adr-bbar">
+                <div style="width:${{upW}}%; background:#ef4444;"></div>
+                <div style="width:${{stW}}%; background:#cbd5e1;"></div>
+                <div style="width:${{dnW}}%; background:#3b82f6;"></div>
+              </div>
+            </div>
+            <div id="${{opt.boxId}}"></div>
+            <div class="kr-adr-foot">
+              <span>기간 최고 <b style="color:#dc2626;">${{hi !== null ? hi.toFixed(2) + '%' : '-'}}</b> · 최저 <b style="color:#2563eb;">${{lo !== null ? lo.toFixed(2) + '%' : '-'}}</b></span>
+              <span>기준: ${{escapeHtml(mkt.latestDate || '-')}} · 출처: adrinfo.kr · 네이버</span>
+            </div>
+          </div>
+        `;
+      }};
+
+      const kpOpt = {{ key: 'kp', boxId: 'krAdrChartKospi', icon: '🔵', title: '코스피 (KOSPI) ADR', shortIdx: '코스피', adrColor: '#dc2626', idxColor: '#2563eb' }};
+      const kqOpt = {{ key: 'kq', boxId: 'krAdrChartKosdaq', icon: '🟣', title: '코스닥 (KOSDAQ) ADR', shortIdx: '코스닥', adrColor: '#7c3aed', idxColor: '#0284c7' }};
+
+      wrap.innerHTML = ctrlHtml + `<div class="kr-adr-grid">${{buildCardHtml(kp, kpOpt)}}${{buildCardHtml(kq, kqOpt)}}</div>`;
+      _drawKrAdrChart(document.getElementById('krAdrChartKospi'), kp, kpOpt);
+      _drawKrAdrChart(document.getElementById('krAdrChartKosdaq'), kq, kqOpt);
+    }}
+
     function renderKrMarketView() {{
       const wrap = document.getElementById('krMarketBodyWrap');
       if (!wrap) return;
@@ -16013,6 +16456,10 @@ def build_web_dashboard(here):
       }}
       if (currentKrTab === 'NQKOSPI') {{
         renderKrNqKospiView(kd, wrap);
+        return;
+      }}
+      if (currentKrTab === 'ADR') {{
+        renderKrAdrView(kd, wrap);
         return;
       }}
       const isNxt = (currentKrMarketMode === 'NXT');
@@ -23554,6 +24001,7 @@ def auto_push_to_github(here, commit_msg=None):
             "energy_spread.py",
             "kr_stock_valuations.py",
             "kr_investor_history.py",
+            "kr_adr.py",
             "us_market.py",
             "global_newhighs.py",
             "kr_market.py",
@@ -23569,6 +24017,7 @@ def auto_push_to_github(here, commit_msg=None):
             "quarterly_op_archive.json",
             "kr_stock_valuations.json",
             "kr_investor_history.json",
+            "kr_adr.json",
             "investor_flow.json",
             "semicon_cycle.json",
             "macro_realestate.json",
