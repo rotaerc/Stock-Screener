@@ -134,6 +134,7 @@ def _calc_stock_period_returns(dates, member_list, price_maps):
     d_1w = dates[-6] if len(dates) >= 6 else dates[0]
     d_1m = dates[-22] if len(dates) >= 22 else dates[0]
     d_1y = dates[-251] if len(dates) >= 251 else dates[0]
+    d_5y = dates[0]
 
     def _ret(pm, d0, d1):
         p0 = pm.get(d0)
@@ -147,6 +148,9 @@ def _calc_stock_period_returns(dates, member_list, price_maps):
         pm = price_maps.get(cd) or {}
         if not pm:
             continue
+        # 5년 수익률은 해당 종목 상장일/최초 거래일이 2022-01보다 늦으면 첫 거래일 기준 산출
+        first_d = min(pm.keys()) if pm else d_5y
+        base_5y = d_5y if d_5y in pm else first_d
         out.append({
             "c": cd,
             "n": nm,
@@ -154,6 +158,7 @@ def _calc_stock_period_returns(dates, member_list, price_maps):
             "m1": _ret(pm, d_1m, d_last),
             "ytd": _ret(pm, ytd_base, d_last),
             "y1": _ret(pm, d_1y, d_last),
+            "y5": _ret(pm, base_5y, d_last),
         })
     return out
 
@@ -163,8 +168,8 @@ def collect_kr_sector_history(here=HERE):
     import kr_market as km
 
     now_dt = datetime.now(KST)
-    # 2024-01-01 ~ 현재 (약 3년치: 2024·2025·2026 연간 + 모든 월간 + 모든 주간 지원)
-    start_year = max(2024, now_dt.year - 2)
+    # 5개년(2022-01-01 ~ 현재) 수집 -> 5년간 누적 + 2022~2026 연간·월간·주간 전체 지원
+    start_year = max(2022, now_dt.year - 4)
     start_str = f"{start_year}01010000"
     end_str = now_dt.strftime("%Y%m%d2359")
 

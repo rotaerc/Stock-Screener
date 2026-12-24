@@ -9084,7 +9084,7 @@ def build_web_dashboard(here):
     }}
     .krsp-bar-row {{
       display: grid;
-      grid-template-columns: 148px 1fr 62px;
+      grid-template-columns: 148px 1fr 70px;
       align-items: center;
       gap: 8px;
       padding: 4px 7px;
@@ -18584,6 +18584,18 @@ def build_web_dashboard(here):
       const n = dates.length;
       if (n < 2) return [];
       const out = [];
+      if (period === 'Y5') {{
+        out.push({{ key: 'ALL_5Y', label: `전체 5년 (${{dates[0]}} ~ ${{dates[n - 1]}})`, baseIdx: 0, startIdx: 0, endIdx: n - 1 }});
+        if (n > 750) {{
+          const s3 = Math.max(0, n - 751);
+          out.push({{ key: 'ROLL_3Y', label: `최근 3년 (${{dates[s3]}} ~ ${{dates[n - 1]}})`, baseIdx: s3, startIdx: Math.min(n - 1, s3 + 1), endIdx: n - 1 }});
+        }}
+        if (n > 500) {{
+          const s2 = Math.max(0, n - 501);
+          out.push({{ key: 'ROLL_2Y', label: `최근 2년 (${{dates[s2]}} ~ ${{dates[n - 1]}})`, baseIdx: s2, startIdx: Math.min(n - 1, s2 + 1), endIdx: n - 1 }});
+        }}
+        return out;
+      }}
       // 1) Rolling recent option first
       if (period === 'WEEKLY') {{
         const sIdx = Math.max(0, n - 6);
@@ -18763,7 +18775,9 @@ def build_web_dashboard(here):
       const buckets = _krSpBuildBuckets(dates, currentKrSpPeriod);
       window._krSpBucketKeys = buckets.map(b => b.key);
       // 기본 선택: 캘린더 최신 주/월/년 (index 1이 있으면 그것, 단 거래일이 1일이면 ROLL_1W/1M/1Y)
-      const defBkt = (buckets.length > 1 && (buckets[1].endIdx - buckets[1].baseIdx) >= 2) ? buckets[1] : buckets[0];
+      const defBkt = (currentKrSpPeriod === 'Y5')
+        ? buckets[0]
+        : ((buckets.length > 1 && (buckets[1].endIdx - buckets[1].baseIdx) >= 2) ? buckets[1] : buckets[0]);
       const activeBkt = buckets.find(b => b.key === currentKrSpBucket) || defBkt;
       currentKrSpBucket = activeBkt.key;
 
@@ -18779,9 +18793,9 @@ def build_web_dashboard(here):
       const upCnt = scored.filter(x => x.ret > 0).length;
       const dnCnt = scored.filter(x => x.ret < 0).length;
 
-      const pName = currentKrSpPeriod === 'WEEKLY' ? '주간' : (currentKrSpPeriod === 'MONTHLY' ? '월간' : '연간');
+      const pName = currentKrSpPeriod === 'WEEKLY' ? '주간' : (currentKrSpPeriod === 'MONTHLY' ? '월간' : (currentKrSpPeriod === 'Y5' ? '5년간' : '연간'));
       document.getElementById('pageTitle').textContent = `📈 국내 섹터 ${{pName}} 상승 · 하락 그래프`;
-      document.getElementById('pageSubtitle').textContent = '44개 국내 핵심 섹터(테마)의 주간·월간·연간 수익률 랭킹 막대 그래프 & 누적 추이 비교 (좌측 섹터 클릭 → 우측 그래프 비교 추가/제거)';
+      document.getElementById('pageSubtitle').textContent = '44개 국내 핵심 섹터(테마)의 주간·월간·연간·5년간 수익률 랭킹 막대 그래프 & 누적 추이 비교 (좌측 섹터 클릭 → 우측 그래프 비교 추가/제거)';
       document.getElementById('metaBadges').innerHTML = `
         <span class="meta-pill">📅 기간: ${{escapeHtml(activeBkt.label)}}</span>
         <span class="meta-pill" style="background:#fef2f2; color:#dc2626; border-color:#fecaca;">▲ 상승 ${{upCnt}}개</span>
@@ -18826,6 +18840,7 @@ def build_web_dashboard(here):
               <button class="flow-mode-btn ${{currentKrSpPeriod === 'WEEKLY' ? 'active' : ''}}" style="padding:4px 11px; font-size:11.5px;" onclick="setKrSpPeriod('WEEKLY')">📅 주간</button>
               <button class="flow-mode-btn ${{currentKrSpPeriod === 'MONTHLY' ? 'active' : ''}}" style="padding:4px 11px; font-size:11.5px;" onclick="setKrSpPeriod('MONTHLY')">📆 월간</button>
               <button class="flow-mode-btn ${{currentKrSpPeriod === 'YEARLY' ? 'active' : ''}}" style="padding:4px 11px; font-size:11.5px;" onclick="setKrSpPeriod('YEARLY')">🗓️ 연간</button>
+              <button class="flow-mode-btn ${{currentKrSpPeriod === 'Y5' ? 'active' : ''}}" style="padding:4px 11px; font-size:11.5px;" onclick="setKrSpPeriod('Y5')">📚 5년간</button>
             </div>
             <div style="display:inline-flex; align-items:center; gap:4px;">
               <button class="pg-btn" onclick="stepKrSpBucket(1)" ${{curBktIdx >= buckets.length - 1 ? 'disabled' : ''}} title="이전 기간">◀</button>
@@ -18856,7 +18871,7 @@ def build_web_dashboard(here):
             <div class="krsp-bar-zero" style="left:${{zeroPct.toFixed(1)}}%;"></div>
             <div class="krsp-bar-fill" style="left:${{leftPct.toFixed(1)}}%; width:${{Math.max(0.8, wPct).toFixed(1)}}%; background:${{barClr}};"></div>
           </div>
-          <div class="krsp-bar-val ${{isPos ? 'pct-up' : 'pct-down'}}">${{isPos ? '+' : ''}}${{s.ret.toFixed(1)}}%</div>
+          <div class="krsp-bar-val ${{isPos ? 'pct-up' : 'pct-down'}}">${{isPos ? '+' : ''}}${{Math.abs(s.ret) >= 1000 ? Math.round(s.ret).toLocaleString('ko-KR') : s.ret.toFixed(1)}}%</div>
         </div>`;
       }}).join('');
 
@@ -18896,7 +18911,7 @@ def build_web_dashboard(here):
                 <span style="font-size:11px; color:#64748b; font-weight:700;">클릭 → 360° 통합 카드</span>
               </div>
               <table class="s360-mini-tbl">
-                <thead><tr><th>종목명</th><th>최근 1주</th><th>최근 1개월</th><th>연초대비</th><th>최근 1년</th></tr></thead>
+                <thead><tr><th>종목명</th><th>1주</th><th>1개월</th><th>연초대비</th><th>1년</th><th>5년간</th></tr></thead>
                 <tbody>
                   ${{focusStocks.map(st => {{
                     const safeNm = escapeHtml(st.n).replace(/'/g, "\\'");
@@ -18906,6 +18921,7 @@ def build_web_dashboard(here):
                       <td>${{fmtR(st.m1)}}</td>
                       <td>${{fmtR(st.ytd)}}</td>
                       <td>${{fmtR(st.y1)}}</td>
+                      <td>${{fmtR(st.y5)}}</td>
                     </tr>`;
                   }}).join('')}}
                 </tbody>
