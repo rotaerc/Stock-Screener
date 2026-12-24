@@ -1,9 +1,10 @@
 {
-  "date": "2026-12-23",
-  "updatedAt": "2026-12-23 23:46",
+  "date": "2026-12-24",
+  "updatedAt": "2026-12-24 15:15",
   "retentionDays": 60,
   "sourceUrl": "https://consensus.hankyung.com/analysis/list?skinType=business",
   "dates": [
+    "2026-12-24",
     "2026-12-23",
     "2026-12-22",
     "2026-12-21",
@@ -14293,359 +14294,1021 @@
         ],
         "current_price": 20750.0
       }
+    ],
+    "2026-12-24": [
+      {
+        "date": "2026-12-24",
+        "stock_name": "삼성E&A",
+        "stock_code": "028050",
+        "title": "가이던스 달성은 무난! 다음은 2027년 수주!",
+        "target_price": "85,000",
+        "opinion": "Buy",
+        "analyst": "김도엽",
+        "broker": "유안타증권",
+        "report_idx": "655147",
+        "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=655147",
+        "current_price": 71700.0,
+        "upside_pct": 19.0,
+        "target_change": "유지",
+        "target_change_pct": 0.0,
+        "summary": [
+          "금융투자분석사의 확인 및 중요 공시는 Appendix 참조 목표주가 85,000원 (M) 직전 목표주가 85,000원 현재주가 (12/23) 71,700원 시가총액 140,532억원 총발행주식수 196,000,000주 60일 평균 거래대금 1,431억원 60일 평균 거래량 2,365,936주 52주 고/저 72,200원 / 23,250원 외인지분율 40.62% 주요주주 삼성 SDI 외...",
+          "부문별 매출액은 화공 1조 1,863억원(-20.3% YoY, +13.1% QoQ), 첨단산업 1조 2,499억원(+62.2% YoY), New Energy 8,631억원 (+73.4% YoY)으로 추정한다.",
+          "화공 매출은 사우디 Fadhili 공정 진행으로 4개 분기 만에 전 분기 대비 증가 전환할 전망이다."
+        ],
+        "source": "한경",
+        "curated": false
+      },
+      {
+        "date": "2026-12-24",
+        "stock_name": "CJ대한통운",
+        "stock_code": "000120",
+        "title": "CEO Investor Day Key Takeaways",
+        "target_price": "90,000",
+        "opinion": "Buy",
+        "analyst": "이재혁",
+        "broker": "LS증권",
+        "report_idx": "655145",
+        "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=655145",
+        "current_price": 69400.0,
+        "upside_pct": 29.7,
+        "target_change": "하향",
+        "prev_target_price": 108000,
+        "target_change_pct": -16.7,
+        "summary": [
+          "12/22 CJ대한통운은 CEO Investor Day를 통해 ‘27~’29년 전략 방향과 가이던스를 공개. ‘27년 목표는 매출액 14.7조원, 영업이익 5,400억원이며 매출액과 영업이익 모두 향후 3개년에 걸쳐 CAGR 10~15% 성장을 지향",
+          "‘27년 O-NE 이익은 ‘26년과 비슷한 수준, CL과 글로벌/포워딩 주도 성장 전망. 더운반은 현행 OPM 1.5%에서 3%대까지의 단계적 개선과 더불어 매 출 외형 확대에 주력",
+          "3사 기준 택배 점유율은 ‘26년 60%에서 ‘27년 65%로 확대 목표. 경쟁사 허브터미널 개소에 따른 설비 과잉이 시장 내 판가 하락 압력으로 작용하는 가운데 기술 주도 비용 우위 지속 확보. 27년 이후 판가 반등 및 경쟁환경 완 화 기대 공격적 기술 투자와 주주환원 개선",
+          "‘27~’29년 CAPEX 연평균 5~7천억원 이상(‘25년 6,600억원, ‘26년 5,100억원). 물류 인프라와 기술·자동화, 글로벌 사업에 투입"
+        ],
+        "source": "한경",
+        "curated": false
+      },
+      {
+        "date": "2026-12-24",
+        "stock_name": "에이직랜드",
+        "stock_code": "445090",
+        "title": "메모리향 양산 확대, 본격적인 실적 성장",
+        "target_price": "0",
+        "opinion": "투자의견없음",
+        "analyst": "이나연,권지승",
+        "broker": "한국IR협의회",
+        "report_idx": "655138",
+        "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=655138",
+        "current_price": 17080.0,
+        "target_change": "없음",
+        "summary": [
+          "에이직랜드는 국내 유일의 TSMC VCA 파트너로 반도체 사양 정의부터 설계, 생산 및 양산 공급까지 지원하는 시스템반도체 디자인하우스",
+          "투자포인트는 ① 주요 메모리 고객사 확보를 통한 양산 매출 확대, ② TSMC 생태계 기반 해외 사업 확대. 대만에서 확보한 선단공정 및 첨단 패키징 기술 역량을 바탕으로 북미 시장 진출 추진",
+          "2027년 매출액 2,553억원(YoY +29.5%), 영업이익 140억원(YoY +136.1%) 전망. 2027F P/E는 20.3배로 동종기업 평균 수준이며, 양산 매출 확대에 따른 이익 창출 능력 개선과 해외 고객 확보 성과에 주목"
+        ],
+        "source": "한경",
+        "curated": false
+      },
+      {
+        "date": "2026-12-24",
+        "stock_name": "애니플러스",
+        "stock_code": "310200",
+        "title": "본격화되는 사업모델 전환",
+        "target_price": "0",
+        "opinion": "투자의견없음",
+        "analyst": "김태현,김혜인",
+        "broker": "한국IR협의회",
+        "report_idx": "655137",
+        "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=655137",
+        "current_price": 2440.0,
+        "target_change": "없음",
+        "summary": [
+          "국내 일본 신작 애니메이션 판권시장에서 높은 시장점유율(약 70%)을 보유한 애니메이션 기업",
+          "동사는 중장기적으로 1) 라프텔 주도로 B2C 중심의 사업구조 전환 및 확장과 2) 글로벌 IP사업권 확보를 위한 사업모델 전환 추진 중. 이를 통 해 IP수익화 역량을 극대화하고 기업가치 확대 기대 가능",
+          "2026년 예상 PBR과 PSR은 역사적 하단에 위치. 밸류에이션 리레이팅을 위해서는 사업모델 전환 전략이 매출액 증가와 지속 가능한 이익 개 선으로 연결될 필요 있음"
+        ],
+        "source": "한경",
+        "curated": false
+      },
+      {
+        "date": "2026-12-24",
+        "stock_name": "아이언디바이스",
+        "stock_code": "464500",
+        "title": "오디오를 넘어 전력제어 IC로",
+        "target_price": "0",
+        "opinion": "투자의견없음",
+        "analyst": "오정하,권지승",
+        "broker": "한국IR협의회",
+        "report_idx": "655136",
+        "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=655136",
+        "current_price": 1477.0,
+        "target_change": "없음",
+        "summary": [
+          "AI 데이터센터 고전압화 및 휴머노이드 로봇 시장 성장에 따른 전력제어 IC 수요 확대 기대. 2026년 GaN 게이트드라이버 초도 양산을 시작했 으며, 국내외 고객사 대상 제품 프로모션 진행 중. 주요 성장 시장에서의 고객사 확보 및 양산 공급 여부 확인 필요",
+          "글로벌 스마트폰 시장 역성장에도 고객사 내 공급 모델 및 적용처 확대를 통한 오디오 IC 매출 성장 기대. 2025년 4분기 태블릿PC향 공급 개 시 이후 분기 매출액은 기존 30억원 내외에서 50억원 내외로 증가. 프리미엄 스마트폰 및 신규 디바이스로의 공급 확대 여부가 주요 변수",
+          "2026년 매출액 195억원(+92.3% YoY), 영업손실 60억원 추정. 2027년 매출액 213억원(+9.4%), 영업손실 54억원으로 외형 성장 지속 및 적자 축소 전망. 전력제어 IC 신규사업의 사업화 성과가 중장기 기업가치 재평가의 핵심 변수"
+        ],
+        "source": "한경",
+        "curated": false
+      },
+      {
+        "date": "2026-12-24",
+        "stock_name": "달바글로벌",
+        "stock_code": "483650",
+        "title": "성장의 속도 조절, 글로벌 확장은 지속",
+        "target_price": "230,000",
+        "opinion": "Buy",
+        "analyst": "박신애,김건우",
+        "broker": "메리츠증권",
+        "report_idx": "655134",
+        "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=655134",
+        "current_price": 141300.0,
+        "upside_pct": 62.8,
+        "target_change": "하향",
+        "prev_target_price": 280000,
+        "target_change_pct": -17.9,
+        "summary": [
+          "매출 성장률이 +10%대로 둔화될 것으로 추정되는데, 한국과 일본 매출이 전년동기대비 감소하고 (한국과 일본 합산 매출 기여도 40% 상회), 원화 강세 영향으로 미국과 유 럽의 원화 환산 매출 성장률이 현지 통화 기준 성장률을 크게 하회하는데 기인한다.",
+          "원화 강세에 따른 원가율 상승 압박과 성수기를 맞아 마케팅비 지출이 증가한 영향으 로 영업이익률은 지난 1~3분기 대비 낮은 18.8%를 기록할 전망이다.",
+          "① 한국 매출 은 4% 하락하면서 지난 2~3분기와 유사한 하락세를 나타낼 전망이며, ② 일본 매출 은 높은 기저부담으로 인해 20% 감소할 것으로 추정된다."
+        ],
+        "source": "한경",
+        "curated": false
+      },
+      {
+        "date": "2026-12-24",
+        "stock_name": "아이언디바이스",
+        "stock_code": "464500",
+        "title": "성장기반 확대 가능성 주목",
+        "target_price": "0",
+        "target_change": "없음",
+        "opinion": "없음",
+        "analyst": "",
+        "broker": "대신증권",
+        "report_idx": "naver_98918",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/15/20261224_company_219877000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98918",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "아이언디바이스는 혼성신호 (Mixed Signal) SoC 설계 전문 국내 Fabless 기업. 국내에서 유일하게 혼성신호 SoC를 자체 개발 및 공급 중.",
+          "혼성신호 SoC는 현실 세계의 물리 신호를 Analog 및 Digital 도메인 간 변환, 처리 및 통신하는데 활용. 저전력, 고성능, 고집적 설계 역량이 중요.",
+          "주력 제품인 스마트 파워앰프는 누적 3.9억개 이상 판매. 국내 S사·L사·H사, 대만 Q사 등으로 공급 중이며, 보유 IP를 기반으로 SiC·GaN 전력반도체용 파워IC로 영역 확장 중."
+        ],
+        "current_price": 1502.0
+      },
+      {
+        "date": "2026-12-24",
+        "stock_name": "웨이비스",
+        "stock_code": "289930",
+        "title": "고유 잠재력에 주목",
+        "target_price": "0",
+        "target_change": "없음",
+        "opinion": "없음",
+        "analyst": "",
+        "broker": "대신증권",
+        "report_idx": "naver_98917",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/15/20261224_company_988221000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98917",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "국내 유일 GaN RF 반도체 전문 기업",
+          "GaN RF 반도체는 고출력, 고주파, 소형화에서의 강점을 기반으로 안티드론, 이동통신 인프라, 위성/우주항공 등에서 표준 솔루션으로 채택. 관련 수요의 고성장세에도, 공급망은 제한적. 미국과 일본 소수 업체에 크게 의존, 양국이 GaN RF 반도체를 전략핵심부품으로 분류해 수출을 통제해 글로벌 수급 불균형이 지속되는 상황. 웨이비스는 국내 최초로 GaNRF 반도체 국산화에 성공한 기업...",
+          "1) 공정 내재화: 칩-패키지 트랜지스터-모듈 양산 공정을 100% 내재화. 공정 내재화를 기반으로 원가 경쟁력을 지속 확보해갈 계획.",
+          "2) 검증된 제품 레퍼런스: 당사는 최초 GaN RF 반도체 양산 국산화에 성공, 국내 Top-tier 체계업체의 핵심 공급사로서 납품 진행 중."
+        ],
+        "current_price": 6410.0
+      },
+      {
+        "date": "2026-12-24",
+        "stock_name": "하나마이크론",
+        "stock_code": "067310",
+        "title": "패키징 사업 중심 성장 지속",
+        "target_price": "33,000",
+        "target_change": "하향",
+        "opinion": "Buy",
+        "analyst": "",
+        "broker": "대신증권",
+        "report_idx": "naver_98916",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/15/20261224_company_592667000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98916",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "투자전략: 구조적 성장 기회를 맞이한 만큼",
+          "Target P/E 하향 분 (기존: 21배, 신규: 16배)을 반영하여 목표주가를 33,000원으로 하향. 시장은 중국 수요 둔화와 현물 가격 하락을 근거로 메모리반도체 사이클에 대한 강한 의구심을 표출 중이나, 최근 제기된 Risk는 과도. 강한 성장의 증거가 재확인되며, 반도체 주가 회복이 현실화될 것. 하나마이크론의 경우, 후공정 외주 확대라는 구조적 성장 기회를 맞이. 매수의견..."
+        ],
+        "current_price": 23300.0
+      },
+      {
+        "date": "2026-12-24",
+        "stock_name": "비에이치",
+        "stock_code": "090460",
+        "title": "2027년 로봇 본격화! 3대 고객을 확보!",
+        "target_price": "26,000",
+        "target_change": "유지",
+        "opinion": "Buy",
+        "analyst": "",
+        "broker": "대신증권",
+        "report_idx": "naver_98915",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/15/20261224_company_671682000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98915",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "투자의견 매수(BUY) 및 목표주가 26,000원 유지",
+          "2027년 휴머노이드 등 로봇 사업의 본격화, 신규 매출을 예상. 2026년 보스턴다이내믹스향 무선충전모듈 시스템(BMS) 공급을 바탕으로 2027년 삼성전자, 북미 휴머노이드 업체향 신규 매출이 가시화될 것으로 전망. 삼성전자가 2027년 CES에서 처음으로 휴머노이드를 공개 예정, 비에이치는 무선충전모듈 시스템(BMS) 공급 이후에 점차 디스플레이용 R/F PCB의 추가 공급도 기대",
+          "북미 휴머노이드 업체는 2027년 새로운 휴머노이드를 공개 및 양산화 예상, 2026년 부품 공급자 위치를 확보 및 손가락, 관절, 액츄에이터에 필요한 연성 PCB 공급을 추진 중. 샘플 공급 이후에 양산화가 본격화시에 매출을 기대, 사업다각화의 결과가 2027년 반영되면서 밸류에이션 재평가가 기대. 투자의견은 매수(BUY) 및 목표주가 26,000원(2027년 주당순이익 x 목표 P/..."
+        ],
+        "target_change_pct": 0.0,
+        "current_price": 16210.0
+      },
+      {
+        "date": "2026-12-24",
+        "stock_name": "티앤엘",
+        "stock_code": "340570",
+        "title": "계단식 성장의 정석",
+        "target_price": "43,000",
+        "target_change": "신규",
+        "opinion": "매수",
+        "analyst": "",
+        "broker": "IBK투자증권",
+        "report_idx": "naver_98914",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/40/20261224_company_928970000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98914",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "2026년 미국 회복으로 역대 최대 실적, 다음 성장은 미국 밖에서",
+          "2026년 매출은 1,986억원(+21% yoy), 영업이익은 737억원(+59% yoy)으로 역대 최대 실적을 경신할 전망이다. 재고 소진과 관세 영향으로 감소했던 미국향 여드름 패치 매출이 약 1,100억원으로 회복되면서 생산 효율화와 영업레버리지 효과로 영업이익률도 37%(+9%p yoy)까지 상승할 전망이다. 미국 내 히어로 침투율은 약 10%로 여전히 성장 여력이 남아 있다...."
+        ],
+        "current_price": 31250.0
+      },
+      {
+        "date": "2026-12-24",
+        "stock_name": "제이투케이바이오",
+        "stock_code": "420570",
+        "title": "K-뷰티 호황으로 소재도 호황",
+        "target_price": "0",
+        "target_change": "없음",
+        "opinion": "없음",
+        "analyst": "",
+        "broker": "교보증권",
+        "report_idx": "naver_98913",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/62/20261224_company_597789000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98913",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "3분기 연결 매출액 및 영업이익은 각각 136억원(YoY 59%), 26억원 (YoY 109%, OPM 19.2%)으로, 1분기부터 고성장 흐름 지속. 기존 주요 ODM 고객사들이 매출 비중 1, 2위 유지 지속. 1위 고객사인 A사향 매출은 동사의 소재를 채택한 핵심 SKU(필샷, 아이크림, 어성초 클렌징 오일 등)의 글로벌 판매 호조로 견조하게 성장 중. 2위 고객사도 아이크림, 선...",
+          "제품별 매출액은 천연소재 57억(YoY 66%), 바이오소재 39억원(YoY 81%), 용매제 9억원(YoY 45%), 임상서비스 8억원을 기록하며 전반적으로 고른 성장세 시현."
+        ],
+        "current_price": 9170.0
+      },
+      {
+        "date": "2026-12-24",
+        "stock_name": "엠에프씨",
+        "stock_code": "432980",
+        "title": "IPO 주관사 업데이트: 개량신약 원료 상업화 임박",
+        "target_price": "0",
+        "target_change": "없음",
+        "opinion": "없음",
+        "analyst": "",
+        "broker": "하나증권",
+        "report_idx": "naver_98912",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/57/20261224_company_306532000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98912",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "고순도 결정화 기술을 가진 원료의약품 전문기업",
+          "엠에프씨는 원료의약품/소재개발 및 제조 전문 회사로 2008년 설립되었으며 2024년 12월 26일 코스닥 시장에 상장되었다. 동사는 원료의약품(Active Pharmaceutical Ingredient, API), 핵심출발소재(Key Starting Material, KSM), 중간소재(Pharmaceutical Ingredient, PI) 등의 개발 및 제조를 주매출원으로 하고, 일..."
+        ],
+        "current_price": 2600.0
+      },
+      {
+        "date": "2026-12-24",
+        "stock_name": "삼익제약",
+        "stock_code": "014950",
+        "title": "IPO 주관사 업데이트: 증설 및 신제품으로 재도약 준비",
+        "target_price": "0",
+        "target_change": "없음",
+        "opinion": "없음",
+        "analyst": "",
+        "broker": "하나증권",
+        "report_idx": "naver_98911",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/57/20261224_company_96691000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98911",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "전문의약품 및 CMO가 주요 사업, 외형은 성장했지만 비용증가로 수익성 둔화",
+          "동사는 전문의약품과 CMO를 주요 사업으로 영위하며, 100% 자회사 ‘팜베이’를 통해 의약품 유통·물류 사업도 하고 있다. 3Q26 누적 연결 매출액은 476억원(YoY +6.3%)으로 성장했으나, 영업이익은 1억원(YoY -96.0%)에 그쳤다. 분기 기준으로는 3Q26에도 영업손실 6억원으로 2개 분기 연속 적자를 기록했다. 매출총이익률이 68.8%로 전년 동기 대비 2.8%p 하..."
+        ],
+        "current_price": 6950.0
+      },
+      {
+        "date": "2026-12-24",
+        "stock_name": "HEM파마",
+        "stock_code": "376270",
+        "title": "해외 진출과 신사업으로 넓어진 성장판",
+        "target_price": "0",
+        "target_change": "없음",
+        "opinion": "없음",
+        "analyst": "",
+        "broker": "신한투자증권",
+        "report_idx": "naver_98909",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/21/20261224_company_976831000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98909",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "내년 상반기 확인 필요한 매출 다변화의 결실",
+          "3Q26 일본 My LAB과 신제품 NP*로 분기 매출 100억원 첫 돌파 및 적자 축소 달성. 4Q25 이후 영업적자 감소 지속되는 가운데 내년 암웨이 해외 확장과 비암웨이 신사업 맞물리는 첫 해. 1분기 일본 반복 매출 검증과 미국 NP 판매 개시 및 2분기 바이그널 상업화 등 성장 동력 확인이 중요"
+        ],
+        "current_price": 22700.0
+      },
+      {
+        "date": "2026-12-24",
+        "stock_name": "LX인터내셔널",
+        "stock_code": "001120",
+        "title": "아쉬운 실적을 달래줄 배당",
+        "target_price": "61,000",
+        "target_change": "하향",
+        "opinion": "매수",
+        "analyst": "",
+        "broker": "신한투자증권",
+        "report_idx": "naver_98908",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/21/20261224_company_184870000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98908",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "실적 눈높이는 낮아져도 배당 매력은 여전",
+          "석탄 가격과 해상운임 강세에도 4분기 실적은 기대를 밑돌 전망. 다만 연간 이익 증가로 주당 2,500원(+25%, 이하 YoY) 배당 가정 시 예상 배당 수익률은 7.7%로 배당 관점에서의 접근은 여전히 유효"
+        ],
+        "current_price": 34000.0
+      },
+      {
+        "date": "2026-12-24",
+        "stock_name": "현대모비스",
+        "stock_code": "012330",
+        "title": "모비스의 새로운 Saga를 기다리며",
+        "target_price": "620,000",
+        "target_change": "유지",
+        "opinion": "매수",
+        "analyst": "",
+        "broker": "신한투자증권",
+        "report_idx": "naver_98907",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/21/20261224_company_905115000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98907",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "제조 정상화, 고부가가치 사업 확대, 주주환원을 동시에 진행",
+          "2027년은 사업 구조 재편의 성과가 가시화, 2028년 이후는 SDV·로보틱스의 성장 잠재력이 실적으로 구체화되는 시기. 실적 개선과 밸류에이션 재평가가 동시에 진행될 수 있다는 점에서 중장기 투자매력도 높음"
+        ],
+        "target_change_pct": 0.0,
+        "current_price": 444500.0
+      },
+      {
+        "date": "2026-12-24",
+        "stock_name": "로킷헬스케어",
+        "stock_code": "376900",
+        "title": "[IPO 기업 업데이트] 27년, 확인의 시간",
+        "target_price": "0",
+        "target_change": "없음",
+        "opinion": "없음",
+        "analyst": "",
+        "broker": "SK증권",
+        "report_idx": "naver_98906",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/64/20261224_company_577299000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98906",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "노스웰과의 본계약, 당뇨발 급여 결정 등 27 년 주목",
+          "로킷헬스케어의 26 년 3 분기 누적 매출액은 224 억원(+34.5% YoY), 영업손실은 253 억원(적자전환)을 기록했다. 연골·신장·당뇨발 임상 비용이 집중되며 판관비가 343 억원(+233 억원 YoY)으로 증가했기 때문이며 이에 따라 26 년 연간 영업적자는 불가피한 상황이다.",
+          "104 명 대상의 국내 연골 재생 임상은 환자 등록이 12 월 중 마무리될 예정으로 1 년 추적 관찰 후 28 년 초에 결과 확인이 가능할 것으로 판단된다. 120 명 대상의 국내 당뇨발 임상은 27년 1분기 등록 완료를 목표로 현재 환자를 모집 중에 있다. 3개월 추적 관찰 및 분석을 거쳐 27 년 말 신의료기술 평가를 통해 급여 여부가 결정될 전망이다. 신장 재생은 국내에서 10 명...",
+          "시장에서 주목하고 있는 미국 노스웰 헬스와의 본계약은 검토 기간이 길어지며 기존 26 년 하반기에서 지연되어, 27 년 상반기 체결을 목표로 논의 중이다. 계약 이후에도 데모 임상 등 검증 기간이 필요해 매출은 빠르면 27 년 하반기, 본격적으로는 28 년에 가시화될 전망이며, 이에 따라 수익성 개선 또한 28 년부터 본격화될 것으로 판단된다."
+        ],
+        "current_price": 23800.0
+      },
+      {
+        "date": "2026-12-24",
+        "stock_name": "롯데칠성",
+        "stock_code": "005300",
+        "title": "2027년은 원가 개선의 해",
+        "target_price": "160,000",
+        "target_change": "유지",
+        "opinion": "Buy",
+        "analyst": "",
+        "broker": "키움증권",
+        "report_idx": "naver_98905",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/39/20261224_company_554883000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98905",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "포장재 원가 부담과 미얀마 원액 수급 차질로 부진한 실적",
+          "롯데칠성의 2026년 수익성은 전년대비 부진한 흐름이다. 중동 전쟁 이후 캔, PET 등 포장재 원가 상승 부담이 지속되고 있고, 주력 제품 가격 인상 이후 수요 흐름도 약한 편이며, 미얀마 원액 수급 차질도 발생하고 있어, 연간 영업이익 가이던스를 달성하기는 어려울 것으로 판단된다.",
+          "다만, 4분기 연결기준 영업이익은 전년동기 대비 개선될 전망이다. 금값 상승과 희망퇴직 관련 비용 반영으로 작년 4분기에 일회성 비용이 집중되었으나, 올해는 금값 하락 등의 영향으로 인건비 부담이 완화될 것으로 추산되기 때문이다."
+        ],
+        "target_change_pct": 0.0,
+        "current_price": 105900.0
+      },
+      {
+        "date": "2026-12-24",
+        "stock_name": "켐트로스",
+        "stock_code": "220260",
+        "title": "반도체 소재가 외형 성장 및 실적 턴어라운드 견인",
+        "target_price": "0",
+        "target_change": "없음",
+        "opinion": "없음",
+        "analyst": "",
+        "broker": "한국IR협의회",
+        "report_idx": "naver_98904",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/74/20261224_company_743442000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98904",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "1) 반도체 공정소재(PR), 2차전지 전해액 첨가제, 디스플레이·OLED 소재, 의약소재 등 첨단&반도체 소재 사업부문과 융합소재(고분자 접착소재) 사업부문 영위, 3Q26 누적 기준 매출비중은 첨단&반도체 소재 사업 80.9%, 융합소재 사업부문 19.1% 차지",
+          "투자포인트: 1) 반도체 PR 소재가 외형 성장과 수익성 견인, 2) 선단공정 소재 매출 증가와 PR 소재 국산화 수혜 기대",
+          "반도체 PR 소재의 본격적인 외형 성장으로 2026년 퀀텀점프에 이어 2027년 매출액 1,000억 원 시대 진입 및 고수익 구조 안착 전망"
+        ]
+      },
+      {
+        "date": "2026-12-24",
+        "stock_name": "한중엔시에스",
+        "stock_code": "107640",
+        "title": "선제적 투자가 결실을 맺는 2028년",
+        "target_price": "0",
+        "target_change": "없음",
+        "opinion": "없음",
+        "analyst": "",
+        "broker": "IBK투자증권",
+        "report_idx": "naver_98900",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/40/20261224_company_548256000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98900",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "고객사의 ESS 사업 확대에 따른 구조적 성장 기대",
+          "한중엔시에스는 국내 주요 배터리 업체에 ESS용 수냉식 냉각 시스템을 공급하는 업체로, 주요 공급 품목에서 단독 공급 지위를 확보하고 있다. 기존 삼원계 기반 SBB 1.7 중심에서 2026년 11월부터 LFP 기반 SBB 2.0 관련 부품 양산에 돌입했다. 주요 고객사는 북미 ESS 생산능력을 약 29GWh까지 확대할 예정이며, 3Q26 기준 60GWh 이상의 ESS 수주를 확보한 것..."
+        ],
+        "current_price": 32400.0
+      },
+      {
+        "date": "2026-12-24",
+        "stock_name": "원익QnC",
+        "stock_code": "074600",
+        "title": "쿼츠의 성장판은 열려있다",
+        "target_price": "34,000",
+        "target_change": "신규",
+        "opinion": "매수",
+        "analyst": "",
+        "broker": "IBK투자증권",
+        "report_idx": "naver_98899",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/40/20261224_company_509730000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98899",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "글로벌 선두 쿼츠웨어 제조사 원익QnC는 증착 및 식각 공정용 쿼츠웨어 제조사로, 매출액 기준 글로벌 1위 업체다.",
+          "단일 공장 기준 세계 최대 규모의 생산시설을 보유해 생산능력 측면에서도 경쟁력을 갖추고 있다.",
+          "특히 증착 공정용 쿼츠웨어는 제품의 종류가 다양하고 높은 수준의 설계 역량이 요구돼 글로벌 소수 업체만이 생산할 수 있다."
+        ],
+        "current_price": 24000.0
+      },
+      {
+        "date": "2026-12-24",
+        "stock_name": "리가켐바이오",
+        "stock_code": "141080",
+        "title": "기술력에 수익을 더해야 할 시간",
+        "target_price": "170,000",
+        "target_change": "유지",
+        "opinion": "매수",
+        "analyst": "",
+        "broker": "미래에셋증권",
+        "report_idx": "naver_98898",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/56/20261224_company_367767000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98898",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "2026년은 리가켐바이오 ADC 플랫폼의 기술적 경쟁력을 뒷받침하는 임상 데이터가 축적된 해다. 시스톤의 ROR1 ADC CS5001(LCB71)은 1차 미만성 거대 B세포 림프종(DLBCL) 환자 31명에서 R-CHOP 병용 시 완전관해율 100%를 기록했다. 익수다의 IKS014(LCB14)는 SABCS 2026에서 엔허투 치료 경험이 있는 HER2 양성 유방암 환자 15명 중 OR...",
+          "다만 주요 파이프라인의 수익화 일정은 당초 기대에 미치지 못했다. LCB14의 중국 허가 신청 예상 시점은 2027년으로 예상되며, LCB84의 얀센 단독개발 옵션(2억 달러) 행사 시점은 미정이다. CS5001은 최적 용량 및 투여 주기 결정을 위해 임상이 일시 중단됐고, LNCB74는 넥스트큐어와의 공동개발에서 단독개발로 전환됐다."
+        ],
+        "current_price": 66600.0
+      }
     ]
   },
   "reports": [
     {
-      "date": "2026-12-23",
-      "stock_name": "에스티팜",
-      "stock_code": "237690",
-      "title": "수주성장과 증설효과 실적 가시화가 재평가의 핵심",
+      "date": "2026-12-24",
+      "stock_name": "삼성E&A",
+      "stock_code": "028050",
+      "title": "가이던스 달성은 무난! 다음은 2027년 수주!",
+      "target_price": "85,000",
+      "opinion": "Buy",
+      "analyst": "김도엽",
+      "broker": "유안타증권",
+      "report_idx": "655147",
+      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=655147",
+      "current_price": 71700.0,
+      "upside_pct": 19.0,
+      "target_change": "유지",
+      "target_change_pct": 0.0,
+      "summary": [
+        "금융투자분석사의 확인 및 중요 공시는 Appendix 참조 목표주가 85,000원 (M) 직전 목표주가 85,000원 현재주가 (12/23) 71,700원 시가총액 140,532억원 총발행주식수 196,000,000주 60일 평균 거래대금 1,431억원 60일 평균 거래량 2,365,936주 52주 고/저 72,200원 / 23,250원 외인지분율 40.62% 주요주주 삼성 SDI 외...",
+        "부문별 매출액은 화공 1조 1,863억원(-20.3% YoY, +13.1% QoQ), 첨단산업 1조 2,499억원(+62.2% YoY), New Energy 8,631억원 (+73.4% YoY)으로 추정한다.",
+        "화공 매출은 사우디 Fadhili 공정 진행으로 4개 분기 만에 전 분기 대비 증가 전환할 전망이다."
+      ],
+      "source": "한경",
+      "curated": false
+    },
+    {
+      "date": "2026-12-24",
+      "stock_name": "CJ대한통운",
+      "stock_code": "000120",
+      "title": "CEO Investor Day Key Takeaways",
+      "target_price": "90,000",
+      "opinion": "Buy",
+      "analyst": "이재혁",
+      "broker": "LS증권",
+      "report_idx": "655145",
+      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=655145",
+      "current_price": 69400.0,
+      "upside_pct": 29.7,
+      "target_change": "하향",
+      "prev_target_price": 108000,
+      "target_change_pct": -16.7,
+      "summary": [
+        "12/22 CJ대한통운은 CEO Investor Day를 통해 ‘27~’29년 전략 방향과 가이던스를 공개. ‘27년 목표는 매출액 14.7조원, 영업이익 5,400억원이며 매출액과 영업이익 모두 향후 3개년에 걸쳐 CAGR 10~15% 성장을 지향",
+        "‘27년 O-NE 이익은 ‘26년과 비슷한 수준, CL과 글로벌/포워딩 주도 성장 전망. 더운반은 현행 OPM 1.5%에서 3%대까지의 단계적 개선과 더불어 매 출 외형 확대에 주력",
+        "3사 기준 택배 점유율은 ‘26년 60%에서 ‘27년 65%로 확대 목표. 경쟁사 허브터미널 개소에 따른 설비 과잉이 시장 내 판가 하락 압력으로 작용하는 가운데 기술 주도 비용 우위 지속 확보. 27년 이후 판가 반등 및 경쟁환경 완 화 기대 공격적 기술 투자와 주주환원 개선",
+        "‘27~’29년 CAPEX 연평균 5~7천억원 이상(‘25년 6,600억원, ‘26년 5,100억원). 물류 인프라와 기술·자동화, 글로벌 사업에 투입"
+      ],
+      "source": "한경",
+      "curated": false
+    },
+    {
+      "date": "2026-12-24",
+      "stock_name": "에이직랜드",
+      "stock_code": "445090",
+      "title": "메모리향 양산 확대, 본격적인 실적 성장",
       "target_price": "0",
       "opinion": "투자의견없음",
-      "analyst": "박선영,정수현",
+      "analyst": "이나연,권지승",
       "broker": "한국IR협의회",
-      "report_idx": "655114",
-      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=655114",
-      "current_price": 83900.0,
+      "report_idx": "655138",
+      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=655138",
+      "current_price": 17080.0,
       "target_change": "없음",
       "summary": [
-        "에스티팜은 글로벌 3위권의 올리고뉴클레오타이드 생산역량을 보유한 RNA 치료제 CDMO 전문기업",
-        "상업용 올리고 매출 성장과 수주잔고 확대: 3Q26 누적 올리고 매출액은 1,886억원(+26.0% YoY), 9월 말 수주잔고는 3.25억달러(+45.7% YTD)를 기록. 상업화 물량 확대와 신규 프로젝트 확보, 적응증 다변화를 통해 중장기 매출 성장의 가시성 확대",
-        "생산 경쟁력 강화 및 성장동력 다변화: 제2올리고동 가동 본격화와 기존 생산설비의 공정 효율화, 차세대 합성기술 개발을 통한 생산성 및 원가 경쟁력 강화 추진. Conjugation, sgRNA, mRNA 분야의 신규 프로젝트 확보를 통해 중장기 성장동력 다변화",
-        "2026년 예상 실적 기준 PER 30.4배, PBR 2.7배, PSR 4.3배 수준으로 최근 5개년 밸류에이션 밴드 하단부에 위치. 외형 성장에도 2개 분기 연속 영업이익 컨센서스를 하회하며 주가 조정. 상업화 물량 확대와 생산설비 가동률 상승을 통한 수익성 개선이 기업가치 재평가의 핵심"
+        "에이직랜드는 국내 유일의 TSMC VCA 파트너로 반도체 사양 정의부터 설계, 생산 및 양산 공급까지 지원하는 시스템반도체 디자인하우스",
+        "투자포인트는 ① 주요 메모리 고객사 확보를 통한 양산 매출 확대, ② TSMC 생태계 기반 해외 사업 확대. 대만에서 확보한 선단공정 및 첨단 패키징 기술 역량을 바탕으로 북미 시장 진출 추진",
+        "2027년 매출액 2,553억원(YoY +29.5%), 영업이익 140억원(YoY +136.1%) 전망. 2027F P/E는 20.3배로 동종기업 평균 수준이며, 양산 매출 확대에 따른 이익 창출 능력 개선과 해외 고객 확보 성과에 주목"
       ],
       "source": "한경",
       "curated": false
     },
     {
-      "date": "2026-12-23",
-      "stock_name": "SK텔레콤",
-      "stock_code": "017670",
-      "title": "AIDC를 위한 실탄은 충분",
+      "date": "2026-12-24",
+      "stock_name": "애니플러스",
+      "stock_code": "310200",
+      "title": "본격화되는 사업모델 전환",
       "target_price": "0",
+      "opinion": "투자의견없음",
+      "analyst": "김태현,김혜인",
+      "broker": "한국IR협의회",
+      "report_idx": "655137",
+      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=655137",
+      "current_price": 2440.0,
+      "target_change": "없음",
+      "summary": [
+        "국내 일본 신작 애니메이션 판권시장에서 높은 시장점유율(약 70%)을 보유한 애니메이션 기업",
+        "동사는 중장기적으로 1) 라프텔 주도로 B2C 중심의 사업구조 전환 및 확장과 2) 글로벌 IP사업권 확보를 위한 사업모델 전환 추진 중. 이를 통 해 IP수익화 역량을 극대화하고 기업가치 확대 기대 가능",
+        "2026년 예상 PBR과 PSR은 역사적 하단에 위치. 밸류에이션 리레이팅을 위해서는 사업모델 전환 전략이 매출액 증가와 지속 가능한 이익 개 선으로 연결될 필요 있음"
+      ],
+      "source": "한경",
+      "curated": false
+    },
+    {
+      "date": "2026-12-24",
+      "stock_name": "아이언디바이스",
+      "stock_code": "464500",
+      "title": "오디오를 넘어 전력제어 IC로",
+      "target_price": "0",
+      "opinion": "투자의견없음",
+      "analyst": "오정하,권지승",
+      "broker": "한국IR협의회",
+      "report_idx": "655136",
+      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=655136",
+      "current_price": 1477.0,
+      "target_change": "없음",
+      "summary": [
+        "AI 데이터센터 고전압화 및 휴머노이드 로봇 시장 성장에 따른 전력제어 IC 수요 확대 기대. 2026년 GaN 게이트드라이버 초도 양산을 시작했 으며, 국내외 고객사 대상 제품 프로모션 진행 중. 주요 성장 시장에서의 고객사 확보 및 양산 공급 여부 확인 필요",
+        "글로벌 스마트폰 시장 역성장에도 고객사 내 공급 모델 및 적용처 확대를 통한 오디오 IC 매출 성장 기대. 2025년 4분기 태블릿PC향 공급 개 시 이후 분기 매출액은 기존 30억원 내외에서 50억원 내외로 증가. 프리미엄 스마트폰 및 신규 디바이스로의 공급 확대 여부가 주요 변수",
+        "2026년 매출액 195억원(+92.3% YoY), 영업손실 60억원 추정. 2027년 매출액 213억원(+9.4%), 영업손실 54억원으로 외형 성장 지속 및 적자 축소 전망. 전력제어 IC 신규사업의 사업화 성과가 중장기 기업가치 재평가의 핵심 변수"
+      ],
+      "source": "한경",
+      "curated": false
+    },
+    {
+      "date": "2026-12-24",
+      "stock_name": "달바글로벌",
+      "stock_code": "483650",
+      "title": "성장의 속도 조절, 글로벌 확장은 지속",
+      "target_price": "230,000",
       "opinion": "Buy",
-      "analyst": "김회재",
+      "analyst": "박신애,김건우",
+      "broker": "메리츠증권",
+      "report_idx": "655134",
+      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=655134",
+      "current_price": 141300.0,
+      "upside_pct": 62.8,
+      "target_change": "하향",
+      "prev_target_price": 280000,
+      "target_change_pct": -17.9,
+      "summary": [
+        "매출 성장률이 +10%대로 둔화될 것으로 추정되는데, 한국과 일본 매출이 전년동기대비 감소하고 (한국과 일본 합산 매출 기여도 40% 상회), 원화 강세 영향으로 미국과 유 럽의 원화 환산 매출 성장률이 현지 통화 기준 성장률을 크게 하회하는데 기인한다.",
+        "원화 강세에 따른 원가율 상승 압박과 성수기를 맞아 마케팅비 지출이 증가한 영향으 로 영업이익률은 지난 1~3분기 대비 낮은 18.8%를 기록할 전망이다.",
+        "① 한국 매출 은 4% 하락하면서 지난 2~3분기와 유사한 하락세를 나타낼 전망이며, ② 일본 매출 은 높은 기저부담으로 인해 20% 감소할 것으로 추정된다."
+      ],
+      "source": "한경",
+      "curated": false
+    },
+    {
+      "date": "2026-12-24",
+      "stock_name": "아이언디바이스",
+      "stock_code": "464500",
+      "title": "성장기반 확대 가능성 주목",
+      "target_price": "0",
+      "target_change": "없음",
+      "opinion": "없음",
+      "analyst": "",
       "broker": "대신증권",
-      "report_idx": "655109",
-      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=655109",
-      "target_change": "없음",
+      "report_idx": "naver_98918",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/15/20261224_company_219877000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98918",
+      "source": "네이버",
+      "curated": false,
       "summary": [
-        "AIDC를 위한 실탄은 충분"
+        "아이언디바이스는 혼성신호 (Mixed Signal) SoC 설계 전문 국내 Fabless 기업. 국내에서 유일하게 혼성신호 SoC를 자체 개발 및 공급 중.",
+        "혼성신호 SoC는 현실 세계의 물리 신호를 Analog 및 Digital 도메인 간 변환, 처리 및 통신하는데 활용. 저전력, 고성능, 고집적 설계 역량이 중요.",
+        "주력 제품인 스마트 파워앰프는 누적 3.9억개 이상 판매. 국내 S사·L사·H사, 대만 Q사 등으로 공급 중이며, 보유 IP를 기반으로 SiC·GaN 전력반도체용 파워IC로 영역 확장 중."
       ],
-      "source": "한경",
-      "curated": false
+      "current_price": 1502.0
     },
     {
-      "date": "2026-12-23",
-      "stock_name": "삼성중공업",
-      "stock_code": "010140",
-      "title": "FLNG와 환헤지는 방어, FDC는 공격 카드",
+      "date": "2026-12-24",
+      "stock_name": "웨이비스",
+      "stock_code": "289930",
+      "title": "고유 잠재력에 주목",
       "target_price": "0",
-      "opinion": "Buy",
-      "analyst": "양승윤",
-      "broker": "유진투자증권",
-      "report_idx": "655105",
-      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=655105",
-      "current_price": 16060.0,
       "target_change": "없음",
+      "opinion": "없음",
+      "analyst": "",
+      "broker": "대신증권",
+      "report_idx": "naver_98917",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/15/20261224_company_988221000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98917",
+      "source": "네이버",
+      "curated": false,
       "summary": [
-        "동사의 4Q26 실적은 매출액 3조 5,050억원(+24%yoy), 영업이익 4,124 억원(+39%yoy, OPM 11.8%)으로 컨센서스(4,200억원) 부합 예상. 3Q에 빠졌던 조업일수가 돌아오며 매출과 수익성 모두 전분기 대비 회복할 전망. 임단협 타결금은 3Q에 반영됐고, 4Q에는 연말 성과급 일부 반영 가능성.",
-        "상선 수익성은 꾸준히 올라가는 흐름. 3Q26 상선 매출 중 2022년 저선가 수주분 비중은 약 15%까지 낮아졌고, 2024년 이후 수주분이 약 55%를 차지. 4Q26에는 60%대로 올라설 것으로 전망함. 3Q 매출에 적용된 평균 선물환율은 약 1,300원이나, 환율이 높았던 2024~2026년 수주분 비중이 커지며 적용 환율도 점차 올라갈 것(1,400원 이상). 고선가·고환율에...",
-        "해양도 FLNG 중심으로 안정적인 고마진 실적이 이어지는 중. 페트로나스 ZFLNG는 2027년 2월 인도 예정이며, Coral Norte·Cedar는 공정률 약 50%, Delfin 1호기는 설계 단계. FLNG 파이프라인도 늘어나는 중. 바로 협 상 가능한 물량만 미국 Delfin 2·3호기와 캐나다 Western LNG 등 4기이 며, 아르헨티나·모잠비크 추가 프로젝트를 지속 공략...",
-        "기대가 큰 FDC는 수주 시점이 2027년으로 밀렸으나 건조 일정은 그대로 유지. 50MW급 2기를 2027년 상세설계·생산에 들어가 2028년까지 미국 으로 보내는 일정이며, 임차인 협의 단계로 추정됨. 국내에서 건조하면 공급 기간을 최단 12개월로 줄여 미국 육상 데이터센터보다 약 1년 빠르게 공급 할 수 있다는 것이 회사 설명. 거제 1도크 등 유휴 설비를 활용해 상선 생산 과 겹..."
+        "국내 유일 GaN RF 반도체 전문 기업",
+        "GaN RF 반도체는 고출력, 고주파, 소형화에서의 강점을 기반으로 안티드론, 이동통신 인프라, 위성/우주항공 등에서 표준 솔루션으로 채택. 관련 수요의 고성장세에도, 공급망은 제한적. 미국과 일본 소수 업체에 크게 의존, 양국이 GaN RF 반도체를 전략핵심부품으로 분류해 수출을 통제해 글로벌 수급 불균형이 지속되는 상황. 웨이비스는 국내 최초로 GaNRF 반도체 국산화에 성공한 기업...",
+        "1) 공정 내재화: 칩-패키지 트랜지스터-모듈 양산 공정을 100% 내재화. 공정 내재화를 기반으로 원가 경쟁력을 지속 확보해갈 계획.",
+        "2) 검증된 제품 레퍼런스: 당사는 최초 GaN RF 반도체 양산 국산화에 성공, 국내 Top-tier 체계업체의 핵심 공급사로서 납품 진행 중."
       ],
-      "source": "한경",
-      "curated": false
+      "current_price": 6410.0
     },
     {
-      "date": "2026-12-23",
-      "stock_name": "삼성전자",
-      "stock_code": "005930",
-      "title": "목표주가를 건드릴 변수는 없다",
-      "target_price": "350,000",
+      "date": "2026-12-24",
+      "stock_name": "하나마이크론",
+      "stock_code": "067310",
+      "title": "패키징 사업 중심 성장 지속",
+      "target_price": "33,000",
+      "target_change": "하향",
+      "opinion": "Buy",
+      "analyst": "",
+      "broker": "대신증권",
+      "report_idx": "naver_98916",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/15/20261224_company_592667000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98916",
+      "source": "네이버",
+      "curated": false,
+      "summary": [
+        "투자전략: 구조적 성장 기회를 맞이한 만큼",
+        "Target P/E 하향 분 (기존: 21배, 신규: 16배)을 반영하여 목표주가를 33,000원으로 하향. 시장은 중국 수요 둔화와 현물 가격 하락을 근거로 메모리반도체 사이클에 대한 강한 의구심을 표출 중이나, 최근 제기된 Risk는 과도. 강한 성장의 증거가 재확인되며, 반도체 주가 회복이 현실화될 것. 하나마이크론의 경우, 후공정 외주 확대라는 구조적 성장 기회를 맞이. 매수의견..."
+      ],
+      "current_price": 23300.0
+    },
+    {
+      "date": "2026-12-24",
+      "stock_name": "비에이치",
+      "stock_code": "090460",
+      "title": "2027년 로봇 본격화! 3대 고객을 확보!",
+      "target_price": "26,000",
       "target_change": "유지",
+      "opinion": "Buy",
+      "analyst": "",
+      "broker": "대신증권",
+      "report_idx": "naver_98915",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/15/20261224_company_671682000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98915",
+      "source": "네이버",
+      "curated": false,
+      "summary": [
+        "투자의견 매수(BUY) 및 목표주가 26,000원 유지",
+        "2027년 휴머노이드 등 로봇 사업의 본격화, 신규 매출을 예상. 2026년 보스턴다이내믹스향 무선충전모듈 시스템(BMS) 공급을 바탕으로 2027년 삼성전자, 북미 휴머노이드 업체향 신규 매출이 가시화될 것으로 전망. 삼성전자가 2027년 CES에서 처음으로 휴머노이드를 공개 예정, 비에이치는 무선충전모듈 시스템(BMS) 공급 이후에 점차 디스플레이용 R/F PCB의 추가 공급도 기대",
+        "북미 휴머노이드 업체는 2027년 새로운 휴머노이드를 공개 및 양산화 예상, 2026년 부품 공급자 위치를 확보 및 손가락, 관절, 액츄에이터에 필요한 연성 PCB 공급을 추진 중. 샘플 공급 이후에 양산화가 본격화시에 매출을 기대, 사업다각화의 결과가 2027년 반영되면서 밸류에이션 재평가가 기대. 투자의견은 매수(BUY) 및 목표주가 26,000원(2027년 주당순이익 x 목표 P/..."
+      ],
+      "target_change_pct": 0.0,
+      "current_price": 16210.0
+    },
+    {
+      "date": "2026-12-24",
+      "stock_name": "티앤엘",
+      "stock_code": "340570",
+      "title": "계단식 성장의 정석",
+      "target_price": "43,000",
+      "target_change": "신규",
       "opinion": "매수",
       "analyst": "",
       "broker": "IBK투자증권",
-      "report_idx": "naver_98886",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/40/20261223_company_883831000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98886",
+      "report_idx": "naver_98914",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/40/20261224_company_928970000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98914",
       "source": "네이버",
       "curated": false,
       "summary": [
-        "4분기 실적 전망치 하향 삼성전자의 26년 4분기 매출액은 26년 3분기 대비 8.8% 증가한 212.5조원으로 예 상한다.",
-        "원/달러 환율이 예상 대비 낮은 영향이 일 부 반영되었고, DS 사업부는 물량과 가격 모두 하향 조정된 영향이다.",
-        "삼성전자의 26년 4분기 영업이익은 26년 3분기 대비 16.8% 증가한 125.4조원으로 예상한다."
+        "2026년 미국 회복으로 역대 최대 실적, 다음 성장은 미국 밖에서",
+        "2026년 매출은 1,986억원(+21% yoy), 영업이익은 737억원(+59% yoy)으로 역대 최대 실적을 경신할 전망이다. 재고 소진과 관세 영향으로 감소했던 미국향 여드름 패치 매출이 약 1,100억원으로 회복되면서 생산 효율화와 영업레버리지 효과로 영업이익률도 37%(+9%p yoy)까지 상승할 전망이다. 미국 내 히어로 침투율은 약 10%로 여전히 성장 여력이 남아 있다...."
       ],
-      "prev_target_price": 350000,
-      "target_change_pct": 0.0,
-      "current_price": 178900.0
+      "current_price": 31250.0
     },
     {
-      "date": "2026-12-23",
-      "stock_name": "알트",
-      "stock_code": "459550",
-      "title": "2027년 신제품 출시로 분위기 반전",
+      "date": "2026-12-24",
+      "stock_name": "제이투케이바이오",
+      "stock_code": "420570",
+      "title": "K-뷰티 호황으로 소재도 호황",
       "target_price": "0",
       "target_change": "없음",
       "opinion": "없음",
       "analyst": "",
-      "broker": "IBK투자증권",
-      "report_idx": "naver_98884",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/40/20261223_company_755530000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98884",
+      "broker": "교보증권",
+      "report_idx": "naver_98913",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/62/20261224_company_597789000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98913",
       "source": "네이버",
       "curated": false,
       "summary": [
-        "틈새 시장을 공략하는 스마트 디바이스 전문기업",
-        "알트는 스마트폰과 셋톱박스 등 스마트 디바이스를 공급하는 기업으로, 키즈폰/시니어폰 등 특정 고객층에 특화된 제품을 통해 틈새시장을 공략하고 있다. 대표 제품은 고령층을 타깃으로 한 ‘스타일 폴더’ 시리즈로, 1·2세대를 거치며 누적 판매량 110만 대를 기록했다. 셋톱박스 사업은 SK브로드밴드향 공급이 주를 이루며, 성숙기에 진입한 국내 IPTV 시장 특성상 기존 가입자의 기기 교체를..."
+        "3분기 연결 매출액 및 영업이익은 각각 136억원(YoY 59%), 26억원 (YoY 109%, OPM 19.2%)으로, 1분기부터 고성장 흐름 지속. 기존 주요 ODM 고객사들이 매출 비중 1, 2위 유지 지속. 1위 고객사인 A사향 매출은 동사의 소재를 채택한 핵심 SKU(필샷, 아이크림, 어성초 클렌징 오일 등)의 글로벌 판매 호조로 견조하게 성장 중. 2위 고객사도 아이크림, 선...",
+        "제품별 매출액은 천연소재 57억(YoY 66%), 바이오소재 39억원(YoY 81%), 용매제 9억원(YoY 45%), 임상서비스 8억원을 기록하며 전반적으로 고른 성장세 시현."
       ],
-      "current_price": 1265.0
+      "current_price": 9170.0
     },
     {
-      "date": "2026-12-23",
-      "stock_name": "LG생활건강",
-      "stock_code": "051900",
-      "title": "2027년 사업 재편 및 수익성 정상화의 시기",
-      "target_price": "270,000",
-      "target_change": "신규",
-      "opinion": "없음",
-      "analyst": "",
-      "broker": "IBK투자증권",
-      "report_idx": "naver_98883",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/40/20261223_company_11597000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98883",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "- 목표주가 270,000 - - EPS(26) 8,564 - - EPS(27) 11,576 - - LG생활건강 주가추이 (단위:십억원,배) 2024 2025 2026F 2027F 2028F 매출액 6,812 6,355 6,351 6,590 6,838 영업이익 459 171 291 400 415 세전이익 317 -63 191 252 266 지배주주순이익 189 -100 147 198 1..."
-      ],
-      "current_price": 235000.0
-    },
-    {
-      "date": "2026-12-23",
-      "stock_name": "에이치엘지노믹스",
-      "stock_code": "0156T0",
-      "title": "2029년을 위한 숨 고르기",
+      "date": "2026-12-24",
+      "stock_name": "엠에프씨",
+      "stock_code": "432980",
+      "title": "IPO 주관사 업데이트: 개량신약 원료 상업화 임박",
       "target_price": "0",
       "target_change": "없음",
       "opinion": "없음",
       "analyst": "",
-      "broker": "IBK투자증권",
-      "report_idx": "naver_98881",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/40/20261223_company_884715000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98881",
+      "broker": "하나증권",
+      "report_idx": "naver_98912",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/57/20261224_company_306532000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98912",
       "source": "네이버",
       "curated": false,
       "summary": [
-        "2000년 설립된 원료의약품(제조공정이 완료된 완제의약품의 주원료가 되는 의약품) 생산 업체이다. 3Q26 누적 매출 기준 심혈관계가 51.0%, 호흡기계가 27.8%를 차지하며 만성질환 중심의 포트폴리오를 보유하고 있다.",
-        "3Q26 기준 최대주주는 안과, 심혈관계 의약품에 강점을 가지고 있는 한림제약(지분율 66.1%)이다. 3Q26 누적 매출 중 한림제약을 포함한 특수관계인 비중은 62.0%로 2025년 54.6% 대비 7.4%p 확대됐다. 동사는 안정적인 최대주주향 매출을 기반으로 외부 고객사 확대를 추진하고 있다."
+        "고순도 결정화 기술을 가진 원료의약품 전문기업",
+        "엠에프씨는 원료의약품/소재개발 및 제조 전문 회사로 2008년 설립되었으며 2024년 12월 26일 코스닥 시장에 상장되었다. 동사는 원료의약품(Active Pharmaceutical Ingredient, API), 핵심출발소재(Key Starting Material, KSM), 중간소재(Pharmaceutical Ingredient, PI) 등의 개발 및 제조를 주매출원으로 하고, 일..."
       ],
-      "current_price": 7240.0
+      "current_price": 2600.0
     },
     {
-      "date": "2026-12-23",
-      "stock_name": "지구홀딩스",
-      "stock_code": "221800",
-      "title": "파종 구간, 열매는 아직",
+      "date": "2026-12-24",
+      "stock_name": "삼익제약",
+      "stock_code": "014950",
+      "title": "IPO 주관사 업데이트: 증설 및 신제품으로 재도약 준비",
+      "target_price": "0",
+      "target_change": "없음",
+      "opinion": "없음",
+      "analyst": "",
+      "broker": "하나증권",
+      "report_idx": "naver_98911",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/57/20261224_company_96691000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98911",
+      "source": "네이버",
+      "curated": false,
+      "summary": [
+        "전문의약품 및 CMO가 주요 사업, 외형은 성장했지만 비용증가로 수익성 둔화",
+        "동사는 전문의약품과 CMO를 주요 사업으로 영위하며, 100% 자회사 ‘팜베이’를 통해 의약품 유통·물류 사업도 하고 있다. 3Q26 누적 연결 매출액은 476억원(YoY +6.3%)으로 성장했으나, 영업이익은 1억원(YoY -96.0%)에 그쳤다. 분기 기준으로는 3Q26에도 영업손실 6억원으로 2개 분기 연속 적자를 기록했다. 매출총이익률이 68.8%로 전년 동기 대비 2.8%p 하..."
+      ],
+      "current_price": 6950.0
+    },
+    {
+      "date": "2026-12-24",
+      "stock_name": "HEM파마",
+      "stock_code": "376270",
+      "title": "해외 진출과 신사업으로 넓어진 성장판",
       "target_price": "0",
       "target_change": "없음",
       "opinion": "없음",
       "analyst": "",
       "broker": "신한투자증권",
-      "report_idx": "naver_98880",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/21/20261223_company_943857000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98880",
+      "report_idx": "naver_98909",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/21/20261224_company_976831000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98909",
       "source": "네이버",
       "curated": false,
       "summary": [
-        "2개 사업부문, 4개 자회사로 구성된 투자 지주 회사",
-        "2026년 5월 물적분할로 지주회사 체제 전환. 헬스케어는 유투바이오(지분율 100%, 체외진단 수탁검사)와 유투엑스랩(84.3%, 임상 검체 분석)으로 구성. 컨슈머는 뉴럴아케이드(51.8%, 운세 앱)와 행어(43.0%, 헤어 브랜드 아르베)로 보유. 3Q26 누계 매출 비중 헬스케어 84.7%, 컨슈머 15.5%"
+        "내년 상반기 확인 필요한 매출 다변화의 결실",
+        "3Q26 일본 My LAB과 신제품 NP*로 분기 매출 100억원 첫 돌파 및 적자 축소 달성. 4Q25 이후 영업적자 감소 지속되는 가운데 내년 암웨이 해외 확장과 비암웨이 신사업 맞물리는 첫 해. 1분기 일본 반복 매출 검증과 미국 NP 판매 개시 및 2분기 바이그널 상업화 등 성장 동력 확인이 중요"
       ],
-      "current_price": 3070.0
+      "current_price": 22700.0
     },
     {
-      "date": "2026-12-23",
-      "stock_name": "LG",
-      "stock_code": "003550",
-      "title": "안정적인 주주환원 재원 확보",
-      "target_price": "126,000",
-      "opinion": "Buy",
-      "analyst": "이승웅, 김고은",
-      "broker": "유안타증권",
-      "report_idx": "655123",
-      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=655123",
-      "current_price": 103400.0,
-      "upside_pct": 21.0,
-      "target_change": "유지",
-      "summary": [
-        "금융투자분석사의 확인 및 중요 공시는 Appendix 참조 목표주가 126,000원 (I) 직전 목표주가 110,000원 현재주가 (12/21) 103,400원 시가총액 157,996억원 총발행주식수 154,203,203주 60일 평균 거래대금 234억원 60일 평균 거래량 235,443주 52주 고/저 165,800원 / 80,000원 외인지분율 35.96% 주요주주 구광모 외 29...",
-        "별도 이익 성장은 자회사로부터 수취하는 배당금과 상표권 사용수익, 임대수익 증가에 기인한다.",
-        "상표 권 사용수익은 전자, 화학, 통신 등 전 계열사의 외형 성장에 힘입어 증가하며, 이중 LG에 너지솔루션이(27년 매출액 컨센서스 +25.0% YTD) 견인할 것으로 예상한다."
-      ],
-      "source": "한경",
-      "curated": false
-    },
-    {
-      "date": "2026-12-23",
-      "stock_name": "오리온",
-      "stock_code": "271560",
-      "title": "더멘털 강화와 주주 환원 확대",
-      "target_price": "180,000",
-      "target_change": "유지",
-      "opinion": "매수",
-      "analyst": "",
-      "broker": "DS투자증권",
-      "report_idx": "naver_98893",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/66/20261223_company_938030000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98893",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "26년 10-11월: 비우호적 환율 효과와 유가 및 판관비 상승 부담",
-        "오리온의 10-11월 주요 법인 합산 실적은 매출액 6,167억원(+4% YoY), 영업이익 1,043억원(-3% YoY, OPM 16.9%)을 기록했다. 1)한국: 매출액 2,016억원(+5% YoY), 영업이익 294억원(-10% YoY, OPM 14.6%)으로 이커머스와 다이소 등 성장 채널과 신제품 효과로 외형은 성장했으나 유가 상승 영향 해상운임과 물류비 증가, 인건비와 사옥..."
-      ],
-      "prev_target_price": 180000,
-      "target_change_pct": 0.0,
-      "current_price": 115800.0
-    },
-    {
-      "date": "2026-12-23",
-      "stock_name": "대한항공",
-      "stock_code": "003490",
-      "title": "4Q26 Pre: 내년을 기대하세요",
-      "target_price": "45,000",
-      "target_change": "상향",
-      "opinion": "Buy",
-      "analyst": "",
-      "broker": "하나증권",
-      "report_idx": "naver_98892",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/57/20261223_company_313571000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98892",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "4분기 별도 영업이익 3,500억원 전망",
-        "대한항공 4분기는 처음으로 아시아나항공이 별도 손익계산서 상에서도 반영되는 시기이다. 통합 기일이 12월 17일인 만큼, 아시아나항공의 15일치 매출액/손익이 4분기에 반영될 예정이다. (별도 기준) 매출액은 25% (YoY) 증가한 5조 6,830억원, 영업이익은 15% 감소한 3,500억원(영업이익률 6.2%)로 예상한다. 아시아나는 2026년 3분기 1,757억원의 적자를 기록했는..."
-      ],
-      "current_price": 29800.0
-    },
-    {
-      "date": "2026-12-23",
-      "stock_name": "롯데웰푸드",
-      "stock_code": "280360",
-      "title": "4Q26 Pre: 국내 제과 선방, 해외는 부정적 환율 부담",
-      "target_price": "200,000",
-      "target_change": "유지",
-      "opinion": "Buy",
-      "analyst": "",
-      "broker": "하나증권",
-      "report_idx": "naver_98891",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/57/20261223_company_235381000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98891",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "4분기 연결 매출액 및 영업이익은 각각 1조 394억원(YoY 1.9%), 250억원(YoY 흑전)으로 추정한다. 국내 제과는 신제품 판매 호조 기인해 견조한 성장이 이어지고 있다. 다만, 해외법인 성장률은 부정적인 환율이 반영되면서 QoQ 저하가 불가피할 전망이다.",
-        "① 국내(건과+빙과+베이커리) 매출은 YoY 2.3% 증가할 것으로 추정한다. 건과는 ‘칸쵸호빵’ 등 신제품 판매 호조(30억원 매출 기여 추정) 기인해 YoY 4% 내외 매출 성장이 이어지고 있는 것으로 파악된다. 빙과는 비수기 더불어 비우호적인 날씨 영향으로 YoY -3% 내외 매출 감소가 예상된다. ② 푸드 매출은 전년 수준을 예상한다. 유지는 강한 대두 시세 감안시 전년 수준 매...",
-        "인도의 로컬 성장은 견조한 것으로 파악되나 부정적 환율 효과가 일부 상쇄할 전망이다. 카자흐스탄은 역기저 기인해 로컬 통화 성장이 다소 슬로우할 것으로 예상된다."
-      ],
-      "current_price": 137200.0
-    },
-    {
-      "date": "2026-12-23",
-      "stock_name": "RFHIC",
-      "stock_code": "218410",
-      "title": "기대감 팽창 국면, 높은 PBR 형성 전망",
-      "target_price": "150,000",
-      "target_change": "유지",
-      "opinion": "Buy",
-      "analyst": "",
-      "broker": "하나증권",
-      "report_idx": "naver_98890",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/57/20261223_company_698924000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98890",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "매수 투자의견/12개월 목표가 15만원 유지, 크게 오를 수 있는 시점에 진입 중",
-        "RFHIC에 대한 투자의견 매수, 12개월 목표주가 15만원을 유지한다. 추천 사유는 1) 미국에서 2027~2028년 사상 최대 규모의 고주파수 경매/할당이 사실상 유력한 상황이고, 2) 버라이즌에 이어 스페이스X가 신규 주파수 확보에 나서고 있으며, 3) 전세계적으로 고주파수 활용이 본격화되고 있고, 4) 미국의 중국 장비/부품 규제 강화 양상이 뚜렷하며, 5) 본격적인 통신 장비/..."
-      ],
-      "target_change_pct": 0.0,
-      "current_price": 81100.0
-    },
-    {
-      "date": "2026-12-23",
-      "stock_name": "CJ대한통운",
-      "stock_code": "000120",
-      "title": "Analyst Day: 성장과 주주 환원을 모두 잡는다",
-      "target_price": "120,000",
+      "date": "2026-12-24",
+      "stock_name": "LX인터내셔널",
+      "stock_code": "001120",
+      "title": "아쉬운 실적을 달래줄 배당",
+      "target_price": "61,000",
       "target_change": "하향",
       "opinion": "매수",
       "analyst": "",
+      "broker": "신한투자증권",
+      "report_idx": "naver_98908",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/21/20261224_company_184870000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98908",
+      "source": "네이버",
+      "curated": false,
+      "summary": [
+        "실적 눈높이는 낮아져도 배당 매력은 여전",
+        "석탄 가격과 해상운임 강세에도 4분기 실적은 기대를 밑돌 전망. 다만 연간 이익 증가로 주당 2,500원(+25%, 이하 YoY) 배당 가정 시 예상 배당 수익률은 7.7%로 배당 관점에서의 접근은 여전히 유효"
+      ],
+      "current_price": 34000.0
+    },
+    {
+      "date": "2026-12-24",
+      "stock_name": "현대모비스",
+      "stock_code": "012330",
+      "title": "모비스의 새로운 Saga를 기다리며",
+      "target_price": "620,000",
+      "target_change": "유지",
+      "opinion": "매수",
+      "analyst": "",
+      "broker": "신한투자증권",
+      "report_idx": "naver_98907",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/21/20261224_company_905115000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98907",
+      "source": "네이버",
+      "curated": false,
+      "summary": [
+        "제조 정상화, 고부가가치 사업 확대, 주주환원을 동시에 진행",
+        "2027년은 사업 구조 재편의 성과가 가시화, 2028년 이후는 SDV·로보틱스의 성장 잠재력이 실적으로 구체화되는 시기. 실적 개선과 밸류에이션 재평가가 동시에 진행될 수 있다는 점에서 중장기 투자매력도 높음"
+      ],
+      "target_change_pct": 0.0,
+      "current_price": 444500.0
+    },
+    {
+      "date": "2026-12-24",
+      "stock_name": "로킷헬스케어",
+      "stock_code": "376900",
+      "title": "[IPO 기업 업데이트] 27년, 확인의 시간",
+      "target_price": "0",
+      "target_change": "없음",
+      "opinion": "없음",
+      "analyst": "",
+      "broker": "SK증권",
+      "report_idx": "naver_98906",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/64/20261224_company_577299000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98906",
+      "source": "네이버",
+      "curated": false,
+      "summary": [
+        "노스웰과의 본계약, 당뇨발 급여 결정 등 27 년 주목",
+        "로킷헬스케어의 26 년 3 분기 누적 매출액은 224 억원(+34.5% YoY), 영업손실은 253 억원(적자전환)을 기록했다. 연골·신장·당뇨발 임상 비용이 집중되며 판관비가 343 억원(+233 억원 YoY)으로 증가했기 때문이며 이에 따라 26 년 연간 영업적자는 불가피한 상황이다.",
+        "104 명 대상의 국내 연골 재생 임상은 환자 등록이 12 월 중 마무리될 예정으로 1 년 추적 관찰 후 28 년 초에 결과 확인이 가능할 것으로 판단된다. 120 명 대상의 국내 당뇨발 임상은 27년 1분기 등록 완료를 목표로 현재 환자를 모집 중에 있다. 3개월 추적 관찰 및 분석을 거쳐 27 년 말 신의료기술 평가를 통해 급여 여부가 결정될 전망이다. 신장 재생은 국내에서 10 명...",
+        "시장에서 주목하고 있는 미국 노스웰 헬스와의 본계약은 검토 기간이 길어지며 기존 26 년 하반기에서 지연되어, 27 년 상반기 체결을 목표로 논의 중이다. 계약 이후에도 데모 임상 등 검증 기간이 필요해 매출은 빠르면 27 년 하반기, 본격적으로는 28 년에 가시화될 전망이며, 이에 따라 수익성 개선 또한 28 년부터 본격화될 것으로 판단된다."
+      ],
+      "current_price": 23800.0
+    },
+    {
+      "date": "2026-12-24",
+      "stock_name": "롯데칠성",
+      "stock_code": "005300",
+      "title": "2027년은 원가 개선의 해",
+      "target_price": "160,000",
+      "target_change": "유지",
+      "opinion": "Buy",
+      "analyst": "",
+      "broker": "키움증권",
+      "report_idx": "naver_98905",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/39/20261224_company_554883000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98905",
+      "source": "네이버",
+      "curated": false,
+      "summary": [
+        "포장재 원가 부담과 미얀마 원액 수급 차질로 부진한 실적",
+        "롯데칠성의 2026년 수익성은 전년대비 부진한 흐름이다. 중동 전쟁 이후 캔, PET 등 포장재 원가 상승 부담이 지속되고 있고, 주력 제품 가격 인상 이후 수요 흐름도 약한 편이며, 미얀마 원액 수급 차질도 발생하고 있어, 연간 영업이익 가이던스를 달성하기는 어려울 것으로 판단된다.",
+        "다만, 4분기 연결기준 영업이익은 전년동기 대비 개선될 전망이다. 금값 상승과 희망퇴직 관련 비용 반영으로 작년 4분기에 일회성 비용이 집중되었으나, 올해는 금값 하락 등의 영향으로 인건비 부담이 완화될 것으로 추산되기 때문이다."
+      ],
+      "target_change_pct": 0.0,
+      "current_price": 105900.0
+    },
+    {
+      "date": "2026-12-24",
+      "stock_name": "켐트로스",
+      "stock_code": "220260",
+      "title": "반도체 소재가 외형 성장 및 실적 턴어라운드 견인",
+      "target_price": "0",
+      "target_change": "없음",
+      "opinion": "없음",
+      "analyst": "",
+      "broker": "한국IR협의회",
+      "report_idx": "naver_98904",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/74/20261224_company_743442000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98904",
+      "source": "네이버",
+      "curated": false,
+      "summary": [
+        "1) 반도체 공정소재(PR), 2차전지 전해액 첨가제, 디스플레이·OLED 소재, 의약소재 등 첨단&반도체 소재 사업부문과 융합소재(고분자 접착소재) 사업부문 영위, 3Q26 누적 기준 매출비중은 첨단&반도체 소재 사업 80.9%, 융합소재 사업부문 19.1% 차지",
+        "투자포인트: 1) 반도체 PR 소재가 외형 성장과 수익성 견인, 2) 선단공정 소재 매출 증가와 PR 소재 국산화 수혜 기대",
+        "반도체 PR 소재의 본격적인 외형 성장으로 2026년 퀀텀점프에 이어 2027년 매출액 1,000억 원 시대 진입 및 고수익 구조 안착 전망"
+      ]
+    },
+    {
+      "date": "2026-12-24",
+      "stock_name": "한중엔시에스",
+      "stock_code": "107640",
+      "title": "선제적 투자가 결실을 맺는 2028년",
+      "target_price": "0",
+      "target_change": "없음",
+      "opinion": "없음",
+      "analyst": "",
+      "broker": "IBK투자증권",
+      "report_idx": "naver_98900",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/40/20261224_company_548256000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98900",
+      "source": "네이버",
+      "curated": false,
+      "summary": [
+        "고객사의 ESS 사업 확대에 따른 구조적 성장 기대",
+        "한중엔시에스는 국내 주요 배터리 업체에 ESS용 수냉식 냉각 시스템을 공급하는 업체로, 주요 공급 품목에서 단독 공급 지위를 확보하고 있다. 기존 삼원계 기반 SBB 1.7 중심에서 2026년 11월부터 LFP 기반 SBB 2.0 관련 부품 양산에 돌입했다. 주요 고객사는 북미 ESS 생산능력을 약 29GWh까지 확대할 예정이며, 3Q26 기준 60GWh 이상의 ESS 수주를 확보한 것..."
+      ],
+      "current_price": 32400.0
+    },
+    {
+      "date": "2026-12-24",
+      "stock_name": "원익QnC",
+      "stock_code": "074600",
+      "title": "쿼츠의 성장판은 열려있다",
+      "target_price": "34,000",
+      "target_change": "신규",
+      "opinion": "매수",
+      "analyst": "",
+      "broker": "IBK투자증권",
+      "report_idx": "naver_98899",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/40/20261224_company_509730000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98899",
+      "source": "네이버",
+      "curated": false,
+      "summary": [
+        "글로벌 선두 쿼츠웨어 제조사 원익QnC는 증착 및 식각 공정용 쿼츠웨어 제조사로, 매출액 기준 글로벌 1위 업체다.",
+        "단일 공장 기준 세계 최대 규모의 생산시설을 보유해 생산능력 측면에서도 경쟁력을 갖추고 있다.",
+        "특히 증착 공정용 쿼츠웨어는 제품의 종류가 다양하고 높은 수준의 설계 역량이 요구돼 글로벌 소수 업체만이 생산할 수 있다."
+      ],
+      "current_price": 24000.0
+    },
+    {
+      "date": "2026-12-24",
+      "stock_name": "리가켐바이오",
+      "stock_code": "141080",
+      "title": "기술력에 수익을 더해야 할 시간",
+      "target_price": "170,000",
+      "target_change": "유지",
+      "opinion": "매수",
+      "analyst": "",
       "broker": "미래에셋증권",
-      "report_idx": "naver_98889",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/56/20261223_company_469995000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98889",
+      "report_idx": "naver_98898",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/56/20261224_company_367767000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98898",
       "source": "네이버",
       "curated": false,
       "summary": [
-        "중기 가이던스: 2029년까지 매출액·영업이익 연평균 10~15% 성장",
-        "CJ대한통운은 CEO Analyst Day에서 2027년 매출액 14.7조원, 영업이익 5,400억원과 2026~2029년 매출액·영업이익 연평균 10~15% 성장을 가이던스로 제시했다. 1) CL은 기술 기반 원가 경쟁력으로 3PL 시장의 지배력을 넓힌다는 점이다. 2) 글로벌에서는 포워딩의 미국·유럽 진출과 고부가 사업 확대, 미국·인도·베트남 중심의 CL 성장을 추진한다. 3) 택...",
-        "Analyst Day 참석 이후 당사 가정에 기반한 Proforma(시산, 試算) 영업이익은 2027년 4,943억원으로 회사 목표보다 8.5% 낮지만, 2029년에는 7,117억원으로 가이던스 상단을 적용한 당사 추정(7,142억원)과 비슷하다. 이익 증가는 택배 물량 확대와 CL·글로벌의 수익성 개선에서 발생한다."
+        "2026년은 리가켐바이오 ADC 플랫폼의 기술적 경쟁력을 뒷받침하는 임상 데이터가 축적된 해다. 시스톤의 ROR1 ADC CS5001(LCB71)은 1차 미만성 거대 B세포 림프종(DLBCL) 환자 31명에서 R-CHOP 병용 시 완전관해율 100%를 기록했다. 익수다의 IKS014(LCB14)는 SABCS 2026에서 엔허투 치료 경험이 있는 HER2 양성 유방암 환자 15명 중 OR...",
+        "다만 주요 파이프라인의 수익화 일정은 당초 기대에 미치지 못했다. LCB14의 중국 허가 신청 예상 시점은 2027년으로 예상되며, LCB84의 얀센 단독개발 옵션(2억 달러) 행사 시점은 미정이다. CS5001은 최적 용량 및 투여 주기 결정을 위해 임상이 일시 중단됐고, LNCB74는 넥스트큐어와의 공동개발에서 단독개발로 전환됐다."
       ],
-      "prev_target_price": 130000,
-      "target_change_pct": -7.7,
-      "current_price": 68100.0
-    },
-    {
-      "date": "2026-12-23",
-      "stock_name": "와이바이오로직스",
-      "stock_code": "338840",
-      "title": "PD-1 결합력, 다중 항체에서 경쟁력 기대",
-      "target_price": "0",
-      "target_change": "없음",
-      "opinion": "없음",
-      "analyst": "",
-      "broker": "유안타증권",
-      "report_idx": "naver_98887",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/18/20261223_company_723866000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98887",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "세대 교체 시작하고 있는 면역 항암제",
-        "11월말 Summit therapeutics는 HARMONi-3 임상의 sqNSCLC 데이터를 공개. Ivonescimab은 pembrolizumab 대비 무진행 생존 위험을 30% 개선했으며 mPFS도 4개월 연장. 27년 Ivonescimab은 nsqNSCLC 임상 데이터도 공개할 예정으로 임상 성공 시 NSCLC 1L은 Pembrolizumab 중심에서 PD-(L)1xVEGF 이중...",
-        "IBI363(PD-1xIL-2α biased)과 화학요법도 NSCLC 1L에서 cORR 81.8%를 기록하며, KEYNOTE-407(sqNSCLC 1L), KEYNOTE-189(sqNSCLC)의 62.2%, 48.3% 대비 우위를 확인. Innovent/Takeda는 IBI363의 NSCLC 1L에서의 글로벌 3상을 진행할 계획."
-      ],
-      "current_price": 13310.0
-    },
-    {
-      "date": "2026-12-23",
-      "stock_name": "아이티센글로벌",
-      "stock_code": "124500",
-      "title": "금 기반 스테이블 코인의 꿈",
-      "target_price": "0",
-      "target_change": "없음",
-      "opinion": "없음",
-      "analyst": "",
-      "broker": "대신증권",
-      "report_idx": "naver_98895",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/15/20261223_company_173101000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98895",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "IT 서비스에서 웹 3.0 ~ 서비스 업체로 거듭",
-        "동사 사업은 웹3.0(금 유통, 매출 비중 90%)과 IT서비스(매출 비중 10%)로 구성됨. 3Q26 TTM 연결 매출액 11조 3,517억원(+85.0% yoy), 영업이익 2,614억원(+76.6% yoy, OPM 2.3%), 지배주주순이익 657억원(+191% yoy)을 기록함. 매출의 90%를 차지하는 웹3.0 부문이 금 거래량 감소로 부진해지면서, 분기 영업이익은 4Q25 1..."
-      ],
-      "current_price": 20750.0
+      "current_price": 66600.0
     }
   ],
   "reportCounts3m": {
     "000100": 6,
-    "000120": 9,
+    "000120": 10,
     "0001A0": 1,
     "000270": 16,
     "000320": 1,
@@ -14663,7 +15326,7 @@
     "001040": 7,
     "001080": 2,
     "0010V0": 1,
-    "001120": 9,
+    "001120": 10,
     "0011A0": 1,
     "001210": 1,
     "001250": 1,
@@ -14703,6 +15366,7 @@
     "005070": 1,
     "005090": 5,
     "005250": 1,
+    "005300": 5,
     "005380": 19,
     "0053F0": 1,
     "005420": 1,
@@ -14752,7 +15416,7 @@
     "011790": 2,
     "0117P0": 1,
     "011930": 1,
-    "012330": 21,
+    "012330": 22,
     "012450": 13,
     "013030": 1,
     "013570": 1,
@@ -14762,6 +15426,7 @@
     "014790": 2,
     "0147B0": 1,
     "014830": 6,
+    "014950": 1,
     "0156T0": 1,
     "0158S0": 1,
     "016360": 4,
@@ -14781,7 +15446,7 @@
     "025860": 1,
     "025980": 1,
     "027970": 1,
-    "028050": 22,
+    "028050": 23,
     "028100": 1,
     "028260": 10,
     "028670": 13,
@@ -14846,6 +15511,7 @@
     "064760": 2,
     "066570": 18,
     "066970": 10,
+    "067310": 1,
     "067390": 1,
     "068270": 12,
     "069620": 4,
@@ -14854,7 +15520,7 @@
     "071050": 7,
     "072130": 1,
     "073490": 3,
-    "074600": 2,
+    "074600": 3,
     "077500": 2,
     "078160": 2,
     "078340": 2,
@@ -14876,7 +15542,7 @@
     "089590": 10,
     "089890": 3,
     "090430": 13,
-    "090460": 3,
+    "090460": 4,
     "091810": 1,
     "092730": 1,
     "092780": 1,
@@ -14896,7 +15562,7 @@
     "105560": 14,
     "105630": 4,
     "105760": 1,
-    "107640": 1,
+    "107640": 2,
     "108320": 1,
     "108490": 5,
     "108860": 1,
@@ -14934,7 +15600,7 @@
     "138040": 4,
     "139480": 9,
     "140860": 3,
-    "141080": 2,
+    "141080": 3,
     "142210": 1,
     "145720": 2,
     "159010": 2,
@@ -14972,6 +15638,7 @@
     "217330": 1,
     "217590": 1,
     "218410": 4,
+    "220260": 3,
     "221800": 1,
     "222040": 1,
     "222800": 9,
@@ -15005,6 +15672,7 @@
     "282330": 13,
     "282720": 1,
     "286940": 3,
+    "289930": 1,
     "290650": 2,
     "290740": 2,
     "294570": 1,
@@ -15016,6 +15684,7 @@
     "306620": 1,
     "307180": 1,
     "307950": 4,
+    "310200": 1,
     "316140": 11,
     "317400": 2,
     "318160": 1,
@@ -15032,7 +15701,7 @@
     "337840": 1,
     "338840": 2,
     "340450": 2,
-    "340570": 1,
+    "340570": 2,
     "342870": 1,
     "347850": 2,
     "352820": 15,
@@ -15047,7 +15716,9 @@
     "365550": 1,
     "373160": 1,
     "373220": 18,
+    "376270": 1,
     "376300": 8,
+    "376900": 1,
     "377300": 1,
     "377740": 1,
     "378340": 1,
@@ -15070,14 +15741,17 @@
     "417840": 2,
     "418620": 1,
     "419530": 2,
+    "420570": 1,
     "420770": 3,
     "431190": 1,
+    "432980": 1,
     "437730": 1,
     "439260": 3,
     "439960": 1,
     "440110": 3,
     "441270": 3,
     "443670": 2,
+    "445090": 1,
     "448900": 1,
     "452200": 1,
     "452280": 2,
@@ -15094,6 +15768,7 @@
     "460940": 1,
     "461030": 1,
     "462870": 7,
+    "464500": 2,
     "464580": 1,
     "466100": 1,
     "471820": 1,
@@ -15104,7 +15779,7 @@
     "475660": 1,
     "475960": 3,
     "476060": 2,
-    "483650": 9,
+    "483650": 10,
     "484120": 2,
     "484590": 2,
     "484870": 1,
@@ -15151,6 +15826,11 @@
       ]
     ],
     "000120": [
+      [
+        "2026-12-24",
+        "LS증권",
+        "CEO Investor Day Key Takeaways"
+      ],
       [
         "2026-12-23",
         "미래에셋증권",
@@ -15542,6 +16222,11 @@
       ]
     ],
     "001120": [
+      [
+        "2026-12-24",
+        "신한투자증권",
+        "아쉬운 실적을 달래줄 배당"
+      ],
       [
         "2026-12-22",
         "하나증권",
@@ -16124,6 +16809,33 @@
         "2026-12-16",
         "한국IR협의회",
         "[AI] 혈액제제·백신 자회사를 둔 지주회사"
+      ]
+    ],
+    "005300": [
+      [
+        "2026-12-24",
+        "키움증권",
+        "2027년은 원가 개선의 해"
+      ],
+      [
+        "2026-11-10",
+        "한화투자증권",
+        "증익 구간 진입"
+      ],
+      [
+        "2026-11-10",
+        "신한투자증권",
+        "원가의 역습"
+      ],
+      [
+        "2026-11-10",
+        "키움증권",
+        "원가 안정화에 따른 수익성 반등 가능성에 주목"
+      ],
+      [
+        "2026-10-06",
+        "교보증권",
+        "원가 부담 지속 중"
       ]
     ],
     "005380": [
@@ -17491,6 +18203,11 @@
     ],
     "012330": [
       [
+        "2026-12-24",
+        "신한투자증권",
+        "모비스의 새로운 Saga를 기다리며"
+      ],
+      [
         "2026-12-21",
         "하나증권",
         "1.6조원을 감수한 구조 재편의 의지"
@@ -17757,6 +18474,13 @@
         "2026-10-22",
         "신한투자증권",
         "인내의 구간"
+      ]
+    ],
+    "014950": [
+      [
+        "2026-12-24",
+        "하나증권",
+        "IPO 주관사 업데이트: 증설 및 신제품으로 재도약 준비"
       ]
     ],
     "0156T0": [
@@ -18203,6 +18927,11 @@
       ]
     ],
     "028050": [
+      [
+        "2026-12-24",
+        "유안타증권",
+        "가이던스 달성은 무난! 다음은 2027년 수주!"
+      ],
       [
         "2026-12-18",
         "유안타증권",
@@ -20082,6 +20811,13 @@
         "환율 및 광물 가격 하락으로 인한 적자"
       ]
     ],
+    "067310": [
+      [
+        "2026-12-24",
+        "대신증권",
+        "패키징 사업 중심 성장 지속"
+      ]
+    ],
     "067390": [
       [
         "2026-12-17",
@@ -20324,6 +21060,11 @@
       ]
     ],
     "074600": [
+      [
+        "2026-12-24",
+        "IBK투자증권",
+        "쿼츠의 성장판은 열려있다"
+      ],
       [
         "2026-11-26",
         "유안타증권",
@@ -20869,6 +21610,11 @@
     ],
     "090460": [
       [
+        "2026-12-24",
+        "대신증권",
+        "2027년 로봇 본격화! 3대 고객을 확보!"
+      ],
+      [
         "2026-12-09",
         "신한투자증권",
         "반등 타이밍"
@@ -21258,6 +22004,11 @@
       ]
     ],
     "107640": [
+      [
+        "2026-12-24",
+        "IBK투자증권",
+        "선제적 투자가 결실을 맺는 2028년"
+      ],
       [
         "2026-11-20",
         "유안타증권",
@@ -21909,6 +22660,11 @@
       ]
     ],
     "141080": [
+      [
+        "2026-12-24",
+        "미래에셋증권",
+        "기술력에 수익을 더해야 할 시간"
+      ],
       [
         "2026-11-25",
         "iM증권",
@@ -22632,6 +23388,23 @@
         "2026-10-28",
         "신한투자증권",
         "실적 걱정 없는 회사"
+      ]
+    ],
+    "220260": [
+      [
+        "2026-12-24",
+        "한국IR협의회",
+        "반도체 소재가 외형 성장 및 실적 턴어라운드 견인"
+      ],
+      [
+        "2026-10-21",
+        "신한투자증권",
+        "PR 소재도 국산화"
+      ],
+      [
+        "2026-09-28",
+        "유안타증권",
+        "반도체 소재 매출 비중 50% 상회"
       ]
     ],
     "221800": [
@@ -23435,6 +24208,13 @@
         "26년 비용 효율화 계획 성공, 27년부터 외형 성장 전망"
       ]
     ],
+    "289930": [
+      [
+        "2026-12-24",
+        "대신증권",
+        "고유 잠재력에 주목"
+      ]
+    ],
     "290650": [
       [
         "2026-11-24",
@@ -23590,6 +24370,13 @@
         "2026-10-14",
         "유진투자증권",
         "3Q26 Preview: 엔터프라이즈 IT 고성장 지속"
+      ]
+    ],
+    "310200": [
+      [
+        "2026-12-24",
+        "한국IR협의회",
+        "본격화되는 사업모델 전환"
       ]
     ],
     "316140": [
@@ -23900,6 +24687,11 @@
       ]
     ],
     "340570": [
+      [
+        "2026-12-24",
+        "IBK투자증권",
+        "계단식 성장의 정석"
+      ],
       [
         "2026-11-18",
         "키움증권",
@@ -24219,6 +25011,13 @@
         "회복의 이유가 더 많아졌다"
       ]
     ],
+    "376270": [
+      [
+        "2026-12-24",
+        "신한투자증권",
+        "해외 진출과 신사업으로 넓어진 성장판"
+      ]
+    ],
     "376300": [
       [
         "2026-12-15",
@@ -24259,6 +25058,13 @@
         "2026-10-20",
         "한국IR협의회",
         "북미와 오프라인으로 확장되는 버블"
+      ]
+    ],
+    "376900": [
+      [
+        "2026-12-24",
+        "SK증권",
+        "[IPO 기업 업데이트] 27년, 확인의 시간"
       ]
     ],
     "377300": [
@@ -24500,6 +25306,13 @@
         "올해의 투자들 내년에 하나씩 보여줄게"
       ]
     ],
+    "420570": [
+      [
+        "2026-12-24",
+        "교보증권",
+        "K-뷰티 호황으로 소재도 호황"
+      ]
+    ],
     "420770": [
       [
         "2026-12-17",
@@ -24522,6 +25335,13 @@
         "2026-12-11",
         "NICE평가정보",
         "XR 미들웨어와 디지털트윈을 기반으로 한 산업용 Physical AI 전문기업"
+      ]
+    ],
+    "432980": [
+      [
+        "2026-12-24",
+        "하나증권",
+        "IPO 주관사 업데이트: 개량신약 원료 상업화 임박"
       ]
     ],
     "437730": [
@@ -24599,6 +25419,13 @@
         "2026-09-30",
         "한국IR협의회",
         "[AI] 클라우드 기반 MS 라이선스 유통 전문기업"
+      ]
+    ],
+    "445090": [
+      [
+        "2026-12-24",
+        "한국IR협의회",
+        "메모리향 양산 확대, 본격적인 실적 성장"
       ]
     ],
     "448900": [
@@ -24783,6 +25610,18 @@
         "27년 공백은 기반영, 연내 Spirits 공개 따른 반응 관찰 필요"
       ]
     ],
+    "464500": [
+      [
+        "2026-12-24",
+        "한국IR협의회",
+        "오디오를 넘어 전력제어 IC로"
+      ],
+      [
+        "2026-12-24",
+        "대신증권",
+        "성장기반 확대 가능성 주목"
+      ]
+    ],
     "464580": [
       [
         "2026-12-10",
@@ -24869,6 +25708,11 @@
       ]
     ],
     "483650": [
+      [
+        "2026-12-24",
+        "메리츠증권",
+        "성장의 속도 조절, 글로벌 확장은 지속"
+      ],
       [
         "2026-12-11",
         "하나증권",
