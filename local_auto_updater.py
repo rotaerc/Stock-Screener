@@ -368,6 +368,19 @@ def _record_pc_sync_state(modes_updated):
     now_ts = int(time.time())
     now_str = _now_kst().strftime("%Y-%m-%d %H:%M")
     state["host"] = "PC"
+    # 워커 전용 PC(.worker_mode)가 아닌 메인 노트북에서 원격 수급 백업만 실행한 경우,
+    # 기존 삼성 노트북 워커의 중단 경고 상태(lastAlertTs)를 보존하고 오복구 알림을 막습니다.
+    if not _is_worker_mode():
+        had_alert = False
+        try:
+            if os.path.isfile(SYNC_STATE_PATH):
+                _old_st = json.load(open(SYNC_STATE_PATH, "r", encoding="utf-8")) or {}
+                if _old_st.get("lastAlertTs"):
+                    state["lastAlertTs"] = _old_st["lastAlertTs"]
+                if _old_st.get("lastAlertAt"):
+                    state["lastAlertAt"] = _old_st["lastAlertAt"]
+        except Exception:
+            pass
     state["updatedAt"] = now_str
     for m in modes_updated:
         state["modes"][m] = {"ts": now_ts, "at": now_str}
@@ -980,6 +993,27 @@ def poll_remote_trigger():
         state["lastTriggerId"] = tid
         _save_state()
         return 0
+
+    # 원격 pc_sync_state.json 확인: 이미 다른 PC(삼성 노트북 워커 등)가 이 요청을 완료했으면 중복 실행 방지
+    r_sync = _run_cmd(["git", "show", "origin/main:pc_sync_state.json"], timeout=15)
+    if r_sync.returncode == 0 and r_sync.stdout.strip():
+        try:
+            sync_obj = json.loads(r_sync.stdout) or {}
+            modes_map = sync_obj.get("modes") or {}
+            mode_done_ts = float((modes_map.get(tmode) or {}).get("ts") or 0)
+            if req_ts > 0 and mode_done_ts >= req_ts:
+                state["lastTriggerId"] = tid
+                _save_state()
+                return 0
+            # 메인 노트북(.worker_mode 없음)은 워커 PC가 최근 15분 내 정상 가동 중이면 75초 대기해 워커 우선 처리
+            if not _is_worker_mode():
+                latest_hb = max((float(v.get("ts") or 0) for v in modes_map.values() if isinstance(v, dict)), default=0.0)
+                worker_alive = (latest_hb > 0 and (time.time() - latest_hb) < 900)
+                if worker_alive and age_sec < 75:
+                    # lastSha를 저장하지 않아 다음 1분 폴링 때 완료 여부를 다시 확인
+                    return 0
+        except Exception:
+            pass
 
     state["lastTriggerId"] = tid
     _save_state()
