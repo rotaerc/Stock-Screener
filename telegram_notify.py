@@ -151,6 +151,21 @@ def _build_mode_fingerprint(mode, here=HERE):
             "changedLabels": um.get("changedLabels") or [],
         })
 
+    if m == "econ_news":
+        en = _read_json(os.path.join(here, "kr_econ_news.json")) or {}
+        return _sha256_short({
+            "morningAt": (en.get("morningUpdatedAt") or "")[:10],
+            "dom": [x.get("title") for x in (en.get("domestic") or [])[:5]],
+            "glb": [x.get("title") for x in (en.get("global") or [])[:5]],
+        })
+
+    if m == "econ_breaking":
+        en = _read_json(os.path.join(here, "kr_econ_news.json")) or {}
+        nb = en.get("latestNewBreaking") or []
+        return _sha256_short({
+            "titles": [x.get("title") for x in nb[:5]],
+        })
+
     if m == "macro":
         tf = _read_json(os.path.join(here, "trendforce_weekly.json")) or {}
         um = _read_json(os.path.join(here, "us_macro_indicators.json")) or {}
@@ -553,6 +568,38 @@ def notify_update(mode="all", here=HERE, force=False):
         text = _build_flow_text(here)
     elif m == "semicon":
         text = _build_semicon_text(here)
+    elif m == "econ_news":
+        en = _read_json(os.path.join(here, "kr_econ_news.json")) or {}
+        dom = (en.get("domestic") or [])[:3]
+        glb = (en.get("global") or [])[:3]
+        brk = en.get("breaking") or []
+        today_str = datetime.now(KST).strftime("%Y-%m-%d")
+        lines = [f"📰 [아침 주요 경제 뉴스 · {today_str} 06:30]"]
+        if brk:
+            lines.append(f"🚨 주요 속보: {brk[0].get('title', '')} ({brk[0].get('press', '')})")
+        if dom:
+            lines.append("🇰🇷 국내 주요 뉴스")
+            for x in dom:
+                lines.append(f"• {x.get('title', '')} ({x.get('press', '')})")
+        if glb:
+            lines.append("🌍 해외 주요 뉴스")
+            for x in glb:
+                lines.append(f"• {x.get('title', '')} ({x.get('press', '')})")
+        lines.append(f"👉 {DASHBOARD_URL}")
+        text = "\n".join(lines)
+    elif m == "econ_breaking":
+        en = _read_json(os.path.join(here, "kr_econ_news.json")) or {}
+        nb = en.get("latestNewBreaking") or []
+        if not nb:
+            print("  [안내] 발송할 신규 중요 경제 속보가 없어 텔레그램 알림을 건너뜁니다.")
+            return False
+        now_hm = datetime.now(KST).strftime("%m/%d %H:%M KST")
+        lines = [f"🚨 [중요 경제 속보 · {now_hm}]"]
+        for x in nb[:3]:
+            lines.append(f"• [{x.get('cat') or '속보'}] {x.get('title', '')}")
+            lines.append(f"  - {x.get('press', '')} ({x.get('pubKst', '')}) {x.get('link', '')}")
+        lines.append(f"👉 대시보드: {DASHBOARD_URL}")
+        text = "\n".join(lines)
     elif m == "us_macro_release":
         now_kst = datetime.now(KST).strftime("%Y-%m-%d %H:%M KST")
         um = _read_json(os.path.join(here, "us_macro_indicators.json")) or {}

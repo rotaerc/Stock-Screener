@@ -36,6 +36,7 @@ WORKER_REQ_HASH_PATH = os.path.join(HERE, "_worker_req_hash.txt")
 WORKER_TASKS_HASH_PATH = os.path.join(HERE, "_worker_tasks_hash.txt")
 US_NEWS_CHECK_TS_PATH = os.path.join(HERE, "_us_news_check_ts.txt")
 US_MACRO_REL_CHECK_TS_PATH = os.path.join(HERE, "_us_macro_rel_check_ts.txt")
+ECON_BRK_CHECK_TS_PATH = os.path.join(HERE, "_econ_brk_check_ts.txt")
 
 # Git 커밋 대상 데이터/웹 결과물 (개인 .env 나 미완성 코드 파일은 절대 건드리지 않음)
 PUBLISH_FILES = [
@@ -56,6 +57,7 @@ PUBLISH_FILES = [
     "kr_newhighs.json",
     "kr_sector_history.json",
     "kr_semco_ibiden.json",
+    "kr_econ_news.json",
     "investor_flow.json",
     "semicon_cycle.json",
     "trendforce_weekly.json",
@@ -587,6 +589,11 @@ def run_update(mode, force=False, dry_run=False):
                 last_mn_at = str(((st.get("modes") or {}).get("macro_night") or {}).get("at") or "")
                 if not last_mn_at.startswith(now.strftime("%Y-%m-%d")):
                     mode = "macro_night"
+            # 매일 아침 06:30~06:55 KST 국내·해외 주요 경제 뉴스 정기 1회 갱신
+            if mode == "kr_tick" and now.hour == 6 and 30 <= now.minute <= 55:
+                last_en_at = str(((st.get("modes") or {}).get("econ_news") or {}).get("at") or "")
+                if not last_en_at.startswith(now.strftime("%Y-%m-%d")):
+                    mode = "econ_news"
             # 미국 모닝 브리핑 신규 뉴스 자동 갱신 (월~토 06:18~09:02 KST, 15분 간격 · 평일 08시대는 kr 모드에 편승)
             if mode == "kr_tick" and now.weekday() <= 5:
                 _hm_now = now.hour * 60 + now.minute
@@ -603,9 +610,22 @@ def run_update(mode, force=False, dry_run=False):
                         mode = "us_news"
             if mode == "kr_tick":
                 last_ts = float(((st.get("modes") or {}).get("kr") or {}).get("ts") or 0)
-                if not _should_run_kr_tick(now, last_ts):
-                    return 0
-                mode = "kr"
+                if _should_run_kr_tick(now, last_ts):
+                    mode = "kr"
+                else:
+                    # 평일·주말 07:00~23:30 KST 사이 15분 간격으로 중요 경제 속보 감시 (신규 속보 있을 때만 갱신·알림)
+                    _hm_b = now.hour * 60 + now.minute
+                    if 7 * 60 <= _hm_b <= 23 * 60 + 30:
+                        _last_eb = 0.0
+                        try:
+                            if os.path.isfile(ECON_BRK_CHECK_TS_PATH):
+                                _last_eb = float(open(ECON_BRK_CHECK_TS_PATH, "r", encoding="utf-8").read().strip() or 0)
+                        except Exception:
+                            _last_eb = 0.0
+                        if (time.time() - _last_eb) >= 900:
+                            mode = "econ_breaking"
+                    if mode == "kr_tick":
+                        return 0
         else:
             mode = "kr"
 
@@ -679,6 +699,38 @@ def run_update(mode, force=False, dry_run=False):
             updated_modes.append("us_macro")
             notify_mode = "us_macro_release"
 
+        elif mode == "econ_news":
+            _log("  -> [주요 경제 뉴스 · 06:30 정기] kr_econ_news.py --build 실행 중...")
+            ren = _run_cmd([py, "kr_econ_news.py", "--build"], timeout=120)
+            try:
+                with open(ECON_BRK_CHECK_TS_PATH, "w", encoding="utf-8") as _ef:
+                    _ef.write(str(int(time.time())))
+            except Exception:
+                pass
+            if ren.returncode != 0:
+                _log(f"[오류] kr_econ_news.py 실패(code={ren.returncode}): {ren.stderr.strip()[-200:]}")
+                return ren.returncode
+            updated_modes.append("econ_news")
+            notify_mode = "econ_news"
+
+        elif mode == "econ_breaking":
+            _log("  -> [중요 경제 속보 감시] kr_econ_news.py --breaking-only 실행 중...")
+            reb = _run_cmd([py, "kr_econ_news.py", "--breaking-only", "--build"], timeout=90)
+            try:
+                with open(ECON_BRK_CHECK_TS_PATH, "w", encoding="utf-8") as _ef:
+                    _ef.write(str(int(time.time())))
+            except Exception:
+                pass
+            if reb.returncode != 0:
+                _log(f"  [경고] 중요 경제 속보 체크 실패: {reb.stderr.strip()[-180:]}")
+                return reb.returncode
+            if "BREAKING_NEW=1" not in (reb.stdout or ""):
+                _log("  -> [중요 경제 속보] 신규 속보 없음 — 커밋 생략")
+                return 0
+            _log("  -> [🚨 중요 경제 속보 감지!] index.html 갱신 및 즉시 알림 진행")
+            updated_modes.append("econ_breaking")
+            notify_mode = "econ_breaking"
+
         elif mode == "us_news":
             _log("  -> [미국 모닝 뉴스 체크] us_market.py --news-only 실행 중...")
             rn = _run_cmd([py, "us_market.py", "--news-only", "--build", "--no-push"], timeout=90)
@@ -742,6 +794,21 @@ def run_update(mode, force=False, dry_run=False):
                 except Exception as _ihe:
                     _log(f"  [경고] kr_investor_history.py 예외(계속 진행): {_ihe}")
             _log("  -> [국내장] kr_market.py 실행 중...")
+            # 장중 15분마다 중요 경제 속보 동시 체크 (신규 속보 발견 시 즉시 텔레그램 발송 + kr_econ_news.json 반영)
+            try:
+                _last_eb = 0.0
+                if os.path.isfile(ECON_BRK_CHECK_TS_PATH):
+                    _last_eb = float(open(ECON_BRK_CHECK_TS_PATH, "r", encoding="utf-8").read().strip() or 0)
+                if (time.time() - _last_eb) >= 900:
+                    _reb = _run_cmd([py, "kr_econ_news.py", "--breaking-only"], timeout=60)
+                    with open(ECON_BRK_CHECK_TS_PATH, "w", encoding="utf-8") as _ef:
+                        _ef.write(str(int(time.time())))
+                    if "BREAKING_NEW=1" in (_reb.stdout or ""):
+                        _log("  -> [🚨 중요 경제 속보 감지(장중)] 텔레그램 즉시 알림 발송!")
+                        _run_cmd([py, "telegram_notify.py", "econ_breaking"], timeout=30)
+                        updated_modes.append("econ_breaking")
+            except Exception as _ebe:
+                _log(f"  [경고] 장중 속보 체크 오류(계속 진행): {_ebe}")
             r = _run_cmd([py, "kr_market.py", "--no-push"], timeout=300)
             if r.returncode != 0:
                 _log(f"[오류] kr_market.py 실패(code={r.returncode}): {r.stderr.strip()[-240:]}")
@@ -911,7 +978,7 @@ def check_pc_fresh_skip(mode, cron=""):
         modes = d.get("modes") or {}
         now = time.time()
         # GitHub Actions 크론이 1~2시간 지연 실행되어도 PC가 직전 슬롯을 이미 완료했으면 중복 실행 방지
-        limits = {"kr": 240, "reports": 7200, "us": 10800, "screener": 10800, "semicon": 10800}
+        limits = {"kr": 240, "reports": 7200, "us": 10800, "screener": 10800, "semicon": 10800, "econ_news": 7200}
         lim = limits.get(mode, 3600)
         ent = modes.get(mode) or {}
         age = now - float(ent.get("ts") or 0)

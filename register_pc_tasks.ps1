@@ -174,7 +174,15 @@ $trMacroNight = @(
 Register-OrUpdateTask -TaskName "StockScreener_MacroNight" -Action $actMacroNight -Trigger $trMacroNight -Settings $cfg `
     -Description "PC-First US Macro Indicators + WTI/Diesel Spread (Daily 01:00 KST)"
 
-Write-Host "[OK] 9 PC-First Scheduled Tasks registered successfully!"
+# 10. 국내·해외 주요 경제 뉴스 모닝 브리핑 (매일 아침 06:30 KST — 장중/저녁 중요 속보는 kr_tick이 15분마다 자동 감시)
+$actEconNews = New-ScheduledTaskAction -Execute "wscript.exe" -Argument "`"$vbs`" econ_news" -WorkingDirectory $dir
+$trEconNews = @(
+    (New-ScheduledTaskTrigger -Daily -At "06:30")
+)
+Register-OrUpdateTask -TaskName "StockScreener_EconNews" -Action $actEconNews -Trigger $trEconNews -Settings $cfg `
+    -Description "PC-First Domestic & Global Economic News Morning Briefing (Daily 06:30 KST)"
+
+Write-Host "[OK] 10 PC-First Scheduled Tasks registered successfully!"
 Get-ScheduledTask -TaskName "StockScreener_*", "KiwoomInvestorFlow_*" -ErrorAction SilentlyContinue | ForEach-Object {
     $info = Get-ScheduledTaskInfo -TaskName $_.TaskName
     [PSCustomObject]@{

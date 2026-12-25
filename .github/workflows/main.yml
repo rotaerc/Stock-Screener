@@ -21,6 +21,7 @@ on:
   schedule:
     - cron: '20 20 * * 1-5'
     - cron: '20 21 * * 1-5'
+    - cron: '30 21 * * *'
     - cron: '35 21,22,23 * * 1-5'
     - cron: '2,12,22,32,42,51 23 * * 0-4'
     - cron: '5 0 * * 1-5'
@@ -119,6 +120,10 @@ jobs:
                   MODE="skip"
                 fi
                 ;;
+              "30 21 * * *")
+                # 매일 06:30 KST 국내·해외 주요 경제 뉴스 정기 갱신 백업
+                MODE="econ_news"
+                ;;
               "35 21,22,23 * * 1-5")
                 # 화~토 06:35 / 07:35 / 08:35 KST 미국 모닝 뉴스 신규 기사 백업 갱신
                 MODE="us_news"
@@ -196,6 +201,9 @@ jobs:
           elif [ "$RUN_MODE" = "us" ]; then
             echo "▶ [미국 시장 전용] 미국 거래대금·RVOL·섹터 자금 흐름 수집 및 index.html 갱신"
             python us_market.py --no-push
+          elif [ "$RUN_MODE" = "econ_news" ]; then
+            echo "▶ [주요 경제 뉴스 · 06:30 정기] 국내·해외 경제 뉴스 수집 및 index.html 갱신"
+            python kr_econ_news.py --build
           elif [ "$RUN_MODE" = "us_news" ]; then
             echo "▶ [미국 모닝 뉴스 · 09시까지 자동갱신] 신규 뉴스 체크 및 변경 시에만 index.html 갱신"
             python us_market.py --news-only --build --no-push
@@ -218,6 +226,12 @@ jobs:
               python kr_sector_history.py || true
             fi
             echo "▶ [국내 시장·NXT 전용] NXT 집중 매수 종목 및 국내 42개 섹터 강도 보드 갱신"
+            BRK_OUT=$(python kr_econ_news.py --breaking-only || true)
+            echo "$BRK_OUT"
+            if echo "$BRK_OUT" | grep -q "BREAKING_NEW=1"; then
+              echo "▶ [🚨 중요 경제 속보 감지] 텔레그램 즉시 알림 발송"
+              python telegram_notify.py econ_breaking || true
+            fi
             python kr_market.py --no-push
           elif [ "$RUN_MODE" = "screener" ]; then
             echo "▶ [투자자 기간별 히스토리] 일간·주간·월간·연간 수급 증분 갱신"
@@ -284,7 +298,7 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add index.html version.json web_screener.json web_flow.json pc_sync_state.json telegram_notify_state.json hankyung_reports.json industry_reports.json op_estimate_history.json op_baseline.json quarterly_op_archive.json kr_stock_valuations.json kr_investor_history.json kr_adr.json kr_newhighs.json kr_sector_history.json kr_semco_ibiden.json investor_flow.json semicon_cycle.json trendforce_weekly.json macro_realestate.json kb_realestate_regions.json us_macro_indicators.json energy_spread.json us_market.json global_newhighs.json kr_market.json kospi_top200_latest.xlsx kosdaq_top200_latest.xlsx
+          git add index.html version.json web_screener.json web_flow.json pc_sync_state.json telegram_notify_state.json hankyung_reports.json industry_reports.json op_estimate_history.json op_baseline.json quarterly_op_archive.json kr_stock_valuations.json kr_investor_history.json kr_adr.json kr_newhighs.json kr_sector_history.json kr_semco_ibiden.json kr_econ_news.json investor_flow.json semicon_cycle.json trendforce_weekly.json macro_realestate.json kb_realestate_regions.json us_macro_indicators.json energy_spread.json us_market.json global_newhighs.json kr_market.json kospi_top200_latest.xlsx kosdaq_top200_latest.xlsx
           if ! git diff --staged --quiet; then
             SEND_TG=1
             # NXT 프리마켓 10분 단위 자동 실행 시에는 08:02(개장)/08:32(중반)/08:51(마감) 핵심 시점에만 텔레그램 알림 발송
@@ -315,6 +329,8 @@ jobs:
               MSG="Auto-update corporate reports"
             elif [ "$RUN_MODE" = "us" ]; then
               MSG="Auto-update US market flow & sectors"
+            elif [ "$RUN_MODE" = "econ_news" ]; then
+              MSG="Auto-update KR & global economic news (06:30 KST)"
             elif [ "$RUN_MODE" = "kr" ]; then
               MSG="Auto-update KR market & NXT"
             elif [ "$RUN_MODE" = "screener" ]; then

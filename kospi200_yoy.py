@@ -3251,6 +3251,19 @@ def _load_kr_semco_ibiden(here):
     return {"updatedAt": "", "tradeDate": "", "semco": {}, "ibiden": {}, "intraday": [], "daily": []}
 
 
+def _load_kr_econ_news(here):
+    json_path = os.path.join(here, "kr_econ_news.json")
+    if os.path.isfile(json_path):
+        try:
+            with open(json_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if isinstance(data, dict):
+                return data
+        except Exception:
+            pass
+    return {"updatedAt": "", "morningUpdatedAt": "", "breakingUpdatedAt": "", "domestic": [], "global": [], "breaking": [], "latestNewBreaking": []}
+
+
 def _load_kr_sector_history(here):
     json_path = os.path.join(here, "kr_sector_history.json")
     if os.path.isfile(json_path):
@@ -3590,6 +3603,9 @@ def build_web_dashboard(here):
     kr_si_data = _load_kr_semco_ibiden(here)
     print(f"  - [삼성전기·이비덴] 당일 {len(kr_si_data.get('intraday') or [])}pts · 일봉 {len(kr_si_data.get('daily') or [])}일 ({kr_si_data.get('tradeDate') or '-'})")
 
+    kr_econ_news_data = _load_kr_econ_news(here)
+    print(f"  - [주요경제뉴스] 국내 {len(kr_econ_news_data.get('domestic') or [])}건 · 해외 {len(kr_econ_news_data.get('global') or [])}건 · 속보 {len(kr_econ_news_data.get('breaking') or [])}건 ({kr_econ_news_data.get('updatedAt') or '-'})")
+
     op_hist_raw = _load_op_estimate_history(here)
     op_hist_compact = {
         "quarter": op_hist_raw.get("quarter", _current_quarter_ym()),
@@ -3649,6 +3665,7 @@ def build_web_dashboard(here):
     kr_nh_payload = json.dumps(kr_nh_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     kr_sec_hist_payload = json.dumps(kr_sec_hist_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     kr_si_payload = json.dumps(kr_si_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    kr_econ_news_payload = json.dumps(kr_econ_news_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     industry_reports_payload = json.dumps(industry_reports_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     _now_kst = datetime.now(timezone(timedelta(hours=9)))
     page_build_id = _now_kst.strftime("%Y%m%d_%H%M%S")
@@ -3789,6 +3806,12 @@ def build_web_dashboard(here):
         "kosdaq52Count": _knh_lt.get("kosdaq52Count") or 0,
         "tradeDate": kr_nh_data.get("tradeDate") or "",
     }
+    _econ_meta = {
+        "domCnt": len(kr_econ_news_data.get("domestic") or []),
+        "glbCnt": len(kr_econ_news_data.get("global") or []),
+        "brkCnt": len(kr_econ_news_data.get("breaking") or []),
+        "updatedAt": kr_econ_news_data.get("updatedAt") or "",
+    }
     lazy_meta = {
         "screener": _scr_meta,
         "reports": _rep_meta,
@@ -3798,6 +3821,7 @@ def build_web_dashboard(here):
         "tf": _tf_meta,
         "usMacro": _um_meta,
         "energy": _en_meta,
+        "econNews": _econ_meta,
     }
     lazy_meta_payload = json.dumps(lazy_meta, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
 
@@ -3822,6 +3846,7 @@ def build_web_dashboard(here):
         "krNhHash": _md5_short(kr_nh_payload),
         "krSecHistHash": _md5_short(kr_sec_hist_payload),
         "semcoIbidenHash": _md5_short(kr_si_payload),
+        "econNewsHash": _md5_short(kr_econ_news_payload),
         "repHash": _md5_short(reports_payload),
         "indHash": _md5_short(industry_reports_payload),
         "krAt": kr_data.get("updatedAt") or "",
@@ -8613,6 +8638,131 @@ def build_web_dashboard(here):
       .krm-leg-desc {{ padding-left: 10px; }}
       .krm-tm-head {{ gap: 6px; }}
     }}
+    /* 국내 브리핑 1번 탭: 주요 경제 뉴스 & 중요 속보 */
+    .kren-wrap {{ display: flex; flex-direction: column; gap: 12px; }}
+    .kren-brk-card {{
+      background: linear-gradient(135deg, #fef2f2 0%, #fff1f2 100%);
+      border: 1.5px solid #fca5a5;
+      border-radius: 14px;
+      padding: 13px 16px;
+      box-shadow: 0 3px 12px rgba(220, 38, 38, 0.08);
+    }}
+    .kren-brk-head {{
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      margin-bottom: 9px;
+    }}
+    .kren-brk-title {{
+      display: inline-flex; align-items: center; gap: 7px;
+      font-size: 14px; font-weight: 900; color: #b91c1c;
+    }}
+    .kren-brk-dot {{
+      width: 9px; height: 9px; border-radius: 50%; background: #dc2626;
+      box-shadow: 0 0 0 3px rgba(220,38,38,0.22);
+      display: inline-block;
+    }}
+    .kren-brk-list {{ display: flex; flex-direction: column; gap: 6px; }}
+    .kren-brk-item {{
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: #ffffff; border: 1px solid #fecaca; border-radius: 10px;
+      padding: 9px 12px; text-decoration: none; color: #1e293b;
+      transition: border-color 0.14s, transform 0.14s, box-shadow 0.14s;
+    }}
+    .kren-brk-item:hover {{ border-color: #ef4444; box-shadow: 0 3px 10px rgba(220,38,38,0.12); transform: translateY(-1px); }}
+    .kren-brk-item-main {{ display: flex; align-items: center; gap: 8px; min-width: 0; flex: 1; }}
+    .kren-brk-headline {{ font-size: 13.5px; font-weight: 800; color: #991b1b; line-height: 1.4; }}
+    .kren-brk-meta {{ font-size: 11.5px; color: #64748b; white-space: nowrap; flex-shrink: 0; }}
+    .kren-toolbar {{
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px;
+      background: #ffffff; border: 1px solid #e2e8f0; border-radius: 13px;
+      padding: 10px 14px;
+    }}
+    .kren-cats {{ display: flex; align-items: center; flex-wrap: wrap; gap: 5px; }}
+    .kren-cat-btn {{
+      border: 1px solid #cbd5e1; background: #f8fafc; color: #334155;
+      border-radius: 999px; padding: 5px 11px; font-size: 12px; font-weight: 700;
+      cursor: pointer; transition: all 0.14s;
+    }}
+    .kren-cat-btn:hover {{ background: #eef2ff; border-color: #93c5fd; color: #1d4ed8; }}
+    .kren-cat-btn.active {{ background: #1d4ed8; border-color: #1d4ed8; color: #ffffff; }}
+    .kren-tools-right {{ display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }}
+    .kren-search {{
+      border: 1px solid #cbd5e1; border-radius: 8px; padding: 5px 10px;
+      font-size: 12.5px; width: 175px; outline: none; color: #1e293b; background: #f8fafc;
+    }}
+    .kren-search:focus {{ border-color: #2563eb; background: #ffffff; }}
+    .kren-sched-pill {{
+      font-size: 11.5px; font-weight: 700; color: #475569; background: #f1f5f9;
+      border: 1px solid #e2e8f0; border-radius: 999px; padding: 4px 10px; white-space: nowrap;
+    }}
+    .kren-grid {{
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+      align-items: start;
+    }}
+    .kren-col {{
+      background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px;
+      padding: 14px 16px; box-shadow: 0 2px 10px rgba(15, 23, 42, 0.04);
+      min-width: 0;
+    }}
+    .kren-col-head {{
+      display: flex; align-items: center; justify-content: space-between; gap: 8px;
+      padding-bottom: 10px; margin-bottom: 10px; border-bottom: 1.5px solid #e2e8f0;
+    }}
+    .kren-col-title {{ font-size: 15px; font-weight: 900; color: #0f172a; display: flex; align-items: center; gap: 7px; }}
+    .kren-col-badge {{
+      font-size: 11.5px; font-weight: 800; padding: 3px 9px; border-radius: 999px;
+      background: #eff6ff; color: #1d4ed8; border: 1px solid #bfdbfe;
+    }}
+    .kren-col-badge.glb {{ background: #ecfdf5; color: #047857; border-color: #a7f3d0; }}
+    .kren-list {{ display: flex; flex-direction: column; gap: 8px; }}
+    .kren-item {{
+      display: flex; align-items: flex-start; gap: 10px;
+      padding: 10px 11px; border: 1px solid #eef2f7; border-radius: 10px;
+      background: #fcfdff; text-decoration: none; color: inherit;
+      transition: border-color 0.14s, background 0.14s, transform 0.12s;
+    }}
+    .kren-item:hover {{
+      border-color: #93c5fd; background: #f0f7ff; transform: translateY(-1px);
+    }}
+    .kren-num {{
+      width: 22px; height: 22px; border-radius: 7px; flex-shrink: 0;
+      background: #f1f5f9; color: #475569; font-size: 11.5px; font-weight: 800;
+      display: inline-flex; align-items: center; justify-content: center; margin-top: 1px;
+    }}
+    .kren-item:nth-child(-n+3) .kren-num {{ background: #dbeafe; color: #1d4ed8; }}
+    .kren-col.glb .kren-item:nth-child(-n+3) .kren-num {{ background: #d1fae5; color: #047857; }}
+    .kren-item-body {{ min-width: 0; flex: 1; display: flex; flex-direction: column; gap: 4px; }}
+    .kren-item-title {{
+      font-size: 13.5px; font-weight: 700; color: #0f172a; line-height: 1.44;
+      word-break: keep-all; overflow-wrap: anywhere;
+    }}
+    .kren-item-meta {{
+      display: flex; align-items: center; flex-wrap: wrap; gap: 6px;
+      font-size: 11.5px; color: #64748b;
+    }}
+    .kren-cat-tag {{
+      font-size: 10.8px; font-weight: 800; padding: 1px 7px; border-radius: 6px;
+      background: #f1f5f9; color: #334155; border: 1px solid #e2e8f0;
+    }}
+    .kren-brk-pill {{
+      font-size: 10.5px; font-weight: 900; padding: 1px 6px; border-radius: 6px;
+      background: #dc2626; color: #ffffff;
+    }}
+    .kren-empty {{
+      text-align: center; color: #64748b; font-size: 13px; padding: 26px 12px;
+      background: #f8fafc; border-radius: 10px; border: 1px dashed #cbd5e1;
+    }}
+    .kren-tab-brk-dot {{
+      display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+      background: #ef4444; margin-left: 4px; vertical-align: middle;
+    }}
+    @media (max-width: 1024px) {{
+      .kren-grid {{ grid-template-columns: minmax(0, 1fr); }}
+      .kren-search {{ width: 100%; min-width: 0; flex: 1; }}
+      .kren-tools-right {{ width: 100%; }}
+      .kren-brk-item {{ flex-direction: column; align-items: flex-start; gap: 4px; }}
+    }}
     /* 한국 마켓맵 (코스피200 · 코스닥150 업종별 시총 트리맵) */
     .krmm-card {{
       background: #0f172a;
@@ -10241,7 +10391,8 @@ def build_web_dashboard(here):
       <div class="controls-panel" style="margin-bottom:10px;">
         <div class="filter-left">
           <div class="flow-mode-group" id="krSubTabs">
-            <button class="flow-mode-btn active" id="btnKrTabThemeMap" onclick="setKrTab('THEMEMAP')">🫧 테마맵</button>
+            <button class="flow-mode-btn active" id="btnKrTabEcoNews" onclick="setKrTab('ECONEWS')">📰 경제뉴스</button>
+            <button class="flow-mode-btn" id="btnKrTabThemeMap" onclick="setKrTab('THEMEMAP')">🫧 테마맵</button>
             <button class="flow-mode-btn" id="btnKrTabSecPerf" onclick="setKrTab('SECPERF')">📈 섹터추이</button>
             <button class="flow-mode-btn" id="btnKrTabMarketMap" onclick="setKrTab('MARKETMAP')">🗺️ 마켓맵</button>
             <button class="flow-mode-btn" id="btnKrTabBriefing" onclick="setKrTab('BRIEFING')">🇰🇷 브리핑·섹터</button>
@@ -10343,6 +10494,7 @@ def build_web_dashboard(here):
     let KR_NH_DATA = {{ updatedAt: '', tradeDate: '', latest: {{ high52: [], ath: [] }}, history: {{}} }};
     let KR_SEC_HIST_DATA = {{ updatedAt: '', dates: [], kospi: [], kosdaq: [], sectors: [] }};
     let KR_SI_DATA = {{ updatedAt: '', tradeDate: '', semco: {{}}, ibiden: {{}}, intraday: [], daily: [] }};
+    let KR_ECON_NEWS_DATA = {{ updatedAt: '', morningUpdatedAt: '', breakingUpdatedAt: '', domestic: [], global: [], breaking: [], latestNewBreaking: [] }};
     let INDUSTRY_REPORTS_DATA = {{ latestDate: '', byDate: {{}} }};
     let IND_BY_DATE = {{}};
     let IND_DATES = [];
@@ -10367,6 +10519,7 @@ def build_web_dashboard(here):
       krnh:      {{ file: 'kr_newhighs.json',          hashField: 'krNhHash',      label: '국내 52주·역사적 신고가' }},
       krsechist: {{ file: 'kr_sector_history.json',    hashField: 'krSecHistHash', label: '국내 섹터 주간·월간·연간 추이' }},
       semcoibiden: {{ file: 'kr_semco_ibiden.json',    hashField: 'semcoIbidenHash', label: '삼성전기 vs 이비덴 비교' }},
+      econnews:  {{ file: 'kr_econ_news.json',         hashField: 'econNewsHash',  label: '국내·해외 주요 경제 뉴스' }},
       energy:    {{ file: 'energy_spread.json',        hashField: 'energyHash',    label: 'WTI·디젤·항공유 스프레드' }},
       usmacro:   {{ file: 'us_macro_indicators.json',  hashField: 'usMacroHash',   label: '미국 거시지표' }},
       re:        {{ file: 'macro_realestate.json',     hashField: 'reHash',        label: '금리·부동산' }},
@@ -10418,6 +10571,8 @@ def build_web_dashboard(here):
         KR_NH_DATA = data;
       }} else if (key === 'krsechist') {{
         KR_SEC_HIST_DATA = data;
+      }} else if (key === 'econnews') {{
+        KR_ECON_NEWS_DATA = data;
       }} else if (key === 'semcoibiden') {{
         KR_SI_DATA = data;
       }} else if (key === 'energy') {{
@@ -10816,6 +10971,7 @@ def build_web_dashboard(here):
       addTask('krnh', 'krNhHash', 'kr_newhighs.json', '국내 신고가');
       addTask('krsechist', 'krSecHistHash', 'kr_sector_history.json', '국내 섹터 추이');
       addTask('semcoibiden', 'semcoIbidenHash', 'kr_semco_ibiden.json', '삼성전기·이비덴');
+      addTask('econnews', 'econNewsHash', 'kr_econ_news.json', '주요 경제뉴스');
       addTask('rep', 'repHash', 'hankyung_reports.json', '기업리포트');
       addTask('ind', 'indHash', 'industry_reports.json', '산업리포트');
 
@@ -10900,6 +11056,8 @@ def build_web_dashboard(here):
             KR_SEC_HIST_DATA = data;
           }} else if (t.key === 'semcoibiden') {{
             KR_SI_DATA = data;
+          }} else if (t.key === 'econnews') {{
+            KR_ECON_NEWS_DATA = data;
           }} else if (t.key === 'rep') {{
             REPORTS_DATA = data;
             _rebuildReportsIndex(true);
@@ -10926,7 +11084,7 @@ def build_web_dashboard(here):
           const savedScrolls = _captureViewScrolls();
           const vm = currentViewMode;
           const shouldReRender =
-            (vm === 'KR' && (updatedKeys.has('kr') || updatedKeys.has('krinvhist') || updatedKeys.has('kradr') || updatedKeys.has('krnh') || updatedKeys.has('krsechist') || updatedKeys.has('semcoibiden'))) ||
+            (vm === 'KR' && (updatedKeys.has('kr') || updatedKeys.has('krinvhist') || updatedKeys.has('kradr') || updatedKeys.has('krnh') || updatedKeys.has('krsechist') || updatedKeys.has('semcoibiden') || updatedKeys.has('econnews'))) ||
             (vm === 'US' && (updatedKeys.has('us') || updatedKeys.has('nh'))) ||
             (vm === 'FLOW' && updatedKeys.has('flow')) ||
             ((vm === 'SEMICON' || vm === 'ERA') && updatedKeys.has('semicon')) ||
@@ -14772,7 +14930,9 @@ def build_web_dashboard(here):
     }}
 
     // ================= 국내 시장 브리핑 · 테마맵 · 투자자 매매동향 · 전체 시장(KRX) & NXT · 국내 섹터 강도 보드 =================
-    let currentKrTab = 'THEMEMAP'; // 'THEMEMAP' | 'BRIEFING' | 'INVESTOR'
+    let currentKrTab = 'ECONEWS'; // 'ECONEWS' | 'THEMEMAP' | 'BRIEFING' | 'INVESTOR'
+    let currentKrEconCat = 'ALL';
+    let currentKrEconQuery = '';
     let currentKrInvMarket = 'KOSPI'; // 'KOSPI' | 'KOSDAQ' | 'FUT' | 'ALL'
     let currentKrInvVenue = 'COMBINED'; // 'COMBINED' | 'KRX' | 'NXT'
     let currentKrInvPreset = 'MAIN3'; // 'MAIN3' | 'INST' | 'ALL'
@@ -14893,6 +15053,7 @@ def build_web_dashboard(here):
     }}
 
     function updateKrControlButtons() {{
+      const bE = document.getElementById('btnKrTabEcoNews');
       const bB = document.getElementById('btnKrTabBriefing');
       const bT = document.getElementById('btnKrTabThemeMap');
       const bM = document.getElementById('btnKrTabMarketMap');
@@ -14902,6 +15063,13 @@ def build_web_dashboard(here):
       const bH = document.getElementById('btnKrTabNewHigh');
       const bS = document.getElementById('btnKrTabSecPerf');
       const bSI = document.getElementById('btnKrTabSemcoIbiden');
+      if (bE) {{
+        bE.classList.toggle('active', currentKrTab === 'ECONEWS');
+        const brkCnt = (_LAZY_LOADED.has('econnews') ? ((KR_ECON_NEWS_DATA && KR_ECON_NEWS_DATA.breaking) ? KR_ECON_NEWS_DATA.breaking.length : 0) : ((LAZY_META && LAZY_META.econNews && LAZY_META.econNews.brkCnt) || 0));
+        bE.innerHTML = brkCnt > 0
+          ? `📰 경제뉴스 <span style="display:inline-block;background:#dc2626;color:#fff;font-size:10px;font-weight:900;padding:0 5px;border-radius:999px;margin-left:2px;">속보 ${{brkCnt}}</span>`
+          : '📰 경제뉴스';
+      }}
       if (bB) bB.classList.toggle('active', currentKrTab === 'BRIEFING');
       if (bT) bT.classList.toggle('active', currentKrTab === 'THEMEMAP');
       if (bS) bS.classList.toggle('active', currentKrTab === 'SECPERF');
@@ -14916,7 +15084,7 @@ def build_web_dashboard(here):
       if (mK) mK.classList.toggle('active', currentKrMarketMode !== 'NXT');
       if (mN) mN.classList.toggle('active', currentKrMarketMode === 'NXT');
       if (mK && mK.parentElement) {{
-        mK.parentElement.style.display = (currentKrTab === 'INVESTOR' || currentKrTab === 'NQKOSPI' || currentKrTab === 'SEMCO_IBIDEN' || currentKrTab === 'ADR' || currentKrTab === 'NEWHIGH' || currentKrTab === 'SECPERF') ? 'none' : '';
+        mK.parentElement.style.display = (currentKrTab === 'ECONEWS' || currentKrTab === 'INVESTOR' || currentKrTab === 'NQKOSPI' || currentKrTab === 'SEMCO_IBIDEN' || currentKrTab === 'ADR' || currentKrTab === 'NEWHIGH' || currentKrTab === 'SECPERF') ? 'none' : '';
       }}
     }}
 
@@ -19414,11 +19582,140 @@ def build_web_dashboard(here):
       );
     }}
 
+    function setKrEconCat(cat) {{
+      currentKrEconCat = cat || 'ALL';
+      if (currentViewMode === 'KR' && currentKrTab === 'ECONEWS') renderKrMarketView();
+    }}
+    function setKrEconQuery(q) {{
+      currentKrEconQuery = String(q || '');
+      if (currentViewMode === 'KR' && currentKrTab === 'ECONEWS') renderKrMarketView();
+    }}
+
+    function renderKrEconNewsView(kd, wrap) {{
+      if (!wrap) return;
+      document.getElementById('pageTitle').textContent = '📰 국내 · 해외 주요 경제 뉴스';
+      document.getElementById('pageSubtitle').textContent = '매일 오전 06:30 정기 업데이트 · 금리·관세·반도체·환율·증시 핵심 속보 발생 시 자동 추가 & 텔레그램 즉시 알림';
+
+      if (!_LAZY_LOADED.has('econnews')) {{
+        document.getElementById('metaBadges').innerHTML = `<span class="meta-pill">⏳ 주요 경제 뉴스 불러오는 중...</span>`;
+        ensureLazy(['econnews'], () => {{
+          if (currentViewMode === 'KR' && currentKrTab === 'ECONEWS') renderKrMarketView();
+        }}, {{ containerEl: wrap, label: '국내·해외 주요 경제 뉴스' }});
+        return;
+      }}
+
+      const en = KR_ECON_NEWS_DATA || {{}};
+      const allDom = Array.isArray(en.domestic) ? en.domestic : [];
+      const allGlb = Array.isArray(en.global) ? en.global : [];
+      const allBrk = Array.isArray(en.breaking) ? en.breaking : [];
+      const qRaw = (currentKrEconQuery || '').trim();
+      const qLow = qRaw.toLowerCase();
+
+      const cats = ['ALL', '🏦 금리·거시', '🌐 관세·지정학', '🧩 반도체·AI', '🛢️ 환율·원자재', '🏠 부동산·정책', '📈 증시·산업', '📰 주요경제'];
+      const matchItem = (it) => {{
+        if (!it || !it.title) return false;
+        if (currentKrEconCat !== 'ALL' && (it.cat || '📰 주요경제') !== currentKrEconCat) return false;
+        if (qLow) {{
+          const hay = `${{it.title || ''}} ${{it.press || ''}} ${{it.cat || ''}}`.toLowerCase();
+          if (!hay.includes(qLow)) return false;
+        }}
+        return true;
+      }};
+
+      const domList = allDom.filter(matchItem);
+      const glbList = allGlb.filter(matchItem);
+
+      document.getElementById('metaBadges').innerHTML = `
+        <span class="meta-pill">🇰🇷 국내 ${{allDom.length}}건 · 🌍 해외 ${{allGlb.length}}건</span>
+        ${{allBrk.length ? `<span class="meta-pill" style="background:#fef2f2;color:#b91c1c;border-color:#fca5a5;">🚨 중요 속보 ${{allBrk.length}}건</span>` : `<span class="meta-pill" style="background:#f8fafc;color:#475569;">🚨 중요 속보 대기중 (발생 시 자동알림)</span>`}}
+        <span class="meta-pill">🕒 ${{escapeHtml(en.updatedAt || '-')}}</span>
+      `;
+
+      const brkHtml = allBrk.length ? `
+        <section class="kren-brk-card" id="krEconBreakingCard">
+          <div class="kren-brk-head">
+            <div class="kren-brk-title"><span class="kren-brk-dot"></span> 🚨 중요 경제 속보 (${{allBrk.length}}건)</div>
+            <div style="font-size:11.5px; color:#991b1b; font-weight:700;">최근 24시간 시장 충격 속보 · 텔레그램 자동 발송 연동${{en.breakingUpdatedAt ? ` · 감지 ${{escapeHtml(en.breakingUpdatedAt)}}` : ''}}</div>
+          </div>
+          <div class="kren-brk-list">
+            ${{allBrk.map(b => `
+              <a class="kren-brk-item" href="${{escapeHtml(b.link || '#')}}" target="_blank" rel="noopener noreferrer">
+                <div class="kren-brk-item-main">
+                  <span class="kren-brk-pill">속보</span>
+                  <span class="kren-cat-tag">${{escapeHtml(b.cat || '📰 주요경제')}}</span>
+                  <span class="kren-brk-headline">${{escapeHtml(b.title || '')}}</span>
+                </div>
+                <div class="kren-brk-meta">${{escapeHtml(b.press || '')}} · ${{escapeHtml(b.pubKst || '')}} ↗</div>
+              </a>
+            `).join('')}}
+          </div>
+        </section>
+      ` : '';
+
+      const renderCol = (items, title, badgeCls, colCls) => `
+        <section class="kren-col ${{colCls}}">
+          <div class="kren-col-head">
+            <div class="kren-col-title">${{title}}</div>
+            <span class="kren-col-badge ${{badgeCls}}">${{items.length}}건</span>
+          </div>
+          ${{items.length ? `
+            <div class="kren-list">
+              ${{items.map((it, idx) => `
+                <a class="kren-item" href="${{escapeHtml(it.link || '#')}}" target="_blank" rel="noopener noreferrer">
+                  <span class="kren-num">${{idx + 1}}</span>
+                  <div class="kren-item-body">
+                    <div class="kren-item-title">${{escapeHtml(it.title || '')}}</div>
+                    <div class="kren-item-meta">
+                      ${{it.isBreaking ? '<span class="kren-brk-pill">속보</span>' : ''}}
+                      <span class="kren-cat-tag">${{escapeHtml(it.cat || '📰 주요경제')}}</span>
+                      <span>${{escapeHtml(it.press || '')}}</span>
+                      <span>· ${{escapeHtml(it.pubKst || '')}}</span>
+                    </div>
+                  </div>
+                </a>
+              `).join('')}}
+            </div>
+          ` : `<div class="kren-empty">선택한 조건에 해당하는 경제 뉴스가 없습니다.</div>`}}
+        </section>
+      `;
+
+      const catBtnsHtml = cats.map(c => {{
+        const lbl = c === 'ALL' ? '전체' : c;
+        const active = (currentKrEconCat === c) ? ' active' : '';
+        return `<button class="kren-cat-btn${{active}}" onclick="setKrEconCat('${{c}}')">${{lbl}}</button>`;
+      }}).join('');
+
+      wrap.innerHTML = `
+        <div class="kren-wrap">
+          ${{brkHtml}}
+          <div class="kren-toolbar">
+            <div class="kren-cats">${{catBtnsHtml}}</div>
+            <div class="kren-tools-right">
+              <input class="kren-search" id="krEconSearchInput" type="search" placeholder="키워드·언론사 검색..." value="${{escapeHtml(qRaw)}}" oninput="setKrEconQuery(this.value)" />
+              <span class="kren-sched-pill">⏰ 06:30 정기갱신 · 중요속보 15분 감시</span>
+            </div>
+          </div>
+          <div class="kren-grid" id="krEconNewsGrid">
+            ${{renderCol(domList, '🇰🇷 국내 주요 경제 뉴스', '', 'dom')}}
+            ${{renderCol(glbList, '🌍 해외 주요 경제 뉴스', 'glb', 'glb')}}
+          </div>
+        </div>
+      `;
+      if (qRaw) {{
+        const inp = document.getElementById('krEconSearchInput');
+        if (inp) {{ inp.focus(); inp.setSelectionRange(qRaw.length, qRaw.length); }}
+      }}
+    }}
+
     function renderKrMarketView() {{
       const wrap = document.getElementById('krMarketBodyWrap');
       if (!wrap) return;
       const kd = KR_DATA || {{ indices: [], bullets: [], krxTopVal: [], krxTopUp: [], nxtTopVal: [], nxtTopUp: [], krxThemeFlow: [], nxtThemeFlow: [], intradaySnapshots: [], intradayInvestor: {{}}, nasdaqKospi: {{}}, marketMap: {{}}, sectorStrength: [], news: [] }};
       updateKrControlButtons();
+      if (currentKrTab === 'ECONEWS') {{
+        renderKrEconNewsView(kd, wrap);
+        return;
+      }}
       if (currentKrTab === 'THEMEMAP') {{
         renderKrThemeMapView(kd, wrap);
         return;
@@ -27088,6 +27385,7 @@ def auto_push_to_github(here, commit_msg=None):
             "kr_newhighs.py",
             "kr_sector_history.py",
             "kr_semco_ibiden.py",
+            "kr_econ_news.py",
             "us_market.py",
             "global_newhighs.py",
             "kr_market.py",
@@ -27109,6 +27407,7 @@ def auto_push_to_github(here, commit_msg=None):
             "kr_newhighs.json",
             "kr_sector_history.json",
             "kr_semco_ibiden.json",
+            "kr_econ_news.json",
             "investor_flow.json",
             "semicon_cycle.json",
             "macro_realestate.json",
