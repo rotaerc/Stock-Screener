@@ -1,6 +1,6 @@
 {
   "latestDate": "2026-12-24",
-  "updatedAt": "2026-12-24 23:46",
+  "updatedAt": "2026-12-25 15:12",
   "retentionDays": 30,
   "scheduleInfo": "매일 2회 자동 업데이트 (09:15 · 16:03 KST)",
   "sources": {
@@ -29,8 +29,7 @@
     "2026-11-30",
     "2026-11-27",
     "2026-11-26",
-    "2026-11-25",
-    "2026-11-24"
+    "2026-11-25"
   ],
   "byDate": {
     "2026-12-24": [
@@ -74,53 +73,13 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47656",
         "naverCategory": "기타",
-        "readCount": 2422,
+        "readCount": 4066,
         "importanceScore": 99,
         "importanceGrade": "CORE",
         "importanceReasons": [
           "🎯 탑픽 1",
           "업황모멘텀",
           "심층 30p"
-        ],
-        "isRoutine": false
-      },
-      {
-        "date": "2026-12-24",
-        "title": "[Europe Tracker] 유럽 11월 BEV YoY +61.9%, YTD 점유율 24.2%까지 확대",
-        "sector": "자동차·모빌리티",
-        "naverCategory": "자동차",
-        "analyst": "",
-        "broker": "IBK투자증권",
-        "report_idx": "nv_ind_47649",
-        "pdf_url": "https://stock.pstatic.net/stock-research/industry/40/20261224_industry_749958000.pdf",
-        "naver_url": "https://stock.naver.com/research/industry/47649",
-        "readCount": 2191,
-        "pageCount": 13,
-        "summary": [
-          "유럽 완성차 시장, 국가별 Comment:",
-          "2026년 11월 EU 신차 등록 대수는 YoY +7.8% 증가한 95.7만 대를 기록했으며, 1~11월 누적 기준 YoY +5.6% 증가한 1,041.1만 대를 기록했다. 11월 BEV 판매량은 YoY +61.9% 증가한 30.6만 대로 시장 성장을 주도했으며, PHEV와 HEV 판매량도 각각 +13.1%, +3.0% 증가했다. 반면 가솔린과 디젤은 각각 -25.1%, -27.7% 감...",
-          "주요 시장별 11월 BEV 판매 증가율은 프랑스 YoY +106.4%, 스페인 +100.0%, 독일 +78.3%를 기록하며 높은 성장세를 이어갔다. 특히 프랑스는 전기차 구매 보조금과 사회적 리스 프로그램 재개 효과에 힘입어 BEV 점유율이 47.1%까지 상승했으며, Tesla Model Y와 Renault Twingo, Renault 5 등 주요 전기차 판매가 확대됐다. 독일 역시 구...",
-          "1~11월 누적 기준 BEV 판매량은 YoY +51.4% 증가한 251.6만 대를 기록했으며, HEV 점유율은 35.7%로 여전히 가장 높은 비중을 유지했다. PHEV 점유율도 10.2%로 전년 동기 9.3% 대비 확대됐다. 반면 가솔린과 디젤의 합산 점유율은 전년 동기 36.0%에서 27.1%까지 하락했다. 특히 프랑스와 독일의 누적 BEV 판매량은 각각 +82.7%, +62.7% 증..."
-        ],
-        "topPicks": [],
-        "topPickNote": "",
-        "mentionedStocks": [
-          {
-            "name": "현대차",
-            "code": "005380"
-          },
-          {
-            "name": "기아",
-            "code": "000270"
-          }
-        ],
-        "source": "네이버",
-        "bothSources": false,
-        "importanceScore": 79,
-        "importanceGrade": "CORE",
-        "importanceReasons": [
-          "13p",
-          "조회 2,191"
         ],
         "isRoutine": false
       },
@@ -167,12 +126,53 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47651",
         "naverCategory": "기타",
-        "readCount": 1188,
-        "importanceScore": 78,
+        "readCount": 1665,
+        "importanceScore": 81,
         "importanceGrade": "CORE",
         "importanceReasons": [
           "정책·실적",
-          "한경+네이버"
+          "한경+네이버",
+          "조회 1,665"
+        ],
+        "isRoutine": false
+      },
+      {
+        "date": "2026-12-24",
+        "title": "[Europe Tracker] 유럽 11월 BEV YoY +61.9%, YTD 점유율 24.2%까지 확대",
+        "sector": "자동차·모빌리티",
+        "naverCategory": "자동차",
+        "analyst": "",
+        "broker": "IBK투자증권",
+        "report_idx": "nv_ind_47649",
+        "pdf_url": "https://stock.pstatic.net/stock-research/industry/40/20261224_industry_749958000.pdf",
+        "naver_url": "https://stock.naver.com/research/industry/47649",
+        "readCount": 3612,
+        "pageCount": 13,
+        "summary": [
+          "유럽 완성차 시장, 국가별 Comment:",
+          "2026년 11월 EU 신차 등록 대수는 YoY +7.8% 증가한 95.7만 대를 기록했으며, 1~11월 누적 기준 YoY +5.6% 증가한 1,041.1만 대를 기록했다. 11월 BEV 판매량은 YoY +61.9% 증가한 30.6만 대로 시장 성장을 주도했으며, PHEV와 HEV 판매량도 각각 +13.1%, +3.0% 증가했다. 반면 가솔린과 디젤은 각각 -25.1%, -27.7% 감...",
+          "주요 시장별 11월 BEV 판매 증가율은 프랑스 YoY +106.4%, 스페인 +100.0%, 독일 +78.3%를 기록하며 높은 성장세를 이어갔다. 특히 프랑스는 전기차 구매 보조금과 사회적 리스 프로그램 재개 효과에 힘입어 BEV 점유율이 47.1%까지 상승했으며, Tesla Model Y와 Renault Twingo, Renault 5 등 주요 전기차 판매가 확대됐다. 독일 역시 구...",
+          "1~11월 누적 기준 BEV 판매량은 YoY +51.4% 증가한 251.6만 대를 기록했으며, HEV 점유율은 35.7%로 여전히 가장 높은 비중을 유지했다. PHEV 점유율도 10.2%로 전년 동기 9.3% 대비 확대됐다. 반면 가솔린과 디젤의 합산 점유율은 전년 동기 36.0%에서 27.1%까지 하락했다. 특히 프랑스와 독일의 누적 BEV 판매량은 각각 +82.7%, +62.7% 증..."
+        ],
+        "topPicks": [],
+        "topPickNote": "",
+        "mentionedStocks": [
+          {
+            "name": "현대차",
+            "code": "005380"
+          },
+          {
+            "name": "기아",
+            "code": "000270"
+          }
+        ],
+        "source": "네이버",
+        "bothSources": false,
+        "importanceScore": 79,
+        "importanceGrade": "CORE",
+        "importanceReasons": [
+          "13p",
+          "조회 3,612"
         ],
         "isRoutine": false
       },
@@ -186,7 +186,7 @@
         "report_idx": "nv_ind_47648",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/40/20261224_industry_179169000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47648",
-        "readCount": 1098,
+        "readCount": 1531,
         "pageCount": 13,
         "summary": [
           "유럽 완성차 시장, 국가별 Comment:",
@@ -208,10 +208,11 @@
         ],
         "source": "네이버",
         "bothSources": false,
-        "importanceScore": 76,
+        "importanceScore": 79,
         "importanceGrade": "CORE",
         "importanceReasons": [
-          "13p"
+          "13p",
+          "조회 1,531"
         ],
         "isRoutine": false
       },
@@ -225,7 +226,7 @@
         "report_idx": "nv_ind_47653",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261224_industry_86591000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47653",
-        "readCount": 1189,
+        "readCount": 1714,
         "pageCount": 9,
         "summary": [
           "주간 커버리지 합산 수익률은 시장을 1.91% 하회했다. 22일 종가 기준 WTI 86.6달러/배럴(WoW +11.5%), 미국 천연가스 3.5달러/mmbtu(-8.8%), 아시아 LNG 현물 21.3달러/mmbtu(-1.0%), 호주산 유연탄 161.1달러/톤(+0.2%), 원/달러 환율 1,337.1원(-0.2%)을 기록했다. 유럽 가스 재고는 55%대로 하락했고 아시아 LNG 가격...",
@@ -254,10 +255,11 @@
         "mentionedStocks": [],
         "source": "네이버",
         "bothSources": false,
-        "importanceScore": 72,
-        "importanceGrade": "NOTABLE",
+        "importanceScore": 75,
+        "importanceGrade": "CORE",
         "importanceReasons": [
-          "🎯 탑픽 3"
+          "🎯 탑픽 3",
+          "조회 1,714"
         ],
         "isRoutine": false
       },
@@ -308,7 +310,7 @@
         "report_idx": "nv_ind_47654",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261224_industry_163864000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47654",
-        "readCount": 1148,
+        "readCount": 1675,
         "pageCount": 5,
         "summary": [
           "해약환급금준비금 제도 개선 기대감 확대",
@@ -344,10 +346,11 @@
         ],
         "source": "네이버",
         "bothSources": false,
-        "importanceScore": 65,
+        "importanceScore": 68,
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
-          "🎯 탑픽 3"
+          "🎯 탑픽 3",
+          "조회 1,675"
         ],
         "isRoutine": false
       },
@@ -361,7 +364,7 @@
         "report_idx": "nv_ind_47650",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/63/20261224_industry_75064000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47650",
-        "readCount": 1311,
+        "readCount": 1867,
         "pageCount": 5,
         "summary": [
           "스페이스 X, 스타쉽 1·2 단 완전 회수 성공",
@@ -374,9 +377,11 @@
         "mentionedStocks": [],
         "source": "네이버",
         "bothSources": false,
-        "importanceScore": 64,
+        "importanceScore": 67,
         "importanceGrade": "NOTABLE",
-        "importanceReasons": [],
+        "importanceReasons": [
+          "조회 1,867"
+        ],
         "isRoutine": false
       },
       {
@@ -453,12 +458,12 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47655",
         "naverCategory": "인터넷포탈",
-        "readCount": 1934,
+        "readCount": 3370,
         "importanceScore": 44,
         "importanceGrade": "NORMAL",
         "importanceReasons": [
           "한경+네이버",
-          "조회 1,934"
+          "조회 3,370"
         ],
         "isRoutine": true
       },
@@ -472,7 +477,7 @@
         "report_idx": "nv_ind_47652",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/63/20261224_industry_601266000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47652",
-        "readCount": 2432,
+        "readCount": 3959,
         "pageCount": 0,
         "summary": [
           "로봇 주요 뉴스(12/23)",
@@ -501,7 +506,7 @@
         "importanceScore": 42,
         "importanceGrade": "NORMAL",
         "importanceReasons": [
-          "조회 2,432"
+          "조회 3,959"
         ],
         "isRoutine": true
       },
@@ -585,7 +590,7 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47637",
         "naverCategory": "철강금속",
-        "readCount": 4611,
+        "readCount": 5753,
         "importanceScore": 85,
         "importanceGrade": "CORE",
         "importanceReasons": [
@@ -605,7 +610,7 @@
         "report_idx": "nv_ind_47645",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/16/20261223_industry_158806000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47645",
-        "readCount": 4429,
+        "readCount": 5605,
         "pageCount": 10,
         "summary": [
           "다른 저PBR주와 차별화되는 포인트",
@@ -632,7 +637,7 @@
         "importanceReasons": [
           "업황모멘텀",
           "10p",
-          "조회 4,429"
+          "조회 5,605"
         ],
         "isRoutine": false
       },
@@ -646,7 +651,7 @@
         "report_idx": "nv_ind_47638",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/21/20261223_industry_473612000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47638",
-        "readCount": 2112,
+        "readCount": 2337,
         "pageCount": 28,
         "summary": [
           "2026년 전 세계 화장품 주류는 K뷰티!",
@@ -682,7 +687,7 @@
         "importanceGrade": "CORE",
         "importanceReasons": [
           "심층 28p",
-          "조회 2,112"
+          "조회 2,337"
         ],
         "isRoutine": false
       },
@@ -696,7 +701,7 @@
         "report_idx": "nv_ind_47639",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/64/20261223_industry_118092000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47639",
-        "readCount": 1956,
+        "readCount": 2166,
         "pageCount": 5,
         "summary": [
           "기업대출(YoY +6.6%, MoM +11.2 조원): 3 개월 연속 10 조원 이상 증가하였고, 대기업 대출이 성장을 견인하였다. 대기업 대출(MoM +5.4 조원, YoY +16.6%)은 6 개월 연속 10%대 증가율을 이어갔다. 회사채 순상환(-1.1 조원)을 감안하면, 기업의 차환 및 운전자금 수요가 회사채보다 은행 대출을 통해 조달되고 있는 것으로 보인다. 중소기업 대출은 Yo...",
@@ -718,7 +723,7 @@
         "importanceGrade": "CORE",
         "importanceReasons": [
           "한경+네이버",
-          "조회 1,956"
+          "조회 2,166"
         ],
         "isRoutine": false
       },
@@ -751,10 +756,10 @@
         "importanceGrade": "CORE",
         "importanceReasons": [
           "한경+네이버",
-          "조회 2,993"
+          "조회 3,303"
         ],
         "isRoutine": false,
-        "readCount": 2993,
+        "readCount": 3303,
         "naver_url": "https://stock.naver.com/research/industry/47646",
         "naverCategory": "자동차"
       },
@@ -768,7 +773,7 @@
         "report_idx": "nv_ind_47644",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/18/20261223_industry_996355000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47644",
-        "readCount": 3968,
+        "readCount": 5105,
         "pageCount": 0,
         "summary": [
           "[시장] 비트코인 $48K 급반등, 양자 노트 촉매에 숏 청산 증폭",
@@ -783,7 +788,7 @@
         "importanceScore": 67,
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
-          "조회 3,968"
+          "조회 5,105"
         ],
         "isRoutine": false
       },
@@ -797,7 +802,7 @@
         "report_idx": "nv_ind_47647",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/16/20261223_industry_646521000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47647",
-        "readCount": 4057,
+        "readCount": 5258,
         "pageCount": 6,
         "summary": [
           "공급 과잉 우려를 선반영한 리튬 가격",
@@ -811,7 +816,7 @@
         "importanceScore": 66,
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
-          "조회 4,057"
+          "조회 5,258"
         ],
         "isRoutine": false
       },
@@ -862,13 +867,13 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47643",
         "naverCategory": "통신",
-        "readCount": 4203,
+        "readCount": 5354,
         "importanceScore": 63,
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
           "🎯 탑픽 3",
           "한경+네이버",
-          "조회 4,203"
+          "조회 5,354"
         ],
         "isRoutine": true
       },
@@ -938,13 +943,13 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47642",
         "naverCategory": "화장품",
-        "readCount": 4264,
+        "readCount": 5410,
         "importanceScore": 59,
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
           "10p",
           "한경+네이버",
-          "조회 4,264"
+          "조회 5,410"
         ],
         "isRoutine": true
       },
@@ -1021,12 +1026,12 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47641",
         "naverCategory": "기타",
-        "readCount": 4496,
+        "readCount": 5633,
         "importanceScore": 48,
         "importanceGrade": "NORMAL",
         "importanceReasons": [
           "한경+네이버",
-          "조회 4,496"
+          "조회 5,633"
         ],
         "isRoutine": true
       },
@@ -1040,7 +1045,7 @@
         "report_idx": "nv_ind_47640",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/40/20261223_industry_1280000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47640",
-        "readCount": 4080,
+        "readCount": 5206,
         "pageCount": 1,
         "summary": [
           "카카오가 개인용 AI 에이전트 '하츠(Hearts)'의 브랜드를 공개하고, 29일부터 사전 신청자와 일부 미신청 이용자를 대상으로 CBT를 진행할 예정임",
@@ -1078,7 +1083,7 @@
         "importanceGrade": "NORMAL",
         "importanceReasons": [
           "한경+네이버",
-          "조회 4,080"
+          "조회 5,206"
         ],
         "isRoutine": true
       },
@@ -1119,7 +1124,7 @@
         "report_idx": "nv_ind_47626",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/21/20261222_industry_175989000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47626",
-        "readCount": 2509,
+        "readCount": 2628,
         "pageCount": 61,
         "summary": [
           "[결론] 싼 가격에 내려온 원가와 춘절이 겹침",
@@ -1158,7 +1163,7 @@
         "importanceReasons": [
           "최선호·비중확대",
           "심층 61p",
-          "조회 2,509"
+          "조회 2,628"
         ],
         "isRoutine": false
       },
@@ -1172,7 +1177,7 @@
         "report_idx": "nv_ind_47623",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/40/20261222_industry_280837000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47623",
-        "readCount": 5586,
+        "readCount": 5665,
         "pageCount": 33,
         "summary": [
           "CES 2027 Preview: AI, 산업의 경계를 허물다",
@@ -1195,7 +1200,7 @@
         "importanceReasons": [
           "업황모멘텀",
           "심층 33p",
-          "조회 5,586"
+          "조회 5,665"
         ],
         "isRoutine": false
       },
@@ -1234,13 +1239,13 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47625",
         "naverCategory": "철강금속",
-        "readCount": 1994,
+        "readCount": 2053,
         "importanceScore": 83,
         "importanceGrade": "CORE",
         "importanceReasons": [
           "정책·실적",
           "한경+네이버",
-          "조회 1,994"
+          "조회 2,053"
         ],
         "isRoutine": false
       },
@@ -1317,7 +1322,7 @@
         "report_idx": "nv_ind_47634",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/18/20261222_industry_866765000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47634",
-        "readCount": 6516,
+        "readCount": 7588,
         "pageCount": 9,
         "summary": [
           "증권업 지수는 코스피 아웃퍼폼 11월 25일 글로벌 증시는 반등하기 시작하였으며 증권업 지수는 코스피 지수 대비 초과 상 승하였다.",
@@ -1370,7 +1375,7 @@
         "importanceReasons": [
           "🎯 탑픽 5",
           "한경+네이버",
-          "조회 6,516"
+          "조회 7,588"
         ],
         "isRoutine": false
       },
@@ -1401,12 +1406,12 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47627",
         "naverCategory": "석유화학",
-        "readCount": 2272,
+        "readCount": 2411,
         "importanceScore": 77,
         "importanceGrade": "CORE",
         "importanceReasons": [
           "한경+네이버",
-          "조회 2,272",
+          "조회 2,411",
           "오늘 3건 집중"
         ],
         "isRoutine": false
@@ -1421,7 +1426,7 @@
         "report_idx": "nv_ind_47631",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261222_industry_631279000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47631",
-        "readCount": 2568,
+        "readCount": 2719,
         "pageCount": 10,
         "summary": [
           "건설업 수익률은 코스피와 같았다. 지난 주 수급은 기관이 매수, 외인이 매도했다. 기관은 삼성물산, 현대건설을 매수, 삼성E&A를 매도했다. 외인은 삼성물산을 매도, 삼성E&A를 매수했다. 코스피가 1.7% 상승, 건설업도 1.7% 상승했다. 삼성전자의 텍사스 반도체 추가 투자 계획 발표에 따라 삼성E&A와 삼성물산이 크게 상승했고, 파푸아뉴기니LNG 수주 소식에 현대건설이 상승했다.",
@@ -1472,7 +1477,7 @@
         "importanceReasons": [
           "🎯 탑픽 3",
           "10p",
-          "조회 2,568"
+          "조회 2,719"
         ],
         "isRoutine": false
       },
@@ -1486,7 +1491,7 @@
         "report_idx": "nv_ind_47632",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261222_industry_140728000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47632",
-        "readCount": 6026,
+        "readCount": 7089,
         "pageCount": 7,
         "summary": [
           "Key Insight: Q 부진에 C 재반등, 관세까지 더해져 Spread 부담",
@@ -1510,7 +1515,7 @@
         "importanceReasons": [
           "🎯 탑픽 1",
           "정책·실적",
-          "조회 6,026"
+          "조회 7,089"
         ],
         "isRoutine": false
       },
@@ -1524,7 +1529,7 @@
         "report_idx": "nv_ind_47628",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/21/20261222_industry_687033000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47628",
-        "readCount": 2839,
+        "readCount": 2975,
         "pageCount": 17,
         "summary": [
           "엔비디아가 바꾸는 네오클라우드 산업의 경쟁력 조건",
@@ -1544,7 +1549,7 @@
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
           "17p",
-          "조회 2,839"
+          "조회 2,975"
         ],
         "isRoutine": false
       },
@@ -1616,7 +1621,7 @@
         "report_idx": "nv_ind_47629",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/66/20261222_industry_410356000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47629",
-        "readCount": 6537,
+        "readCount": 7608,
         "pageCount": 5,
         "summary": [
           "2030~2032년 합산 LNG선 수요는 319척으로 여전히 견조. 미국발 LNG선 랠리도 점차 시작될 예정",
@@ -1637,7 +1642,7 @@
         "importanceScore": 67,
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
-          "조회 6,537"
+          "조회 7,608"
         ],
         "isRoutine": false
       },
@@ -1677,7 +1682,7 @@
         "report_idx": "nv_ind_47635",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/18/20261222_industry_21152000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47635",
-        "readCount": 5850,
+        "readCount": 6918,
         "pageCount": 0,
         "summary": [
           "[시장] 비트코인 $45K 하회, 반등분 반납하며 약세",
@@ -1692,7 +1697,7 @@
         "importanceScore": 64,
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
-          "조회 5,850"
+          "조회 6,918"
         ],
         "isRoutine": false
       },
@@ -1737,7 +1742,7 @@
         "report_idx": "nv_ind_47633",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/16/20261222_industry_343197000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47633",
-        "readCount": 5916,
+        "readCount": 6968,
         "pageCount": 0,
         "summary": [
           "[리뷰] 연말 경매 중단에 따른 공급 공백과 매수세 유입으로 EUA 반등",
@@ -1752,7 +1757,7 @@
         "importanceGrade": "NORMAL",
         "importanceReasons": [
           "업황모멘텀",
-          "조회 5,916"
+          "조회 6,968"
         ],
         "isRoutine": true
       },
@@ -1797,12 +1802,12 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47630",
         "naverCategory": "기타",
-        "readCount": 6575,
+        "readCount": 7629,
         "importanceScore": 44,
         "importanceGrade": "NORMAL",
         "importanceReasons": [
           "한경+네이버",
-          "조회 6,575"
+          "조회 7,629"
         ],
         "isRoutine": true
       },
@@ -1849,12 +1854,12 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47624",
         "naverCategory": "인터넷포탈",
-        "readCount": 4877,
+        "readCount": 4936,
         "importanceScore": 44,
         "importanceGrade": "NORMAL",
         "importanceReasons": [
           "한경+네이버",
-          "조회 4,877"
+          "조회 4,936"
         ],
         "isRoutine": true
       },
@@ -23106,804 +23111,6 @@
         "importanceScore": 27,
         "importanceGrade": "NORMAL",
         "importanceReasons": [],
-        "isRoutine": true
-      }
-    ],
-    "2026-11-24": [
-      {
-        "date": "2026-11-24",
-        "title": "혼란 뒤의 공급 정상화, 그 속도가 관건",
-        "analyst": "전유진,장호",
-        "broker": "iM증권",
-        "report_idx": "654495",
-        "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=654495",
-        "source": "한경+네이버",
-        "sector": "전력·원전·에너지",
-        "summary": [
-          "OPEC+ 생산 빠르게 정상화되며 전쟁 이전의 85~90% 회복. 호르무즈 봉쇄 고착화 속에 대체 파이프라인과 해상 STS 등을 통해 수출이 빠르게 재개되고 있기 때문. 27년 이란의 호르무즈 봉쇄는 지속될 수 있겠으나, 우회로 활용이 new normal로 자리 잡으며 산유국 증산 속도는 더욱 가팔라질 전망. 중동 빈 자리를 채우기 위해 생산량 늘려 왔던 비중동 산유국들의 생산 증가도...",
-          "한편, LNG는 원유와 달리 호르무즈 완전 개방 또는 카타르 Ras Laffan 설비 정상가동 전까지는 공급 타이트 지속 불가피해 27년에도 가격 강세 지속에 무게 [정유] 정제품 공급도 정상화되겠으나, 설비 피격으로 그 속도는 원유보다 더딜 수밖에",
-          "원유 공급 정상화로 아시아 지역 정제설비 가동률 상향되고, 중동도 수출 점차 재개함에 따라 26년 대비 27년 정제품 공급량은 증가 예상",
-          "그러나 러시아/중동의 타격입은 정제설비 수리 및 정상가동까진 시간 소요될 수밖에 없어 원유 대비 정제품 공급 정상화 속도는 더딜 것으로 예상. 또한 등/경유 중심으로 재고비축 수요까지 더해지며 정제품 가격 하락 폭이 유가 하락 폭을 하회하고, 이에 따라 정제마진은 강세 지속될 것이라는 판단"
-        ],
-        "pageCount": 52,
-        "mentionedStocks": [],
-        "bothSources": true,
-        "naver_url": "https://stock.naver.com/research/industry/47183",
-        "naverCategory": "에너지",
-        "readCount": 1146,
-        "importanceScore": 99,
-        "importanceGrade": "CORE",
-        "importanceReasons": [
-          "심층 52p",
-          "한경+네이버",
-          "오늘 3건 집중"
-        ],
-        "isRoutine": false
-      },
-      {
-        "date": "2026-11-24",
-        "title": "반등의 실마리",
-        "analyst": "고의영, 박정하",
-        "broker": "iM증권",
-        "report_idx": "654497",
-        "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=654497",
-        "source": "한경+네이버",
-        "sector": "반도체·AI",
-        "summary": [
-          "반도체 (Overweight) Overweight 반등의 실마리 간밤 젠슨 황 복귀로 급락 요인 중 하나였던 CEO 리스크가 해소된 만큼, 이로 인한 하락분은 되돌려질 전망. ① 생태계 확장을 주도해 온 젠슨 황이 돌아오면서 AI 인프라 생태계의 신용 보강 역할이 약해질 수 있다는 우려가 완화되고, ② 공급망과 고객사 조율 등 로드맵 실행력에 대한 의구심도 해소될 수 있음 남은 변수는...",
-          "이번에는 두 사태가 '27년과 '28년에 연이어 발생하는 최악의 경우를 가정. 우회 수요가 '28년에도 돌아오지 않고 데이터센터 12GW가 '29년으로 이연되면, '28년 서버 DRAM 수요 9% 감소하고 수급률은 균형을 소폭 사라진 HBM 수요만큼의 웨이퍼를 모두 범용 DRAM으로 돌린다고 가정하면 수급률은 +5%로 상승. 다만 HBM 수급이 더 빠듯해 남는 물량은 ASIC 고객이 먼...",
-          "참고로 11월 20일 트럼프 대통령이 언급한 미국 기업의 해외 데이터센터 구축 제한은 세부 내용과 법적 근거가 아직 제시되지 않아 이번 시나리오에서 제외 공급 측 정책 변수는 오히려 수급을 타이트하게 만드는 방향. MATCH Act가 포함된 국방수권법이 통과되면 증설과 공정 전환 속도가 늦어질 수 있음 주가는 최악의 시나리오를 이미 상당 부분 반영한 것으로 판단. 전일 삼성전자와 SK하..."
-        ],
-        "pageCount": 5,
-        "mentionedStocks": [],
-        "bothSources": true,
-        "naver_url": "https://stock.naver.com/research/industry/47187",
-        "naverCategory": "반도체",
-        "readCount": 1598,
-        "importanceScore": 99,
-        "importanceGrade": "CORE",
-        "importanceReasons": [
-          "최선호·비중확대",
-          "업황모멘텀",
-          "정책·실적"
-        ],
-        "isRoutine": false
-      },
-      {
-        "date": "2026-11-24",
-        "title": "이차전지 2027년 연간 전망: 실적 저점을 통과하는 구간, 점차 개선되는 지표들",
-        "sector": "2차전지·ESS",
-        "naverCategory": "기타",
-        "analyst": "",
-        "broker": "키움증권",
-        "report_idx": "nv_ind_47177",
-        "pdf_url": "https://stock.pstatic.net/stock-research/industry/39/20261124_industry_431613000.pdf",
-        "naver_url": "https://stock.naver.com/research/industry/47177",
-        "readCount": 2814,
-        "pageCount": 98,
-        "summary": [
-          "2026년 이차전지 섹터 키워드는 ESS, 탈중국 정책, 리튬 가격",
-          "올해 이차전지 섹터 주가는 상반기 상승세를 뒤로하고 5~7월 주가가 1차 조정기를 보였으며, 당시 조정의 이유는 1) 기대감 선반영 이후 실적 검증에 따른 조정, 2) 반도체 섹터로의 수급 이동, 3) EV 업황 개선의 지연(유럽 내 점유율 하락), 4) ESS 수익성 우려, 5) LG에너지솔루션 실적 쇼크(AMPC 제외 영업손실)가 배경. 다만 8월에는 과매도에 따른 밸류에이션 부담..."
-        ],
-        "mentionedStocks": [
-          {
-            "name": "LG에너지솔루션",
-            "code": "373220"
-          }
-        ],
-        "source": "네이버",
-        "bothSources": false,
-        "importanceScore": 99,
-        "importanceGrade": "CORE",
-        "importanceReasons": [
-          "전망·특집",
-          "심층 98p",
-          "조회 2,814"
-        ],
-        "isRoutine": false
-      },
-      {
-        "date": "2026-11-24",
-        "title": "배터리/유틸리티 2027 OUTLOOK - 막힌 전력, 열리는 ESS 시장",
-        "sector": "전력·원전·에너지",
-        "naverCategory": "기타",
-        "analyst": "",
-        "broker": "유진투자증권",
-        "report_idx": "nv_ind_47182",
-        "pdf_url": "https://stock.pstatic.net/stock-research/industry/63/20261124_industry_451893000.pdf",
-        "naver_url": "https://stock.naver.com/research/industry/47182",
-        "readCount": 1320,
-        "pageCount": 80,
-        "summary": [
-          "AI 투자에서 GPU 다음 병목은 전력 접속",
-          "건물 18~36개월, 송변전망 4~5년 이상: 가동 시점을 결정하는 것은 전력 인프라",
-          "AI 데이터센터는 IT 시설이 아니라 전력집약적 산업시설로 재정의됨. 수십만 개 GPU가 동시에 가동되며 단일 캠퍼스 전력수요가 장기적으로 GW 단위까지 확대될 전망",
-          "미국에서는 이미 1~2GW 이상 전력을 요구하는 프로젝트가 논의 중인데, 건물은 통상 18~36개월이면 완공되는 반면 송전망 신설·보강이 필요한 경우 실제 전력 확보는 4~5년 이상 지연되는 사례가 나타남. 건설이 아니라 전력이 프로젝트 일정을 좌우하는 구조로 바뀌는 셈이며, 한국도 AIDC 건설속도가 전력망 건설속도를 앞서면 GPU 수급보다 계통접속 시점이 투자 일정을 결정하는 병목이..."
-        ],
-        "mentionedStocks": [],
-        "source": "네이버",
-        "bothSources": false,
-        "importanceScore": 95,
-        "importanceGrade": "CORE",
-        "importanceReasons": [
-          "심층 80p",
-          "오늘 3건 집중"
-        ],
-        "isRoutine": false
-      },
-      {
-        "date": "2026-11-24",
-        "title": "제약/바이오 2027년 연간전망",
-        "analyst": "이달미",
-        "broker": "상상인증권",
-        "report_idx": "654493",
-        "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=654493",
-        "source": "한경",
-        "sector": "바이오·제약",
-        "summary": [
-          "코스피200지수 제약/바이오 업종지수(2024.01.02 종가=100) 에이비엘바이오- 릴리 약 3.8조원 한올바이오파마의 바토클리맙 HLB 간암 치료제 병용요법의 FDA 보완요청서 수령으로 알테오젠 키트루다SC 로열티율 쇼크 컴패스테라퓨틱스의 ABL001 사노피의 에이비엘바이오 파킨슨병 치료제 'ABL301' 우선순위 하향 2026년 연초대비 34.9% 하락 KRX 헬스케어(좌) CD..."
-        ],
-        "pageCount": 30,
-        "mentionedStocks": [
-          {
-            "name": "에이비엘바이오",
-            "code": "298380"
-          },
-          {
-            "name": "알테오젠",
-            "code": "196170"
-          }
-        ],
-        "bothSources": false,
-        "importanceScore": 94,
-        "importanceGrade": "CORE",
-        "importanceReasons": [
-          "전망·특집",
-          "심층 30p"
-        ],
-        "isRoutine": false
-      },
-      {
-        "date": "2026-11-24",
-        "title": "[해외출장기] AI 컴퓨팅의 진화 & Logic으로 확장되는 본딩 시장",
-        "analyst": "정우성",
-        "broker": "LS증권",
-        "report_idx": "654515",
-        "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=654515",
-        "source": "한경",
-        "sector": "반도체·AI",
-        "summary": [
-          "LS Securities Research 1 해외출장기 / 반도체 / 2026. 11. 24 LS Securities Research 2 이번 자료는 HBM 의 대역폭 증가가 하이브리드 본딩 시장에 미칠 영향에 대한 관심에서 시작됐습니다.",
-          "HBM4 부터 데이터 I/O Pin 수가 기존 1,024 개에서 2,048 개로 확대되면서 향후 추가적인 I/O 증가가 접합 피치 미세화와 본딩 공정의 전환을 앞당길 수 있을지 주목했습니다.",
-          "이에 기존 TC 본딩의 기술적 한계와 하이브리드 본딩의 도입 가능성, 관련 장비 시장의 성장성을 검토했습니다.",
-          "SC26 Chicago 에서는 AI 컴퓨팅의 성능 향상을 위해 데이터 이동 효율을 개선하려는 다양한 기술을 확인했습니다."
-        ],
-        "pageCount": 74,
-        "mentionedStocks": [
-          {
-            "name": "하이브",
-            "code": "352820"
-          },
-          {
-            "name": "LS",
-            "code": "006260"
-          }
-        ],
-        "bothSources": false,
-        "importanceScore": 91,
-        "importanceGrade": "CORE",
-        "importanceReasons": [
-          "심층 74p",
-          "오늘 3건 집중"
-        ],
-        "isRoutine": false
-      },
-      {
-        "date": "2026-11-24",
-        "title": "세 가지 성장 Catalyst",
-        "analyst": "신희철",
-        "broker": "iM증권",
-        "report_idx": "654496",
-        "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=654496",
-        "source": "한경+네이버",
-        "sector": "통신·네트워크",
-        "summary": [
-          "‘27년 통신장비 시장의 성장 Catalyst는 ① 미 FCC주파수 경매 재개와 ② SpaceX의 미국 지상이동통신시장 진출",
-          "‘27년 계획된 미국 주파수 경매(Auction-115)는 ①미 본토 전역에 새로 공급되는 주파수이며,②대역 또한 3.98~4.14GHz로 과거 5G용으로 공급 되었던 Lower C-Band(3.7~3.98GHz)와 연계하여 사용할 수 있어 활용도가 높고.③공급되는 총 면허 수가약 3,248개로 경매 규모가 매우 큼",
-          "또한 SpaceX의 미국 지상 이동통신 시장 진출 계획이 구체화되고 있음.자체 주파수를 인수한데 이어,기지국 셀사이트 이용을 고려하고 있으며,퀄 컴과 기지국용 반도체 및 소프트웨어 계약을 맺음",
-          "결국 ① 경제성 및 규모가 큰 신규 주파수 활용을 위한 MNO사업자들의 통신 인프라 구축,② SpaceX의 자체 기지국 구축 과정에서 미국 내 통신장 비 CapEX사이클이 재개될 가능성이 있음"
-        ],
-        "pageCount": 48,
-        "mentionedStocks": [],
-        "bothSources": true,
-        "naver_url": "https://stock.naver.com/research/industry/47184",
-        "naverCategory": "통신",
-        "readCount": 1173,
-        "importanceScore": 90,
-        "importanceGrade": "CORE",
-        "importanceReasons": [
-          "심층 48p",
-          "한경+네이버"
-        ],
-        "isRoutine": false
-      },
-      {
-        "date": "2026-11-24",
-        "title": "변화의 서막",
-        "sector": "전력·원전·에너지",
-        "naverCategory": "에너지",
-        "analyst": "",
-        "broker": "DS투자증권",
-        "report_idx": "nv_ind_47193",
-        "pdf_url": "https://stock.pstatic.net/stock-research/industry/66/20261124_industry_347900000.pdf",
-        "naver_url": "https://stock.naver.com/research/industry/47193",
-        "readCount": 3116,
-        "pageCount": 19,
-        "summary": [
-          "미국 외 지역에서의 AIDC 확장, 2) 전력공급 구조의 변화, 3) 800VDC의 지 속 가능성에 대한 고민이 필요하다. 중간선거 후 하이퍼스케일러들은 미국이 아 닌 다른 지역에서의 AIDC를 지을 유인이 커졌다. 후보지는 유럽, 인도, 일본, 한국 등 소수 지역으로 좁혀지며 전력, 부지 확보 조건이 다른 만큼 GW급 단위 의 프로젝트 개발은 어려울 것으로 보인다. 향후 미국에서의 전...",
-          "풍력: 매출액 8,290억원(-10.1% YoY)과 영업이익 1,015억원(+14.8% YoY), OPM 12.2%를 달성했다. 씨에스윈드 타워 부문 수익성이 좋아지고 있다. 매출규모 가 큰 미국에서 생산 효율성 이슈가 계속 있어왔다. 생산량 확대 과정에서 인력 숙 련도와 공정 효율 등이 영업이익률 상승 제약 요인으로 작용했기 때문이다. 이를 해 결하기 위해 숙련도가 높은 인력을 미국...",
-          "태양광: 매출액 4.3조원(+22.5% YoY)과 영업이익 1,072억원(+1,163.9% YoY), OPM 2.5%를 달성했다. 한화솔루션 태양광 부문 영업이익은 1,051억원으로 안정적 인 흐름이 나타났다. EPC는 적자로 돌아섰으나 모듈과 주택용에서 이익이 받쳐주면 서 전반적인 이익 변동성은 낮아졌다. HD현대에너지솔루션은 원/달러 하락 영향과 2분기에 반영되었던 일회성 이익 효과...",
-          "연료전지: 매출액 1,690억원(+48.5% YoY)과 영업적자 192억원, OPM -11.4% 를 달성했다. 두산퓨얼셀은 국내 프로젝트 향 주기기 매출액이 많이 늘어나고 PAFC 스택 교체 비용이 감소하면서 적자 폭이 축소되었다. 올해까지 적자가 이어지는 만 큼 단기 실적보다는 해외 추가 수주 확보를 통한 수출 증가가 중요하다. 비나텍은 예상대로 적자를 시현했다. 올해 6월 베트남에서..."
-        ],
-        "mentionedStocks": [
-          {
-            "name": "두산퓨얼셀",
-            "code": "336260"
-          },
-          {
-            "name": "씨에스윈드",
-            "code": "112610"
-          },
-          {
-            "name": "한화솔루션",
-            "code": "009830"
-          }
-        ],
-        "source": "네이버",
-        "bothSources": false,
-        "importanceScore": 89,
-        "importanceGrade": "CORE",
-        "importanceReasons": [
-          "19p",
-          "조회 3,116",
-          "오늘 3건 집중"
-        ],
-        "isRoutine": false
-      },
-      {
-        "date": "2026-11-24",
-        "title": "바텀 피싱 시기",
-        "sector": "인터넷·SW·게임",
-        "naverCategory": "인터넷포탈",
-        "analyst": "",
-        "broker": "하나증권",
-        "report_idx": "nv_ind_47196",
-        "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261124_industry_610413000.pdf",
-        "naver_url": "https://stock.naver.com/research/industry/47196",
-        "readCount": 3077,
-        "pageCount": 55,
-        "summary": [
-          "인터넷, AI 수요를 믿는다면",
-          "네이버, 카카오: 2026년 자체 플랫폼에 AI 서비스 탑재 시작했지만 성과 나타나지 않으며 주가 하락. 국내 광고/커머스 시장 둔화 지속",
-          "네이버, 삼성에스디에스: AI DC 사업 계획 발표. 삼성에스디에스는 안정적 현금 흐름, 캡티브 수요 부각되며 견조한 상승",
-          "B2C, B2B AI 사업 2027년부터 본격화 예정. AI 수요 증가 과정에서 인터넷 사업자 수혜 전망"
-        ],
-        "mentionedStocks": [],
-        "source": "네이버",
-        "bothSources": false,
-        "importanceScore": 84,
-        "importanceGrade": "CORE",
-        "importanceReasons": [
-          "심층 55p",
-          "조회 3,077"
-        ],
-        "isRoutine": false
-      },
-      {
-        "date": "2026-11-24",
-        "title": "2027년, 주가 반전의 조건들",
-        "sector": "자동차·모빌리티",
-        "naverCategory": "자동차",
-        "analyst": "",
-        "broker": "유진투자증권",
-        "report_idx": "nv_ind_47180",
-        "pdf_url": "https://stock.pstatic.net/stock-research/industry/63/20261124_industry_731290000.pdf",
-        "naver_url": "https://stock.naver.com/research/industry/47180",
-        "readCount": 1145,
-        "pageCount": 83,
-        "summary": [
-          "레거시 OEM 평균 P/E 6.3배: 글로벌 레거시 메이커의 27년 예상 평균 P/E는 6.3배의 초저평가 영역에 재진입. EU 환경 규제 강화와 중국산 저가 EV의 글로벌 침투로 시장 경쟁이 가열되고, 이란 전쟁으로 유가/원자재 가격의 동반 상승이 나타나며 업황 둔화됐기 때문",
-          "모빌리티 테크 기업 P/E 하락 : 테슬라를 비롯한 모빌리티 테크 기업의 밸류에이션 프리미엄도 하락. BYD의 2027년 예상 P/E는 10배에 불과해 25년 23.9배 대비 대폭 낮아졌고 샤오미는 24배 중반에서 19.2배까지 하락. 주가 하락과 실적 부진, 밸류에이션 프리미엄 축소가 중첩된 모습",
-          "현대차 그룹, 밸류에이션 계단식 하향: 현대차 PER은 25년 8.2배에서 27년 6.3배까지 하락. 기아는 6.3배에서 4.5배로 하락. 로보틱스 관련 프리미엄 완전 소멸한 상태로 현대차는 업종 평균, 기아의 밸류에이션은 업종 평균을 하회하고 있음"
-        ],
-        "mentionedStocks": [
-          {
-            "name": "현대차",
-            "code": "005380"
-          }
-        ],
-        "source": "네이버",
-        "bothSources": false,
-        "importanceScore": 82,
-        "importanceGrade": "CORE",
-        "importanceReasons": [
-          "심층 83p"
-        ],
-        "isRoutine": false
-      },
-      {
-        "date": "2026-11-24",
-        "title": "라인메탈 CMD 미리보기: 장기 목표보다 중요한 2027년 가이던스",
-        "analyst": "채운샘",
-        "broker": "한화투자증권",
-        "report_idx": "654491",
-        "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=654491",
-        "source": "한경+네이버",
-        "sector": "방산·우주항공",
-        "summary": [
-          "장기 성장 기대에서 단기 실적에 대한 의구심으로",
-          "2025년 유럽 재무장 기대감에 급등했던 라인메탈 주가가 2026년 들어 큰 폭의 조정을 받고 있다. 2025년 초 트럼프 행정부의 유럽 안보정책 변화, 독일의 재정준칙 완화, EU의 재무장 계획 발표가 맞물리며 유럽 방산기업들의 중장기 성장 기대감이 확대됐다. 라인메탈은 2025년 11월 캐피털마켓데이(CMD)에서 2030년 매출액 500억유로, 영업이익률 20% 이상의 목표를 제시하...",
-          "2026년 시장의 의구심은 단기 실적으로 확대됐다. 라인메탈은 2026년 매출액 가이던스를 연초 140억~145억유로에서 8월 137억~142억유로, 11월 132억유로로 두 차례 하향했다. 영업이익률 전망도 19.0%에서 18.5%로 낮아졌다. 기존에는 2030년 장기 실적 목표의 실현 가능성이 문제였다면 반복된 가이던스 하향으로 단기 실적에 대한 신뢰마저 약화됐다. 높은 밸류에이션...",
-          "실적 성장 자체가 중단된 것은 아니라는 점에 주목할 필요가 있다. 2026년 3분기 누적 매출액은 83.8억유로로 전년 대비 38% 증가했고, 영업이익은 13.4억유로로 68% 증가했다. 수주잔고 역시 780억유로로 전년 대비 38% 확대됐다. 시장 의구심이 장기 실적에서 단기 실적으로 확대됐지만, 실제 실적 성장세는 여전히 유지되고 있다. 반복된 가이던스 하향으로 성장 속도에 대한 신..."
-        ],
-        "pageCount": 6,
-        "mentionedStocks": [],
-        "bothSources": true,
-        "naver_url": "https://stock.naver.com/research/industry/47192",
-        "naverCategory": "기타",
-        "readCount": 2573,
-        "importanceScore": 81,
-        "importanceGrade": "CORE",
-        "importanceReasons": [
-          "정책·실적",
-          "한경+네이버",
-          "조회 2,573"
-        ],
-        "isRoutine": false
-      },
-      {
-        "date": "2026-11-24",
-        "title": "그가 돌아왔다",
-        "analyst": "류형근",
-        "broker": "대신증권",
-        "report_idx": "654488",
-        "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=654488",
-        "source": "한경",
-        "sector": "반도체·AI",
-        "summary": [
-          "공급 관점에서 보면, 2027년은 신공장의 준비기. 신공장의 생산 기여가 본 격화될 2028년의 경우, 실질 생산에 영향을 미칠 장비 투자는 고객 수요 환 경에 따라 유동적으로 전개될 전망.",
-          "2028년의 우려 요인 중 하나는 중국의 생산 확대. 이성적으로 상대할 적수 가 아닌 만큼, 실리주의적 대응을 전망. 기술 경쟁력과 지정학적 Positioning 에 기반한 실리주의 경영 방침을 유지할 것이라는 판단. 수급 환경의 급격한 전환이 발생 시, 감내가능한 2028년 가격 하락률은 전년대비 30% 수준에 그 칠 것이라는 판단. 해당 경우, 삼성전자와 SK하이닉스의 메모리반도체...",
-          "AI 이전, 한국 반도체의 12m Fwd P/B 저점은 삼성전자 기준 0.9-1.0배, SK 하이닉스 기준 0.6-0.7배에서 형성. 감익, 적자전환 시점에서 형성.",
-          "AI 시대의 저점은 1.0-1.1배라 생각. 중국이라는 강한 경쟁자의 등장이 잠 재 P/E의 하락을 유발할 수 있으나, 중국은 AI 시대의 동반자가 되기 어렵고, Normalized ROE는 AI 이전 (13-15%) 대비 2배 이상 증가. Rating & Target 종목명 투자의견 목표주가 삼성전자 Buy 500,000 SK하이닉스 Buy 3,000,000 주가수익률(%) 1M 3M..."
-        ],
-        "pageCount": 10,
-        "mentionedStocks": [],
-        "bothSources": false,
-        "importanceScore": 79,
-        "importanceGrade": "CORE",
-        "importanceReasons": [
-          "10p",
-          "오늘 3건 집중"
-        ],
-        "isRoutine": false
-      },
-      {
-        "date": "2026-11-24",
-        "title": "제련업: 주가 바닥은 귀금속 가격 반등에서",
-        "analyst": "권지우",
-        "broker": "한화투자증권",
-        "report_idx": "654490",
-        "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=654490",
-        "source": "한경+네이버",
-        "sector": "철강·화학·소재",
-        "summary": [
-          "철강/비철금속 (Positive) 제련업: 주가 바닥은 귀금속 가격 반등에서 3 분기 제련 실적 부진은 국내사 만의 일이 아니며, 4 분기에는 부산물 방어력이 약해져 이익 추정치 하향이 이어질 전망이다.",
-          "다만 은 가격 하락의 원가 부담이 4 분기에 몰리고 금·은 급락을 이끈 연준 긴축도 상반기 중 마무리될 가능성이 높아, 2027 년 1 분기 경 국내 제련사 비중 확대를 고려할 수 있다.",
-          "국내 및 글로벌 제련사 실적 현황 3분기 글로벌 제련사들의 실적은 대부분 악화됐다.",
-          "이익 감소 폭은 국내 2사가 해외 주요 제련사 대부분보다 컸다."
-        ],
-        "pageCount": 6,
-        "mentionedStocks": [
-          {
-            "name": "고려아연",
-            "code": "010130"
-          },
-          {
-            "name": "LS",
-            "code": "006260"
-          }
-        ],
-        "bothSources": true,
-        "naver_url": "https://stock.naver.com/research/industry/47191",
-        "naverCategory": "철강금속",
-        "readCount": 2568,
-        "importanceScore": 77,
-        "importanceGrade": "CORE",
-        "importanceReasons": [
-          "한경+네이버",
-          "조회 2,568",
-          "오늘 3건 집중"
-        ],
-        "isRoutine": false
-      },
-      {
-        "date": "2026-11-24",
-        "title": "2027년, 유가와 정제마진의 방향 역전 가능성",
-        "analyst": "황성현",
-        "broker": "유진투자증권",
-        "report_idx": "654483",
-        "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=654483",
-        "source": "한경+네이버",
-        "sector": "철강·화학·소재",
-        "summary": [
-          "Weekly | 에너지 | 2026.11.24. ◼ 정유: WTI(-3.5%), 휘발유(-6.7%), 등유(-3.6%), 경유(-4.6%), 고유황중유(-5.6%) ◼ 화학: 자일렌(-13.7%), 납사(-9.6%), TPA(-7.3%), 벤젠(-6.1%), PX(-5.2%) ◼ 태양광: 알루미늄(-0.9%), 메탈실리콘(+0.1%), 이 외 변화 없음 국제유가 반등, 정제마진은 정상화...",
-          "여전히 지정학적 위험이 지속되고 있으나, 원유 교역이 점진적으로 정상 화되면서 전쟁 프리미엄은 축소 중이다.",
-          "11/23 위성영상 참고 시 UAE 와 오만만 에서 16~18 건의 선박 간 환적(Ship-To-Ship)이 여전히 진행 중인 것으로 추정된 다.",
-          "Vortexa에 따르면 11/1~11/15 중국의 해상 원유 수입량도 1,100만b/d로 전 쟁 이전 수준에 근접했다."
-        ],
-        "pageCount": 9,
-        "mentionedStocks": [],
-        "bothSources": true,
-        "naver_url": "https://stock.naver.com/research/industry/47185",
-        "naverCategory": "석유화학",
-        "readCount": 1151,
-        "importanceScore": 74,
-        "importanceGrade": "CORE",
-        "importanceReasons": [
-          "한경+네이버",
-          "오늘 3건 집중"
-        ],
-        "isRoutine": false
-      },
-      {
-        "date": "2026-11-24",
-        "title": "철근 구조조정 현실화될까",
-        "analyst": "김소정",
-        "broker": "유진투자증권",
-        "report_idx": "654484",
-        "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=654484",
-        "source": "한경+네이버",
-        "sector": "철강·화학·소재",
-        "summary": [
-          "Weekly | 철강금속 | 2026.11.24 대한제강 2027 년부로 신평공장 가동 중단 결정 대한제강은 올해 말 연산 60 만톤 규모의 부산 신평공장 압연라인 가동을 중 단하기로 결정했다.",
-          "2018 년 제강라인 폐쇄에 이어 압연라인까지 멈추면서 연 간 철근 압연능력은 기존 155 만톤에서 95 만톤으로 39% 축소된다.",
-          "다만, 올 해 신평공장 가동률이 45%에 그쳤고 녹산(80%)·평택(67%)의 추가 가동 여 력이 있어 생산능력 축소가 실제 생산량 감소로 직결되지는 않을 전망이다.",
-          "설비를 통합해 고정비 부담을 줄이고 수익성을 개선하려는 조치로 해석된다."
-        ],
-        "pageCount": 6,
-        "mentionedStocks": [],
-        "bothSources": true,
-        "naver_url": "https://stock.naver.com/research/industry/47181",
-        "naverCategory": "철강금속",
-        "readCount": 976,
-        "importanceScore": 74,
-        "importanceGrade": "CORE",
-        "importanceReasons": [
-          "한경+네이버",
-          "오늘 3건 집중"
-        ],
-        "isRoutine": false
-      },
-      {
-        "date": "2026-11-24",
-        "title": "ESS 기반 수요관리에서 VPP 플랫폼을 향해",
-        "sector": "2차전지·ESS",
-        "naverCategory": "기타",
-        "analyst": "",
-        "broker": "신한투자증권",
-        "report_idx": "nv_ind_47175",
-        "pdf_url": "https://stock.pstatic.net/stock-research/industry/21/20261124_industry_61333000.pdf",
-        "naver_url": "https://stock.naver.com/research/industry/47175",
-        "readCount": 1007,
-        "pageCount": 17,
-        "summary": [
-          "성숙한 DR 시장, ESS 결합으로 기회 확대",
-          "시너지는 DR(수요반응)에 ESS를 결합해 산업체의 전력 사용을 최적화하는 에너지 솔루션 기업이다. 국내 감축형 DR의 의무감축용량이 시장 개설 이후 현재 4.1~4.6GW에서 등락하는 가운데, ESS를 활용해 감축 여력을 늘리는 방식으로 성장 기회를 찾고 있다. 감축 요청이 오면 ESS를 방전해 공장에 필요한 전력의 일부를 공급하고 수전전력을 줄인다. 생산설비 가동을 유지할 수 있어...",
-          "한국동서발전 등이 ESS 투자·구축을 맡고 시너지는 사업개발과 설계·운영을 담당한다. 심야 충전·주간 방전으로 전기요금을 절감하며 감축 요청에 대응할 수 있도록 배터리 잔량을 관리한다. 고객은 초기 설비투자 부담 없이 전기요금을 줄이고 DR 정산금도 배분받는다. 시너지는 15~20년 장기계약으로 수익을 확보한다."
-        ],
-        "mentionedStocks": [],
-        "source": "네이버",
-        "bothSources": false,
-        "importanceScore": 74,
-        "importanceGrade": "CORE",
-        "importanceReasons": [
-          "17p"
-        ],
-        "isRoutine": false
-      },
-      {
-        "date": "2026-11-24",
-        "title": "유저의 마음을 얻을 필요",
-        "sector": "인터넷·SW·게임",
-        "naverCategory": "게임",
-        "analyst": "",
-        "broker": "키움증권",
-        "report_idx": "nv_ind_47178",
-        "pdf_url": "https://stock.pstatic.net/stock-research/industry/39/20261124_industry_704887000.pdf",
-        "naver_url": "https://stock.naver.com/research/industry/47178",
-        "readCount": 1022,
-        "pageCount": 39,
-        "summary": [
-          "AI발 게임 진입 가속화 예상",
-          "향후 AI는 게임 내 다수 장르를 커머더티화 시키면서 개발자 영역을 브레이크할 것으로 판단한다. 단기적으로는 방치형 및 캐주얼 내 수많은 게임 양산을 일으킬 것이며, 동 게임 기반 플랫폼이 증가하며 기존 레거시 플랫폼과 경쟁강도가 증가할 것으로 판단한다. 플랫폼의 가치도 결국 단위 게임당 가치가 럼썸된 것으로 바라볼 때, 게임들의 난립에 따른 단위당 게임 가치의 저감은 플랫폼 관점에서도..."
-        ],
-        "mentionedStocks": [],
-        "source": "네이버",
-        "bothSources": false,
-        "importanceScore": 72,
-        "importanceGrade": "NOTABLE",
-        "importanceReasons": [
-          "심층 39p"
-        ],
-        "isRoutine": false
-      },
-      {
-        "date": "2026-11-24",
-        "title": "통신서비스 12월 투자 전략 - SKT 시장대비 성과 우수할 것, 연말 보유 추천",
-        "sector": "통신·네트워크",
-        "naverCategory": "통신",
-        "analyst": "",
-        "broker": "하나증권",
-        "report_idx": "nv_ind_47194",
-        "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261124_industry_870571000.pdf",
-        "naver_url": "https://stock.naver.com/research/industry/47194",
-        "readCount": 1121,
-        "pageCount": 17,
-        "summary": [
-          "12월 투자 매력도 ‘높음’ 제시, 2027년 이슈 감안한 매수 전략 권고",
-          "국내 통신서비스 업종에 대한 12개월 투자의견을 비중확대로 유지한다. 더불어 2026년 12월 통신서비스 업종 투자 매력도를 ‘높음’으로 유지한다. 연말로 진입함에 따라 2027년 실적 및 금리 전망에 투자가들의 관심이 높아질 것인데 2027년 실적 전망 낙관적이며 시중 금리도 연초 이후 점진적 하락 추세로 진입할 가능성이 높기 때문이다. 2027년 이후 매출/이익/배당 성장 기대감이..."
-        ],
-        "mentionedStocks": [
-          {
-            "name": "KT",
-            "code": "030200"
-          }
-        ],
-        "source": "네이버",
-        "bothSources": false,
-        "importanceScore": 72,
-        "importanceGrade": "NOTABLE",
-        "importanceReasons": [
-          "최선호·비중확대",
-          "17p"
-        ],
-        "isRoutine": false
-      },
-      {
-        "date": "2026-11-24",
-        "title": "연말 연초의 계절성",
-        "analyst": "양승윤",
-        "broker": "유진투자증권",
-        "report_idx": "654482",
-        "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=654482",
-        "source": "한경",
-        "sector": "금융·은행·보험",
-        "summary": [
-          "당사는 자료 작성일 기준으로 지난 3 개월 간 해당종목에 대해서 유가증권 발행에 참여한 적이 없습니다.",
-          "당사는 본 자료 발간일을 기준으로 해당종목의 주 식을 1% 이상 보유하고 있지 않습니다.",
-          "당사는 동 자료를 기관투자가 또는 제 3 자에게 사전 제공한 사실이 없습니다.",
-          "조사분석담당자는 자료작성일 현재 동 종목과 관련하여 재산적 이해관계가 없습니다."
-        ],
-        "pageCount": 6,
-        "mentionedStocks": [],
-        "bothSources": false,
-        "importanceScore": 59,
-        "importanceGrade": "NOTABLE",
-        "importanceReasons": [],
-        "isRoutine": false
-      },
-      {
-        "date": "2026-11-24",
-        "title": "내년초 미국 라면 가격 인상 기대",
-        "sector": "유통·소비재·화장품",
-        "naverCategory": "음식료",
-        "analyst": "",
-        "broker": "키움증권",
-        "report_idx": "nv_ind_47179",
-        "pdf_url": "https://stock.pstatic.net/stock-research/industry/39/20261124_industry_716984000.pdf",
-        "naver_url": "https://stock.naver.com/research/industry/47179",
-        "readCount": 1046,
-        "pageCount": 4,
-        "summary": [
-          "日 닛신, 미국 유통 채널과 라면 가격 인상 협상 중",
-          "일본 닛신식품(Nissin Food Holdings(2897 JT))이 최근 분기 실적발표 컨퍼런스 콜을 통해, 내년도 미국 시장에서 라면 가격을 인상하기 위해, 주요 유통업체와 협상 중이라고 밝혔다. 동사는 원재료비와 물류비 상승 부담이 심화되면서, CY3Q26(FY2Q27) 북중미 지역 영업이익이 적자로 전환하였다. 이에 따라, 가격 인상을 통해, 전사 수익성을 개선할 계획인 것으로...",
-          "한편, 미국 1위 업체 토요는 원재료비와 물류비 상승 부담 등으로 인해, 해외 사업의 CY4Q26~1Q27(FY2H27) 영업이익률이 FY1H27 대비 하락할 것이라고 가이던스를 제시하였다. 실제 동사는 해외사업의 FY1H27 영업이익률이 27%를 달성했음에도 불구하고, FY27 연간 영업이익률 가이던스로 22.5%를 제시하였다."
-        ],
-        "mentionedStocks": [],
-        "source": "네이버",
-        "bothSources": false,
-        "importanceScore": 59,
-        "importanceGrade": "NOTABLE",
-        "importanceReasons": [],
-        "isRoutine": false
-      },
-      {
-        "date": "2026-11-24",
-        "title": "한중 교류 확대, 화장품 업종 투자심리 개선 기대",
-        "sector": "유통·소비재·화장품",
-        "naverCategory": "화장품",
-        "analyst": "",
-        "broker": "IBK투자증권",
-        "report_idx": "nv_ind_47176",
-        "pdf_url": "https://stock.pstatic.net/stock-research/industry/40/20261124_industry_355733000.pdf",
-        "naver_url": "https://stock.naver.com/research/industry/47176",
-        "readCount": 2635,
-        "pageCount": 4,
-        "summary": [
-          "한중 FTA 후속협상 실질 타결, 중국인 관광객 유입 확대 기대",
-          "11월 18일 한중 정상회담에서 양국은 약 8년 8개월간 진행된 자유무역협정(FTA) 서비스 및 투자 후속협상의 실질 타결을 선언했다. 이번 합의에는 관광, 유통, 콘텐츠 분야의 시장 개방과 투자자 보호 강화 등이 포함되며 양국 간 경제·문화 교류 확대의 제도적 기반이 마련됐다. 특히 중국 내 23개 지역에 설립된 한국 여행사가 현지에서 중국인 관광객을 직접 모집하고 해외여행 상품을 판..."
-        ],
-        "mentionedStocks": [],
-        "source": "네이버",
-        "bothSources": false,
-        "importanceScore": 56,
-        "importanceGrade": "NORMAL",
-        "importanceReasons": [
-          "조회 2,635"
-        ],
-        "isRoutine": false
-      },
-      {
-        "date": "2026-11-24",
-        "title": "건설 Weekly: 트럼프 발언에 의한 하락은 매수 기회",
-        "sector": "건설·부동산",
-        "naverCategory": "건설",
-        "analyst": "",
-        "broker": "하나증권",
-        "report_idx": "nv_ind_47195",
-        "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261124_industry_401212000.pdf",
-        "naver_url": "https://stock.naver.com/research/industry/47195",
-        "readCount": 1253,
-        "pageCount": 0,
-        "summary": [
-          "주간 투자 전략 및 이슈 점검",
-          "수익률은 건설업이 코스피 대비 2.3%p 하회했다. 지난 주 수급은 기관 매도, 외인이 매수했다. 기관은 삼성물산을 매수, 삼성E&A와 현대건설을 매도했다. 외인은 삼성물산과 삼성E&A를 매도를 이어나가고 있다. 전반적으로 코스피가 하락한 가운데, AI와 관련한 종목(원전, 반도체)은 더 크게 하락했다. 특히 삼성E&A는 최근 좋았던 주가 흐름에서 차익 실현 매도가 외인과 기관 모두에서...",
-          "전국 매매수급동향은 99.4으로 5주 연속 하락(-0.10p)했다. 전국 아파트 매매가는 64주 연속 상승(+0.06%), 전세가는 75주 연속 상승했다(+0.08%). 수도권 매매가는 90주 연속 상승(+0.12%), 전세가는 91주 연속 상승했다(+0.14%). 서울 매매가는 93주 연속 상승(+0.03%), 전세가는 92주 연속 상승(+0.14%)했다. 매매가는 지방광역시는 하락(...",
-          "트럼프 미국 대통령은 20일 미국 빅테크가 타국가에 AI 데이터센터 지을 시 고액의 세금을 부과하겠다고 밝혔다. 이와 관련한 종목들의 주가는 크게 하락했다. 하지만 내용을 자세히 분석해보면, 주가 하락은 과도한 부분이 있다고 판단한다. 먼저 언급된 내용은 건설에 대한 부분으로, 임차에 대한 내용이 아니다. 한국에서 진행하는 데이터센터는 국내 기업들이 짓고, 빅테크가 임차하는 구조기 때문..."
-        ],
-        "mentionedStocks": [
-          {
-            "name": "삼성E&A",
-            "code": "028050"
-          }
-        ],
-        "source": "네이버",
-        "bothSources": false,
-        "importanceScore": 55,
-        "importanceGrade": "NORMAL",
-        "importanceReasons": [
-          "이슈점검",
-          "정책·실적"
-        ],
-        "isRoutine": true
-      },
-      {
-        "date": "2026-11-24",
-        "title": "엔비디아 CEO 복귀와 앞으로 확인할 것들",
-        "analyst": "황수욱",
-        "broker": "메리츠증권",
-        "report_idx": "654489",
-        "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=654489",
-        "source": "한경",
-        "sector": "거시·ESG·전략",
-        "summary": [
-          "본 자료를 작성한 애널리스트는 자료작성일 현재 추천 종목과 재산적 이해관계가 없습니다.",
-          "본 자료에 게재된 내용은 본인의 의견을 정확하게 반영하고 있으며, 외부의 부당한 압력이나 간섭 없이 신의 성실하게 작성되었음을 확인합니다."
-        ],
-        "pageCount": 2,
-        "mentionedStocks": [],
-        "bothSources": false,
-        "importanceScore": 48,
-        "importanceGrade": "NORMAL",
-        "importanceReasons": [],
-        "isRoutine": false
-      },
-      {
-        "date": "2026-11-24",
-        "title": "안녕하세요 위클리에요(로봇/방산/조선/항공/해운) - 2026/11/16~2026/11/22",
-        "sector": "방산·우주항공",
-        "naverCategory": "기타",
-        "analyst": "",
-        "broker": "유진투자증권",
-        "report_idx": "nv_ind_47189",
-        "pdf_url": "https://stock.pstatic.net/stock-research/industry/63/20261124_industry_69710000.pdf",
-        "naver_url": "https://stock.naver.com/research/industry/47189",
-        "readCount": 1159,
-        "pageCount": 0,
-        "summary": [
-          "What’s new? - 로봇 산업 주요 이슈 & 스터디 시리즈(148)",
-          "내년 초 CES를 앞두고 벌써부터 기대감이 고조되고 있음. 삼성전자가 CES에서 휴머노이드를 공개할 것이란 보도 다수 확산되고 있기 때문.",
-          "언론에 따르면 삼성전자는 CES 2027에서 휴머노이드 HR(Human Reference)·HE(Humanoid Extreme) 2종 공개를 추진하고 있는 것으로 알려짐. HR은 범용·보급형, HE는 자유도를 높인 고성능 모델. 양손 5지 구조 핸드에 대한 공개 기대감도 확산. 휴머노이드의 단순 보행보다 정밀조작·조립 작업이 시연의 핵심이 될 가능성이 높음.",
-          "로봇 섹터의 계절성은 연말 연초에 집중. KOSDAQ 대비 초과수익은 1월 평균 +16%, 12월 +8%, 11월 +6%."
-        ],
-        "mentionedStocks": [],
-        "source": "네이버",
-        "bothSources": false,
-        "importanceScore": 45,
-        "importanceGrade": "NORMAL",
-        "importanceReasons": [],
-        "isRoutine": true
-      },
-      {
-        "date": "2026-11-24",
-        "title": "[IBKS Daily] 인터넷/게임",
-        "sector": "인터넷·SW·게임",
-        "naverCategory": "게임",
-        "analyst": "이승훈, 박상준",
-        "broker": "IBK투자증권",
-        "report_idx": "nv_ind_47186",
-        "pdf_url": "https://stock.pstatic.net/stock-research/industry/40/20261124_industry_937908000.pdf",
-        "naver_url": "https://stock.naver.com/research/industry/47186",
-        "readCount": 2464,
-        "pageCount": 1,
-        "summary": [
-          "GTA6 출시 첫날 매출은 37.9억 달러(약 5.1조원)로 추정되며, 영화·게임 등 엔터테인먼트 전 분야 를 통틀어 역대 최고 흥행 기록 경신함",
-          "글로벌 HR 플랫폼 'Remote'에 따르면, GTA6 출시일 휴가 신청 건수는 전년 동기 대비 32% 증가 했으며, 2022년 이후 주요 게임 출시일 중 가장 높은 증가율 기록함",
-          "네이버는 이커머스 경쟁력 강화를 위해 물류 전문 자회사 '네이버로직스'를 신설하고, 초대 대표로 김범준 네이버 COO를 내정함",
-          "네이버는 물류 인프라 및 운영 역량 강화를 통해 쿠팡과의 이커머스 주도권 경쟁을 본격화할 전망임"
-        ],
-        "mentionedStocks": [],
-        "source": "한경+네이버",
-        "bothSources": true,
-        "importanceScore": 44,
-        "importanceGrade": "NORMAL",
-        "importanceReasons": [
-          "한경+네이버",
-          "조회 2,464"
-        ],
-        "isRoutine": true
-      },
-      {
-        "date": "2026-11-24",
-        "title": "[ESG & Transition] 통키[通 Keys] Transition Weekly",
-        "sector": "거시·ESG·전략",
-        "naverCategory": "기타",
-        "analyst": "",
-        "broker": "한화투자증권",
-        "report_idx": "nv_ind_47190",
-        "pdf_url": "https://stock.pstatic.net/stock-research/industry/-/20261124_industry_187680000.pdf",
-        "naver_url": "https://stock.naver.com/research/industry/47190",
-        "readCount": 2418,
-        "pageCount": 0,
-        "summary": [
-          "[리뷰] 증시 및 원자재 약세에 EUA 가격 하락",
-          "EUA는 글로벌 증시 약세와 에너지·원자재 시장 전반의 위험회피 심리 확산으로 2월 이후 최대 낙폭을 기록. EU ETS 개편 논의와 EU-영국 배출권거래제 연계 불확실성도 가격 변동성을 확대하는 요인으로 작용.",
-          "COP31에서는 파리협정 제6조에 따른 국제 탄소시장 운영 관련 결정이 채택되며 기존 거래체계의 이행을 지속하기로 합의. 다만 EU의 2030년 이후 국제 크레딧 활용 확대 여부는 별도 정책 논의로 남음."
-        ],
-        "mentionedStocks": [],
-        "source": "네이버",
-        "bothSources": false,
-        "importanceScore": 43,
-        "importanceGrade": "NORMAL",
-        "importanceReasons": [
-          "조회 2,418"
-        ],
-        "isRoutine": true
-      },
-      {
-        "date": "2026-11-24",
-        "title": "안녕하세요 데일리에요",
-        "analyst": "양승윤",
-        "broker": "유진투자증권",
-        "report_idx": "654481",
-        "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=654481",
-        "source": "한경+네이버",
-        "sector": "금융·은행·보험",
-        "summary": [
-          "당사는자료작성일기준으로지난3개월간해당종목에대해서유가증권발행에참여한적이없습니다.당사는본자료발간일을기준으로해당종목의주식을1%이상보유하고있지않습니다.당사는동자료를기관투자가또는제3자에게사전제공한사실이없습니다.조사분석담당자는자료작성일현재동종목과관련하여재산적이해관계가없습니다.동자료에게재된내용들은 조사분석담당자본인의의견을정확하게반영하고있으며,외부의부당한압력이나간섭없이작성되었음을확인합니다.동자료는당사..."
-        ],
-        "pageCount": 1,
-        "mentionedStocks": [],
-        "bothSources": true,
-        "naver_url": "https://stock.naver.com/research/industry/47188",
-        "naverCategory": "기타",
-        "readCount": 2588,
-        "importanceScore": 41,
-        "importanceGrade": "NORMAL",
-        "importanceReasons": [
-          "한경+네이버",
-          "조회 2,588"
-        ],
         "isRoutine": true
       }
     ]
