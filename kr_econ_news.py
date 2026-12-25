@@ -59,7 +59,7 @@ _NOISE_KW = (
     "유치권", "명도", "경매 역대급", "칼럼]", "갤러리 개관", "견본주택", "모델하우스",
     "사회적경제원", "박람회 용역", "연예", "아이돌", "드라마", "예능", "축구", "야구",
     "살인", "폭행", "성범죄", "마약", "화재", "교통사고", "날씨", "기상청", "로또",
-    "탄핵 반대", "탄핵 찬성", "집회", "시위",
+    "탄핵 반대", "탄핵 찬성", "집회", "시위", "우수상", "최우수상", "표창", "시·군", "추진실적 평가", "인터랙티브 그래프",
 )
 
 # 경제·금융·산업 핵심 키워드 (최소 1개 이상 포함 필수)
@@ -110,22 +110,109 @@ _BREAKING_SHOCK_KW = (
 
 _DOMESTIC_QUERIES = [
     "(코스피 OR 코스닥 OR 한국경제 OR 한국은행) (전망 OR 상승 OR 하락 OR 금리 OR 실적) when:1d",
-    "(한국은행 OR 기준금리 OR 원달러 환율 OR 한국 수출 OR 무역수지) when:1d",
-    "(삼성전자 OR SK하이닉스 OR 현대차 OR 반도체 수출 OR 코스피 외국인) when:1d",
-    "(서울 아파트 OR 가계부채 OR 한국 성장률 OR 국고채 OR 추경) 경제 when:1d",
+    "(한국은행 OR 기준금리 OR 원달러 환율 OR 한국 수출 OR 무역수지 OR 경상수지) when:1d",
+    "(삼성전자 OR SK하이닉스 OR 현대차 OR 반도체 수출 OR 조선 OR 방산 OR 배터리) 경제 when:1d",
+    "(서울 아파트 OR 가계부채 OR 한국 성장률 OR 국고채 OR 추경 OR 소비자물가) 경제 when:1d",
+    "(대한상의 OR 기업 실적 OR 배당 OR 밸류업 OR 공모주 OR IPO OR 전력기기) 경제 when:1d",
 ]
 
 _GLOBAL_QUERIES = [
     "(미국 경제 OR 연준 OR FOMC OR 미국 국채금리 OR 미국 CPI OR PCE) when:1d",
-    "(국제유가 OR WTI OR 트럼프 관세 OR 중국 경제 OR 일본은행 OR 달러인덱스) when:1d",
-    "(뉴욕증시 OR 월가 OR S&P500 OR 나스닥 OR 엔비디아 OR TSMC) when:1d",
-    "(글로벌 증시 OR 유럽중앙은행 OR 중동 유가 OR 미국 고용 OR 빅테크 실적) when:1d",
+    "(국제유가 OR WTI OR 트럼프 관세 OR 수출통제 OR 달러인덱스 OR 금값) when:1d",
+    "(뉴욕증시 OR 월가 OR S&P500 OR 나스닥 OR 엔비디아 OR TSMC OR 빅테크) when:1d",
+    "(중국 경제 OR 일본은행 OR BOJ OR 엔화 OR 유럽중앙은행 OR ECB OR 중동 유가) when:1d",
+    "(애플 OR 테슬라 OR 오픈AI OR 구글 OR 브로드컴 OR 구리 OR 희토류) 경제 when:1d",
 ]
 
 _BREAKING_QUERIES = [
     "속보 (기준금리 OR FOMC OR 금통위 OR CPI OR PCE OR 코스피 OR 환율 OR 국제유가) when:1d",
     "긴급 (연준 OR 한국은행 OR 상호관세 OR 수출규제 OR 서킷브레이커 OR 사이드카) when:1d",
 ]
+
+# 동의어·표기 변형 정규화 (중복 기사 판별 정확도 향상)
+_NORM_REPL = [
+    ("뉴욕 증시", "뉴욕증시"),
+    ("원/달러", "원달러"),
+    ("원·달러", "원달러"),
+    ("원-달러", "원달러"),
+    ("산타 랠리", "산타랠리"),
+    ("금리 인상", "금리인상"),
+    ("금리 인하", "금리인하"),
+    ("금리 동결", "금리동결"),
+    ("연속 인상", "금리인상"),
+    ("추가 인상", "금리인상"),
+    ("두 차례 더 올릴", "금리인상"),
+    ("국채 금리", "국채금리"),
+    ("수출통제 현대화법", "수출통제"),
+    ("수출통제법", "수출통제"),
+    ("수출규제", "수출통제"),
+    ("관세 휴전", "무역휴전"),
+    ("미·중", "미국 중국"),
+    ("미중", "미국 중국"),
+    ("대중", "중국"),
+    ("對中", "중국"),
+    ("전망치", "전망"),
+    ("예상치", "전망"),
+    ("증권가", "증권사"),
+    ("삼전닉스", "삼성전자 SK하이닉스"),
+    ("반도체주", "반도체"),
+    ("9천", "9000"),
+    ("5천", "5000"),
+    ("1만", "10000"),
+    ("오천피", "코스피 5000"),
+    ("美", "미국 "),
+    ("中", "중국 "),
+    ("日", "일본 "),
+    ("韓", "한국 "),
+]
+
+# 동일 이슈/스토리 버킷 (같은 버킷에 속하는 기사는 대표 1건만 노출)
+_STORY_BUCKETS = [
+    ("kospi_outlook",    ("코스피", "코스닥"), ("전망", "9000", "5500", "5000", "10000", "증권사", "성적표", "낙제점", "목표")),
+    ("kospi_session",    ("코스피", "코스닥"), ("출발", "마감", "소폭", "강세", "약세", "반쪽", "외국인 매도", "동반 상승", "급등", "급락")),
+    ("us_mkt_session",   ("뉴욕증시", "다우", "나스닥", "s&p"), ("산타랠리", "마감", "상승", "하락", "랠리", "강세", "약세", "돌파")),
+    ("us_mkt_outlook",   ("월가", "s&p500", "미국 증시", "뉴욕증시"), ("전망", "양극화", "격차", "목표", "내년")),
+    ("us_china_truce",   ("미국", "중국", "무역휴전"), ("무역휴전", "휴전")),
+    ("trump_export",     ("수출통제",), ("트럼프", "미국", "중국", "반도체", "서명", "거부권", "변수")),
+    ("trump_tariff",     ("트럼프",), ("관세", "보복관세", "상호관세")),
+    ("us_rate_hike",     ("연준", "미국", "월가", "fomc", "파월", "pce", "cpi"), ("금리인상", "근원 물가")),
+    ("us_rate_cut",      ("연준", "미국", "월가", "fomc", "파월"), ("금리인하", "인하", "동결")),
+    ("fx_usdkrw",        ("환율", "원달러", "원화"), ("달러", "1200", "1300", "1400", "1500", "강세", "약세", "역v자")),
+    ("nvidia_ai",        ("엔비디아",), ("ai", "gpu", "투자", "외상", "실적", "칩", "경고")),
+    ("ai_bubble_capex",  ("ai", "인공지능", "빅테크"), ("거품", "과소평가", "자금 조달", "투자", "수익성")),
+    ("oil_mideast",      ("유가", "wti", "브렌트", "석유", "opec"), ("이란", "중동", "전쟁", "급등", "급락", "호르무즈", "혼조", "최고가")),
+    ("kr_bok_rate",      ("한국은행", "한은", "금통위"), ("기준금리", "금리인하", "금리인상", "금리동결", "금리")),
+    ("kr_realestate",    ("부동산", "아파트", "집값", "전세"), ("서울", "매매수급", "대출", "규제", "분양", "청약")),
+    ("kr_ipo",           ("ipo", "공모주", "공모가", "새내기주"), ("시장", "반토막", "상장", "흥행", "악몽", "얼어붙", "2027")),
+    ("kr_export_trade",  ("수출", "무역수지", "경상수지"), ("1조", "사상", "역대", "증가", "감소", "성장")),
+    ("kr_bond_fiscal",   ("국고채", "외평채", "재경부", "기재부"), ("발행", "추경", "예산", "재정")),
+    ("boj_yen",          ("일본은행", "boj", "엔화"), ("금리", "인상", "동결", "엔저", "엔고", "환율")),
+    ("china_econ",       ("중국",), ("경기", "부양", "수출", "물가", "성장률", "부동산", "원자재")),
+    ("spx_buyback",      ("자사주",), ("매입", "소각", "s&p")),
+    ("div_tax_health",   ("배당", "이자"), ("건보료", "2000만원", "세금", "폭탄", "낭패")),
+]
+
+_DOMESTIC_ANCHOR_KW = (
+    "한국", "국내", "코스피", "코스닥", "원화", "원달러", "원/달러", "한은", "한국은행", "금통위",
+    "삼성전자", "sk하이닉스", "삼전닉스", "현대차", "기아", "lg", "네이버", "카카오", "포스코",
+    "서울", "강남", "아파트", "국고채", "재경부", "기재부", "금융위", "금감원", "대한상의", "새내기주", "공모주", "ipo", "국내", "배당", "증권사", "외국인", "개인투자",
+)
+
+
+def _normalize_text(title):
+    t = _clean_title(title)
+    for src, dst in _NORM_REPL:
+        t = t.replace(src, dst)
+    return re.sub(r"\s+", " ", t).strip()
+
+
+def _story_buckets(title):
+    tl = _normalize_text(title).lower()
+    hits = set()
+    for b_id, group_a, group_b in _STORY_BUCKETS:
+        if any(a in tl for a in group_a) and any(b in tl for b in group_b):
+            hits.add(b_id)
+    return hits
 
 
 def _clean_title(title):
@@ -137,8 +224,8 @@ def _clean_title(title):
 
 
 def _tokens(title):
-    cleaned = _clean_title(title)
-    raw = re.findall(r"[가-힣]{2,}|[A-Za-z]{2,}", cleaned)
+    cleaned = _normalize_text(title)
+    raw = re.findall(r"[가-힣]{2,}|[A-Za-z0-9]{2,}", cleaned)
     out = set()
     for w in raw:
         wl = w.lower()
@@ -152,7 +239,7 @@ def _tokens(title):
 
 
 def _bigrams(title):
-    s = re.sub(r"[^0-9A-Za-z가-힣]", "", _clean_title(title)).lower()
+    s = re.sub(r"[^0-9A-Za-z가-힣]", "", _normalize_text(title)).lower()
     if len(s) < 2:
         return set()
     return {s[i:i+2] for i in range(len(s) - 1)}
@@ -182,18 +269,28 @@ def _is_noise(title, press=""):
 
 
 def _is_similar(a, b):
-    na = re.sub(r"[^0-9A-Za-z가-힣]", "", _clean_title(a["title"]))[:16]
-    nb = re.sub(r"[^0-9A-Za-z가-힣]", "", _clean_title(b["title"]))[:16]
+    # 1) 동일 스토리 버킷 매칭 (예: '코스피 내년 전망' 기사 여러 건 -> 1건만 유지)
+    ba = a.get("_bkt")
+    bb = b.get("_bkt")
+    if ba and bb and (ba & bb):
+        return True
+    # 2) 정규화 앞부분 동일
+    na = re.sub(r"[^0-9A-Za-z가-힣]", "", _normalize_text(a["title"]))[:14]
+    nb = re.sub(r"[^0-9A-Za-z가-힣]", "", _normalize_text(b["title"]))[:14]
     if na and na == nb:
         return True
+    # 3) 핵심 토큰 중복 (부분 접두 일치 포함)
     ta, tb = a["_tok"], b["_tok"]
     if ta and tb:
         inter = len(ta & tb)
-        if inter >= 2 and (inter / max(1, min(len(ta), len(tb))) >= 0.38 or inter / max(1, len(ta | tb)) >= 0.24):
+        if inter >= 2 and (inter / max(1, min(len(ta), len(tb))) >= 0.32 or inter / max(1, len(ta | tb)) >= 0.20):
             return True
+        if inter >= 3:
+            return True
+    # 4) 문자 2-gram 유사도
     ga, gb = a["_bg"], b["_bg"]
     if ga and gb:
-        if len(ga & gb) / max(1, len(ga | gb)) >= 0.25:
+        if len(ga & gb) / max(1, len(ga | gb)) >= 0.22:
             return True
     return False
 
@@ -289,9 +386,16 @@ def _dedupe_and_rank(raw_items, limit=12, max_age_hours=36, existing_seen=None, 
         if scope == "global":
             if not any(k.lower() in tl for k in _GLOBAL_SCOPE_KW):
                 continue
+        elif scope == "domestic":
+            # 순수 해외 전용 기사(트럼프·미중 등)는 국내 칼럼에서 제외 (해외 칼럼으로 분리)
+            has_dom = any(k in tl for k in _DOMESTIC_ANCHOR_KW)
+            has_glb_only = any(k in tl for k in ("트럼프", "미·중", "미중", "연준", "fomc", "뉴욕증시", "월가", "글로벌", "이란", "중동", "미국", "중국"))
+            if has_glb_only and not has_dom:
+                continue
         e = dict(x)
         e["_tok"] = _tokens(e["title"])
         e["_bg"] = _bigrams(e["title"])
+        e["_bkt"] = _story_buckets(e["title"])
         e["cat"] = _classify_cat(e["title"])
         is_trusted = any(p in (e.get("press") or "") for p in _TRUSTED_PRESS)
         q = 20 if is_trusted else 0
@@ -373,6 +477,7 @@ def collect_econ_news(here=HERE, breaking_only=False):
             e = dict(x)
             e["_tok"] = _tokens(e["title"])
             e["_bg"] = _bigrams(e["title"])
+            e["_bkt"] = _story_buckets(e["title"])
             e["cat"] = _classify_cat(e["title"])
             e["breakingScore"] = sc
             brk_cands.append(e)
@@ -386,7 +491,7 @@ def collect_econ_news(here=HERE, breaking_only=False):
         and not _is_noise(b.get("title"), b.get("press"))
     ]
     prev_brk_enriched = [
-        {**b, "_tok": _tokens(b.get("title") or ""), "_bg": _bigrams(b.get("title") or "")}
+        {**b, "_tok": _tokens(b.get("title") or ""), "_bg": _bigrams(b.get("title") or ""), "_bkt": _story_buckets(b.get("title") or "")}
         for b in prev_breaking
     ]
 
