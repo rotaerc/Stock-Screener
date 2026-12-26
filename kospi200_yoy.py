@@ -3806,11 +3806,26 @@ def build_web_dashboard(here):
         "kosdaq52Count": _knh_lt.get("kosdaq52Count") or 0,
         "tradeDate": kr_nh_data.get("tradeDate") or "",
     }
+    _econ_dom = kr_econ_news_data.get("domestic") or []
+    _econ_glb = kr_econ_news_data.get("global") or []
+    _econ_brk = kr_econ_news_data.get("breaking") or []
+    _econ_top = (_econ_brk[0] if _econ_brk else (_econ_dom[0] if _econ_dom else (_econ_glb[0] if _econ_glb else {}))) or {}
+    _econ_sig_src = "|".join(
+        [str(_x.get("title") or "") for _x in _econ_brk[:3]]
+        + [str(_x.get("title") or "") for _x in _econ_dom[:5]]
+        + [str(_x.get("title") or "") for _x in _econ_glb[:5]]
+    )
+    _econ_key = _md5_short(_econ_sig_src) if _econ_sig_src.strip("|") else ""
+    _econ_upd = str(kr_econ_news_data.get("updatedAt") or "")
     _econ_meta = {
-        "domCnt": len(kr_econ_news_data.get("domestic") or []),
-        "glbCnt": len(kr_econ_news_data.get("global") or []),
-        "brkCnt": len(kr_econ_news_data.get("breaking") or []),
-        "updatedAt": kr_econ_news_data.get("updatedAt") or "",
+        "hasData": bool(_econ_dom or _econ_glb or _econ_brk),
+        "key": _econ_key,
+        "domCnt": len(_econ_dom),
+        "glbCnt": len(_econ_glb),
+        "brkCnt": len(_econ_brk),
+        "updatedAt": _econ_upd,
+        "shortDate": _econ_upd[5:16] if len(_econ_upd) >= 16 else _econ_upd,
+        "headline": str(_econ_top.get("title") or "국내·해외 주요 경제 뉴스"),
     }
     lazy_meta = {
         "screener": _scr_meta,
@@ -8749,6 +8764,20 @@ def build_web_dashboard(here):
       font-size: 10.5px; font-weight: 900; padding: 1px 6px; border-radius: 6px;
       background: #dc2626; color: #ffffff;
     }}
+    .kren-new-badge {{
+      display: inline-block; font-size: 9.5px; font-weight: 900; padding: 1px 5px;
+      border-radius: 999px; background: #ef4444; color: #ffffff; margin-left: 4px;
+      letter-spacing: 0.02em; vertical-align: middle; line-height: 1.3;
+    }}
+    .kren-item.is-new {{
+      border-color: #93c5fd;
+      background: linear-gradient(135deg, #eff6ff 0%, #f8fafc 100%);
+      box-shadow: inset 3px 0 0 #2563eb;
+    }}
+    .kren-item-new-pill {{
+      font-size: 10px; font-weight: 900; padding: 1px 6px; border-radius: 6px;
+      background: #2563eb; color: #ffffff; letter-spacing: 0.02em;
+    }}
     .kren-empty {{
       text-align: center; color: #64748b; font-size: 13px; padding: 26px 12px;
       background: #f8fafc; border-radius: 10px; border: 1px dashed #cbd5e1;
@@ -10391,8 +10420,7 @@ def build_web_dashboard(here):
       <div class="controls-panel" style="margin-bottom:10px;">
         <div class="filter-left">
           <div class="flow-mode-group" id="krSubTabs">
-            <button class="flow-mode-btn active" id="btnKrTabEcoNews" onclick="setKrTab('ECONEWS')">📰 경제뉴스</button>
-            <button class="flow-mode-btn" id="btnKrTabThemeMap" onclick="setKrTab('THEMEMAP')">🫧 테마맵</button>
+            <button class="flow-mode-btn active" id="btnKrTabThemeMap" onclick="setKrTab('THEMEMAP')">🫧 테마맵</button>
             <button class="flow-mode-btn" id="btnKrTabSecPerf" onclick="setKrTab('SECPERF')">📈 섹터추이</button>
             <button class="flow-mode-btn" id="btnKrTabMarketMap" onclick="setKrTab('MARKETMAP')">🗺️ 마켓맵</button>
             <button class="flow-mode-btn" id="btnKrTabBriefing" onclick="setKrTab('BRIEFING')">🇰🇷 브리핑·섹터</button>
@@ -10401,6 +10429,7 @@ def build_web_dashboard(here):
             <button class="flow-mode-btn" id="btnKrTabSemcoIbiden" onclick="setKrTab('SEMCO_IBIDEN')">🔌 삼성전기·이비덴</button>
             <button class="flow-mode-btn" id="btnKrTabAdr" onclick="setKrTab('ADR')">📊 ADR</button>
             <button class="flow-mode-btn" id="btnKrTabNewHigh" onclick="setKrTab('NEWHIGH')">🏆 신고가</button>
+            <button class="flow-mode-btn" id="btnKrTabEcoNews" onclick="setKrTab('ECONEWS')">📰 경제뉴스</button>
           </div>
         </div>
         <div class="group-right">
@@ -10985,6 +11014,7 @@ def build_web_dashboard(here):
         if (metaChanged) {{
           if (typeof renderSidebar === 'function') renderSidebar();
           if (typeof renderDownloadButtons === 'function') renderDownloadButtons();
+          if (typeof updateKrControlButtons === 'function') updateKrControlButtons();
         }}
         return;
       }}
@@ -11121,6 +11151,7 @@ def build_web_dashboard(here):
           }}
           if (typeof renderSidebar === 'function') renderSidebar();
           if (typeof renderDownloadButtons === 'function') renderDownloadButtons();
+          if (typeof updateKrControlButtons === 'function') updateKrControlButtons();
           if (typeof renderTfUpdateBanner === 'function') renderTfUpdateBanner();
 
           if (typeof showWlToast === 'function') {{
@@ -12708,6 +12739,92 @@ def build_web_dashboard(here):
       }}
     }}
 
+    const ECON_NEWS_SEEN_STORAGE_KEY = 'kr_econ_news_seen_key_v1';
+    const ECON_NEWS_SEEN_ITEMS_KEY = 'kr_econ_news_seen_items_v1';
+    let _krEconVisitNewSet = new Set();
+    let _krEconVisitMarkedKey = '';
+
+    function _computeEconNewsKeyFromData(en) {{
+      if (!en || typeof en !== 'object') return '';
+      const brk = Array.isArray(en.breaking) ? en.breaking : [];
+      const dom = Array.isArray(en.domestic) ? en.domestic : [];
+      const glb = Array.isArray(en.global) ? en.global : [];
+      const raw = [
+        ...brk.slice(0, 3).map(x => String((x && x.title) || '')),
+        ...dom.slice(0, 5).map(x => String((x && x.title) || '')),
+        ...glb.slice(0, 5).map(x => String((x && x.title) || '')),
+      ].join('|');
+      return raw.replace(/\\|/g, '') ? raw : '';
+    }}
+
+    function _getEconNewsUpdateInfo() {{
+      let seenKey = '';
+      try {{ seenKey = localStorage.getItem(ECON_NEWS_SEEN_STORAGE_KEY) || ''; }} catch (e) {{}}
+      if (!_LAZY_LOADED.has('econnews') && LAZY_META && LAZY_META.econNews) {{
+        const m = LAZY_META.econNews;
+        const key = String(m.key || (PAGE_VERSIONS && PAGE_VERSIONS.econNewsHash) || '').trim();
+        let seenMetaKey = '';
+        try {{ seenMetaKey = localStorage.getItem(ECON_NEWS_SEEN_STORAGE_KEY + '_meta') || ''; }} catch (e) {{}}
+        const hasData = Boolean(m.hasData || (m.domCnt || 0) + (m.glbCnt || 0) + (m.brkCnt || 0) > 0);
+        return {{
+          hasNew: hasData && Boolean(key) && (seenKey !== key) && (seenMetaKey !== key),
+          key,
+          shortDate: m.shortDate || '',
+          headline: m.headline || '국내·해외 주요 경제 뉴스',
+          brkCnt: Number(m.brkCnt || 0),
+        }};
+      }}
+      const en = KR_ECON_NEWS_DATA || {{}};
+      const brk = Array.isArray(en.breaking) ? en.breaking : [];
+      const dom = Array.isArray(en.domestic) ? en.domestic : [];
+      const glb = Array.isArray(en.global) ? en.global : [];
+      const hasData = (brk.length + dom.length + glb.length) > 0;
+      const metaKey = (LAZY_META && LAZY_META.econNews && LAZY_META.econNews.key) ? String(LAZY_META.econNews.key) : '';
+      const dataSig = _computeEconNewsKeyFromData(en);
+      // 데이터 로드 후에도 metaKey가 최신과 같으면 동일 키 사용, 실시간 변동 시 dataSig 반영
+      const key = (dataSig && _krEconVisitMarkedKey && _krEconVisitMarkedKey !== metaKey && _krEconVisitMarkedKey !== dataSig)
+        ? dataSig
+        : (dataSig ? `${{metaKey || ''}}::${{dataSig.slice(0, 96)}}` : metaKey);
+      const top = brk[0] || dom[0] || glb[0] || {{}};
+      const upd = String(en.updatedAt || '');
+      return {{
+        hasNew: hasData && Boolean(key) && (seenKey !== key),
+        key,
+        shortDate: upd.length >= 16 ? upd.slice(5, 16) : upd,
+        headline: String(top.title || '국내·해외 주요 경제 뉴스'),
+        brkCnt: brk.length,
+      }};
+    }}
+
+    function _markEconNewsSeen(en) {{
+      const info = _getEconNewsUpdateInfo();
+      const brk = Array.isArray(en && en.breaking) ? en.breaking : [];
+      const dom = Array.isArray(en && en.domestic) ? en.domestic : [];
+      const glb = Array.isArray(en && en.global) ? en.global : [];
+      const allTitles = [...brk, ...dom, ...glb].map(x => String((x && x.title) || '').trim()).filter(Boolean);
+      if (info.key && _krEconVisitMarkedKey !== info.key) {{
+        let prevArr = null;
+        try {{
+          const raw = localStorage.getItem(ECON_NEWS_SEEN_ITEMS_KEY);
+          if (raw) prevArr = JSON.parse(raw);
+        }} catch (e) {{}}
+        if (Array.isArray(prevArr) && prevArr.length > 0) {{
+          const prevSet = new Set(prevArr);
+          _krEconVisitNewSet = new Set(allTitles.filter(t => !prevSet.has(t)));
+        }} else {{
+          _krEconVisitNewSet = new Set();
+        }}
+        _krEconVisitMarkedKey = info.key;
+        const metaKey = (LAZY_META && LAZY_META.econNews && LAZY_META.econNews.key) ? String(LAZY_META.econNews.key) : '';
+        try {{
+          localStorage.setItem(ECON_NEWS_SEEN_STORAGE_KEY, info.key);
+          if (metaKey && metaKey !== info.key) localStorage.setItem(ECON_NEWS_SEEN_STORAGE_KEY + '_meta', metaKey);
+          const merged = Array.from(new Set([...allTitles, ...(Array.isArray(prevArr) ? prevArr : [])])).slice(0, 120);
+          localStorage.setItem(ECON_NEWS_SEEN_ITEMS_KEY, JSON.stringify(merged));
+        }} catch (e) {{}}
+      }}
+    }}
+
     function dismissTfUpdateBanner(ev) {{
       if (ev) ev.stopPropagation();
       _markTfUpdateSeen();
@@ -12774,10 +12891,14 @@ def build_web_dashboard(here):
       const enNewBtn = (enInfo.hasNew && currentViewMode !== 'ENERGY')
         ? `<button class="tf-top-new-btn" id="enTopNewBtn" onclick="selectEnergySpreadView()" title="WTI·디젤 업데이트 (${{escapeHtml(enInfo.shortDate)}}): ${{escapeHtml(enInfo.headline)}}">⛽ WTI·디젤 NEW</button>`
         : '';
+      const econInfo = _getEconNewsUpdateInfo();
+      const econNewBtn = (econInfo.hasNew && !(currentViewMode === 'KR' && currentKrTab === 'ECONEWS'))
+        ? `<button class="tf-top-new-btn" id="econTopNewBtn" onclick="selectKrMarketView('ECONEWS')" title="새 경제뉴스 (${{escapeHtml(econInfo.shortDate)}}): ${{escapeHtml(econInfo.headline)}}">${{econInfo.brkCnt > 0 ? '🚨 경제속보 NEW' : '📰 경제뉴스 NEW'}}</button>`
+        : '';
       const workerPill = _buildWorkerStatusPillHtml();
       const updBtn = `<button class="gh-upd-btn" id="ghUpdateTopBtn" onclick="openGhUpdateModal()" title="폰/PC에서 GitHub Actions 즉시 업데이트 실행">🔄 업데이트</button>`;
       const wlBtn = `<button class="wl-top-btn ${{wlCnt > 0 ? 'has-items' : ''}}" id="wlTopBtn" onclick="openWatchlistModal()" title="종목 옆 ☆을 눌러 모아둔 뒤 영웅문4 [0130] 관심종목 가져오기 파일로 다운로드">⭐ 영웅문 (<span id="wlTopCnt">${{wlCnt}}</span>)</button>`;
-      box.innerHTML = workerPill + tfNewBtn + umNewBtn + enNewBtn + updBtn + wlBtn;
+      box.innerHTML = workerPill + econNewBtn + tfNewBtn + umNewBtn + enNewBtn + updBtn + wlBtn;
     }}
 
     function renderSidebar() {{
@@ -12838,7 +12959,9 @@ def build_web_dashboard(here):
           <div class="nav-section-title">국내 시장</div>
           <button class="nav-item ${{currentViewMode === 'KR' ? 'active' : ''}}" onclick="selectKrMarketView()">
             <span class="nav-item-left"><span>🇰🇷</span><span>국내 브리핑</span></span>
-            ${{isKrHomeTime ? '<span class="nav-badge" style="background:#dbeafe; color:#1d4ed8;">HOME</span>' : ''}}
+            ${{_getEconNewsUpdateInfo().hasNew
+              ? '<span class="nav-badge" style="background:#fee2e2; color:#dc2626; font-weight:900;">뉴스 NEW</span>'
+              : (isKrHomeTime ? '<span class="nav-badge" style="background:#dbeafe; color:#1d4ed8;">HOME</span>' : '')}}
           </button>
           <button class="nav-item ${{currentViewMode === 'RADAR' ? 'active' : ''}}" onclick="selectRadarView()">
             <span class="nav-item-left"><span>🎯</span><span>교차 시그널 레이더</span></span>
@@ -14930,7 +15053,7 @@ def build_web_dashboard(here):
     }}
 
     // ================= 국내 시장 브리핑 · 테마맵 · 투자자 매매동향 · 전체 시장(KRX) & NXT · 국내 섹터 강도 보드 =================
-    let currentKrTab = 'ECONEWS'; // 'ECONEWS' | 'THEMEMAP' | 'BRIEFING' | 'INVESTOR'
+    let currentKrTab = 'THEMEMAP'; // 'THEMEMAP' | 'BRIEFING' | 'INVESTOR' | 'ECONEWS'
     let currentKrEconCat = 'ALL';
     let currentKrEconQuery = '';
     let currentKrInvMarket = 'KOSPI'; // 'KOSPI' | 'KOSDAQ' | 'FUT' | 'ALL'
@@ -15065,10 +15188,15 @@ def build_web_dashboard(here):
       const bSI = document.getElementById('btnKrTabSemcoIbiden');
       if (bE) {{
         bE.classList.toggle('active', currentKrTab === 'ECONEWS');
-        const brkCnt = (_LAZY_LOADED.has('econnews') ? ((KR_ECON_NEWS_DATA && KR_ECON_NEWS_DATA.breaking) ? KR_ECON_NEWS_DATA.breaking.length : 0) : ((LAZY_META && LAZY_META.econNews && LAZY_META.econNews.brkCnt) || 0));
-        bE.innerHTML = brkCnt > 0
-          ? `📰 경제뉴스 <span style="display:inline-block;background:#dc2626;color:#fff;font-size:10px;font-weight:900;padding:0 5px;border-radius:999px;margin-left:2px;">속보 ${{brkCnt}}</span>`
-          : '📰 경제뉴스';
+        const econInfo = _getEconNewsUpdateInfo();
+        const brkCnt = econInfo.brkCnt || 0;
+        const brkTag = brkCnt > 0
+          ? ` <span style="display:inline-block;background:#dc2626;color:#fff;font-size:10px;font-weight:900;padding:0 5px;border-radius:999px;margin-left:2px;">속보 ${{brkCnt}}</span>`
+          : '';
+        const newTag = (econInfo.hasNew && currentKrTab !== 'ECONEWS')
+          ? `<span class="kren-new-badge">NEW</span>`
+          : '';
+        bE.innerHTML = `📰 경제뉴스${{brkTag}}${{newTag}}`;
       }}
       if (bB) bB.classList.toggle('active', currentKrTab === 'BRIEFING');
       if (bT) bT.classList.toggle('active', currentKrTab === 'THEMEMAP');
@@ -19605,9 +19733,17 @@ def build_web_dashboard(here):
       }}
 
       const en = KR_ECON_NEWS_DATA || {{}};
+      const _wasNewBeforeOpen = _getEconNewsUpdateInfo().hasNew;
+      _markEconNewsSeen(en);
+      if (_wasNewBeforeOpen) {{
+        updateKrControlButtons();
+        renderDownloadButtons();
+        renderSidebar();
+      }}
       const allDom = Array.isArray(en.domestic) ? en.domestic : [];
       const allGlb = Array.isArray(en.global) ? en.global : [];
       const allBrk = Array.isArray(en.breaking) ? en.breaking : [];
+      const newArticleCnt = _krEconVisitNewSet ? _krEconVisitNewSet.size : 0;
       const qRaw = (currentKrEconQuery || '').trim();
       const qLow = qRaw.toLowerCase();
 
@@ -19627,6 +19763,7 @@ def build_web_dashboard(here):
 
       document.getElementById('metaBadges').innerHTML = `
         <span class="meta-pill">🇰🇷 국내 ${{allDom.length}}건 · 🌍 해외 ${{allGlb.length}}건</span>
+        ${{newArticleCnt > 0 ? `<span class="meta-pill" style="background:#eff6ff;color:#1d4ed8;border-color:#93c5fd;font-weight:900;">🆕 새 뉴스 ${{newArticleCnt}}건</span>` : ''}}
         ${{allBrk.length ? `<span class="meta-pill" style="background:#fef2f2;color:#b91c1c;border-color:#fca5a5;">🚨 중요 속보 ${{allBrk.length}}건</span>` : `<span class="meta-pill" style="background:#f8fafc;color:#475569;">🚨 중요 속보 대기중 (발생 시 자동알림)</span>`}}
         <span class="meta-pill">🕒 ${{escapeHtml(en.updatedAt || '-')}}</span>
       `;
@@ -19660,12 +19797,15 @@ def build_web_dashboard(here):
           </div>
           ${{items.length ? `
             <div class="kren-list">
-              ${{items.map((it, idx) => `
-                <a class="kren-item" href="${{escapeHtml(it.link || '#')}}" target="_blank" rel="noopener noreferrer">
+              ${{items.map((it, idx) => {{
+                const isNewItem = Boolean(_krEconVisitNewSet && _krEconVisitNewSet.has(String(it.title || '').trim()));
+                return `
+                <a class="kren-item${{isNewItem ? ' is-new' : ''}}" href="${{escapeHtml(it.link || '#')}}" target="_blank" rel="noopener noreferrer">
                   <span class="kren-num">${{idx + 1}}</span>
                   <div class="kren-item-body">
                     <div class="kren-item-title">${{escapeHtml(it.title || '')}}</div>
                     <div class="kren-item-meta">
+                      ${{isNewItem ? '<span class="kren-item-new-pill">NEW</span>' : ''}}
                       ${{it.isBreaking ? '<span class="kren-brk-pill">속보</span>' : ''}}
                       <span class="kren-cat-tag">${{escapeHtml(it.cat || '📰 주요경제')}}</span>
                       <span>${{escapeHtml(it.press || '')}}</span>
@@ -19673,7 +19813,8 @@ def build_web_dashboard(here):
                     </div>
                   </div>
                 </a>
-              `).join('')}}
+              `;
+              }}).join('')}}
             </div>
           ` : `<div class="kren-empty">선택한 조건에 해당하는 경제 뉴스가 없습니다.</div>`}}
         </section>
