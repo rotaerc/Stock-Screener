@@ -7860,7 +7860,7 @@ def build_web_dashboard(here):
     .usm-fg-hval {{ font-size: 14px; color: #0f172a; font-weight: 900; margin-top: 2px; font-variant-numeric: tabular-nums; }}
     .usm-bt-grid {{
       display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
+      grid-template-columns: repeat(7, minmax(0, 1fr));
       gap: 8px;
     }}
     .usm-bt-tile {{
@@ -14036,26 +14036,32 @@ def build_web_dashboard(here):
         </div>
       `;
 
-      // 4) 빅테크 M7 + 반도체 핵심주 11종 히트맵 타일
+      // 4) 빅테크 M7 + 미국 핵심주 13종 히트맵 타일 (1일 · 5일 등락률)
       const btHtml = `
         <div class="usm-card">
           <div class="usm-sec-title">
-            <span>💻 빅테크 M7 · 미국 반도체 핵심주 마감 등락</span>
+            <span>💻 빅테크 M7 · 미국 핵심주 마감 등락 (1일 · 5일)</span>
             <button class="usm-link-btn" onclick="setUsTab('VOLUME')">전체 거래대금 TOP →</button>
           </div>
           <div class="usm-bt-grid">
             ${{bigTech.map(b => {{
               const v = b.chg1d;
+              const c5 = b.chg5d;
               const cls = (v === null || v === undefined) ? 'flat'
                 : (v >= 2.0 ? 'up2' : (v > 0.1 ? 'up1' : (v <= -2.0 ? 'dn2' : (v < -0.1 ? 'dn1' : 'flat'))));
-              return `<a class="usm-bt-tile ${{cls}}" href="https://www.tradingview.com/symbols/${{b.symbol}}/" target="_blank" title="${{b.symbol}} (${{b.nameKo}}) · 5일 ${{_usFmtPct(b.chg5d)}} · 대금 $${{b.dollarVolB ? b.dollarVolB.toFixed(1) : '-'}}B">
+              const c5Clr = (c5 === null || c5 === undefined) ? '#475569'
+                : (c5 > 0.05 ? '#dc2626' : (c5 < -0.05 ? '#1d4ed8' : '#475569'));
+              return `<a class="usm-bt-tile ${{cls}}" href="https://www.tradingview.com/symbols/${{b.symbol}}/" target="_blank" title="${{b.symbol}} (${{b.nameKo}}) · 1일 ${{_usFmtPct(v)}} · 5일 ${{_usFmtPct(c5)}} · 대금 $${{b.dollarVolB ? b.dollarVolB.toFixed(1) : '-'}}B">
                 <div style="display:flex; justify-content:space-between; align-items:center; font-size:11.5px; font-weight:900;">
                   <span>${{b.symbol}}</span>
                   <span style="font-size:10px; opacity:0.8;">${{escapeHtml(b.group)}}</span>
                 </div>
                 <div style="font-size:11px; font-weight:700; opacity:0.9; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${{escapeHtml(b.nameKo)}}</div>
-                <div style="font-size:15px; font-weight:900; margin-top:2px;">${{_usFmtPct(v)}}</div>
-                <div style="font-size:10.5px; opacity:0.82; font-weight:700;">$${{b.price ? Number(b.price).toFixed(2) : '-'}}</div>
+                <div style="font-size:15px; font-weight:900; margin-top:2px; font-variant-numeric:tabular-nums;">${{_usFmtPct(v)}}</div>
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:4px; margin-top:2px; font-size:10.5px; font-weight:800; font-variant-numeric:tabular-nums;">
+                  <span style="opacity:0.82;">$${{b.price ? Number(b.price).toFixed(2) : '-'}}</span>
+                  <span style="padding:1px 5px; border-radius:5px; background:rgba(255,255,255,0.72); color:${{c5Clr}}; white-space:nowrap;">5일 ${{_usFmtPct(c5)}}</span>
+                </div>
               </a>`;
             }}).join('')}}
           </div>
