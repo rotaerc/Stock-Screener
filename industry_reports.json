@@ -1,6 +1,6 @@
 {
   "latestDate": "2026-12-24",
-  "updatedAt": "2026-12-26 15:00",
+  "updatedAt": "2026-12-26 23:04",
   "retentionDays": 30,
   "scheduleInfo": "매일 2회 자동 업데이트 (09:15 · 16:03 KST)",
   "sources": {
@@ -72,7 +72,7 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47656",
         "naverCategory": "기타",
-        "readCount": 6005,
+        "readCount": 6292,
         "importanceScore": 99,
         "importanceGrade": "CORE",
         "importanceReasons": [
@@ -125,13 +125,13 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47651",
         "naverCategory": "기타",
-        "readCount": 2192,
+        "readCount": 2345,
         "importanceScore": 81,
         "importanceGrade": "CORE",
         "importanceReasons": [
           "정책·실적",
           "한경+네이버",
-          "조회 2,192"
+          "조회 2,345"
         ],
         "isRoutine": false
       },
@@ -145,7 +145,7 @@
         "report_idx": "nv_ind_47649",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/40/20261224_industry_749958000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47649",
-        "readCount": 5282,
+        "readCount": 5445,
         "pageCount": 13,
         "summary": [
           "유럽 완성차 시장, 국가별 Comment:",
@@ -171,7 +171,7 @@
         "importanceGrade": "CORE",
         "importanceReasons": [
           "13p",
-          "조회 5,282"
+          "조회 5,445"
         ],
         "isRoutine": false
       },
@@ -185,7 +185,7 @@
         "report_idx": "nv_ind_47648",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/40/20261224_industry_179169000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47648",
-        "readCount": 2031,
+        "readCount": 2162,
         "pageCount": 13,
         "summary": [
           "유럽 완성차 시장, 국가별 Comment:",
@@ -211,7 +211,7 @@
         "importanceGrade": "CORE",
         "importanceReasons": [
           "13p",
-          "조회 2,031"
+          "조회 2,162"
         ],
         "isRoutine": false
       },
@@ -225,7 +225,7 @@
         "report_idx": "nv_ind_47653",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261224_industry_86591000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47653",
-        "readCount": 2268,
+        "readCount": 2421,
         "pageCount": 9,
         "summary": [
           "주간 커버리지 합산 수익률은 시장을 1.91% 하회했다. 22일 종가 기준 WTI 86.6달러/배럴(WoW +11.5%), 미국 천연가스 3.5달러/mmbtu(-8.8%), 아시아 LNG 현물 21.3달러/mmbtu(-1.0%), 호주산 유연탄 161.1달러/톤(+0.2%), 원/달러 환율 1,337.1원(-0.2%)을 기록했다. 유럽 가스 재고는 55%대로 하락했고 아시아 LNG 가격...",
@@ -258,7 +258,7 @@
         "importanceGrade": "CORE",
         "importanceReasons": [
           "🎯 탑픽 3",
-          "조회 2,268"
+          "조회 2,421"
         ],
         "isRoutine": false
       },
@@ -309,7 +309,7 @@
         "report_idx": "nv_ind_47654",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261224_industry_163864000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47654",
-        "readCount": 2226,
+        "readCount": 2375,
         "pageCount": 5,
         "summary": [
           "해약환급금준비금 제도 개선 기대감 확대",
@@ -349,7 +349,7 @@
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
           "🎯 탑픽 3",
-          "조회 2,226"
+          "조회 2,375"
         ],
         "isRoutine": false
       },
@@ -363,7 +363,7 @@
         "report_idx": "nv_ind_47650",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/63/20261224_industry_75064000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47650",
-        "readCount": 2408,
+        "readCount": 2569,
         "pageCount": 5,
         "summary": [
           "스페이스 X, 스타쉽 1·2 단 완전 회수 성공",
@@ -379,7 +379,7 @@
         "importanceScore": 67,
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
-          "조회 2,408"
+          "조회 2,569"
         ],
         "isRoutine": false
       },
@@ -457,12 +457,12 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47655",
         "naverCategory": "인터넷포탈",
-        "readCount": 5074,
+        "readCount": 5249,
         "importanceScore": 44,
         "importanceGrade": "NORMAL",
         "importanceReasons": [
           "한경+네이버",
-          "조회 5,074"
+          "조회 5,249"
         ],
         "isRoutine": true
       },
@@ -476,7 +476,7 @@
         "report_idx": "nv_ind_47652",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/63/20261224_industry_601266000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47652",
-        "readCount": 5697,
+        "readCount": 5896,
         "pageCount": 0,
         "summary": [
           "로봇 주요 뉴스(12/23)",
@@ -505,7 +505,7 @@
         "importanceScore": 42,
         "importanceGrade": "NORMAL",
         "importanceReasons": [
-          "조회 5,697"
+          "조회 5,896"
         ],
         "isRoutine": true
       },
@@ -589,7 +589,7 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47637",
         "naverCategory": "철강금속",
-        "readCount": 7232,
+        "readCount": 7366,
         "importanceScore": 85,
         "importanceGrade": "CORE",
         "importanceReasons": [
@@ -609,7 +609,7 @@
         "report_idx": "nv_ind_47645",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/16/20261223_industry_158806000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47645",
-        "readCount": 7122,
+        "readCount": 7275,
         "pageCount": 10,
         "summary": [
           "다른 저PBR주와 차별화되는 포인트",
@@ -636,7 +636,7 @@
         "importanceReasons": [
           "업황모멘텀",
           "10p",
-          "조회 7,122"
+          "조회 7,275"
         ],
         "isRoutine": false
       },
@@ -650,7 +650,7 @@
         "report_idx": "nv_ind_47638",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/21/20261223_industry_473612000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47638",
-        "readCount": 2676,
+        "readCount": 2791,
         "pageCount": 28,
         "summary": [
           "2026년 전 세계 화장품 주류는 K뷰티!",
@@ -686,7 +686,7 @@
         "importanceGrade": "CORE",
         "importanceReasons": [
           "심층 28p",
-          "조회 2,676"
+          "조회 2,791"
         ],
         "isRoutine": false
       },
@@ -700,7 +700,7 @@
         "report_idx": "nv_ind_47639",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/64/20261223_industry_118092000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47639",
-        "readCount": 2480,
+        "readCount": 2585,
         "pageCount": 5,
         "summary": [
           "기업대출(YoY +6.6%, MoM +11.2 조원): 3 개월 연속 10 조원 이상 증가하였고, 대기업 대출이 성장을 견인하였다. 대기업 대출(MoM +5.4 조원, YoY +16.6%)은 6 개월 연속 10%대 증가율을 이어갔다. 회사채 순상환(-1.1 조원)을 감안하면, 기업의 차환 및 운전자금 수요가 회사채보다 은행 대출을 통해 조달되고 있는 것으로 보인다. 중소기업 대출은 Yo...",
@@ -722,7 +722,7 @@
         "importanceGrade": "CORE",
         "importanceReasons": [
           "한경+네이버",
-          "조회 2,480"
+          "조회 2,585"
         ],
         "isRoutine": false
       },
@@ -755,10 +755,10 @@
         "importanceGrade": "CORE",
         "importanceReasons": [
           "한경+네이버",
-          "조회 3,729"
+          "조회 3,876"
         ],
         "isRoutine": false,
-        "readCount": 3729,
+        "readCount": 3876,
         "naver_url": "https://stock.naver.com/research/industry/47646",
         "naverCategory": "자동차"
       },
@@ -772,7 +772,7 @@
         "report_idx": "nv_ind_47644",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/18/20261223_industry_996355000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47644",
-        "readCount": 6566,
+        "readCount": 6699,
         "pageCount": 0,
         "summary": [
           "[시장] 비트코인 $48K 급반등, 양자 노트 촉매에 숏 청산 증폭",
@@ -787,7 +787,7 @@
         "importanceScore": 67,
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
-          "조회 6,566"
+          "조회 6,699"
         ],
         "isRoutine": false
       },
@@ -801,7 +801,7 @@
         "report_idx": "nv_ind_47647",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/16/20261223_industry_646521000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47647",
-        "readCount": 6800,
+        "readCount": 6958,
         "pageCount": 6,
         "summary": [
           "공급 과잉 우려를 선반영한 리튬 가격",
@@ -815,7 +815,7 @@
         "importanceScore": 66,
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
-          "조회 6,800"
+          "조회 6,958"
         ],
         "isRoutine": false
       },
@@ -866,13 +866,13 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47643",
         "naverCategory": "통신",
-        "readCount": 6856,
+        "readCount": 6993,
         "importanceScore": 63,
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
           "🎯 탑픽 3",
           "한경+네이버",
-          "조회 6,856"
+          "조회 6,993"
         ],
         "isRoutine": true
       },
@@ -942,13 +942,13 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47642",
         "naverCategory": "화장품",
-        "readCount": 6905,
+        "readCount": 7039,
         "importanceScore": 59,
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
           "10p",
           "한경+네이버",
-          "조회 6,905"
+          "조회 7,039"
         ],
         "isRoutine": true
       },
@@ -1025,12 +1025,12 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47641",
         "naverCategory": "기타",
-        "readCount": 7067,
+        "readCount": 7197,
         "importanceScore": 48,
         "importanceGrade": "NORMAL",
         "importanceReasons": [
           "한경+네이버",
-          "조회 7,067"
+          "조회 7,197"
         ],
         "isRoutine": true
       },
@@ -1044,7 +1044,7 @@
         "report_idx": "nv_ind_47640",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/40/20261223_industry_1280000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47640",
-        "readCount": 6631,
+        "readCount": 6758,
         "pageCount": 1,
         "summary": [
           "카카오가 개인용 AI 에이전트 '하츠(Hearts)'의 브랜드를 공개하고, 29일부터 사전 신청자와 일부 미신청 이용자를 대상으로 CBT를 진행할 예정임",
@@ -1082,7 +1082,7 @@
         "importanceGrade": "NORMAL",
         "importanceReasons": [
           "한경+네이버",
-          "조회 6,631"
+          "조회 6,758"
         ],
         "isRoutine": true
       },
