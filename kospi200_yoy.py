@@ -6959,16 +6959,17 @@ def build_web_dashboard(here):
       .kb-rank-tbl th, .kb-rank-tbl td {{ padding: 6px 5px; }}
       .kb-hide-mob {{ display: none; }}
     }}
-    /* ===== 미국 12대 핵심 거시지표 (예상 vs 실제 · 1년/3년/10년/최대) ===== */
+    /* ===== 미국 14대 핵심 거시지표 (예상 vs 실제 · 1년/3년/10년/최대) ===== */
     .um-grid {{
       display: grid;
-      grid-template-columns: repeat(6, minmax(0, 1fr));
-      gap: 9px;
+      grid-template-columns: repeat(7, minmax(0, 1fr));
+      gap: 8px;
       margin-bottom: 12px;
     }}
-    @media (max-width: 1260px) {{ .um-grid {{ grid-template-columns: repeat(4, minmax(0, 1fr)); }} }}
-    @media (max-width: 900px)  {{ .um-grid {{ grid-template-columns: repeat(3, minmax(0, 1fr)); }} }}
-    @media (max-width: 600px)  {{ .um-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }} }}
+    @media (max-width: 1380px) {{ .um-grid {{ grid-template-columns: repeat(5, minmax(0, 1fr)); }} }}
+    @media (max-width: 1080px) {{ .um-grid {{ grid-template-columns: repeat(4, minmax(0, 1fr)); }} }}
+    @media (max-width: 820px)  {{ .um-grid {{ grid-template-columns: repeat(3, minmax(0, 1fr)); }} }}
+    @media (max-width: 560px)  {{ .um-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }} }}
     /* ===== 미국 기준금리 인상/동결/인하 확률 (CME FedWatch · ZQ 선물) ===== */
     .fw-banner {{
       display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
@@ -13119,7 +13120,7 @@ def build_web_dashboard(here):
               const ui = _getUsMacroUpdateInfo();
               return ui.hasNew
                 ? `<span class="nav-badge tf-new">NEW</span>`
-                : `<span class="nav-badge">12대</span>`;
+                : `<span class="nav-badge">${{(LAZY_META && LAZY_META.usMacro && LAZY_META.usMacro.count) || 14}}대</span>`;
             }})()}}
           </button>
           <button class="nav-item ${{currentViewMode === 'FEDWATCH' ? 'active' : ''}}" onclick="selectFedWatchView()">
@@ -21566,7 +21567,7 @@ def build_web_dashboard(here):
       if (active) currentUmId = active.id;
 
       document.getElementById('pageTitle').textContent = '🇺🇸 미국 핵심 거시지표 (예상 vs 실제 · 장기 추이)';
-      document.getElementById('pageSubtitle').textContent = 'CPI(YoY·MoM) · 근원CPI(YoY·MoM) · 근원PCE · PPI · 임금상승률 · 실업률 · ISM PMI · 소매판매 · GDP · 연준 기준금리 — 예상치 대비 실제 결과 & 최대 50년 차트';
+      document.getElementById('pageSubtitle').textContent = 'CPI(YoY·MoM) · 근원CPI(YoY·MoM) · 근원PCE · PPI · 기대인플레(1년·5년) · 임금 · 실업률 · PMI · 소매판매 · GDP · 기준금리 — 예상 vs 실제 & 50년 차트';
       document.getElementById('metaBadges').innerHTML = `
         <span class="meta-pill">🇺🇸 핵심 선별 ${{inds.length}}대 지표</span>
         <span class="meta-pill">⏰ 예정 일정 ${{(md.upcomingFeed || []).length}}건</span>
