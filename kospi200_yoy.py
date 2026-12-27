@@ -6977,16 +6977,15 @@ def build_web_dashboard(here):
       .kb-rank-tbl th, .kb-rank-tbl td {{ padding: 6px 5px; }}
       .kb-hide-mob {{ display: none; }}
     }}
-    /* ===== 미국 14대 핵심 거시지표 (예상 vs 실제 · 1년/3년/10년/최대) ===== */
+    /* ===== 미국 15대 핵심 거시지표 (예상 vs 실제 · 1년/3년/10년/최대) ===== */
     .um-grid {{
       display: grid;
-      grid-template-columns: repeat(7, minmax(0, 1fr));
-      gap: 8px;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 9px;
       margin-bottom: 12px;
     }}
-    @media (max-width: 1380px) {{ .um-grid {{ grid-template-columns: repeat(5, minmax(0, 1fr)); }} }}
-    @media (max-width: 1080px) {{ .um-grid {{ grid-template-columns: repeat(4, minmax(0, 1fr)); }} }}
-    @media (max-width: 820px)  {{ .um-grid {{ grid-template-columns: repeat(3, minmax(0, 1fr)); }} }}
+    @media (max-width: 1180px) {{ .um-grid {{ grid-template-columns: repeat(4, minmax(0, 1fr)); }} }}
+    @media (max-width: 900px)  {{ .um-grid {{ grid-template-columns: repeat(3, minmax(0, 1fr)); }} }}
     @media (max-width: 560px)  {{ .um-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }} }}
     /* ===== 미국 기준금리 인상/동결/인하 확률 (CME FedWatch · ZQ 선물) ===== */
     .fw-banner {{
@@ -21828,7 +21827,7 @@ def build_web_dashboard(here):
       if (active) currentUmId = active.id;
 
       document.getElementById('pageTitle').textContent = '🇺🇸 미국 핵심 거시지표 (예상 vs 실제 · 장기 추이)';
-      document.getElementById('pageSubtitle').textContent = 'CPI(YoY·MoM) · 근원CPI(YoY·MoM) · 근원PCE · PPI · 기대인플레(1년·5년) · 임금 · 실업률 · PMI · 소매판매 · GDP · 기준금리 — 예상 vs 실제 & 50년 차트';
+      document.getElementById('pageSubtitle').textContent = 'CPI(YoY·MoM) · 근원CPI(YoY·MoM) · 근원PCE · PPI · 기대인플레(1·5년) · 임금 · 실업률 · PMI · 소매판매 · GDP · 기준금리 · 장단기 금리차(10Y-2Y)';
       document.getElementById('metaBadges').innerHTML = `
         <span class="meta-pill">🇺🇸 핵심 선별 ${{inds.length}}대 지표</span>
         <span class="meta-pill">⏰ 예정 일정 ${{(md.upcomingFeed || []).length}}건</span>
@@ -21863,9 +21862,11 @@ def build_web_dashboard(here):
             const nx = ind.nextRelease || null;
             const isAct = active && active.id === ind.id;
             const stype = lt.surpriseType || 'NONE';
-            const sShort = stype === 'INLINE' ? '부합'
+            const sShort = (ind.id === 'yield_spread_10y2y' && lt.surpriseLabel)
+              ? lt.surpriseLabel
+              : (stype === 'INLINE' ? '부합'
               : (stype === 'HOT' ? '상회(부담)' : (stype === 'COOL' ? '하회(우호)'
-              : (stype === 'BEAT' ? '상회(호조)' : (stype === 'MISS' ? '하회(둔화)' : '-'))));
+              : (stype === 'BEAT' ? '상회(호조)' : (stype === 'MISS' ? '하회(둔화)' : '-')))));
             const nf0 = (ind.nextForecasts && ind.nextForecasts[0]) ? ind.nextForecasts[0] : null;
             const nextFcTag = nf0
               ? `<span style="background:#fef3c7; color:#b45309; padding:1px 5px; border-radius:4px; font-weight:800; font-size:10px;">다음 ${{_umFmtVal(nf0.v, ind)}}</span>`

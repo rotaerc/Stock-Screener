@@ -259,6 +259,21 @@ INDICATORS = [
         "color": "#1e293b",
         "desc": "연방공개시장위원회(FOMC)가 결정하는 미국 기준금리 상단. 글로벌 증시 밸류에이션·채권금리·환율의 핵심 기준.",
     },
+    {
+        "id": "yield_spread_10y2y",
+        "nameKo": "미국 장단기 금리 스프레드 (10Y-2Y)",
+        "shortKo": "장단기 금리차 (10Y-2Y)",
+        "category": "금리",
+        "ticker": "FRED:T10Y2Y",
+        "unit": "%p",
+        "decimals": 2,
+        "wsScale": 1.0,
+        "refLine": 0.0,
+        "refLabel": "역전 경계 0.00%p",
+        "polarity": "higher_friendly",
+        "color": "#4f46e5",
+        "desc": "미국 국채 10년물과 2년물 금리 차이(FRED T10Y2Y). 0%p 아래(역전)는 고금리·경기둔화 경계 신호이며, 장기 역전 후 0%p 상향 돌파(정상화·스티프닝) 국면에서 경기 침체 여부를 주시.",
+    },
 ]
 
 
@@ -345,6 +360,62 @@ def _fetch_all_calendar_events():
         eid = str(e.get("id") or f"{e.get('ticker')}_{e.get('date')}_{e.get('title')}")
         by_id[eid] = e
     return sorted(by_id.values(), key=lambda x: str(x.get("date") or ""))
+
+
+def _fetch_fred_t10y2y_monthly():
+    """FRED T10Y2Y 일별 CSV에서 50년 월말 시계열(1976~현재)과 최신 거래일 스프레드 수집."""
+    try:
+        r = requests.get(
+            "https://fred.stlouisfed.org/graph/fredgraph.csv?id=T10Y2Y",
+            headers={"User-Agent": UA},
+            timeout=15,
+        )
+        if r.status_code != 200:
+            return [], None, []
+        by_ym = {}
+        latest_dt = ""
+        latest_val = None
+        for ln in r.text.splitlines()[1:]:
+            ln = ln.strip()
+            if not ln or ln.endswith(".") or "," not in ln:
+                continue
+            dt_s, v_s = ln.split(",", 1)
+            v = _num(v_s)
+            if v is None:
+                continue
+            v = round(v, 2)
+            ym = dt_s[:7]
+            by_ym[ym] = (dt_s, v)
+            latest_dt, latest_val = dt_s, v
+        yms = sorted(by_ym.keys())
+        series = [{"ym": ym, "v": by_ym[ym][1]} for ym in yms]
+        # 최근 12개월 월말 스냅샷 이력 생성
+        recent_12 = []
+        for idx in range(len(yms) - 1, max(-1, len(yms) - 13), -1):
+            ym = yms[idx]
+            dt_s, val = by_ym[ym]
+            prev_val = by_ym[yms[idx - 1]][1] if idx > 0 else None
+            stype = "COOL" if val >= 0 else "HOT"
+            slbl = "정상(+)" if val >= 0 else "역전(-)"
+            recent_12.append({
+                "dateUtc": f"{dt_s}T21:00:00.000Z",
+                "dateKst": dt_s,
+                "date": dt_s,
+                "ym": ym,
+                "period": ym,
+                "title": "US 10Y-2Y Treasury Spread (FRED T10Y2Y)",
+                "actual": val,
+                "forecast": None,
+                "previous": prev_val,
+                "surprise": None,
+                "surpriseType": stype,
+                "surpriseLabel": slbl,
+            })
+        latest_rel = recent_12[0] if recent_12 else None
+        return series, latest_rel, recent_12
+    except Exception as e:
+        print(f"  [경고] FRED T10Y2Y 수집 실패: {e}")
+        return [], None, []
 
 
 def _fetch_tv_history_series(spec):
@@ -826,9 +897,11 @@ def collect_us_macro_indicators(here=HERE):
             continue
         events_by_ticker.setdefault(tk, []).append(e)
 
-    # 2. 10개 지표의 장기 시계열 병렬 수집 (최대 50년)
+    # 2. 지표별 장기 시계열 병렬 수집 (최대 50년, TradingView WS 초고속 0.5초)
     hist_by_id = {}
-    with ThreadPoolExecutor(max_workers=5) as pool:
+    t10y2y_latest = None
+    t10y2y_recent = []
+    with ThreadPoolExecutor(max_workers=6) as pool:
         futs = {pool.submit(_fetch_tv_history_series, spec): spec["id"] for spec in INDICATORS}
         for fut in as_completed(futs):
             iid = futs[fut]
@@ -837,6 +910,35 @@ def collect_us_macro_indicators(here=HERE):
             except Exception as e:
                 print(f"  [경고] {iid} 장기 시계열 수집 실패: {e}")
                 hist_by_id[iid] = []
+    # 장단기 금리차(10Y-2Y)는 FRED 일별 CSV가 빠르면 보강, 아니면 TradingView WS 600개월 시계열에서 최신/최근12개월 자동 구성
+    sp_ser = hist_by_id.get("yield_spread_10y2y") or []
+    if not sp_ser:
+        sp_ser, t10y2y_latest, t10y2y_recent = _fetch_fred_t10y2y_monthly()
+        if sp_ser:
+            hist_by_id["yield_spread_10y2y"] = sp_ser
+    if sp_ser and t10y2y_latest is None:
+        for idx in range(len(sp_ser) - 1, max(-1, len(sp_ser) - 13), -1):
+            pt = sp_ser[idx]
+            ym = pt["ym"]
+            val = round(float(pt["v"]), 2)
+            prev_val = round(float(sp_ser[idx - 1]["v"]), 2) if idx > 0 else None
+            stype = "COOL" if val >= 0 else "HOT"
+            slbl = "정상(+)" if val >= 0 else "역전(-)"
+            t10y2y_recent.append({
+                "dateUtc": f"{ym}-28T21:00:00.000Z",
+                "dateKst": ym,
+                "date": ym,
+                "ym": ym,
+                "period": ym,
+                "title": "US 10Y-2Y Treasury Spread (FRED T10Y2Y)",
+                "actual": val,
+                "forecast": None,
+                "previous": prev_val,
+                "surprise": None,
+                "surpriseType": stype,
+                "surpriseLabel": slbl,
+            })
+        t10y2y_latest = t10y2y_recent[0] if t10y2y_recent else None
 
     indicators_out = []
     recent_feed = []
@@ -893,6 +995,9 @@ def collect_us_macro_indicators(here=HERE):
 
         latest_rel = released[0] if released else None
         next_rel = upcoming[0] if upcoming else None
+        if iid == "yield_spread_10y2y" and t10y2y_latest is not None:
+            latest_rel = t10y2y_latest
+            released = list(t10y2y_recent)
 
         # 장기 시계열에 최신 발표치 보강 (WS가 1개월 늦을 경우 최신 캘린더 발표치 반영)
         series = list(hist_by_id.get(iid) or [])
@@ -915,8 +1020,8 @@ def collect_us_macro_indicators(here=HERE):
         # 최근 12회 발표 이력
         recent_12 = released[:12]
 
-        # 캘린더 피드용 추가
-        if latest_rel:
+        # 캘린더 피드용 추가 (일간 시장 지표인 장단기 금리차는 공식 발표 피드에서 제외)
+        if latest_rel and iid != "yield_spread_10y2y":
             recent_feed.append({
                 "indicatorId": iid,
                 "shortKo": spec["shortKo"],
