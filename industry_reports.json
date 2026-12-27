@@ -1,6 +1,6 @@
 {
   "latestDate": "2026-12-24",
-  "updatedAt": "2026-12-27 14:52",
+  "updatedAt": "2026-12-27 23:24",
   "retentionDays": 30,
   "scheduleInfo": "매일 2회 자동 업데이트 (09:15 · 16:03 KST)",
   "sources": {
@@ -71,7 +71,7 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47656",
         "naverCategory": "기타",
-        "readCount": 6688,
+        "readCount": 7106,
         "importanceScore": 99,
         "importanceGrade": "CORE",
         "importanceReasons": [
@@ -124,13 +124,13 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47651",
         "naverCategory": "기타",
-        "readCount": 2587,
+        "readCount": 2775,
         "importanceScore": 81,
         "importanceGrade": "CORE",
         "importanceReasons": [
           "정책·실적",
           "한경+네이버",
-          "조회 2,587"
+          "조회 2,775"
         ],
         "isRoutine": false
       },
@@ -144,7 +144,7 @@
         "report_idx": "nv_ind_47649",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/40/20261224_industry_749958000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47649",
-        "readCount": 5728,
+        "readCount": 5980,
         "pageCount": 13,
         "summary": [
           "유럽 완성차 시장, 국가별 Comment:",
@@ -170,7 +170,7 @@
         "importanceGrade": "CORE",
         "importanceReasons": [
           "13p",
-          "조회 5,728"
+          "조회 5,980"
         ],
         "isRoutine": false
       },
@@ -184,7 +184,7 @@
         "report_idx": "nv_ind_47648",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/40/20261224_industry_179169000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47648",
-        "readCount": 2381,
+        "readCount": 2545,
         "pageCount": 13,
         "summary": [
           "유럽 완성차 시장, 국가별 Comment:",
@@ -210,7 +210,7 @@
         "importanceGrade": "CORE",
         "importanceReasons": [
           "13p",
-          "조회 2,381"
+          "조회 2,545"
         ],
         "isRoutine": false
       },
@@ -224,7 +224,7 @@
         "report_idx": "nv_ind_47653",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261224_industry_86591000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47653",
-        "readCount": 2670,
+        "readCount": 2884,
         "pageCount": 9,
         "summary": [
           "주간 커버리지 합산 수익률은 시장을 1.91% 하회했다. 22일 종가 기준 WTI 86.6달러/배럴(WoW +11.5%), 미국 천연가스 3.5달러/mmbtu(-8.8%), 아시아 LNG 현물 21.3달러/mmbtu(-1.0%), 호주산 유연탄 161.1달러/톤(+0.2%), 원/달러 환율 1,337.1원(-0.2%)을 기록했다. 유럽 가스 재고는 55%대로 하락했고 아시아 LNG 가격...",
@@ -257,7 +257,7 @@
         "importanceGrade": "CORE",
         "importanceReasons": [
           "🎯 탑픽 3",
-          "조회 2,670"
+          "조회 2,884"
         ],
         "isRoutine": false
       },
@@ -308,7 +308,7 @@
         "report_idx": "nv_ind_47654",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261224_industry_163864000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47654",
-        "readCount": 2631,
+        "readCount": 2866,
         "pageCount": 5,
         "summary": [
           "해약환급금준비금 제도 개선 기대감 확대",
@@ -348,7 +348,7 @@
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
           "🎯 탑픽 3",
-          "조회 2,631"
+          "조회 2,866"
         ],
         "isRoutine": false
       },
@@ -362,7 +362,7 @@
         "report_idx": "nv_ind_47650",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/63/20261224_industry_75064000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47650",
-        "readCount": 2810,
+        "readCount": 3001,
         "pageCount": 5,
         "summary": [
           "스페이스 X, 스타쉽 1·2 단 완전 회수 성공",
@@ -378,7 +378,7 @@
         "importanceScore": 67,
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
-          "조회 2,810"
+          "조회 3,001"
         ],
         "isRoutine": false
       },
@@ -456,12 +456,12 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47655",
         "naverCategory": "인터넷포탈",
-        "readCount": 5539,
+        "readCount": 5822,
         "importanceScore": 44,
         "importanceGrade": "NORMAL",
         "importanceReasons": [
           "한경+네이버",
-          "조회 5,539"
+          "조회 5,822"
         ],
         "isRoutine": true
       },
@@ -475,7 +475,7 @@
         "report_idx": "nv_ind_47652",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/63/20261224_industry_601266000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47652",
-        "readCount": 6237,
+        "readCount": 6527,
         "pageCount": 0,
         "summary": [
           "로봇 주요 뉴스(12/23)",
@@ -504,7 +504,7 @@
         "importanceScore": 42,
         "importanceGrade": "NORMAL",
         "importanceReasons": [
-          "조회 6,237"
+          "조회 6,527"
         ],
         "isRoutine": true
       },
