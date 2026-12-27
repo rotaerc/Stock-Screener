@@ -27410,35 +27410,172 @@ def build_web_dashboard(here):
       }}, 250);
     }}
 
+    function _buildBiff8XlsBytes(rows) {{
+      // 정식 OLE2 Compound File Binary(MS-CFB v3) + BIFF8(Excel 97-2003 통합 문서) 생성기
+      const recList = [];
+      const pushRec = (opcode, dataArr) => {{
+        const len = dataArr.length;
+        const buf = new Uint8Array(4 + len);
+        buf[0] = opcode & 0xFF; buf[1] = (opcode >> 8) & 0xFF;
+        buf[2] = len & 0xFF;    buf[3] = (len >> 8) & 0xFF;
+        buf.set(dataArr, 4);
+        recList.push(buf);
+      }};
+      const u16 = (arr, v) => {{ arr.push(v & 0xFF, (v >> 8) & 0xFF); }};
+      const u32 = (arr, v) => {{ arr.push(v & 0xFF, (v >> 8) & 0xFF, (v >> 16) & 0xFF, (v >>> 24) & 0xFF); }};
+
+      const sstList = [];
+      const sstMap = new Map();
+      const internStr = (s) => {{
+        const key = String(s == null ? '' : s);
+        if (sstMap.has(key)) return sstMap.get(key);
+        const idx = sstList.length;
+        sstList.push(key);
+        sstMap.set(key, idx);
+        return idx;
+      }};
+      const cellPairs = rows.map(r => [internStr(r.code), internStr(r.name)]);
+      const totalRefs = cellPairs.length * 2;
+
+      // 1) Workbook Globals Substream (BIFF8 0x0600)
+      pushRec(0x0809, [0x00,0x06, 0x05,0x00, 0xBB,0x0D, 0xCC,0x07, 0x00,0x00,0x00,0x00, 0x06,0x00,0x00,0x00]);
+      pushRec(0x0042, [0xB0, 0x04]); // CODEPAGE 1200 (UTF-16LE)
+      pushRec(0x003D, [0xE0,0x01, 0x69,0x00, 0xCF,0x37, 0xEA,0x1C, 0x38,0x00, 0x00,0x00, 0x00,0x00, 0x01,0x00, 0x58,0x02]);
+      const fontRec = [0xC8,0x00, 0x00,0x00, 0xFF,0x7F, 0x90,0x01, 0x00,0x00, 0x00,0x00, 0x00,0x00, 0x05, 0x00, 0x41,0x72,0x69,0x61,0x6C];
+      for (let i = 0; i < 4; i++) pushRec(0x0031, fontRec);
+      const styleXf = [0x00,0x00, 0x00,0x00, 0xF5,0xFF, 0x20,0x00, 0x00,0x00, 0x00,0x00, 0x00,0x00, 0x00,0x00, 0x00,0x00, 0xC0,0x20];
+      for (let i = 0; i < 15; i++) pushRec(0x00E0, styleXf);
+      const cellXfGen = [0x00,0x00, 0x00,0x00, 0x01,0x00, 0x20,0x00, 0x00,0x00, 0x00,0x00, 0x00,0x00, 0x00,0x00, 0x00,0x00, 0xC0,0x20];
+      const cellXfTxt = [0x00,0x00, 0x31,0x00, 0x01,0x00, 0x20,0x00, 0x00,0x04, 0x00,0x00, 0x00,0x00, 0x00,0x00, 0x00,0x00, 0xC0,0x20];
+      pushRec(0x00E0, cellXfGen);
+      pushRec(0x00E0, cellXfTxt); // XF 16: 텍스트('@') 서식 → 종목코드 앞자리 '0' 보존
+      pushRec(0x0293, [0x00,0x80, 0x00,0xFF]);
+
+      const bsRecIdx = recList.length;
+      const sheetName = 'Sheet1';
+      const bsData = [0,0,0,0, 0x00,0x00, sheetName.length, 0x00];
+      for (let i = 0; i < sheetName.length; i++) bsData.push(sheetName.charCodeAt(i) & 0x7F);
+      pushRec(0x0085, bsData);
+
+      // SST (0x00FC) + 필요 시 CONTINUE (0x003C)
+      let curOp = 0x00FC;
+      let curBuf = [];
+      u32(curBuf, totalRefs);
+      u32(curBuf, sstList.length);
+      for (let i = 0; i < sstList.length; i++) {{
+        const s = sstList[i];
+        const encoded = [];
+        u16(encoded, s.length);
+        encoded.push(0x01); // UTF-16LE (한글 종목명 완벽 지원)
+        for (let j = 0; j < s.length; j++) u16(encoded, s.charCodeAt(j));
+        if (curBuf.length + encoded.length > 8000) {{
+          pushRec(curOp, curBuf);
+          curOp = 0x003C;
+          curBuf = [];
+        }}
+        for (let k = 0; k < encoded.length; k++) curBuf.push(encoded[k]);
+      }}
+      pushRec(curOp, curBuf);
+      pushRec(0x000A, []); // Globals EOF
+
+      let sheetOffset = 0;
+      for (let i = 0; i < recList.length; i++) sheetOffset += recList[i].length;
+      recList[bsRecIdx][4] = sheetOffset & 0xFF;
+      recList[bsRecIdx][5] = (sheetOffset >> 8) & 0xFF;
+      recList[bsRecIdx][6] = (sheetOffset >> 16) & 0xFF;
+      recList[bsRecIdx][7] = (sheetOffset >>> 24) & 0xFF;
+
+      // 2) Worksheet Substream
+      pushRec(0x0809, [0x00,0x06, 0x10,0x00, 0xBB,0x0D, 0xCC,0x07, 0x00,0x00,0x00,0x00, 0x06,0x00,0x00,0x00]);
+      const dim = [];
+      u32(dim, 0); u32(dim, rows.length); u16(dim, 0); u16(dim, 2); u16(dim, 0);
+      pushRec(0x0200, dim);
+
+      for (let r = 0; r < cellPairs.length; r++) {{
+        const c0 = [];
+        u16(c0, r); u16(c0, 0); u16(c0, 16); u32(c0, cellPairs[r][0]);
+        pushRec(0x00FD, c0);
+        const c1 = [];
+        u16(c1, r); u16(c1, 1); u16(c1, 16); u32(c1, cellPairs[r][1]);
+        pushRec(0x00FD, c1);
+      }}
+      pushRec(0x023E, [0xB6,0x06, 0x00,0x00, 0x00,0x00, 0x40,0x00, 0x00,0x00, 0x00,0x00, 0x00,0x00, 0x00,0x00, 0x00,0x00]);
+      pushRec(0x000A, []); // Sheet EOF
+
+      let rawLen = 0;
+      for (let i = 0; i < recList.length; i++) rawLen += recList[i].length;
+      const wbLen = Math.max(4096, Math.ceil(rawLen / 512) * 512);
+      const wbStream = new Uint8Array(wbLen);
+      let pos = 0;
+      for (let i = 0; i < recList.length; i++) {{
+        wbStream.set(recList[i], pos);
+        pos += recList[i].length;
+      }}
+
+      // 3) OLE2 Compound File Binary Wrapper (MS-CFB v3, 512-byte sectors)
+      const numWbSects = wbLen / 512;
+      let numFatSects = 1;
+      while (1 + numWbSects + numFatSects > numFatSects * 128) numFatSects++;
+      const totalSects = 1 + numWbSects + numFatSects;
+
+      const fileBuf = new Uint8Array((1 + totalSects) * 512);
+      const dv = new DataView(fileBuf.buffer);
+      const magic = [0xD0,0xCF,0x11,0xE0,0xA1,0xB1,0x1A,0xE1];
+      for (let i = 0; i < 8; i++) fileBuf[i] = magic[i];
+      dv.setUint16(24, 0x003E, true);
+      dv.setUint16(26, 0x0003, true);
+      dv.setUint16(28, 0xFFFE, true);
+      dv.setUint16(30, 9, true);
+      dv.setUint16(32, 6, true);
+      dv.setUint32(44, numFatSects, true);
+      dv.setUint32(48, 0, true);
+      dv.setUint32(56, 4096, true);
+      dv.setUint32(60, 0xFFFFFFFE, true);
+      dv.setUint32(64, 0, true);
+      dv.setUint32(68, 0xFFFFFFFE, true);
+      dv.setUint32(72, 0, true);
+      for (let i = 0; i < 109; i++) {{
+        dv.setUint32(76 + i * 4, i < numFatSects ? (1 + numWbSects + i) : 0xFFFFFFFF, true);
+      }}
+
+      const writeDirEntry = (idx, name, objType, childDid, startSec, size) => {{
+        const base = 512 + idx * 128;
+        for (let i = 0; i < name.length; i++) dv.setUint16(base + i * 2, name.charCodeAt(i), true);
+        dv.setUint16(base + name.length * 2, 0, true);
+        dv.setUint16(base + 64, (name.length + 1) * 2, true);
+        fileBuf[base + 66] = objType;
+        fileBuf[base + 67] = 1;
+        dv.setUint32(base + 68, 0xFFFFFFFF, true);
+        dv.setUint32(base + 72, 0xFFFFFFFF, true);
+        dv.setUint32(base + 76, childDid, true);
+        dv.setUint32(base + 116, startSec, true);
+        dv.setUint32(base + 120, size, true);
+      }};
+      writeDirEntry(0, 'Root Entry', 5, 1, 0xFFFFFFFE, 0);
+      writeDirEntry(1, 'Workbook',   2, 0xFFFFFFFF, 1, wbLen);
+
+      fileBuf.set(wbStream, 1024);
+
+      const fatBase = (1 + 1 + numWbSects) * 512;
+      for (let i = 0; i < numFatSects * 128; i++) dv.setUint32(fatBase + i * 4, 0xFFFFFFFF, true);
+      dv.setUint32(fatBase + 0 * 4, 0xFFFFFFFE, true);
+      for (let s = 1; s < numWbSects; s++) dv.setUint32(fatBase + s * 4, s + 1, true);
+      dv.setUint32(fatBase + numWbSects * 4, 0xFFFFFFFE, true);
+      for (let f = 0; f < numFatSects; f++) dv.setUint32(fatBase + (1 + numWbSects + f) * 4, 0xFFFFFFFD, true);
+
+      return fileBuf;
+    }}
+
     function downloadHeroXls() {{
       if (!WATCHLIST.length) return;
-      // Excel 97-2003 호환 순수 바이너리 BIFF2 (.xls): A열에 6자리 종목코드를 TEXT(LABEL) 셀로 저장하여 앞자리 '0' 보존
-      const chunks = [];
-      const pushU16 = (arr, v) => {{ arr.push(v & 0xFF, (v >> 8) & 0xFF); }};
-      // BOF record (opcode 0x0009, len 4, ver 0x0002, worksheet 0x0010)
-      const bof = [];
-      pushU16(bof, 0x0009); pushU16(bof, 4); pushU16(bof, 0x0002); pushU16(bof, 0x0010);
-      chunks.push(new Uint8Array(bof));
-      WATCHLIST.forEach((item, rIdx) => {{
-        const cd = String(item.code).padStart(6, '0');
-        const rec = [];
-        // LABEL record (opcode 0x0004): row(2) + col(2) + rgbAttr(3) + cch(1) + ASCII bytes
-        pushU16(rec, 0x0004);
-        pushU16(rec, 8 + cd.length);
-        pushU16(rec, rIdx);
-        pushU16(rec, 0);
-        rec.push(0, 0, 0, cd.length);
-        for (let i = 0; i < cd.length; i++) rec.push(cd.charCodeAt(i) & 0x7F);
-        chunks.push(new Uint8Array(rec));
-      }});
-      // EOF record (opcode 0x000A, len 0)
-      const eof = [];
-      pushU16(eof, 0x000A); pushU16(eof, 0);
-      chunks.push(new Uint8Array(eof));
-
-      const blob = new Blob(chunks, {{ type: 'application/vnd.ms-excel' }});
-      _triggerBlobDownload(blob, `영웅문_관심종목_${{_todayStampYmd()}}_${{WATCHLIST.length}}종목.xls`);
-      showWlToast(`📥 영웅문 엑셀(.xls) ${{WATCHLIST.length}}종목 다운로드 완료`);
+      const rows = WATCHLIST.map(item => ({{
+        code: String(item.code).padStart(6, '0'),
+        name: String(item.name || item.code),
+      }}));
+      const bytes = _buildBiff8XlsBytes(rows);
+      const blob = new Blob([bytes], {{ type: 'application/vnd.ms-excel' }});
+      _triggerBlobDownload(blob, `kiwoom_watchlist_${{_todayStampYmd()}}_${{WATCHLIST.length}}.xls`);
+      showWlToast(`📥 영웅문 엑셀(.xls · Excel 97-2003 정식) ${{WATCHLIST.length}}종목 다운로드 완료`);
     }}
 
     function downloadHeroTxt() {{
@@ -27446,7 +27583,7 @@ def build_web_dashboard(here):
       // 순수 ASCII 6자리 종목코드 줄바꿈 (ANSI / EUC-KR / UTF-8 100% 동일 호환)
       const content = WATCHLIST.map(x => String(x.code).padStart(6, '0')).join('\\r\\n') + '\\r\\n';
       const blob = new Blob([content], {{ type: 'text/plain;charset=ascii' }});
-      _triggerBlobDownload(blob, `영웅문_관심종목_${{_todayStampYmd()}}_${{WATCHLIST.length}}종목.txt`);
+      _triggerBlobDownload(blob, `kiwoom_watchlist_${{_todayStampYmd()}}_${{WATCHLIST.length}}.txt`);
       showWlToast(`📄 영웅문 텍스트(.txt) ${{WATCHLIST.length}}종목 다운로드 완료`);
     }}
 
