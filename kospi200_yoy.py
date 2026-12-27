@@ -27569,11 +27569,17 @@ def build_web_dashboard(here):
 
     function downloadHeroCsv() {{
       if (!WATCHLIST.length) return;
-      // 순수 ASCII 6자리 종목코드 CSV (BOM 없음 · CRLF 줄바꿈 → ANSI/EUC-KR/UTF-8 및 영웅문4/엑셀 100% 동일 호환)
-      const content = WATCHLIST.map(x => String(x.code).padStart(6, '0')).join('\\r\\n') + '\\r\\n';
-      const blob = new Blob([content], {{ type: 'text/csv;charset=ascii' }});
+      // 쉼표(,) 분리 CSV (UTF-8 BOM + ="005930",종목명 형식 → Excel·영웅문에서 열어도 앞자리 '0' 삭제 방지 및 한글 정상 표시)
+      const lines = WATCHLIST.map(x => {{
+        const cd = String(x.code).padStart(6, '0');
+        const rawName = String(x.name || cd).replace(/[\\r\\n]+/g, ' ').trim();
+        const safeName = /[",]/.test(rawName) ? `"${{rawName.replace(/"/g, '""')}}"` : rawName;
+        return `="${{cd}}",${{safeName}}`;
+      }});
+      const content = '\\uFEFF' + lines.join('\\r\\n') + '\\r\\n';
+      const blob = new Blob([content], {{ type: 'text/csv;charset=utf-8' }});
       _triggerBlobDownload(blob, `kiwoom_watchlist_${{_todayStampYmd()}}_${{WATCHLIST.length}}.csv`);
-      showWlToast(`📥 영웅문 CSV(.csv) ${{WATCHLIST.length}}종목 다운로드 완료`);
+      showWlToast(`📥 영웅문 CSV(.csv · 앞자리 0 보존) ${{WATCHLIST.length}}종목 다운로드 완료`);
     }}
 
     function downloadHeroXls() {{
