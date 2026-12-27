@@ -3264,6 +3264,19 @@ def _load_kr_econ_news(here):
     return {"updatedAt": "", "morningUpdatedAt": "", "breakingUpdatedAt": "", "domestic": [], "global": [], "breaking": [], "latestNewBreaking": []}
 
 
+def _load_us_market_map(here):
+    json_path = os.path.join(here, "us_market_map.json")
+    if os.path.isfile(json_path):
+        try:
+            with open(json_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if isinstance(data, dict) and isinstance(data.get("ALL"), list):
+                return data
+        except Exception:
+            pass
+    return {"updatedAt": "", "tradeDate": "", "ALL": [], "NASDAQ": [], "NYSE": []}
+
+
 def _load_kr_sector_history(here):
     json_path = os.path.join(here, "kr_sector_history.json")
     if os.path.isfile(json_path):
@@ -3608,6 +3621,9 @@ def build_web_dashboard(here):
     kr_econ_news_data = _load_kr_econ_news(here)
     print(f"  - [주요경제뉴스] 국내 {len(kr_econ_news_data.get('domestic') or [])}건 · 해외 {len(kr_econ_news_data.get('global') or [])}건 · 속보 {len(kr_econ_news_data.get('breaking') or [])}건 ({kr_econ_news_data.get('updatedAt') or '-'})")
 
+    us_mm_data = _load_us_market_map(here)
+    print(f"  - [미국마켓맵] 전체 {len(us_mm_data.get('ALL') or [])} · 나스닥 {len(us_mm_data.get('NASDAQ') or [])} · NYSE {len(us_mm_data.get('NYSE') or [])}종목 ({us_mm_data.get('tradeDate') or '-'})")
+
     op_hist_raw = _load_op_estimate_history(here)
     op_hist_compact = {
         "quarter": op_hist_raw.get("quarter", _current_quarter_ym()),
@@ -3668,6 +3684,7 @@ def build_web_dashboard(here):
     kr_sec_hist_payload = json.dumps(kr_sec_hist_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     kr_si_payload = json.dumps(kr_si_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     kr_econ_news_payload = json.dumps(kr_econ_news_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    us_mm_payload = json.dumps(us_mm_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     industry_reports_payload = json.dumps(industry_reports_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     _now_kst = datetime.now(timezone(timedelta(hours=9)))
     page_build_id = _now_kst.strftime("%Y%m%d_%H%M%S")
@@ -3860,6 +3877,7 @@ def build_web_dashboard(here):
         "screenerHash": _md5_short(web_screener_str),
         "krHash": _md5_short(kr_payload),
         "usHash": _md5_short(us_payload),
+        "usMmHash": _md5_short(us_mm_payload),
         "nhHash": _md5_short(newhighs_payload),
         "flowHash": _md5_short(web_flow_str),
         "semiconHash": _md5_short(semicon_payload),
@@ -10469,6 +10487,7 @@ def build_web_dashboard(here):
           <div class="flow-mode-group" id="usSubTabs">
             <button class="flow-mode-btn active" id="btnUsTabMorning" onclick="setUsTab('MORNING')">🌅 모닝 브리핑</button>
             <button class="flow-mode-btn" id="btnUsTabThemeMap" onclick="setUsTab('THEMEMAP')">🫧 테마맵</button>
+            <button class="flow-mode-btn" id="btnUsTabMarketMap" onclick="setUsTab('MARKETMAP')">🗺️ 마켓맵</button>
             <button class="flow-mode-btn" id="btnUsTabNewHigh" onclick="setUsTab('NEWHIGH')">🏆 신고가 (미·일)</button>
             <button class="flow-mode-btn" id="btnUsTabVol" onclick="setUsTab('VOLUME')">🔥 거래대금 TOP</button>
             <button class="flow-mode-btn" id="btnUsTabSurge" onclick="setUsTab('SURGE')">⚡ 거래량 급증 · 매집</button>
@@ -10606,6 +10625,7 @@ def build_web_dashboard(here):
     let KR_SEC_HIST_DATA = {{ updatedAt: '', dates: [], kospi: [], kosdaq: [], sectors: [] }};
     let KR_SI_DATA = {{ updatedAt: '', tradeDate: '', semco: {{}}, ibiden: {{}}, intraday: [], daily: [] }};
     let KR_ECON_NEWS_DATA = {{ updatedAt: '', morningUpdatedAt: '', breakingUpdatedAt: '', domestic: [], global: [], breaking: [], latestNewBreaking: [] }};
+    let US_MM_DATA = {{ updatedAt: '', tradeDate: '', ALL: [], NASDAQ: [], NYSE: [] }};
     let INDUSTRY_REPORTS_DATA = {{ latestDate: '', byDate: {{}} }};
     let IND_BY_DATE = {{}};
     let IND_DATES = [];
@@ -10631,6 +10651,7 @@ def build_web_dashboard(here):
       krsechist: {{ file: 'kr_sector_history.json',    hashField: 'krSecHistHash', label: '국내 섹터 주간·월간·연간 추이' }},
       semcoibiden: {{ file: 'kr_semco_ibiden.json',    hashField: 'semcoIbidenHash', label: '삼성전기 vs 이비덴 비교' }},
       econnews:  {{ file: 'kr_econ_news.json',         hashField: 'econNewsHash',  label: '국내·해외 주요 경제 뉴스' }},
+      usmm:      {{ file: 'us_market_map.json',        hashField: 'usMmHash',      label: '미국 마켓맵' }},
       energy:    {{ file: 'energy_spread.json',        hashField: 'energyHash',    label: 'WTI·디젤·항공유 스프레드' }},
       usmacro:   {{ file: 'us_macro_indicators.json',  hashField: 'usMacroHash',   label: '미국 거시지표' }},
       re:        {{ file: 'macro_realestate.json',     hashField: 'reHash',        label: '금리·부동산' }},
@@ -10684,6 +10705,8 @@ def build_web_dashboard(here):
         KR_SEC_HIST_DATA = data;
       }} else if (key === 'econnews') {{
         KR_ECON_NEWS_DATA = data;
+      }} else if (key === 'usmm') {{
+        US_MM_DATA = data;
       }} else if (key === 'semcoibiden') {{
         KR_SI_DATA = data;
       }} else if (key === 'energy') {{
@@ -11083,6 +11106,7 @@ def build_web_dashboard(here):
       addTask('krsechist', 'krSecHistHash', 'kr_sector_history.json', '국내 섹터 추이');
       addTask('semcoibiden', 'semcoIbidenHash', 'kr_semco_ibiden.json', '삼성전기·이비덴');
       addTask('econnews', 'econNewsHash', 'kr_econ_news.json', '주요 경제뉴스');
+      addTask('usmm', 'usMmHash', 'us_market_map.json', '미국 마켓맵');
       addTask('rep', 'repHash', 'hankyung_reports.json', '기업리포트');
       addTask('ind', 'indHash', 'industry_reports.json', '산업리포트');
 
@@ -11170,6 +11194,8 @@ def build_web_dashboard(here):
             KR_SI_DATA = data;
           }} else if (t.key === 'econnews') {{
             KR_ECON_NEWS_DATA = data;
+          }} else if (t.key === 'usmm') {{
+            US_MM_DATA = data;
           }} else if (t.key === 'rep') {{
             REPORTS_DATA = data;
             _rebuildReportsIndex(true);
@@ -11197,7 +11223,7 @@ def build_web_dashboard(here):
           const vm = currentViewMode;
           const shouldReRender =
             (vm === 'KR' && (updatedKeys.has('kr') || updatedKeys.has('krinvhist') || updatedKeys.has('kradr') || updatedKeys.has('krnh') || updatedKeys.has('krsechist') || updatedKeys.has('semcoibiden') || updatedKeys.has('econnews'))) ||
-            (vm === 'US' && (updatedKeys.has('us') || updatedKeys.has('nh'))) ||
+            (vm === 'US' && (updatedKeys.has('us') || updatedKeys.has('nh') || updatedKeys.has('usmm'))) ||
             (vm === 'FLOW' && updatedKeys.has('flow')) ||
             ((vm === 'SEMICON' || vm === 'ERA') && updatedKeys.has('semicon')) ||
             (vm === 'TRENDFORCE' && updatedKeys.has('tf')) ||
@@ -13851,17 +13877,19 @@ def build_web_dashboard(here):
     function updateUsControlButtons() {{
       const bM = document.getElementById('btnUsTabMorning');
       const bTM = document.getElementById('btnUsTabThemeMap');
+      const bMM = document.getElementById('btnUsTabMarketMap');
       const bNH = document.getElementById('btnUsTabNewHigh');
       const bV = document.getElementById('btnUsTabVol');
       const bS = document.getElementById('btnUsTabSurge');
       const bSec = document.getElementById('btnUsTabSector');
       if (bM) bM.classList.toggle('active', currentUsTab === 'MORNING');
       if (bTM) bTM.classList.toggle('active', currentUsTab === 'THEMEMAP');
+      if (bMM) bMM.classList.toggle('active', currentUsTab === 'MARKETMAP');
       if (bNH) bNH.classList.toggle('active', currentUsTab === 'NEWHIGH');
       if (bV) bV.classList.toggle('active', currentUsTab === 'VOLUME');
       if (bS) bS.classList.toggle('active', currentUsTab === 'SURGE');
       if (bSec) bSec.classList.toggle('active', currentUsTab === 'SECTOR');
-      const hideTableCtrl = (currentUsTab === 'MORNING' || currentUsTab === 'THEMEMAP' || currentUsTab === 'NEWHIGH');
+      const hideTableCtrl = (currentUsTab === 'MORNING' || currentUsTab === 'THEMEMAP' || currentUsTab === 'MARKETMAP' || currentUsTab === 'NEWHIGH');
       ['usSectorSelect', 'usSearchInput', 'usSortSelect', 'usEtfPeriodWrap'].forEach(id => {{
         const el = document.getElementById(id);
         if (el) el.style.display = hideTableCtrl ? 'none' : '';
@@ -14959,6 +14987,10 @@ def build_web_dashboard(here):
         renderUsThemeMapView(ud, wrap);
         return;
       }}
+      if (currentUsTab === 'MARKETMAP') {{
+        renderUsMarketMapView(ud, wrap);
+        return;
+      }}
       if (currentUsTab === 'NEWHIGH') {{
         renderUsNewHighView(wrap);
         return;
@@ -15195,8 +15227,13 @@ def build_web_dashboard(here):
     let currentKrTmSelectedId = ''; // 테마맵 선택된 테마 ID
     let currentKrTmStockSort = 'CHG'; // 'CHG' (오늘 강한 순) | 'MCAP' (시총 큰 순) | 'VAL' (거래대금 큰 순)
     let currentKrMmMarket = 'KOSPI200'; // 'KOSPI200' | 'KOSDAQ150' | 'ALL'
+    let currentKrMmPeriod = '1D'; // '1D' (일간) | '5D' (주간)
     let currentKrMmSizeBy = 'MCAP'; // 'MCAP' (시가총액 비중) | 'VAL' (거래대금 비중)
     let currentKrMmSector = ''; // '' = 전체 업종, 특정 업종명 = 해당 업종 확대
+    let currentUsMmMarket = 'ALL'; // 'ALL' | 'NASDAQ' | 'NYSE'
+    let currentUsMmPeriod = '1D'; // '1D' (일간) | '5D' (주간)
+    let currentUsMmSizeBy = 'MCAP'; // 'MCAP' | 'VAL'
+    let currentUsMmSector = '';
     let currentKrNqMode = 'PREV'; // 'PREV' (전일 종가 대비 %) | 'OPEN09' (09:00 개장 기준 0%) | 'OPEN08' (세션 출발 기준 0%)
     let currentKrNqSpan = 'DAY20'; // 'DAY20' (국내장 08~20시 기본) | 'FULL23' (23시간 전체 08~익07 / EDT 07~익06) | 'ZOOM' (진행구간 확대)
     let currentKrNqDualAxis = true; // true: 왼쪽 나스닥선물 / 오른쪽 코스피 이중축, false: 단일축
@@ -15339,11 +15376,21 @@ def build_web_dashboard(here):
     }}
 
     function setKrMmMarket(m) {{ currentKrMmMarket = m || 'KOSPI200'; currentKrMmSector = ''; renderKrMarketView(); pushNavHistory(); }}
+    function setKrMmPeriod(p) {{ currentKrMmPeriod = (p === '5D') ? '5D' : '1D'; renderKrMarketView(); pushNavHistory(); }}
     function setKrMmSizeBy(s) {{ currentKrMmSizeBy = s || 'MCAP'; renderKrMarketView(); pushNavHistory(); }}
     function setKrMmSector(sec, toggle = false) {{
       const s = sec || '';
       currentKrMmSector = (toggle && currentKrMmSector === s) ? '' : s;
       renderKrMarketView();
+      pushNavHistory();
+    }}
+    function setUsMmMarket(m) {{ currentUsMmMarket = m || 'ALL'; currentUsMmSector = ''; renderUsMarketView(); pushNavHistory(); }}
+    function setUsMmPeriod(p) {{ currentUsMmPeriod = (p === '5D') ? '5D' : '1D'; renderUsMarketView(); pushNavHistory(); }}
+    function setUsMmSizeBy(s) {{ currentUsMmSizeBy = s || 'MCAP'; renderUsMarketView(); pushNavHistory(); }}
+    function setUsMmSector(sec, toggle = false) {{
+      const s = sec || '';
+      currentUsMmSector = (toggle && currentUsMmSector === s) ? '' : s;
+      renderUsMarketView();
       pushNavHistory();
     }}
 
@@ -17666,16 +17713,19 @@ def build_web_dashboard(here):
     }}
 
     // ================= 한국 마켓맵 (코스피200 · 코스닥150 업종별 시총 Squarified 트리맵) =================
-    function _krMmHeatColor(pct) {{
+    function _krMmHeatColor(pct, isWeekly = false) {{
       const n = Number(pct) || 0;
-      if (n >= 4.0) return '#b91c1c';
-      if (n >= 2.0) return '#dc2626';
-      if (n >= 0.7) return '#ef4444';
+      const t3 = isWeekly ? 8.0 : 4.0;
+      const t2 = isWeekly ? 4.0 : 2.0;
+      const t1 = isWeekly ? 1.5 : 0.7;
+      if (n >= t3) return '#b91c1c';
+      if (n >= t2) return '#dc2626';
+      if (n >= t1) return '#ef4444';
       if (n > 0) return '#f87171';
       if (n === 0) return '#64748b';
-      if (n > -0.7) return '#60a5fa';
-      if (n > -2.0) return '#3b82f6';
-      if (n > -4.0) return '#2563eb';
+      if (n > -t1) return '#60a5fa';
+      if (n > -t2) return '#3b82f6';
+      if (n > -t3) return '#2563eb';
       return '#1d4ed8';
     }}
 
@@ -17779,11 +17829,14 @@ def build_web_dashboard(here):
       }}
       const W = host.clientWidth || 1000;
       const H = host.clientHeight || 560;
-      const isNxt = (currentKrMarketMode === 'NXT');
+      const isWeekly = (currentKrMmPeriod === '5D');
+      const isNxt = (!isWeekly && currentKrMarketMode === 'NXT');
       const isMob = (window.innerWidth <= 640);
       const secHeadH = isMob ? 17 : 19;
 
-      const getChg = (s) => (isNxt && s.nr !== null && s.nr !== undefined) ? Number(s.nr) : Number(s.r || 0);
+      const getChg = (s) => isWeekly
+        ? Number((s.w !== null && s.w !== undefined) ? s.w : (s.r || 0))
+        : ((isNxt && s.nr !== null && s.nr !== undefined) ? Number(s.nr) : Number(s.r || 0));
       const getPrice = (s) => (isNxt && s.np) ? Number(s.np) : Number(s.p || 0);
       const getWeight = (s) => {{
         if (currentKrMmSizeBy === 'VAL') {{
@@ -17840,7 +17893,7 @@ def build_web_dashboard(here):
           const tb = stockBoxes[j];
           const s = tb.item;
           if (tb.w < 2 || tb.h < 2) continue;
-          const bg = _krMmHeatColor(s._chg);
+          const bg = _krMmHeatColor(s._chg, isWeekly);
           const pctTxt = `${{s._chg > 0 ? '+' : ''}}${{s._chg.toFixed(2)}}%`;
           const showName = (tb.w >= 30 && tb.h >= 16);
           const showPct = (tb.w >= 36 && tb.h >= 29);
@@ -17850,7 +17903,10 @@ def build_web_dashboard(here):
           const pctFs = Math.max(8, Math.min(16, nameFs * 0.85, tb.w / 5.4));
           const priceFs = Math.max(9.5, Math.min(12.5, pctFs * 0.85));
 
-          const tipStr = `[${{g.sec}}] ${{s.n}} (${{s.c}}) · ${{s._price ? s._price.toLocaleString('ko-KR') + '원' : '-'}} (${{pctTxt}}) · 시총 ${{fmtMcap(s.m)}}`;
+          const d1Txt = `${{Number(s.r || 0) > 0 ? '+' : ''}}${{Number(s.r || 0).toFixed(2)}}%`;
+          const w5Val = (s.w !== null && s.w !== undefined) ? Number(s.w) : Number(s.r || 0);
+          const w5Txt = `${{w5Val > 0 ? '+' : ''}}${{w5Val.toFixed(2)}}%`;
+          const tipStr = `[${{g.sec}}] ${{s.n}} (${{s.c}}) · ${{s._price ? s._price.toLocaleString('ko-KR') + '원' : '-'}} · 일간 ${{d1Txt}} · 주간(5D) ${{w5Txt}} · 시총 ${{fmtMcap(s.m)}}`;
           tilesHtml += `<a class="krmm-tile" href="https://stock.naver.com/domestic/stock/${{s.c}}/price" target="_blank" rel="noopener noreferrer"
             data-live-code="${{s.c}}" data-live-name="${{escapeHtml(s.n)}}" title="${{escapeHtml(tipStr)}}"
             style="left:${{tb.x.toFixed(1)}}px; top:${{(innerTop + tb.y).toFixed(1)}}px; width:${{tb.w.toFixed(1)}}px; height:${{tb.h.toFixed(1)}}px; background:${{bg}};">
@@ -17873,23 +17929,222 @@ def build_web_dashboard(here):
       if (currentViewMode === 'KR' && currentKrTab === 'MARKETMAP') {{
         clearTimeout(_krMmResizeTimer);
         _krMmResizeTimer = setTimeout(drawKrMarketMapCanvas, 120);
+      }} else if (currentViewMode === 'US' && currentUsTab === 'MARKETMAP') {{
+        clearTimeout(_krMmResizeTimer);
+        _krMmResizeTimer = setTimeout(drawUsMarketMapCanvas, 120);
       }}
     }});
+
+    function _getUsMmActiveList() {{
+      const mm = US_MM_DATA || {{}};
+      if (currentUsMmMarket === 'NASDAQ') return mm.NASDAQ || [];
+      if (currentUsMmMarket === 'NYSE') return mm.NYSE || [];
+      return mm.ALL || [];
+    }}
+
+    function drawUsMarketMapCanvas() {{
+      const host = document.getElementById('usmmCanvas');
+      if (!host) return;
+      const rawList = _getUsMmActiveList();
+      if (!rawList.length) {{
+        host.innerHTML = `<div style="padding:48px 16px; text-align:center; color:#94a3b8; font-size:13px;">미국 마켓맵 데이터가 아직 수집되지 않았습니다.</div>`;
+        return;
+      }}
+      const W = host.clientWidth || 1000;
+      const H = host.clientHeight || 560;
+      const isWeekly = (currentUsMmPeriod === '5D');
+      const isMob = (window.innerWidth <= 640);
+      const secHeadH = isMob ? 17 : 19;
+
+      const getChg = (s) => isWeekly
+        ? Number((s.w !== null && s.w !== undefined) ? s.w : (s.r || 0))
+        : Number(s.r || 0);
+      const getWeight = (s) => currentUsMmSizeBy === 'VAL'
+        ? Math.max(0.05, Number(s.v) || 0.05)
+        : Math.max(1, Number(s.m) || 1);
+
+      const bySec = {{}};
+      rawList.forEach(s => {{
+        const sec = s.s || '기타';
+        if (currentUsMmSector && sec !== currentUsMmSector) return;
+        if (!bySec[sec]) bySec[sec] = {{ sec, stocks: [], totalW: 0, wChgSum: 0 }};
+        const w = getWeight(s);
+        const chg = getChg(s);
+        bySec[sec].stocks.push({{ ...s, _val: w, _chg: chg }});
+        bySec[sec].totalW += w;
+        bySec[sec].wChgSum += w * chg;
+      }});
+
+      const secNodes = Object.values(bySec).map(g => ({{
+        ...g,
+        _val: g.totalW,
+        avgChg: g.totalW > 0 ? (g.wChgSum / g.totalW) : 0,
+      }}));
+      const secBoxes = _squarifyLayout(secNodes, 0, 0, W, H);
+      const fmtMcap = (b) => b >= 1000 ? `$${{(b / 1000).toFixed(2)}}T` : `$${{Number(b || 0).toFixed(0)}}B`;
+
+      let html = '';
+      for (let i = 0; i < secBoxes.length; i++) {{
+        const sb = secBoxes[i];
+        const g = sb.item;
+        if (sb.w < 4 || sb.h < 4) continue;
+        const showHead = (sb.w >= 34 && sb.h >= secHeadH + 10);
+        const innerTop = showHead ? secHeadH : 0;
+        const innerH = Math.max(0, sb.h - innerTop);
+        const innerW = Math.max(0, sb.w - 3);
+        const stockBoxes = _squarifyLayout(g.stocks, 0, 0, innerW, Math.max(0, innerH - 3));
+
+        const secAvgTxt = `${{g.avgChg > 0 ? '+' : ''}}${{g.avgChg.toFixed(1)}}%`;
+        const secAvgCol = g.avgChg > 0 ? '#fca5a5' : (g.avgChg < 0 ? '#93c5fd' : '#cbd5e1');
+        const headHtml = showHead
+          ? `<div class="krmm-sec-head" onclick="setUsMmSector('${{escapeHtml(g.sec).replace(/'/g, "\\\\'")}}', true)" title="${{escapeHtml(g.sec)}} (${{g.stocks.length}}종목 · 시총가중 ${{secAvgTxt}}) — 클릭 시 업종 확대/복귀">
+               <span class="krmm-sec-name">${{escapeHtml(g.sec)}}</span>
+               ${{sb.w >= 110 ? `<span style="color:${{secAvgCol}}; font-size:10px; font-weight:800; flex-shrink:0;">${{secAvgTxt}}</span>` : ''}}
+             </div>`
+          : '';
+
+        let tilesHtml = '';
+        for (let j = 0; j < stockBoxes.length; j++) {{
+          const tb = stockBoxes[j];
+          const s = tb.item;
+          if (tb.w < 2 || tb.h < 2) continue;
+          const bg = _krMmHeatColor(s._chg, isWeekly);
+          const pctTxt = `${{s._chg > 0 ? '+' : ''}}${{s._chg.toFixed(2)}}%`;
+          const showSym = (tb.w >= 26 && tb.h >= 15);
+          const showPct = (tb.w >= 34 && tb.h >= 27);
+          const showKo = (tb.w >= 62 && tb.h >= 46 && s.n && s.n !== s.c);
+          const showPrice = (tb.w >= 105 && tb.h >= 72 && s.p > 0);
+          const symLen = Math.max(2, String(s.c || '').length);
+          const symFs = Math.max(8.5, Math.min(22, (tb.w * 0.72) / symLen, tb.h * (showPct ? 0.27 : 0.44)));
+          const pctFs = Math.max(8, Math.min(15.5, symFs * 0.82, tb.w / 5.4));
+          const koFs = Math.max(8.5, Math.min(12, symFs * 0.65));
+
+          const d1Txt = `${{Number(s.r || 0) > 0 ? '+' : ''}}${{Number(s.r || 0).toFixed(2)}}%`;
+          const w5Val = (s.w !== null && s.w !== undefined) ? Number(s.w) : Number(s.r || 0);
+          const w5Txt = `${{w5Val > 0 ? '+' : ''}}${{w5Val.toFixed(2)}}%`;
+          const tipStr = `[${{g.sec}}] ${{s.c}} (${{s.n}}) · $${{Number(s.p || 0).toFixed(2)}} · 일간 ${{d1Txt}} · 주간(5D) ${{w5Txt}} · 시총 ${{fmtMcap(s.m)}}${{s.d ? ' — ' + s.d : ''}}`;
+          tilesHtml += `<a class="krmm-tile" href="https://www.tradingview.com/symbols/${{encodeURIComponent(s.c)}}/" target="_blank" rel="noopener noreferrer"
+            title="${{escapeHtml(tipStr)}}"
+            style="left:${{tb.x.toFixed(1)}}px; top:${{(innerTop + tb.y).toFixed(1)}}px; width:${{tb.w.toFixed(1)}}px; height:${{tb.h.toFixed(1)}}px; background:${{bg}};">
+            ${{showSym ? `<span class="krmm-t-name" style="font-size:${{symFs.toFixed(1)}}px;">${{escapeHtml(s.c)}}</span>` : ''}}
+            ${{showKo ? `<span class="krmm-t-price" style="font-size:${{koFs.toFixed(1)}}px; opacity:0.92;">${{escapeHtml(s.n)}}</span>` : ''}}
+            ${{showPct ? `<span class="krmm-t-pct" style="font-size:${{pctFs.toFixed(1)}}px;">${{pctTxt}}</span>` : ''}}
+            ${{showPrice ? `<span class="krmm-t-price" style="font-size:10px;">$${{Number(s.p).toFixed(2)}}</span>` : ''}}
+          </a>`;
+        }}
+
+        html += `<div class="krmm-sec-box" style="left:${{sb.x.toFixed(1)}}px; top:${{sb.y.toFixed(1)}}px; width:${{sb.w.toFixed(1)}}px; height:${{sb.h.toFixed(1)}}px;">
+          ${{headHtml}}${{tilesHtml}}
+        </div>`;
+      }}
+      host.innerHTML = html;
+    }}
+
+    function renderUsMarketMapView(ud, wrap) {{
+      if (!wrap) return;
+      const isWeekly = (currentUsMmPeriod === '5D');
+      const mktName = currentUsMmMarket === 'NASDAQ' ? '나스닥 대형주' : (currentUsMmMarket === 'NYSE' ? 'NYSE 대형주' : '미국 시총 TOP 220');
+      document.getElementById('pageTitle').textContent = `🗺️ 미국 마켓맵 · ${{mktName}} (${{isWeekly ? '주간 5D' : '일간 1D'}})`;
+      document.getElementById('pageSubtitle').textContent = '미국 핵심 대형주(엔비디아·애플·앤트로픽·스페이스X 포함) 업종별 시가총액·거래대금 히트맵 · 일간/주간 전환 & 업종 확대 지원';
+
+      if (!_LAZY_LOADED.has('usmm')) {{
+        document.getElementById('metaBadges').innerHTML = `<span class="meta-pill">⏳ 미국 마켓맵 불러오는 중...</span>`;
+        ensureLazy(['usmm'], () => {{
+          if (currentViewMode === 'US' && currentUsTab === 'MARKETMAP') renderUsMarketView();
+        }}, {{ containerEl: wrap, label: '미국 마켓맵' }});
+        return;
+      }}
+
+      const mm = US_MM_DATA || {{}};
+      const allCnt = (mm.ALL || []).length;
+      const nqCnt = (mm.NASDAQ || []).length;
+      const nyCnt = (mm.NYSE || []).length;
+      const list = _getUsMmActiveList();
+      const getChg = (s) => isWeekly
+        ? Number((s.w !== null && s.w !== undefined) ? s.w : (s.r || 0))
+        : Number(s.r || 0);
+      const upCnt = list.filter(s => getChg(s) > 0).length;
+      const flatCnt = list.filter(s => getChg(s) === 0).length;
+      const dnCnt = list.filter(s => getChg(s) < 0).length;
+
+      document.getElementById('metaBadges').innerHTML = `
+        <span class="meta-pill">📅 미국 거래일: ${{escapeHtml(mm.tradeDate || (ud && ud.tradeDate) || '-')}}</span>
+        <span class="meta-pill" style="background:#eff6ff; color:#1d4ed8; border-color:#93c5fd;">${{isWeekly ? '📅 주간 (5D)' : '⏱️ 일간 (1D)'}}</span>
+        <span class="meta-pill" style="background:#fef2f2; color:#dc2626; border-color:#fecaca;">▲ 상승 ${{upCnt}}</span>
+        <span class="meta-pill">━ 보합 ${{flatCnt}}</span>
+        <span class="meta-pill" style="background:#eff6ff; color:#2563eb; border-color:#bfdbfe;">▼ 하락 ${{dnCnt}}</span>
+        <span class="meta-pill">🕒 ${{escapeHtml(mm.updatedAt || '-')}}</span>
+      `;
+
+      if (!allCnt) {{
+        wrap.innerHTML = `<div class="flow-empty-guide"><h3>🗺️ 미국 마켓맵 데이터가 아직 수집되지 않았습니다</h3><p><code>python us_market_map.py</code> 실행 시 미국 시총 상위 220종목 마켓맵이 자동 생성됩니다.</p></div>`;
+        return;
+      }}
+
+      const secList = [...new Set(list.map(s => s.s || '기타'))].sort();
+      const secOpts = [`<option value="">전체 업종 (${{secList.length}}개)</option>`]
+        .concat(secList.map(sec => `<option value="${{escapeHtml(sec)}}" ${{currentUsMmSector === sec ? 'selected' : ''}}>${{escapeHtml(sec)}}</option>`))
+        .join('');
+      const legMin = isWeekly ? '-8%↓' : '-4%↓';
+      const legMax = isWeekly ? '+8%↑' : '+4%↑';
+
+      wrap.innerHTML = `
+        <div class="krinv-toolbar" style="margin-bottom:8px;">
+          <div style="display:flex; flex-wrap:wrap; align-items:center; gap:7px;">
+            <div class="krinv-btn-group">
+              <button class="krinv-btn ${{currentUsMmPeriod === '1D' ? 'active' : ''}}" id="btnUsMm1D" onclick="setUsMmPeriod('1D')">일간 (1D)</button>
+              <button class="krinv-btn ${{currentUsMmPeriod === '5D' ? 'active' : ''}}" id="btnUsMm5D" onclick="setUsMmPeriod('5D')">주간 (5D)</button>
+            </div>
+            <div class="krinv-btn-group">
+              <button class="krinv-btn ${{currentUsMmMarket === 'ALL' ? 'active' : ''}}" onclick="setUsMmMarket('ALL')">미국 대표 (${{allCnt}})</button>
+              <button class="krinv-btn ${{currentUsMmMarket === 'NASDAQ' ? 'active' : ''}}" onclick="setUsMmMarket('NASDAQ')">나스닥 (${{nqCnt}})</button>
+              <button class="krinv-btn ${{currentUsMmMarket === 'NYSE' ? 'active' : ''}}" onclick="setUsMmMarket('NYSE')">NYSE (${{nyCnt}})</button>
+            </div>
+            <div class="krinv-btn-group">
+              <button class="krinv-btn ${{currentUsMmSizeBy === 'MCAP' ? 'active' : ''}}" onclick="setUsMmSizeBy('MCAP')">시가총액 크기</button>
+              <button class="krinv-btn ${{currentUsMmSizeBy === 'VAL' ? 'active' : ''}}" onclick="setUsMmSizeBy('VAL')">거래대금 크기</button>
+            </div>
+            <select class="select-box" style="height:30px; font-size:12px; font-weight:700;" onchange="setUsMmSector(this.value)">${{secOpts}}</select>
+            ${{currentUsMmSector ? `<button class="usm-link-btn" onclick="setUsMmSector('')">← 전체 업종 보기</button>` : ''}}
+          </div>
+          <div class="krmm-legend">
+            <span>${{legMin}}</span>
+            <span class="krmm-leg-sw" style="background:#1d4ed8;"></span>
+            <span class="krmm-leg-sw" style="background:#2563eb;"></span>
+            <span class="krmm-leg-sw" style="background:#3b82f6;"></span>
+            <span class="krmm-leg-sw" style="background:#60a5fa;"></span>
+            <span class="krmm-leg-sw" style="background:#64748b;"></span>
+            <span class="krmm-leg-sw" style="background:#f87171;"></span>
+            <span class="krmm-leg-sw" style="background:#ef4444;"></span>
+            <span class="krmm-leg-sw" style="background:#dc2626;"></span>
+            <span class="krmm-leg-sw" style="background:#b91c1c;"></span>
+            <span>${{legMax}}</span>
+          </div>
+        </div>
+        <div class="krmm-card">
+          <div class="krmm-canvas" id="usmmCanvas"></div>
+        </div>
+      `;
+      drawUsMarketMapCanvas();
+    }}
 
     function renderKrMarketMapView(kd, wrap) {{
       const mm = kd.marketMap || {{}};
       const kpCnt = (mm.KOSPI200 || []).length;
       const kqCnt = (mm.KOSDAQ150 || []).length;
-      const isNxt = (currentKrMarketMode === 'NXT');
+      const isWeekly = (currentKrMmPeriod === '5D');
+      const isNxt = (!isWeekly && currentKrMarketMode === 'NXT');
       const list = _getKrMmActiveList(kd);
-      const getChg = (s) => (isNxt && s.nr !== null && s.nr !== undefined) ? Number(s.nr) : Number(s.r || 0);
+      const getChg = (s) => isWeekly
+        ? Number((s.w !== null && s.w !== undefined) ? s.w : (s.r || 0))
+        : ((isNxt && s.nr !== null && s.nr !== undefined) ? Number(s.nr) : Number(s.r || 0));
       const upCnt = list.filter(s => getChg(s) > 0).length;
       const flatCnt = list.filter(s => getChg(s) === 0).length;
       const dnCnt = list.filter(s => getChg(s) < 0).length;
 
       const mktName = currentKrMmMarket === 'KOSDAQ150' ? '코스닥 150' : (currentKrMmMarket === 'ALL' ? '코스피200 + 코스닥150' : '코스피 200');
-      document.getElementById('pageTitle').textContent = `🗺️ 한국 마켓맵 · ${{mktName}}`;
-      document.getElementById('pageSubtitle').textContent = 'WICS 업종별 시가총액·거래대금 비중 히트맵 · 업종 제목 클릭 시 해당 업종 확대 · 종목 호버 시 실시간 주가/차트';
+      document.getElementById('pageTitle').textContent = `🗺️ 한국 마켓맵 · ${{mktName}} (${{isWeekly ? '주간 5D' : '일간 1D'}})`;
+      document.getElementById('pageSubtitle').textContent = 'WICS 업종별 시가총액·거래대금 비중 히트맵 · 일간/주간 전환 · 업종 제목 클릭 시 해당 업종 확대 · 종목 호버 시 실시간 주가/차트';
       document.getElementById('metaBadges').innerHTML = `
         <span class="meta-pill">📅 기준일: ${{kd.tradeDate || '-'}}</span>
         <span class="meta-pill" style="background:#fef2f2; color:#dc2626; border-color:#fecaca;">▲ 상승 ${{upCnt}}</span>
@@ -17908,9 +18163,15 @@ def build_web_dashboard(here):
         .concat(secList.map(sec => `<option value="${{escapeHtml(sec)}}" ${{currentKrMmSector === sec ? 'selected' : ''}}>${{escapeHtml(sec)}}</option>`))
         .join('');
 
+      const krLegMin = isWeekly ? '-8%↓' : '-4%↓';
+      const krLegMax = isWeekly ? '+8%↑' : '+4%↑';
       const toolbarHtml = `
         <div class="krinv-toolbar" style="margin-bottom:8px;">
           <div style="display:flex; flex-wrap:wrap; align-items:center; gap:7px;">
+            <div class="krinv-btn-group">
+              <button class="krinv-btn ${{currentKrMmPeriod === '1D' ? 'active' : ''}}" id="btnKrMm1D" onclick="setKrMmPeriod('1D')">일간 (1D)</button>
+              <button class="krinv-btn ${{currentKrMmPeriod === '5D' ? 'active' : ''}}" id="btnKrMm5D" onclick="setKrMmPeriod('5D')">주간 (5D)</button>
+            </div>
             <div class="krinv-btn-group">
               <button class="krinv-btn ${{currentKrMmMarket === 'KOSPI200' ? 'active' : ''}}" onclick="setKrMmMarket('KOSPI200')">코스피 200 (${{kpCnt}})</button>
               <button class="krinv-btn ${{currentKrMmMarket === 'KOSDAQ150' ? 'active' : ''}}" onclick="setKrMmMarket('KOSDAQ150')">코스닥 150 (${{kqCnt}})</button>
@@ -17924,7 +18185,7 @@ def build_web_dashboard(here):
             ${{currentKrMmSector ? `<button class="usm-link-btn" onclick="setKrMmSector('')">← 전체 업종 보기</button>` : ''}}
           </div>
           <div class="krmm-legend">
-            <span>-4%↓</span>
+            <span>${{krLegMin}}</span>
             <span class="krmm-leg-sw" style="background:#1d4ed8;"></span>
             <span class="krmm-leg-sw" style="background:#2563eb;"></span>
             <span class="krmm-leg-sw" style="background:#3b82f6;"></span>
@@ -17934,7 +18195,7 @@ def build_web_dashboard(here):
             <span class="krmm-leg-sw" style="background:#ef4444;"></span>
             <span class="krmm-leg-sw" style="background:#dc2626;"></span>
             <span class="krmm-leg-sw" style="background:#b91c1c;"></span>
-            <span>+4%↑</span>
+            <span>${{krLegMax}}</span>
           </div>
         </div>
       `;
@@ -28088,6 +28349,7 @@ def auto_push_to_github(here, commit_msg=None):
             "kr_semco_ibiden.py",
             "kr_econ_news.py",
             "us_market.py",
+            "us_market_map.py",
             "global_newhighs.py",
             "kr_market.py",
             "industry_reports.py",
@@ -28116,6 +28378,7 @@ def auto_push_to_github(here, commit_msg=None):
             "kb_realestate_regions.json",
             "energy_spread.json",
             "us_market.json",
+            "us_market_map.json",
             "global_newhighs.json",
             "kr_market.json",
             "favicon.svg",

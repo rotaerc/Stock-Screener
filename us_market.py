@@ -2237,6 +2237,11 @@ def collect_us_market(here=HERE):
     )
     print("  - 거래대금 TOP 5:", [(x["symbol"], f"${x['dollarVolB']:.2f}B", f"{x['chg1d']:+.2f}%", f"RVOL {x['rvol']}x") for x in stocks_out[:5]])
     try:
+        import us_market_map
+        us_market_map.collect_us_market_map(here=here)
+    except Exception as e:
+        print(f"  [경고] 미국 마켓맵 수집 실패(계속 진행): {e}")
+    try:
         import global_newhighs
         global_newhighs.collect_global_newhighs(markets=("us", "jp"), here=here)
     except Exception as e:

@@ -1598,8 +1598,52 @@ def load_or_fetch_kr_sector_map(here, max_age_days=7):
     return sector_map
 
 
+def _fetch_kr_weekly_perf_map(here=HERE):
+    """TradingView Korea Scanner API에서 국내 상장사 주간(5거래일, Perf.W) 등락률을 0.5초 만에 일괄 조회."""
+    perf_map = {}
+    try:
+        r = requests.post(
+            "https://scanner.tradingview.com/korea/scan",
+            headers={
+                "User-Agent": UA,
+                "Origin": "https://www.tradingview.com",
+                "Referer": "https://www.tradingview.com/",
+            },
+            json={
+                "columns": ["name", "Perf.W"],
+                "filter": [{"left": "type", "operation": "equal", "right": "stock"}],
+                "sort": {"sortBy": "market_cap_basic", "sortOrder": "desc"},
+                "range": [0, 1800],
+            },
+            timeout=10,
+        )
+        if r.status_code == 200:
+            for row in ((r.json() or {}).get("data") or []):
+                d = row.get("d") or []
+                if len(d) >= 2 and d[0] and d[1] is not None:
+                    cd = str(d[0]).strip().zfill(6)
+                    perf_map[cd] = round(float(d[1]), 2)
+    except Exception:
+        pass
+    # API 일시 오류 시 직전 kr_market.json의 주간 등락률 폴백 유지
+    if not perf_map:
+        try:
+            prev_p = os.path.join(here, "kr_market.json")
+            if os.path.isfile(prev_p):
+                pm = (json.load(open(prev_p, "r", encoding="utf-8")) or {}).get("marketMap") or {}
+                for arr in pm.values():
+                    if isinstance(arr, list):
+                        for it in arr:
+                            if isinstance(it, dict) and it.get("c") and it.get("w") is not None:
+                                perf_map[str(it["c"]).zfill(6)] = round(float(it["w"]), 2)
+        except Exception:
+            pass
+    return perf_map
+
+
 def build_kr_market_map(uni, rt_map, sector_map):
-    """코스피 200 · 코스닥 150 한국 마켓맵(업종별 시총 트리맵) 데이터 생성"""
+    """코스피 200 · 코스닥 150 한국 마켓맵(업종별 시총 트리맵 · 일간 1D + 주간 5D) 데이터 생성"""
+    weekly_map = _fetch_kr_weekly_perf_map(HERE)
     out = {"KOSPI200": [], "KOSDAQ150": []}
     for mkt, key, limit in (("KOSPI", "KOSPI200", 200), ("KOSDAQ", "KOSDAQ150", 150)):
         cands = [u for u in uni.values() if u.get("market") == mkt]
@@ -1620,6 +1664,7 @@ def build_kr_market_map(uni, rt_map, sector_map):
             krx_v = rt.get("krxValEok") or 0
             nxt_v = rt.get("nxtValEok") or 0
             sec = sector_map.get(cd) or "기타"
+            w_chg = weekly_map.get(cd)
             enriched.append({
                 "c": cd,
                 "n": rt.get("name") or u.get("name") or cd,
@@ -1627,6 +1672,7 @@ def build_kr_market_map(uni, rt_map, sector_map):
                 "m": round(float(mcap), 1),
                 "p": int(round(krx_p)) if krx_p else 0,
                 "r": round(float(krx_chg or 0.0), 2),
+                "w": w_chg if w_chg is not None else round(float(krx_chg or 0.0), 2),
                 "np": int(round(nxt_p)) if nxt_p else None,
                 "nr": round(float(nxt_chg), 2) if nxt_chg is not None else None,
                 "v": round(float(krx_v), 1),
