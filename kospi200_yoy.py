@@ -6624,7 +6624,7 @@ def build_web_dashboard(here):
     .wl-chip-x:hover {{ color: #dc2626; }}
     .wl-export-row {{
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 8px;
     }}
     .wl-exp-btn {{
@@ -10481,14 +10481,15 @@ def build_web_dashboard(here):
         </div>
         <div class="wl-chip-list" id="wlChipList"></div>
         <div class="wl-export-row">
-          <button class="wl-exp-btn primary" id="btnWlXls" onclick="downloadHeroXls()">📥 영웅문 엑셀(.xls)</button>
-          <button class="wl-exp-btn" id="btnWlTxt" onclick="downloadHeroTxt()">📄 텍스트(.txt)</button>
+          <button class="wl-exp-btn primary" id="btnWlCsv" onclick="downloadHeroCsv()">📥 영웅문 CSV (.csv)</button>
+          <button class="wl-exp-btn" id="btnWlXls" onclick="downloadHeroXls()">📊 엑셀 (.xls)</button>
+          <button class="wl-exp-btn" id="btnWlTxt" onclick="downloadHeroTxt()">📄 텍스트 (.txt)</button>
           <button class="wl-exp-btn" id="btnWlCopy" onclick="copyHeroCodes()">📋 코드 복사</button>
         </div>
         <div class="wl-guide-box">
           <b>📌 영웅문4 [0130] 관심종목에 3초 만에 넣는 법</b><br/>
           1. 영웅문4 <b>[0130] 관심종목</b> → <b>[등록]</b> → <b>[새그룹]</b> 생성<br/>
-          2. <b>[관심종목 가져오기]</b> → <b>Excel 화일(.xls)</b> 또는 <b>텍스트(.txt)</b> 선택<br/>
+          2. <b>[관심종목 가져오기]</b> → <b>CSV(.csv)</b> 또는 <b>텍스트(.txt)</b> / <b>엑셀(.xls)</b> 선택<br/>
           3. <b>[전체 추가]</b> → <b>[적용]</b> 클릭 *(서버저장 시 모바일 영웅문S# 자동 연동)*
         </div>
       </div>
@@ -27317,7 +27318,7 @@ def build_web_dashboard(here):
           `).join('');
         }}
       }}
-      ['btnWlXls', 'btnWlTxt', 'btnWlCopy'].forEach(id => {{
+      ['btnWlCsv', 'btnWlXls', 'btnWlTxt', 'btnWlCopy'].forEach(id => {{
         const b = document.getElementById(id);
         if (b) b.disabled = (cnt === 0);
       }});
@@ -27564,6 +27565,15 @@ def build_web_dashboard(here):
       for (let f = 0; f < numFatSects; f++) dv.setUint32(fatBase + (1 + numWbSects + f) * 4, 0xFFFFFFFD, true);
 
       return fileBuf;
+    }}
+
+    function downloadHeroCsv() {{
+      if (!WATCHLIST.length) return;
+      // 순수 ASCII 6자리 종목코드 CSV (BOM 없음 · CRLF 줄바꿈 → ANSI/EUC-KR/UTF-8 및 영웅문4/엑셀 100% 동일 호환)
+      const content = WATCHLIST.map(x => String(x.code).padStart(6, '0')).join('\\r\\n') + '\\r\\n';
+      const blob = new Blob([content], {{ type: 'text/csv;charset=ascii' }});
+      _triggerBlobDownload(blob, `kiwoom_watchlist_${{_todayStampYmd()}}_${{WATCHLIST.length}}.csv`);
+      showWlToast(`📥 영웅문 CSV(.csv) ${{WATCHLIST.length}}종목 다운로드 완료`);
     }}
 
     function downloadHeroXls() {{
