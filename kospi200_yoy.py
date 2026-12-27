@@ -27507,26 +27507,72 @@ def build_web_dashboard(here):
       recList[bsRecIdx][6] = (sheetOffset >> 16) & 0xFF;
       recList[bsRecIdx][7] = (sheetOffset >>> 24) & 0xFF;
 
-      // 2) Worksheet Substream (Sheet1 — A열 전용, colMac=1)
+      // 2) Worksheet Substream (Sheet1 — A열 6자리 텍스트 코드 + B열 빈 셀 텍스트('@') 서식, INDEX/DBCELL 포함 정식 Excel 구조)
       pushRec(0x0809, [0x00,0x06, 0x10,0x00, 0xBB,0x0D, 0xCC,0x07, 0x00,0x00,0x00,0x00, 0x06,0x00,0x00,0x00]);
+      const numBlocks = Math.max(1, Math.ceil(cellSstIds.length / 32));
+      const indexRecIdx = recList.length;
+      const indexBuf = new Array(16 + numBlocks * 4).fill(0);
+      pushRec(0x020B, indexBuf); // INDEX (오프셋은 시트 작성 후 패치)
+      pushRec(0x0225, [0x00,0x00, 0xFA,0x00]); // DEFAULTROWHEIGHT
+      const defColRecIdx = recList.length;
+      pushRec(0x0055, [0x08,0x00]); // DEFCOLWIDTH (8)
       const dim = [];
-      u32(dim, 0); u32(dim, codes.length); u16(dim, 0); u16(dim, 1); u16(dim, 0);
-      pushRec(0x0200, dim);
+      u32(dim, 0); u32(dim, codes.length); u16(dim, 0); u16(dim, 2); u16(dim, 0);
+      pushRec(0x0200, dim); // DIMENSIONS (colMac=2: A열 코드 + B열 텍스트 빈 셀)
 
-      // ROW (0x0208) 레코드 + LABELSST (0x00FD) 레코드 (A열만 기록)
-      for (let r = 0; r < cellSstIds.length; r++) {{
-        const rowRec = [];
-        u16(rowRec, r); u16(rowRec, 0); u16(rowRec, 1); u16(rowRec, 0x00FF);
-        u16(rowRec, 0); u16(rowRec, 0); u32(rowRec, 0x000F0100);
-        pushRec(0x0208, rowRec);
+      // 32행 블록 단위로 ROW + LABELSST(A열, '@') + BLANK(B열, '@') + DBCELL 작성
+      const curStreamOff = () => {{
+        let total = 0;
+        for (let i = 0; i < recList.length; i++) total += recList[i].length;
+        return total;
+      }};
+      const dbcellOffsets = [];
+      for (let bStart = 0; bStart < cellSstIds.length; bStart += 32) {{
+        const bEnd = Math.min(cellSstIds.length, bStart + 32);
+        const bCnt = bEnd - bStart;
+        const firstRowOff = curStreamOff();
+        for (let r = bStart; r < bEnd; r++) {{
+          const rowRec = [];
+          u16(rowRec, r); u16(rowRec, 0); u16(rowRec, 2); u16(rowRec, 0x00FA);
+          u16(rowRec, 0); u16(rowRec, 0); u32(rowRec, 0x000F0100);
+          pushRec(0x0208, rowRec);
+        }}
+        const firstCellOff = curStreamOff();
+        for (let r = bStart; r < bEnd; r++) {{
+          const c0 = [];
+          u16(c0, r); u16(c0, 0); u16(c0, 16); u32(c0, cellSstIds[r]);
+          pushRec(0x00FD, c0); // A열: 6자리 종목코드 (XF=16 텍스트 '@')
+          const c1 = [];
+          u16(c1, r); u16(c1, 1); u16(c1, 16);
+          pushRec(0x0201, c1); // B열: 빈 셀 (XF=16 텍스트 '@' — 영웅문4 호환 필수)
+        }}
+        const dbcellOff = curStreamOff();
+        dbcellOffsets.push(dbcellOff);
+        const dbRec = [];
+        u32(dbRec, dbcellOff - firstRowOff);
+        u16(dbRec, firstCellOff - (firstRowOff + 20));
+        for (let i = 1; i < bCnt; i++) u16(dbRec, 24); // LABELSST(14) + BLANK(10) = 24 bytes
+        pushRec(0x00D7, dbRec); // DBCELL
       }}
-      for (let r = 0; r < cellSstIds.length; r++) {{
-        const c0 = [];
-        u16(c0, r); u16(c0, 0); u16(c0, 16); u32(c0, cellSstIds[r]);
-        pushRec(0x00FD, c0);
-      }}
-      pushRec(0x023E, [0xB6,0x06, 0x00,0x00, 0x00,0x00, 0x40,0x00, 0x00,0x00, 0x00,0x00, 0x00,0x00, 0x00,0x00, 0x00,0x00]);
+      pushRec(0x023E, [0xB6,0x06, 0x00,0x00, 0x00,0x00, 0x40,0x00, 0x00,0x00, 0x00,0x00, 0x00,0x00, 0x00,0x00, 0x00,0x00]); // WINDOW2
+      pushRec(0x001D, [0x03, 0x00,0x00, 0x00,0x00, 0x00,0x00, 0x01,0x00, 0x00,0x00, 0x00,0x00, 0x00,0x00]); // SELECTION
       pushRec(0x000A, []); // Sheet EOF
+
+      // INDEX 레코드 오프셋 패치 (rwMic, rwMac, ibDefColWidth, rgibRw[])
+      let defColOff = 0;
+      for (let i = 0; i < defColRecIdx; i++) defColOff += recList[i].length;
+      const idxArr = recList[indexRecIdx];
+      const setIdxU32 = (byteOff, val) => {{
+        idxArr[4 + byteOff]     = val & 0xFF;
+        idxArr[4 + byteOff + 1] = (val >> 8) & 0xFF;
+        idxArr[4 + byteOff + 2] = (val >> 16) & 0xFF;
+        idxArr[4 + byteOff + 3] = (val >>> 24) & 0xFF;
+      }};
+      setIdxU32(0, 0);
+      setIdxU32(4, 0);
+      setIdxU32(8, codes.length);
+      setIdxU32(12, defColOff);
+      for (let i = 0; i < dbcellOffsets.length; i++) setIdxU32(16 + i * 4, dbcellOffsets[i]);
 
       let rawLen = 0;
       for (let i = 0; i < recList.length; i++) rawLen += recList[i].length;
@@ -27578,6 +27624,9 @@ def build_web_dashboard(here):
         dv.setUint32(base + 120, size, true);
       }};
       writeDirEntry(0, 'Root Entry', 5, 1, 0xFFFFFFFE, 0);
+      // Root Entry CLSID = Excel.Sheet.8 (00020820-0000-0000-C000-000000000046)
+      const xlsClsid = [0x20,0x08,0x02,0x00, 0x00,0x00, 0x00,0x00, 0xC0,0x00, 0x00,0x00,0x00,0x00,0x00,0x46];
+      for (let i = 0; i < 16; i++) fileBuf[512 + 80 + i] = xlsClsid[i];
       writeDirEntry(1, 'Workbook',   2, 0xFFFFFFFF, 1, wbLen);
 
       fileBuf.set(wbStream, 1024);
