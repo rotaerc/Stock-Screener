@@ -65,6 +65,21 @@ INDICATORS = [
         "desc": "미국 소비자물가지수 전년동월비. 연준 금리 결정과 증시 변동성에 가장 큰 영향을 미치는 대표 인플레이션 지표.",
     },
     {
+        "id": "cpi_mom",
+        "nameKo": "미국 CPI (전월비 MoM)",
+        "shortKo": "CPI (MoM)",
+        "category": "물가",
+        "ticker": "ECONOMICS:USIRMM",
+        "unit": "%",
+        "decimals": 1,
+        "wsScale": 1.0,
+        "refLine": 0.2,
+        "refLabel": "연율 2% 기준 0.2%",
+        "polarity": "lower_friendly",
+        "color": "#ef4444",
+        "desc": "미국 소비자물가지수 전월대비 증감률. 기저효과를 배제하고 최근 한 달의 단기 인플레이션 모멘텀을 가장 빠르게 포착 (월 0.17~0.2% ≈ 연율 2%).",
+    },
+    {
         "id": "core_cpi_yoy",
         "nameKo": "미국 근원 CPI",
         "shortKo": "근원 CPI (YoY)",
@@ -78,6 +93,21 @@ INDICATORS = [
         "polarity": "lower_friendly",
         "color": "#ea580c",
         "desc": "변동성이 큰 식료품·에너지를 제외한 소비자물가. 기조적 인플레이션(주거비·서비스물가) 추세를 판단하는 핵심 지표.",
+    },
+    {
+        "id": "core_cpi_mom",
+        "nameKo": "미국 근원 CPI (전월비 MoM)",
+        "shortKo": "근원 CPI (MoM)",
+        "category": "물가",
+        "ticker": "ECONOMICS:USCIRMM",
+        "unit": "%",
+        "decimals": 1,
+        "wsScale": 1.0,
+        "refLine": 0.2,
+        "refLabel": "연율 2% 기준 0.2%",
+        "polarity": "lower_friendly",
+        "color": "#f97316",
+        "desc": "식료품·에너지를 제외한 근원 소비자물가 전월대비 증감률. 연준이 기조 물가의 가속·둔화 전환점을 확인할 때 가장 민감하게 보는 월간 지표.",
     },
     {
         "id": "core_pce_yoy",
@@ -340,7 +370,7 @@ def _normalize_event_val(spec, val):
 
 
 def _fetch_cleveland_fed_nowcast():
-    """클리블랜드 연은 Inflation Nowcasting 공식 페이지에서 YoY 물가(CPI·근원CPI·근원PCE) 실시간 예상치 수집."""
+    """클리블랜드 연은 Inflation Nowcasting 공식 페이지에서 MoM(CPI·근원CPI) 및 YoY(CPI·근원CPI·근원PCE) 실시간 예상치 수집."""
     out = {}  # {ind_id: [{"ym": "2026-12", "v": 3.44, "updated": "12/16"}, ...]}
     try:
         r = requests.get(
@@ -352,52 +382,357 @@ def _fetch_cleveland_fed_nowcast():
             return out
         soup = BeautifulSoup(r.text, "html.parser")
         tables = soup.find_all("table")
-        # Table 1 = Year-over-year % (Table 0은 MoM %, Table 2는 Quarterly)
-        target_tbl = None
+        # Month 테이블 2개 판별: MoM(절대값 < 1.5 수준) / YoY(절대값 >= 1.0 수준)
+        mom_tbl = None
+        yoy_tbl = None
+        month_tbls = []
         for tb in tables:
             trs = tb.find_all("tr")
             if len(trs) < 2:
                 continue
             hdr = [c.get_text(" ", strip=True).lower() for c in trs[0].find_all(["th", "td"])]
             if len(hdr) >= 5 and hdr[0] == "month" and "core cpi" in hdr and "core pce" in hdr:
-                # YoY 표는 CPI 수치가 보통 1.0 이상(MoM은 0.x 수준) — 두 번째 Month 표가 YoY
+                month_tbls.append(tb)
                 first_row = [c.get_text(" ", strip=True) for c in trs[1].find_all(["th", "td"])]
                 v_test = _num(first_row[1]) if len(first_row) > 1 else None
-                if v_test is not None and abs(v_test) >= 1.0:
-                    target_tbl = tb
-                    break
-        if target_tbl is None and len(tables) >= 2:
-            target_tbl = tables[1]
-        if target_tbl is None:
-            return out
+                if v_test is not None and abs(v_test) < 1.2 and mom_tbl is None:
+                    mom_tbl = tb
+                elif v_test is not None and abs(v_test) >= 1.2 and yoy_tbl is None:
+                    yoy_tbl = tb
+        if mom_tbl is None and len(month_tbls) >= 1:
+            mom_tbl = month_tbls[0]
+        if yoy_tbl is None and len(month_tbls) >= 2:
+            yoy_tbl = month_tbls[1]
 
-        col_map = {1: "cpi_yoy", 2: "core_cpi_yoy", 4: "core_pce_yoy"}
-        for tr in target_tbl.find_all("tr")[1:]:
-            cells = [c.get_text(" ", strip=True) for c in tr.find_all(["th", "td"])]
-            if len(cells) < 5:
-                continue
-            m_lbl = cells[0]
-            try:
-                dt_m = datetime.strptime(m_lbl, "%B %Y")
-                ym = dt_m.strftime("%Y-%m")
-            except Exception:
-                continue
-            upd = cells[5] if len(cells) > 5 else ""
-            for ci, iid in col_map.items():
-                v = _num(cells[ci])
-                if v is not None:
-                    out.setdefault(iid, []).append({
-                        "ym": ym,
-                        "v": round(v, 2),
-                        "updated": upd,
-                        "source": "클리블랜드 연은 나우캐스트",
-                        "sourceShort": "연은 예상",
-                    })
+        def _parse_tbl(tb, col_map):
+            if tb is None:
+                return
+            for tr in tb.find_all("tr")[1:]:
+                cells = [c.get_text(" ", strip=True) for c in tr.find_all(["th", "td"])]
+                if len(cells) < 5:
+                    continue
+                m_lbl = cells[0]
+                try:
+                    dt_m = datetime.strptime(m_lbl, "%B %Y")
+                    ym = dt_m.strftime("%Y-%m")
+                except Exception:
+                    continue
+                upd = cells[5] if len(cells) > 5 else ""
+                for ci, iid in col_map.items():
+                    v = _num(cells[ci])
+                    if v is not None:
+                        out.setdefault(iid, []).append({
+                            "ym": ym,
+                            "v": round(v, 2),
+                            "updated": upd,
+                            "source": "클리블랜드 연은 나우캐스트",
+                            "sourceShort": "연은 예상",
+                        })
+
+        _parse_tbl(mom_tbl, {1: "cpi_mom", 2: "core_cpi_mom"})
+        _parse_tbl(yoy_tbl, {1: "cpi_yoy", 2: "core_cpi_yoy", 4: "core_pce_yoy"})
         for iid in out:
             out[iid].sort(key=lambda x: x["ym"])
     except Exception as e:
         print(f"  [경고] 클리블랜드 연은 나우캐스트 수집 실패: {e}")
     return out
+
+
+# 공식 FOMC 금리결정 회의 일정 (날짜, SEP 점도표 포함 여부) — 2027년 10월은 전략회의(금리결정 없음)
+FOMC_SCHEDULE = [
+    ("2027-01-27", False),
+    ("2027-03-17", True),
+    ("2027-04-28", False),
+    ("2027-06-09", True),
+    ("2027-07-28", False),
+    ("2027-09-15", True),
+    ("2027-11-17", True),
+    ("2028-01-26", False),
+]
+_ZQ_MONTH_CODE = {1: "F", 2: "G", 3: "H", 4: "J", 5: "K", 6: "M", 7: "N", 8: "Q", 9: "U", 10: "V", 11: "X", 12: "Z"}
+
+
+def _days_in_month(y, m):
+    if m == 12:
+        return 31
+    return (datetime(y, m + 1, 1) - datetime(y, m, 1)).days
+
+
+def _fetch_fred_effr(fallback_rate):
+    try:
+        r = requests.get("https://fred.stlouisfed.org/graph/fredgraph.csv?id=DFF", headers={"User-Agent": UA}, timeout=10)
+        if r.status_code == 200:
+            lines = [ln.strip() for ln in r.text.splitlines() if ln.strip() and not ln.endswith(".")]
+            if len(lines) >= 2:
+                dt_s, val_s = lines[-1].split(",", 1)
+                v = _num(val_s)
+                if v is not None:
+                    return round(v, 3), dt_s
+    except Exception:
+        pass
+    return round(fallback_rate, 3), ""
+
+
+def _fetch_zq_history(y, m):
+    """Yahoo Finance에서 CBOT 30일 연방기금금리 선물(ZQ) 3개월 일봉 종가 수집."""
+    sym = f"ZQ{_ZQ_MONTH_CODE[m]}{str(y)[-2:]}.CBT"
+    try:
+        r = requests.get(
+            f"https://query1.finance.yahoo.com/v8/finance/chart/{sym}?range=3mo&interval=1d",
+            headers={"User-Agent": UA},
+            timeout=10,
+        )
+        if r.status_code != 200:
+            return sym, {}
+        res = (r.json().get("chart", {}).get("result") or [None])[0]
+        if not res:
+            return sym, {}
+        ts_list = res.get("timestamp") or []
+        closes = ((res.get("indicators", {}).get("quote") or [{}])[0]).get("close") or []
+        by_dt = {}
+        for ts, c in zip(ts_list, closes):
+            if c is None:
+                continue
+            dt_s = datetime.fromtimestamp(ts, tz=timezone.utc).strftime("%Y-%m-%d")
+            by_dt[dt_s] = round(100.0 - float(c), 4)  # 내재 금리(%)
+        return sym, by_dt
+    except Exception:
+        return sym, {}
+
+
+def _compute_fomc_snapshot(rate_by_ym, meetings_meta, effr, target_high):
+    """CME FedWatch 방식: 월별 ZQ 내재금리 -> FOMC 회의별 사후 내재금리 및 마르코프 25bp 확률분포 산출."""
+    meeting_ym_set = {(y, m) for y, m, _, _, _ in meetings_meta}
+    # 현재 기준금리 구간 인덱스(0 = 현재 구간 [target_high-0.25, target_high])
+    dist = {0: 1.0}  # {step_offset_from_current: prob}
+    prev_rate = effr
+    out_meetings = []
+
+    for y, m, d, dt_str, has_sep in meetings_meta:
+        ny, nm = (y + 1, 1) if m == 12 else (y, m + 1)
+        next_has_fomc = (ny, nm) in meeting_ym_set
+        r_cur_m = rate_by_ym.get((y, m))
+        r_nxt_m = rate_by_ym.get((ny, nm))
+        n_days = _days_in_month(y, m)
+        rem_days = n_days - d
+
+        # CME FedWatch 공식: 익월에 FOMC가 없으면 익월 선물 내재금리가 회의 직후 순수 금리
+        if (not next_has_fomc) and (r_nxt_m is not None):
+            r_end = r_nxt_m
+        elif r_cur_m is not None and rem_days >= 6:
+            r_end = (r_cur_m * n_days - d * prev_rate) / rem_days
+            # 극단적 노이즈 방지 (익월 선물이 있으면 합리적 범위 내 보정)
+            if r_nxt_m is not None:
+                r_end = max(min(r_end, max(prev_rate, r_nxt_m) + 0.35), min(prev_rate, r_nxt_m) - 0.35)
+        elif r_nxt_m is not None:
+            r_end = r_nxt_m
+        elif r_cur_m is not None:
+            r_end = r_cur_m
+        else:
+            r_end = prev_rate
+
+        delta_step = (r_end - prev_rate) / 0.25
+        # 단일 회의 인상/동결/인하 확률 (최대 ±2스텝 = ±50bp 분해)
+        if delta_step >= 0:
+            if delta_step <= 1.0:
+                p_up2, p_up1, p_hold, p_dn1, p_dn2 = 0.0, delta_step, 1.0 - delta_step, 0.0, 0.0
+            else:
+                s2 = min(1.0, delta_step - 1.0)
+                p_up2, p_up1, p_hold, p_dn1, p_dn2 = s2, 1.0 - s2, 0.0, 0.0, 0.0
+        else:
+            abs_d = -delta_step
+            if abs_d <= 1.0:
+                p_up2, p_up1, p_hold, p_dn1, p_dn2 = 0.0, 0.0, 1.0 - abs_d, abs_d, 0.0
+            else:
+                s2 = min(1.0, abs_d - 1.0)
+                p_up2, p_up1, p_hold, p_dn1, p_dn2 = 0.0, 0.0, 0.0, 1.0 - s2, s2
+
+        # 마르코프 전이로 누적 목표금리 구간 분포 갱신
+        trans = [(2, p_up2), (1, p_up1), (0, p_hold), (-1, p_dn1), (-2, p_dn2)]
+        nxt_dist = {}
+        for st, pr in dist.items():
+            if pr <= 1e-6:
+                continue
+            for mv, mp in trans:
+                if mp <= 1e-6:
+                    continue
+                nxt_dist[st + mv] = nxt_dist.get(st + mv, 0.0) + pr * mp
+        dist = nxt_dist
+
+        cum_hike = sum(v for k, v in dist.items() if k > 0) * 100.0
+        cum_hold = dist.get(0, 0.0) * 100.0
+        cum_cut = sum(v for k, v in dist.items() if k < 0) * 100.0
+
+        out_meetings.append({
+            "date": dt_str,
+            "label": f"{y}.{m:02d}.{d:02d}",
+            "hasSep": has_sep,
+            "impliedRate": round(r_end, 3),
+            "stepBp": round((r_end - prev_rate) * 100.0, 1),
+            "stepHikePct": round((p_up1 + p_up2) * 100.0, 1),
+            "stepHike50Pct": round(p_up2 * 100.0, 1),
+            "stepHoldPct": round(p_hold * 100.0, 1),
+            "stepCutPct": round((p_dn1 + p_dn2) * 100.0, 1),
+            "cumHikePct": round(cum_hike, 1),
+            "cumHoldPct": round(cum_hold, 1),
+            "cumCutPct": round(cum_cut, 1),
+            "dist": {k: round(v * 100.0, 1) for k, v in dist.items() if v >= 0.0005},
+        })
+        prev_rate = r_end
+
+    return out_meetings
+
+
+def _collect_fed_watch(current_upper_rate=4.25):
+    """CBOT 30일 연방기금금리 선물(ZQ) 기반 CME FedWatch 방식 미국 금리 인상/동결/인하 확률 수집."""
+    now_kst = datetime.now(KST)
+    today_date = now_kst.date()
+    target_high = round(float(current_upper_rate or 4.25), 2)
+    target_low = round(target_high - 0.25, 2)
+    effr, effr_date = _fetch_fred_effr(target_high - 0.125)
+
+    upcoming_meta = []
+    ym_needed = set()
+    for dt_s, has_sep in FOMC_SCHEDULE:
+        dt_obj = datetime.strptime(dt_s, "%Y-%m-%d").date()
+        if dt_obj >= today_date:
+            upcoming_meta.append((dt_obj.year, dt_obj.month, dt_obj.day, dt_s, has_sep))
+            ym_needed.add((dt_obj.year, dt_obj.month))
+            ny, nm = (dt_obj.year + 1, 1) if dt_obj.month == 12 else (dt_obj.year, dt_obj.month + 1)
+            ym_needed.add((ny, nm))
+    upcoming_meta = upcoming_meta[:7]  # 향후 7회 FOMC (약 1년)
+    if not upcoming_meta:
+        return None
+
+    # 필요한 모든 월물 ZQ 선물 3개월 일봉 병렬 수집
+    zq_hist = {}  # {(y, m): {dt: implied_rate}}
+    with ThreadPoolExecutor(max_workers=8) as pool:
+        futs = {pool.submit(_fetch_zq_history, y, m): (y, m) for y, m in sorted(ym_needed)}
+        for fut in as_completed(futs):
+            ym = futs[fut]
+            try:
+                _, by_dt = fut.result()
+                if by_dt:
+                    zq_hist[ym] = by_dt
+            except Exception:
+                pass
+
+    if not zq_hist:
+        return None
+
+    # 최신 거래일 및 공통 일자 시계열 구축
+    all_dates = sorted({dt for dmap in zq_hist.values() for dt in dmap.keys()})
+    if not all_dates:
+        return None
+    as_of_date = all_dates[-1]
+
+    def _rates_on_date(dt_target):
+        out = {}
+        for ym, dmap in zq_hist.items():
+            # 해당 날짜 이하 가장 최근 종가 사용 (휴일/결측 보정)
+            val = dmap.get(dt_target)
+            if val is None:
+                prev_dts = [d for d in dmap.keys() if d <= dt_target]
+                if prev_dts:
+                    val = dmap[max(prev_dts)]
+            if val is not None:
+                out[ym] = val
+        return out
+
+    latest_rates = _rates_on_date(as_of_date)
+    latest_meetings = _compute_fomc_snapshot(latest_rates, upcoming_meta, effr, target_high)
+    if not latest_meetings:
+        return None
+
+    # D-day 추가 및 활성 금리 구간(band) 결정
+    active_steps = set([0, 1])
+    for mt in latest_meetings:
+        d_obj = datetime.strptime(mt["date"], "%Y-%m-%d").date()
+        mt["dDay"] = (d_obj - today_date).days
+        for k, pr in mt["dist"].items():
+            if pr >= 1.0:
+                active_steps.add(k)
+    min_st = max(-3, min(active_steps))
+    max_st = min(5, max(active_steps))
+    band_steps = list(range(min_st, max_st + 1))
+
+    def _band_label(step_k):
+        lo = target_low + step_k * 0.25
+        hi = target_high + step_k * 0.25
+        return f"{lo:.2f}~{hi:.2f}%"
+
+    rate_bands = [{"step": k, "label": _band_label(k), "isCurrent": (k == 0)} for k in band_steps]
+    for mt in latest_meetings:
+        mt["bandProbs"] = {str(k): mt["dist"].get(k, 0.0) for k in band_steps}
+        del mt["dist"]
+
+    # 최근 3개월 일별 추이 (다음 FOMC 인상 확률 & 연중 최고 내재금리)
+    hist_series = []
+    for dt in all_dates[-65:]:
+        r_map = _rates_on_date(dt)
+        if not r_map:
+            continue
+        snap = _compute_fomc_snapshot(r_map, upcoming_meta, effr, target_high)
+        if not snap:
+            continue
+        nxt = snap[0]
+        pk = max(x["impliedRate"] for x in snap)
+        hist_series.append({
+            "date": dt,
+            "hikePct": nxt["stepHikePct"],
+            "holdPct": nxt["stepHoldPct"],
+            "cutPct": nxt["stepCutPct"],
+            "nextRate": nxt["impliedRate"],
+            "peakRate": round(pk, 3),
+        })
+
+    # 1일 전 / 1주 전 / 1개월 전 대비 인상 확률 변화
+    def _hist_back(days_back):
+        if len(hist_series) <= 1:
+            return None
+        target_d = (datetime.strptime(as_of_date, "%Y-%m-%d").date() - timedelta(days=days_back)).strftime("%Y-%m-%d")
+        cands = [x for x in hist_series[:-1] if x["date"] <= target_d]
+        return cands[-1] if cands else hist_series[0]
+
+    h1d = hist_series[-2] if len(hist_series) >= 2 else None
+    h1w = _hist_back(7)
+    h1m = _hist_back(30)
+
+    nxt_m = dict(latest_meetings[0])
+    nxt_m["prev1dHikePct"] = h1d["hikePct"] if h1d else None
+    nxt_m["prev1wHikePct"] = h1w["hikePct"] if h1w else None
+    nxt_m["prev1mHikePct"] = h1m["hikePct"] if h1m else None
+
+    peak_mt = max(latest_meetings, key=lambda x: x["impliedRate"])
+    ye_mt = latest_meetings[-1]
+    priced_hikes_peak = round((peak_mt["impliedRate"] - effr) / 0.25, 2)
+    priced_hikes_ye = round((ye_mt["impliedRate"] - effr) / 0.25, 2)
+
+    print(
+        f"  [OK] CME FedWatch(ZQ 선물) | 현재 {target_low:.2f}~{target_high:.2f}% (EFFR {effr:.2f}%) | "
+        f"다음 FOMC({nxt_m['date']} D-{nxt_m['dDay']}): 인상 {nxt_m['stepHikePct']:.1f}% · 동결 {nxt_m['stepHoldPct']:.1f}% · 인하 {nxt_m['stepCutPct']:.1f}% | "
+        f"최고 내재금리 {peak_mt['impliedRate']:.2f}% ({peak_mt['date']}, {priced_hikes_peak:+.2f}회)"
+    )
+
+    return {
+        "updatedAt": now_kst.strftime("%Y-%m-%d %H:%M KST"),
+        "asOfDate": as_of_date,
+        "effr": effr,
+        "effrDate": effr_date,
+        "targetLow": target_low,
+        "targetHigh": target_high,
+        "targetBand": f"{target_low:.2f}~{target_high:.2f}%",
+        "nextMeeting": nxt_m,
+        "peakImpliedRate": peak_mt["impliedRate"],
+        "peakMeetingDate": peak_mt["date"],
+        "yearEndImpliedRate": ye_mt["impliedRate"],
+        "yearEndMeetingDate": ye_mt["date"],
+        "pricedHikesPeak": priced_hikes_peak,
+        "pricedHikesYearEnd": priced_hikes_ye,
+        "rateBands": rate_bands,
+        "meetings": latest_meetings,
+        "history": hist_series,
+    }
 
 
 def _fetch_atlanta_fed_gdpnow():
@@ -697,6 +1032,15 @@ def collect_us_macro_indicators(here=HERE):
             r.get("shortKo") for r in recent_feed if r.get("date") == top_dt and r.get("shortKo")
         ))[:4]
 
+    # 미국 연준 기준금리 최신 상단 추출 후 CME FedWatch(ZQ 선물) 금리 인상/동결/인하 확률 수집
+    fed_ind = next((x for x in indicators_out if x["id"] == "fed_rate"), None)
+    cur_fed_upper = None
+    if fed_ind and (fed_ind.get("latest") or {}).get("actual") is not None:
+        cur_fed_upper = fed_ind["latest"]["actual"]
+    elif fed_ind and fed_ind.get("series"):
+        cur_fed_upper = fed_ind["series"][-1]["v"]
+    fed_watch = _collect_fed_watch(cur_fed_upper or 4.25)
+
     payload = {
         "updatedAt": now_kst.strftime("%Y-%m-%d %H:%M KST"),
         "dataSig": data_sig,
@@ -705,6 +1049,7 @@ def collect_us_macro_indicators(here=HERE):
         "indicators": indicators_out,
         "recentFeed": recent_feed,
         "upcomingFeed": upcoming_feed,
+        "fedWatch": fed_watch,
     }
 
     with open(out_path, "w", encoding="utf-8") as f:

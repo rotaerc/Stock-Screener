@@ -3560,7 +3560,9 @@ def build_web_dashboard(here):
     print(f"  - [금리·부동산] 미·한 기준금리 vs KB서울아파트 로드: {len(realestate_data.get('series', []))}개월 ({realestate_data.get('startYm') or '-'} ~ {realestate_data.get('latestYm') or '-'})")
 
     us_macro_data = _load_us_macro_indicators(here)
-    print(f"  - [미국거시지표] 10대 핵심지표 로드: {len(us_macro_data.get('indicators', []))}개 · 예정일정 {len(us_macro_data.get('upcomingFeed', []))}건 (업데이트: {us_macro_data.get('updatedAt') or '-'})")
+    _fw_d = us_macro_data.get("fedWatch") or {}
+    _fw_nm = _fw_d.get("nextMeeting") or {}
+    print(f"  - [미국거시지표] {len(us_macro_data.get('indicators', []))}대 핵심지표 로드 · 예정일정 {len(us_macro_data.get('upcomingFeed', []))}건 · FedWatch({_fw_nm.get('date') or '-'} 인상 {_fw_nm.get('stepHikePct') if _fw_nm.get('stepHikePct') is not None else '-'}%)")
 
     kb_reg_data = _load_kb_realestate_regions(here)
     print(f"  - [KB부동산지역] {len(kb_reg_data.get('regions', []))}개 지역 로드 ({kb_reg_data.get('startYm') or '-'} ~ {kb_reg_data.get('latestYm') or '-'})")
@@ -3770,7 +3772,18 @@ def build_web_dashboard(here):
     _um_rf0 = (us_macro_data.get("recentFeed") or [None])[0]
     _um_hl = " · ".join(_um_chgs[:3]) if _um_chgs else (f"{_um_rf0.get('shortKo') or ''} ({_um_rf0.get('actual') if _um_rf0.get('actual') is not None else '-'})" if _um_rf0 else "미국 10대 거시지표")
     _um_sd = str(us_macro_data.get("lastChangedAt") or "")[5:16] if us_macro_data.get("lastChangedAt") else (str(_um_rf0.get("date") or "")[5:] if _um_rf0 and _um_rf0.get("date") else "")
-    _um_meta = {"hasData": _um_has, "key": _um_key, "shortDate": _um_sd, "headline": _um_hl, "count": len(_um_inds)}
+    _um_meta = {
+        "hasData": _um_has,
+        "key": _um_key,
+        "shortDate": _um_sd,
+        "headline": _um_hl,
+        "count": len(_um_inds),
+        "fwNextDate": _fw_nm.get("date") or "",
+        "fwNextHike": _fw_nm.get("stepHikePct"),
+        "fwNextHold": _fw_nm.get("stepHoldPct"),
+        "fwNextCut": _fw_nm.get("stepCutPct"),
+        "fwPeakRate": _fw_d.get("peakImpliedRate"),
+    }
     _en_sm = energy_data.get("summary") or {}
     _en_has = (_en_sm.get("wti") is not None) or bool(energy_data.get("daily"))
     _en_key = str(energy_data.get("dataSig") or "").strip() or (f"{_en_sm.get('latestDate') or ''}|{_en_sm.get('wti')}|{_en_sm.get('diesel')}|{_en_sm.get('dCrack')}" if _en_has else "")
@@ -6946,12 +6959,76 @@ def build_web_dashboard(here):
       .kb-rank-tbl th, .kb-rank-tbl td {{ padding: 6px 5px; }}
       .kb-hide-mob {{ display: none; }}
     }}
-    /* ===== 미국 10대 핵심 거시지표 (예상 vs 실제 · 1년/3년/10년/최대) ===== */
+    /* ===== 미국 12대 핵심 거시지표 (예상 vs 실제 · 1년/3년/10년/최대) ===== */
     .um-grid {{
       display: grid;
-      grid-template-columns: repeat(5, minmax(0, 1fr));
+      grid-template-columns: repeat(6, minmax(0, 1fr));
       gap: 9px;
       margin-bottom: 12px;
+    }}
+    @media (max-width: 1260px) {{ .um-grid {{ grid-template-columns: repeat(4, minmax(0, 1fr)); }} }}
+    @media (max-width: 900px)  {{ .um-grid {{ grid-template-columns: repeat(3, minmax(0, 1fr)); }} }}
+    @media (max-width: 600px)  {{ .um-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }} }}
+    /* ===== 미국 기준금리 인상/동결/인하 확률 (CME FedWatch · ZQ 선물) ===== */
+    .fw-banner {{
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;
+      background: linear-gradient(135deg, #fff7ed 0%, #fef2f2 100%);
+      border: 1.5px solid #fdba74; border-radius: 12px; padding: 10px 14px;
+      margin-bottom: 11px; cursor: pointer; transition: border-color 0.14s, transform 0.12s;
+    }}
+    .fw-banner:hover {{ border-color: #ea580c; transform: translateY(-1px); }}
+    .fw-kpi-grid {{
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; margin-bottom: 12px;
+    }}
+    .fw-kpi-card {{
+      background: #ffffff; border: 1.5px solid #e2e8f0; border-radius: 13px; padding: 13px 15px;
+      box-shadow: 0 2px 8px rgba(15,23,42,0.04); display: flex; flex-direction: column; gap: 5px;
+    }}
+    .fw-kpi-card.hero {{ border-color: #fca5a5; background: linear-gradient(135deg, #fff5f5 0%, #ffffff 100%); }}
+    .fw-kpi-lbl {{ font-size: 11.5px; font-weight: 800; color: #475569; display: flex; justify-content: space-between; align-items: center; }}
+    .fw-kpi-val {{ font-size: 26px; font-weight: 900; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; color: #0f172a; line-height: 1.15; }}
+    .fw-kpi-sub {{ font-size: 11.5px; color: #64748b; font-weight: 700; }}
+    .fw-prob-bar {{ display: flex; height: 9px; border-radius: 999px; overflow: hidden; background: #e2e8f0; margin-top: 3px; }}
+    .fw-chart-grid {{
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-bottom: 12px;
+    }}
+    .fw-card {{
+      background: #ffffff; border: 1px solid #e2e8f0; border-radius: 14px; padding: 14px 16px;
+      box-shadow: 0 2px 10px rgba(15,23,42,0.04); min-width: 0;
+    }}
+    .fw-card-head {{
+      display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 6px;
+      margin-bottom: 10px;
+    }}
+    .fw-card-title {{ font-size: 14px; font-weight: 900; color: #0f172a; }}
+    .fw-tbl-wrap {{ overflow-x: auto; }}
+    .fw-tbl {{
+      width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums;
+    }}
+    .fw-tbl th {{
+      background: #f8fafc; color: #334155; font-weight: 800; padding: 8px 7px;
+      border-bottom: 2px solid #cbd5e1; text-align: center; white-space: nowrap;
+    }}
+    .fw-tbl th.cur-band {{ background: #eff6ff; color: #1d4ed8; border-bottom-color: #3b82f6; }}
+    .fw-tbl td {{
+      padding: 8px 7px; border-bottom: 1px solid #e2e8f0; text-align: center; white-space: nowrap;
+    }}
+    .fw-tbl td.dt-col {{ text-align: left; font-weight: 800; color: #0f172a; }}
+    .fw-tbl tr:hover td {{ background-color: rgba(241,245,249,0.55); }}
+    .fw-sep-tag {{
+      display: inline-block; font-size: 9.5px; font-weight: 900; padding: 1px 5px;
+      border-radius: 4px; background: #ede9fe; color: #6d28d9; margin-left: 4px;
+    }}
+    .fw-note {{
+      margin-top: 10px; font-size: 11.5px; color: #64748b; line-height: 1.55;
+      background: #f8fafc; border: 1px solid #e2e8f0; border-radius: 10px; padding: 10px 12px;
+    }}
+    @media (max-width: 1024px) {{
+      .fw-kpi-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }}
+      .fw-chart-grid {{ grid-template-columns: minmax(0, 1fr); }}
+    }}
+    @media (max-width: 600px) {{
+      .fw-kpi-grid {{ grid-template-columns: minmax(0, 1fr); }}
     }}
     .um-card {{
       background: #fff;
@@ -10369,6 +10446,10 @@ def build_web_dashboard(here):
       <div class="semi-body-wrap" id="usMacroBodyWrap"></div>
     </div>
 
+    <div class="semicon-view" id="fedWatchView">
+      <div class="semi-body-wrap" id="fedWatchBodyWrap"></div>
+    </div>
+
     <div class="semicon-view" id="kbCompareView">
       <div class="semi-body-wrap" id="kbCompareBodyWrap"></div>
     </div>
@@ -11120,7 +11201,7 @@ def build_web_dashboard(here):
             ((vm === 'SEMICON' || vm === 'ERA') && updatedKeys.has('semicon')) ||
             (vm === 'TRENDFORCE' && updatedKeys.has('tf')) ||
             (vm === 'REALESTATE' && updatedKeys.has('re')) ||
-            (vm === 'US_MACRO' && updatedKeys.has('usmacro')) ||
+            ((vm === 'US_MACRO' || vm === 'FEDWATCH') && updatedKeys.has('usmacro')) ||
             (vm === 'KB_COMPARE' && updatedKeys.has('kbreg')) ||
             (vm === 'ENERGY' && updatedKeys.has('energy')) ||
             (vm === 'REPORTS' && updatedKeys.has('rep')) ||
@@ -11140,6 +11221,7 @@ def build_web_dashboard(here):
             else if (vm === 'TRENDFORCE') renderTrendforceView();
             else if (vm === 'REALESTATE') renderRealEstateView();
             else if (vm === 'US_MACRO') renderUsMacroView();
+            else if (vm === 'FEDWATCH') renderFedWatchView();
             else if (vm === 'KB_COMPARE') renderKbCompareView();
             else if (vm === 'ENERGY') renderEnergySpreadView();
             else if (vm === 'REPORTS') {{
@@ -11471,6 +11553,8 @@ def build_web_dashboard(here):
           selectRealEstateView();
         }} else if (st.view === 'US_MACRO') {{
           selectUsMacroView();
+        }} else if (st.view === 'FEDWATCH') {{
+          selectFedWatchView();
         }} else if (st.view === 'KB_COMPARE') {{
           selectKbCompareView();
         }} else if (st.view === 'ENERGY') {{
@@ -13035,7 +13119,26 @@ def build_web_dashboard(here):
               const ui = _getUsMacroUpdateInfo();
               return ui.hasNew
                 ? `<span class="nav-badge tf-new">NEW</span>`
-                : `<span class="nav-badge">10대</span>`;
+                : `<span class="nav-badge">12대</span>`;
+            }})()}}
+          </button>
+          <button class="nav-item ${{currentViewMode === 'FEDWATCH' ? 'active' : ''}}" onclick="selectFedWatchView()">
+            <span class="nav-item-left"><span>🏦</span><span>미국 금리 인상 확률</span></span>
+            ${{(() => {{
+              const fw = (_LAZY_LOADED.has('usmacro') && US_MACRO_DATA && US_MACRO_DATA.fedWatch && US_MACRO_DATA.fedWatch.nextMeeting)
+                ? US_MACRO_DATA.fedWatch.nextMeeting : null;
+              const hk = fw ? fw.stepHikePct : (LAZY_META && LAZY_META.usMacro ? LAZY_META.usMacro.fwNextHike : null);
+              const ct = fw ? fw.stepCutPct : (LAZY_META && LAZY_META.usMacro ? LAZY_META.usMacro.fwNextCut : null);
+              if (hk !== null && hk !== undefined && Number(hk) >= 50) {{
+                return `<span class="nav-badge" style="background:#fee2e2;color:#dc2626;font-weight:900;">인상 ${{Math.round(Number(hk))}}%</span>`;
+              }}
+              if (ct !== null && ct !== undefined && Number(ct) >= 50) {{
+                return `<span class="nav-badge" style="background:#dbeafe;color:#1d4ed8;font-weight:900;">인하 ${{Math.round(Number(ct))}}%</span>`;
+              }}
+              if (hk !== null && hk !== undefined) {{
+                return `<span class="nav-badge">인상 ${{Math.round(Number(hk))}}%</span>`;
+              }}
+              return `<span class="nav-badge">FOMC</span>`;
             }})()}}
           </button>
           <button class="nav-item ${{currentViewMode === 'ENERGY' ? 'active' : ''}}" onclick="selectEnergySpreadView()">
@@ -13106,6 +13209,7 @@ def build_web_dashboard(here):
       const showTf = (!showScreener && currentViewMode === 'TRENDFORCE');
       const showRe = (!showScreener && currentViewMode === 'REALESTATE');
       const showUm = (!showScreener && currentViewMode === 'US_MACRO');
+      const showFw = (!showScreener && currentViewMode === 'FEDWATCH');
       const showKb = (!showScreener && currentViewMode === 'KB_COMPARE');
       const showEn = (!showScreener && currentViewMode === 'ENERGY');
       const showRadar = (!showScreener && currentViewMode === 'RADAR');
@@ -13132,6 +13236,8 @@ def build_web_dashboard(here):
       if (rev) rev.classList.toggle('active', showRe);
       const umv = document.getElementById('usMacroView');
       if (umv) umv.classList.toggle('active', showUm);
+      const fwv = document.getElementById('fedWatchView');
+      if (fwv) fwv.classList.toggle('active', showFw);
       const kbv = document.getElementById('kbCompareView');
       if (kbv) kbv.classList.toggle('active', showKb);
       const env = document.getElementById('energySpreadView');
@@ -20977,6 +21083,229 @@ def build_web_dashboard(here):
       _drawKbRatioChart(document.getElementById('kbCmpRatioChartBox'), rows, regA, regB);
     }}
 
+    function selectFedWatchView() {{
+      closeMobileNav();
+      currentViewMode = 'FEDWATCH';
+      setScreenerVisibility(false);
+      renderSidebar();
+      renderFedWatchView();
+      pushNavHistory();
+    }}
+
+    function _buildFwPathSvg(fw) {{
+      const mts = (fw && Array.isArray(fw.meetings)) ? fw.meetings : [];
+      if (!mts.length) return '<div style="padding:28px; text-align:center; color:#94a3b8;">데이터 없음</div>';
+      const W = 540, H = 230, PL = 46, PR = 20, PT = 26, PB = 34;
+      const effr = Number(fw.effr || fw.targetHigh || 4.12);
+      const pts = [{{ label: '현재', date: 'EFFR', rate: effr, isNow: true }}, ...mts.map(m => ({{ label: m.date.slice(5).replace('-', '/'), date: m.date, rate: Number(m.impliedRate), hasSep: m.hasSep, stepHike: m.stepHikePct }}))];
+      const rates = pts.map(p => p.rate);
+      const minR = Math.floor((Math.min(...rates) - 0.15) * 4) / 4;
+      const maxR = Math.ceil((Math.max(...rates) + 0.15) * 4) / 4;
+      const spanR = Math.max(0.25, maxR - minR);
+      const xOf = (i) => PL + (i / Math.max(1, pts.length - 1)) * (W - PL - PR);
+      const yOf = (r) => PT + (1 - (r - minR) / spanR) * (H - PT - PB);
+
+      let gridHtml = '';
+      for (let rv = minR; rv <= maxR + 0.001; rv += 0.25) {{
+        const y = yOf(rv);
+        gridHtml += `<line x1="${{PL}}" y1="${{y.toFixed(1)}}" x2="${{W - PR}}" y2="${{y.toFixed(1)}}" stroke="#e2e8f0" stroke-dasharray="3,3"/>`;
+        gridHtml += `<text x="${{PL - 6}}" y="${{(y + 3.5).toFixed(1)}}" text-anchor="end" font-size="10" fill="#64748b" font-weight="700">${{rv.toFixed(2)}}%</text>`;
+      }}
+      const yEffr = yOf(effr);
+      gridHtml += `<line x1="${{PL}}" y1="${{yEffr.toFixed(1)}}" x2="${{W - PR}}" y2="${{yEffr.toFixed(1)}}" stroke="#94a3b8" stroke-width="1.3" stroke-dasharray="5,3"/>`;
+
+      const linePts = pts.map((p, i) => `${{xOf(i).toFixed(1)}},${{yOf(p.rate).toFixed(1)}}`).join(' ');
+      const areaPts = `${{xOf(0).toFixed(1)}},${{(H - PB).toFixed(1)}} ${{linePts}} ${{xOf(pts.length - 1).toFixed(1)}},${{(H - PB).toFixed(1)}}`;
+
+      const dotsHtml = pts.map((p, i) => {{
+        const cx = xOf(i), cy = yOf(p.rate);
+        const clr = p.isNow ? '#1e293b' : (p.rate > effr + 0.02 ? '#dc2626' : (p.rate < effr - 0.02 ? '#2563eb' : '#475569'));
+        return `
+          <circle cx="${{cx.toFixed(1)}}" cy="${{cy.toFixed(1)}}" r="${{p.isNow ? 4.5 : 5}}" fill="#ffffff" stroke="${{clr}}" stroke-width="2.5">
+            <title>${{p.date}} 내재금리 ${{p.rate.toFixed(2)}}%${{p.stepHike != null ? ` (당회 인상확률 ${{p.stepHike.toFixed(1)}}%)` : ''}}</title>
+          </circle>
+          <text x="${{cx.toFixed(1)}}" y="${{(cy - 9).toFixed(1)}}" text-anchor="middle" font-size="10" font-weight="800" fill="${{clr}}">${{p.rate.toFixed(2)}}%</text>
+          <text x="${{cx.toFixed(1)}}" y="${{(H - 12).toFixed(1)}}" text-anchor="middle" font-size="10" font-weight="700" fill="${{p.hasSep ? '#6d28d9' : '#475569'}}">${{p.label}}${{p.hasSep ? '*' : ''}}</text>
+        `;
+      }}).join('');
+
+      return `<svg viewBox="0 0 ${{W}} ${{H}}" style="width:100%; height:auto; display:block;">
+        <defs><linearGradient id="fwPathGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#ef4444" stop-opacity="0.18"/><stop offset="100%" stop-color="#ef4444" stop-opacity="0.01"/></linearGradient></defs>
+        ${{gridHtml}}
+        <polygon points="${{areaPts}}" fill="url(#fwPathGrad)"/>
+        <polyline points="${{linePts}}" fill="none" stroke="#dc2626" stroke-width="2.4" stroke-linejoin="round"/>
+        ${{dotsHtml}}
+      </svg>`;
+    }}
+
+    function _buildFwHistSvg(fw) {{
+      const hist = (fw && Array.isArray(fw.history)) ? fw.history : [];
+      if (hist.length < 2) return '<div style="padding:28px; text-align:center; color:#94a3b8;">추이 데이터 없음</div>';
+      const W = 540, H = 230, PL = 42, PR = 18, PT = 22, PB = 34;
+      const xOf = (i) => PL + (i / Math.max(1, hist.length - 1)) * (W - PL - PR);
+      const yOf = (v) => PT + (1 - Math.max(0, Math.min(100, v)) / 100) * (H - PT - PB);
+
+      let gridHtml = '';
+      [0, 25, 50, 75, 100].forEach(v => {{
+        const y = yOf(v);
+        gridHtml += `<line x1="${{PL}}" y1="${{y.toFixed(1)}}" x2="${{W - PR}}" y2="${{y.toFixed(1)}}" stroke="${{v === 50 ? '#94a3b8' : '#e2e8f0'}}" stroke-dasharray="${{v === 50 ? '5,3' : '3,3'}}"/>`;
+        gridHtml += `<text x="${{PL - 6}}" y="${{(y + 3.5).toFixed(1)}}" text-anchor="end" font-size="10" fill="#64748b" font-weight="700">${{v}}%</text>`;
+      }});
+
+      const hikePts = hist.map((p, i) => `${{xOf(i).toFixed(1)}},${{yOf(p.hikePct || 0).toFixed(1)}}`).join(' ');
+      const holdPts = hist.map((p, i) => `${{xOf(i).toFixed(1)}},${{yOf(p.holdPct || 0).toFixed(1)}}`).join(' ');
+      const areaPts = `${{xOf(0).toFixed(1)}},${{(H - PB).toFixed(1)}} ${{hikePts}} ${{xOf(hist.length - 1).toFixed(1)}},${{(H - PB).toFixed(1)}}`;
+
+      const tickIdxs = [0, Math.floor(hist.length / 3), Math.floor((hist.length * 2) / 3), hist.length - 1];
+      const xTicks = Array.from(new Set(tickIdxs)).map(i => `<text x="${{xOf(i).toFixed(1)}}" y="${{(H - 12).toFixed(1)}}" text-anchor="middle" font-size="10" fill="#64748b" font-weight="700">${{hist[i].date.slice(5)}}</text>`).join('');
+      const last = hist[hist.length - 1];
+      const lx = xOf(hist.length - 1), ly = yOf(last.hikePct || 0);
+
+      return `<svg viewBox="0 0 ${{W}} ${{H}}" style="width:100%; height:auto; display:block;">
+        <defs><linearGradient id="fwHistGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#dc2626" stop-opacity="0.22"/><stop offset="100%" stop-color="#dc2626" stop-opacity="0.02"/></linearGradient></defs>
+        ${{gridHtml}}
+        <polygon points="${{areaPts}}" fill="url(#fwHistGrad)"/>
+        <polyline points="${{holdPts}}" fill="none" stroke="#64748b" stroke-width="1.6" stroke-dasharray="4,3"/>
+        <polyline points="${{hikePts}}" fill="none" stroke="#dc2626" stroke-width="2.4" stroke-linejoin="round"/>
+        <circle cx="${{lx.toFixed(1)}}" cy="${{ly.toFixed(1)}}" r="4.5" fill="#dc2626" stroke="#fff" stroke-width="2"><title>${{last.date}}: 인상 ${{last.hikePct}}% · 동결 ${{last.holdPct}}%</title></circle>
+        <text x="${{(lx - 6).toFixed(1)}}" y="${{Math.max(PT + 10, ly - 8).toFixed(1)}}" text-anchor="end" font-size="11" font-weight="900" fill="#b91c1c">${{Number(last.hikePct || 0).toFixed(1)}}%</text>
+        ${{xTicks}}
+      </svg>`;
+    }}
+
+    function renderFedWatchView() {{
+      const wrap = document.getElementById('fedWatchBodyWrap');
+      if (!wrap) return;
+      if (!_LAZY_LOADED.has('usmacro')) {{
+        ensureLazy(['usmacro'], () => {{ if (currentViewMode === 'FEDWATCH') renderFedWatchView(); }}, {{ el: wrap, label: '미국 금리 인상 확률 (FedWatch)' }});
+        return;
+      }}
+      const fw = (US_MACRO_DATA && US_MACRO_DATA.fedWatch) ? US_MACRO_DATA.fedWatch : null;
+      document.getElementById('pageTitle').textContent = '🏦 미국 기준금리 인상·동결·인하 확률 (CME FedWatch 방식)';
+      document.getElementById('pageSubtitle').textContent = 'CBOT 30일 연방기금금리 선물(ZQ) 기반 향후 FOMC 회의별 25bp 금리 변동 확률 · 내재금리 경로 · 3개월 추이';
+
+      if (!fw || !fw.nextMeeting) {{
+        document.getElementById('metaBadges').innerHTML = `<span class="meta-pill">🏦 데이터 준비 중</span>`;
+        wrap.innerHTML = `<div class="flow-empty-guide"><h3>🏦 미국 금리 확률 데이터가 아직 수집되지 않았습니다</h3><p><code>python us_macro_indicators.py</code> 실행 시 CBOT ZQ 선물 기반 FedWatch 확률이 자동 수집됩니다.</p></div>`;
+        return;
+      }}
+
+      const nm = fw.nextMeeting;
+      const hk = Number(nm.stepHikePct || 0);
+      const hd = Number(nm.stepHoldPct || 0);
+      const ct = Number(nm.stepCutPct || 0);
+      const d1w = (nm.prev1wHikePct != null) ? (hk - Number(nm.prev1wHikePct)) : null;
+      const d1m = (nm.prev1mHikePct != null) ? (hk - Number(nm.prev1mHikePct)) : null;
+      const fmtDelta = (d) => d == null ? '-' : `${{d >= 0 ? '+' : ''}}${{d.toFixed(1)}}%p`;
+
+      document.getElementById('metaBadges').innerHTML = `
+        <span class="meta-pill">🎯 현재 기준금리 ${{escapeHtml(fw.targetBand || '-')}} (EFFR ${{Number(fw.effr || 0).toFixed(2)}}%)</span>
+        <span class="meta-pill" style="background:#fef2f2;color:#b91c1c;border-color:#fca5a5;">🔥 다음 FOMC (${{escapeHtml(nm.date)}} · D-${{nm.dDay}}) 인상 ${{hk.toFixed(1)}}%</span>
+        <span class="meta-pill">📅 선물 기준일: ${{escapeHtml(fw.asOfDate || '-')}} · ${{escapeHtml(fw.updatedAt || '-')}}</span>
+      `;
+
+      const bands = fw.rateBands || [];
+      const mts = fw.meetings || [];
+      const cellBg = (p, isMax, stepK) => {{
+        if (!p || p < 0.1) return '';
+        const alpha = Math.min(0.85, 0.08 + (p / 100) * 0.72);
+        if (stepK > 0) return `background:rgba(220,38,38,${{alpha.toFixed(2)}}); color:${{p >= 45 ? '#fff' : '#7f1d1d'}}; font-weight:${{isMax ? 900 : 700}};`;
+        if (stepK < 0) return `background:rgba(37,99,235,${{alpha.toFixed(2)}}); color:${{p >= 45 ? '#fff' : '#1e3a8a'}}; font-weight:${{isMax ? 900 : 700}};`;
+        return `background:rgba(71,85,105,${{(alpha * 0.75).toFixed(2)}}); color:${{p >= 50 ? '#fff' : '#1e293b'}}; font-weight:${{isMax ? 900 : 700}};`;
+      }};
+
+      const matrixRows = mts.map(m => {{
+        const bp = m.bandProbs || {{}};
+        const maxP = Math.max(...bands.map(b => Number(bp[String(b.step)] || 0)));
+        const bandCells = bands.map(b => {{
+          const p = Number(bp[String(b.step)] || 0);
+          const isMax = (p > 0 && Math.abs(p - maxP) < 0.05);
+          return `<td style="${{cellBg(p, isMax, b.step)}}">${{p >= 0.1 ? p.toFixed(1) + '%' : '-'}}</td>`;
+        }}).join('');
+        const stepCls = m.stepBp > 1 ? 'color:#dc2626;font-weight:900;' : (m.stepBp < -1 ? 'color:#2563eb;font-weight:900;' : 'color:#475569;font-weight:700;');
+        return `<tr>
+          <td class="dt-col">${{escapeHtml(m.label)}} <span style="font-size:10.5px;color:#64748b;font-weight:700;">(D-${{m.dDay}})</span>${{m.hasSep ? '<span class="fw-sep-tag">점도표</span>' : ''}}</td>
+          <td style="font-weight:900;color:#0f172a;">${{Number(m.impliedRate).toFixed(2)}}%</td>
+          <td style="${{stepCls}}">${{m.stepBp >= 0 ? '+' : ''}}${{Number(m.stepBp).toFixed(1)}}bp</td>
+          <td style="font-weight:800;color:${{m.stepHikePct >= 50 ? '#dc2626' : '#334155'}};">${{Number(m.stepHikePct).toFixed(1)}}%</td>
+          <td style="font-weight:900;color:${{m.cumHikePct >= 50 ? '#b91c1c' : '#334155'}};">${{Number(m.cumHikePct).toFixed(1)}}%</td>
+          ${{bandCells}}
+        </tr>`;
+      }}).join('');
+
+      wrap.innerHTML = `
+        <div class="fw-kpi-grid">
+          <div class="fw-kpi-card hero">
+            <div class="fw-kpi-lbl"><span>🔥 다음 FOMC 인상 확률</span><span style="color:#dc2626;">${{escapeHtml(nm.date)}} (D-${{nm.dDay}})</span></div>
+            <div class="fw-kpi-val" style="color:#dc2626;">${{hk.toFixed(1)}}%</div>
+            <div class="fw-prob-bar">
+              <div style="width:${{hk}}%; background:#dc2626;" title="인상 ${{hk.toFixed(1)}}%"></div>
+              <div style="width:${{hd}}%; background:#94a3b8;" title="동결 ${{hd.toFixed(1)}}%"></div>
+              <div style="width:${{ct}}%; background:#2563eb;" title="인하 ${{ct.toFixed(1)}}%"></div>
+            </div>
+            <div class="fw-kpi-sub">동결 ${{hd.toFixed(1)}}% · 인하 ${{ct.toFixed(1)}}% | 1주전 ${{fmtDelta(d1w)}} · 1개월전 ${{fmtDelta(d1m)}}</div>
+          </div>
+          <div class="fw-kpi-card">
+            <div class="fw-kpi-lbl"><span>🎯 현재 미국 기준금리</span><span>FOMC 상단</span></div>
+            <div class="fw-kpi-val">${{escapeHtml(fw.targetBand || '-')}}</div>
+            <div class="fw-kpi-sub">실효금리(EFFR) <b>${{Number(fw.effr || 0).toFixed(2)}}%</b> · 다음 회의 내재 <b>${{Number(nm.impliedRate || 0).toFixed(2)}}%</b></div>
+          </div>
+          <div class="fw-kpi-card">
+            <div class="fw-kpi-lbl"><span>📈 시장 반영 최고 금리</span><span>${{escapeHtml(fw.peakMeetingDate || '-')}}</span></div>
+            <div class="fw-kpi-val" style="color:#b91c1c;">${{Number(fw.peakImpliedRate || 0).toFixed(2)}}%</div>
+            <div class="fw-kpi-sub">현재 대비 <b>${{fw.pricedHikesPeak >= 0 ? '+' : ''}}${{Number(fw.pricedHikesPeak || 0).toFixed(2)}}회</b> (25bp 기준 ${{Math.round(Number(fw.pricedHikesPeak || 0) * 25) >= 0 ? '+' : ''}}${{Math.round(Number(fw.pricedHikesPeak || 0) * 25)}}bp)</div>
+          </div>
+          <div class="fw-kpi-card">
+            <div class="fw-kpi-lbl"><span>🗓️ 연말 내재 기준금리</span><span>${{escapeHtml(fw.yearEndMeetingDate || '-')}}</span></div>
+            <div class="fw-kpi-val" style="color:#1e293b;">${{Number(fw.yearEndImpliedRate || 0).toFixed(2)}}%</div>
+            <div class="fw-kpi-sub">현재 대비 <b>${{fw.pricedHikesYearEnd >= 0 ? '+' : ''}}${{Number(fw.pricedHikesYearEnd || 0).toFixed(2)}}회</b> · <a href="javascript:void(0)" onclick="selectUsMacroView('cpi_mom')" style="color:#2563eb;font-weight:800;">CPI MoM 보기 →</a></div>
+          </div>
+        </div>
+
+        <div class="fw-chart-grid">
+          <div class="fw-card">
+            <div class="fw-card-head">
+              <div class="fw-card-title">📈 향후 FOMC 회의별 내재 기준금리 경로 (Implied Rate)</div>
+              <span style="font-size:11px; color:#64748b; font-weight:700;">* 보라색은 점도표(SEP) 발표 회의</span>
+            </div>
+            ${{_buildFwPathSvg(fw)}}
+          </div>
+          <div class="fw-card">
+            <div class="fw-card-head">
+              <div class="fw-card-title">🔥 다음 FOMC (${{escapeHtml(nm.date)}}) 인상 확률 3개월 추이</div>
+              <span style="font-size:11px; color:#64748b; font-weight:700;"><span style="color:#dc2626;">■ 인상</span> · <span style="color:#64748b;">--- 동결</span></span>
+            </div>
+            ${{_buildFwHistSvg(fw)}}
+          </div>
+        </div>
+
+        <div class="fw-card">
+          <div class="fw-card-head">
+            <div class="fw-card-title">🧮 FOMC 회의별 목표 기준금리 확률 매트릭스 (CME FedWatch 방식)</div>
+            <span style="font-size:11.5px; color:#64748b; font-weight:700;">빨강: 현재 대비 인상 구간 · 회색: 동결 · 파랑: 인하 구간</span>
+          </div>
+          <div class="fw-tbl-wrap">
+            <table class="fw-tbl" id="fedWatchMatrixTable">
+              <thead>
+                <tr>
+                  <th style="text-align:left;">FOMC 회의일</th>
+                  <th>내재금리</th>
+                  <th>당회 변동</th>
+                  <th>당회 인상</th>
+                  <th>누적 인상</th>
+                  ${{bands.map(b => `<th class="${{b.isCurrent ? 'cur-band' : ''}}">${{escapeHtml(b.label)}}${{b.isCurrent ? '<br/><span style="font-size:9.5px;">(현재)</span>' : ''}}</th>`).join('')}}
+                </tr>
+              </thead>
+              <tbody>${{matrixRows}}</tbody>
+            </table>
+          </div>
+          <div class="fw-note">
+            <b>📌 산출 방식 안내:</b> CBOT 30일 연방기금금리 선물(ZQ) 월물별 종가(<code>100 - 선물가격</code>)와 연준 실효기금금리(FRED EFFR)를 공식 2027 FOMC 회의일 가중평균 공식에 대입해 CME FedWatch와 동일한 마르코프 25bp 확률 분포를 산출합니다. (2027년 10월은 연준 통화정책 전략회의로 금리결정 없음 · 매일 새벽 01:00 / 오전 08:10 및 미국 물가·고용 발표 직후 자동 갱신)
+          </div>
+        </div>
+      `;
+    }}
+
     function selectUsMacroView(indId = null) {{
       closeMobileNav();
       currentViewMode = 'US_MACRO';
@@ -21237,7 +21566,7 @@ def build_web_dashboard(here):
       if (active) currentUmId = active.id;
 
       document.getElementById('pageTitle').textContent = '🇺🇸 미국 핵심 거시지표 (예상 vs 실제 · 장기 추이)';
-      document.getElementById('pageSubtitle').textContent = 'CPI · 근원CPI · 근원PCE · PPI · 임금상승률(YoY) · 실업률 · ISM PMI · 소매판매 · GDP · 연준 기준금리 — 예상치 대비 실제 결과 & 최대 50년 차트';
+      document.getElementById('pageSubtitle').textContent = 'CPI(YoY·MoM) · 근원CPI(YoY·MoM) · 근원PCE · PPI · 임금상승률 · 실업률 · ISM PMI · 소매판매 · GDP · 연준 기준금리 — 예상치 대비 실제 결과 & 최대 50년 차트';
       document.getElementById('metaBadges').innerHTML = `
         <span class="meta-pill">🇺🇸 핵심 선별 ${{inds.length}}대 지표</span>
         <span class="meta-pill">⏰ 예정 일정 ${{(md.upcomingFeed || []).length}}건</span>
@@ -21249,8 +21578,23 @@ def build_web_dashboard(here):
         return;
       }}
 
-      // 1) 10대 지표 카드 그리드 (클릭 시 아래 차트·이력 즉시 전환)
-      const cardsHtml = `
+      // 0) 미국 기준금리 인상 확률 요약 배너 (클릭 시 FedWatch 상세 이동)
+      const fw = md.fedWatch || null;
+      const fwBannerHtml = (fw && fw.nextMeeting) ? `
+        <div class="fw-banner" onclick="selectFedWatchView()">
+          <div style="display:flex; align-items:center; flex-wrap:wrap; gap:8px;">
+            <span style="font-size:13px; font-weight:900; color:#9a3412;">🏦 다음 FOMC (${{escapeHtml(fw.nextMeeting.date)}} · D-${{fw.nextMeeting.dDay}}) 금리 확률</span>
+            <span style="background:#dc2626; color:#fff; padding:2px 8px; border-radius:999px; font-size:12px; font-weight:900;">+25bp 인상 ${{Number(fw.nextMeeting.stepHikePct || 0).toFixed(1)}}%</span>
+            <span style="background:#e2e8f0; color:#334155; padding:2px 8px; border-radius:999px; font-size:12px; font-weight:800;">동결 ${{Number(fw.nextMeeting.stepHoldPct || 0).toFixed(1)}}%</span>
+            ${{Number(fw.nextMeeting.stepCutPct || 0) > 0 ? `<span style="background:#2563eb; color:#fff; padding:2px 8px; border-radius:999px; font-size:12px; font-weight:800;">인하 ${{Number(fw.nextMeeting.stepCutPct || 0).toFixed(1)}}%</span>` : ''}}
+            <span style="font-size:12px; color:#7c2d12; font-weight:700;">· 최고 내재금리 <b>${{Number(fw.peakImpliedRate || 0).toFixed(2)}}%</b> (${{fw.pricedHikesPeak >= 0 ? '+' : ''}}${{Number(fw.pricedHikesPeak || 0).toFixed(2)}}회)</span>
+          </div>
+          <span style="font-size:12px; font-weight:900; color:#c2410c; white-space:nowrap;">FedWatch 상세 보기 →</span>
+        </div>
+      ` : '';
+
+      // 1) 12대 지표 카드 그리드 (클릭 시 아래 차트·이력 즉시 전환)
+      const cardsHtml = fwBannerHtml + `
         <div class="um-grid">
           ${{inds.map(ind => {{
             const lt = ind.latest || {{}};
