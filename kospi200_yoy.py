@@ -6624,7 +6624,7 @@ def build_web_dashboard(here):
     .wl-chip-x:hover {{ color: #dc2626; }}
     .wl-export-row {{
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 8px;
     }}
     .wl-exp-btn {{
@@ -10481,15 +10481,14 @@ def build_web_dashboard(here):
         </div>
         <div class="wl-chip-list" id="wlChipList"></div>
         <div class="wl-export-row">
-          <button class="wl-exp-btn primary" id="btnWlCsv" onclick="downloadHeroCsv()">📥 영웅문 CSV (.csv)</button>
-          <button class="wl-exp-btn" id="btnWlXls" onclick="downloadHeroXls()">📊 엑셀 (.xls)</button>
-          <button class="wl-exp-btn" id="btnWlTxt" onclick="downloadHeroTxt()">📄 텍스트 (.txt)</button>
+          <button class="wl-exp-btn primary" id="btnWlXls" onclick="downloadHeroXls()">📥 영웅문 엑셀(.xls)</button>
+          <button class="wl-exp-btn" id="btnWlTxt" onclick="downloadHeroTxt()">📄 텍스트(.txt)</button>
           <button class="wl-exp-btn" id="btnWlCopy" onclick="copyHeroCodes()">📋 코드 복사</button>
         </div>
         <div class="wl-guide-box">
           <b>📌 영웅문4 [0130] 관심종목에 3초 만에 넣는 법</b><br/>
           1. 영웅문4 <b>[0130] 관심종목</b> → <b>[등록]</b> → <b>[새그룹]</b> 생성<br/>
-          2. <b>[관심종목 가져오기]</b> → <b>CSV(.csv)</b> 또는 <b>텍스트(.txt)</b> / <b>엑셀(.xls)</b> 선택<br/>
+          2. <b>[관심종목 가져오기]</b> → <b>Excel 화일(.xls)</b> 선택 *(A열 6자리 종목코드만 텍스트 서식으로 생성)*<br/>
           3. <b>[전체 추가]</b> → <b>[적용]</b> 클릭 *(서버저장 시 모바일 영웅문S# 자동 연동)*
         </div>
       </div>
@@ -27318,7 +27317,7 @@ def build_web_dashboard(here):
           `).join('');
         }}
       }}
-      ['btnWlCsv', 'btnWlXls', 'btnWlTxt', 'btnWlCopy'].forEach(id => {{
+      ['btnWlXls', 'btnWlTxt', 'btnWlCopy'].forEach(id => {{
         const b = document.getElementById(id);
         if (b) b.disabled = (cnt === 0);
       }});
@@ -27411,8 +27410,9 @@ def build_web_dashboard(here):
       }}, 250);
     }}
 
-    function _buildBiff8XlsBytes(rows) {{
-      // 정식 OLE2 Compound File Binary(MS-CFB v3) + BIFF8(Excel 97-2003 통합 문서) 생성기
+    function _buildBiff8XlsBytes(codes) {{
+      // 정식 OLE2 Compound File Binary(MS-CFB v3) + BIFF8(Excel 97-2003 통합 문서)
+      // 영웅문4 [0130] 호환 규격: Sheet1의 A열에만 6자리 종목코드를 텍스트('@') 서식으로 저장 (종목명/헤더 없음)
       const recList = [];
       const pushRec = (opcode, dataArr) => {{
         const len = dataArr.length;
@@ -27435,13 +27435,17 @@ def build_web_dashboard(here):
         sstMap.set(key, idx);
         return idx;
       }};
-      const cellPairs = rows.map(r => [internStr(r.code), internStr(r.name)]);
-      const totalRefs = cellPairs.length * 2;
+      const cellSstIds = codes.map(cd => internStr(cd));
+      const totalRefs = cellSstIds.length;
 
       // 1) Workbook Globals Substream (BIFF8 0x0600)
       pushRec(0x0809, [0x00,0x06, 0x05,0x00, 0xBB,0x0D, 0xCC,0x07, 0x00,0x00,0x00,0x00, 0x06,0x00,0x00,0x00]);
+      pushRec(0x00E1, [0xB0, 0x04]); // INTERFACEHDR
+      pushRec(0x00C1, [0x00, 0x00]); // MMS
+      pushRec(0x00E2, []);           // INTERFACEEND
       pushRec(0x0042, [0xB0, 0x04]); // CODEPAGE 1200 (UTF-16LE)
       pushRec(0x003D, [0xE0,0x01, 0x69,0x00, 0xCF,0x37, 0xEA,0x1C, 0x38,0x00, 0x00,0x00, 0x00,0x00, 0x01,0x00, 0x58,0x02]);
+      pushRec(0x0022, [0x00, 0x00]); // DATEMODE (1900)
       const fontRec = [0xC8,0x00, 0x00,0x00, 0xFF,0x7F, 0x90,0x01, 0x00,0x00, 0x00,0x00, 0x00,0x00, 0x05, 0x00, 0x41,0x72,0x69,0x61,0x6C];
       for (let i = 0; i < 4; i++) pushRec(0x0031, fontRec);
       const styleXf = [0x00,0x00, 0x00,0x00, 0xF5,0xFF, 0x20,0x00, 0x00,0x00, 0x00,0x00, 0x00,0x00, 0x00,0x00, 0x00,0x00, 0xC0,0x20];
@@ -27449,7 +27453,7 @@ def build_web_dashboard(here):
       const cellXfGen = [0x00,0x00, 0x00,0x00, 0x01,0x00, 0x20,0x00, 0x00,0x00, 0x00,0x00, 0x00,0x00, 0x00,0x00, 0x00,0x00, 0xC0,0x20];
       const cellXfTxt = [0x00,0x00, 0x31,0x00, 0x01,0x00, 0x20,0x00, 0x00,0x04, 0x00,0x00, 0x00,0x00, 0x00,0x00, 0x00,0x00, 0xC0,0x20];
       pushRec(0x00E0, cellXfGen);
-      pushRec(0x00E0, cellXfTxt); // XF 16: 텍스트('@') 서식 → 종목코드 앞자리 '0' 보존
+      pushRec(0x00E0, cellXfTxt); // XF 16: 텍스트('@') 서식 → 종목코드 앞자리 '0' 완벽 보존
       pushRec(0x0293, [0x00,0x80, 0x00,0xFF]);
 
       const bsRecIdx = recList.length;
@@ -27459,24 +27463,41 @@ def build_web_dashboard(here):
       pushRec(0x0085, bsData);
 
       // SST (0x00FC) + 필요 시 CONTINUE (0x003C)
+      let sstStartOffset = 0;
+      for (let i = 0; i < recList.length; i++) sstStartOffset += recList[i].length;
       let curOp = 0x00FC;
       let curBuf = [];
       u32(curBuf, totalRefs);
       u32(curBuf, sstList.length);
+      const extEntries = [];
+      let recBaseOff = sstStartOffset;
       for (let i = 0; i < sstList.length; i++) {{
         const s = sstList[i];
         const encoded = [];
         u16(encoded, s.length);
-        encoded.push(0x01); // UTF-16LE (한글 종목명 완벽 지원)
-        for (let j = 0; j < s.length; j++) u16(encoded, s.charCodeAt(j));
+        encoded.push(0x00); // compressed 8-bit ASCII (6자리 종목코드)
+        for (let j = 0; j < s.length; j++) encoded.push(s.charCodeAt(j) & 0x7F);
         if (curBuf.length + encoded.length > 8000) {{
           pushRec(curOp, curBuf);
+          recBaseOff += 4 + curBuf.length;
           curOp = 0x003C;
           curBuf = [];
+        }}
+        if (i % 8 === 0) {{
+          extEntries.push([recBaseOff + 4 + curBuf.length, 4 + curBuf.length]);
         }}
         for (let k = 0; k < encoded.length; k++) curBuf.push(encoded[k]);
       }}
       pushRec(curOp, curBuf);
+      // EXTSST (0x00FF): 8개 단위 버킷 인덱스
+      const extData = [];
+      u16(extData, 8);
+      for (let i = 0; i < extEntries.length; i++) {{
+        u32(extData, extEntries[i][0]);
+        u16(extData, extEntries[i][1]);
+        u16(extData, 0);
+      }}
+      pushRec(0x00FF, extData);
       pushRec(0x000A, []); // Globals EOF
 
       let sheetOffset = 0;
@@ -27486,19 +27507,23 @@ def build_web_dashboard(here):
       recList[bsRecIdx][6] = (sheetOffset >> 16) & 0xFF;
       recList[bsRecIdx][7] = (sheetOffset >>> 24) & 0xFF;
 
-      // 2) Worksheet Substream
+      // 2) Worksheet Substream (Sheet1 — A열 전용, colMac=1)
       pushRec(0x0809, [0x00,0x06, 0x10,0x00, 0xBB,0x0D, 0xCC,0x07, 0x00,0x00,0x00,0x00, 0x06,0x00,0x00,0x00]);
       const dim = [];
-      u32(dim, 0); u32(dim, rows.length); u16(dim, 0); u16(dim, 2); u16(dim, 0);
+      u32(dim, 0); u32(dim, codes.length); u16(dim, 0); u16(dim, 1); u16(dim, 0);
       pushRec(0x0200, dim);
 
-      for (let r = 0; r < cellPairs.length; r++) {{
+      // ROW (0x0208) 레코드 + LABELSST (0x00FD) 레코드 (A열만 기록)
+      for (let r = 0; r < cellSstIds.length; r++) {{
+        const rowRec = [];
+        u16(rowRec, r); u16(rowRec, 0); u16(rowRec, 1); u16(rowRec, 0x00FF);
+        u16(rowRec, 0); u16(rowRec, 0); u32(rowRec, 0x000F0100);
+        pushRec(0x0208, rowRec);
+      }}
+      for (let r = 0; r < cellSstIds.length; r++) {{
         const c0 = [];
-        u16(c0, r); u16(c0, 0); u16(c0, 16); u32(c0, cellPairs[r][0]);
+        u16(c0, r); u16(c0, 0); u16(c0, 16); u32(c0, cellSstIds[r]);
         pushRec(0x00FD, c0);
-        const c1 = [];
-        u16(c1, r); u16(c1, 1); u16(c1, 16); u32(c1, cellPairs[r][1]);
-        pushRec(0x00FD, c1);
       }}
       pushRec(0x023E, [0xB6,0x06, 0x00,0x00, 0x00,0x00, 0x40,0x00, 0x00,0x00, 0x00,0x00, 0x00,0x00, 0x00,0x00, 0x00,0x00]);
       pushRec(0x000A, []); // Sheet EOF
@@ -27567,31 +27592,13 @@ def build_web_dashboard(here):
       return fileBuf;
     }}
 
-    function downloadHeroCsv() {{
-      if (!WATCHLIST.length) return;
-      // 쉼표(,) 분리 CSV (UTF-8 BOM + ="005930",종목명 형식 → Excel·영웅문에서 열어도 앞자리 '0' 삭제 방지 및 한글 정상 표시)
-      const lines = WATCHLIST.map(x => {{
-        const cd = String(x.code).padStart(6, '0');
-        const rawName = String(x.name || cd).replace(/[\\r\\n]+/g, ' ').trim();
-        const safeName = /[",]/.test(rawName) ? `"${{rawName.replace(/"/g, '""')}}"` : rawName;
-        return `="${{cd}}",${{safeName}}`;
-      }});
-      const content = '\\uFEFF' + lines.join('\\r\\n') + '\\r\\n';
-      const blob = new Blob([content], {{ type: 'text/csv;charset=utf-8' }});
-      _triggerBlobDownload(blob, `kiwoom_watchlist_${{_todayStampYmd()}}_${{WATCHLIST.length}}.csv`);
-      showWlToast(`📥 영웅문 CSV(.csv · 앞자리 0 보존) ${{WATCHLIST.length}}종목 다운로드 완료`);
-    }}
-
     function downloadHeroXls() {{
       if (!WATCHLIST.length) return;
-      const rows = WATCHLIST.map(item => ({{
-        code: String(item.code).padStart(6, '0'),
-        name: String(item.name || item.code),
-      }}));
-      const bytes = _buildBiff8XlsBytes(rows);
+      const codes = WATCHLIST.map(item => String(item.code).padStart(6, '0'));
+      const bytes = _buildBiff8XlsBytes(codes);
       const blob = new Blob([bytes], {{ type: 'application/vnd.ms-excel' }});
       _triggerBlobDownload(blob, `kiwoom_watchlist_${{_todayStampYmd()}}_${{WATCHLIST.length}}.xls`);
-      showWlToast(`📥 영웅문 엑셀(.xls · Excel 97-2003 정식) ${{WATCHLIST.length}}종목 다운로드 완료`);
+      showWlToast(`📥 영웅문 엑셀(.xls · A열 종목코드 전용) ${{WATCHLIST.length}}종목 다운로드 완료`);
     }}
 
     function downloadHeroTxt() {{
