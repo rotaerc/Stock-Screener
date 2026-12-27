@@ -13406,7 +13406,7 @@ def build_web_dashboard(here):
             <div class="usm-pop-top">
               <div class="usm-pop-name-wrap">
                 <span style="font-size:11px; color:#94a3b8; font-weight:900;">${{idx + 1}}</span>
-                <a class="usm-pop-sym" href="https://www.tradingview.com/symbols/${{s.symbol}}/" target="_blank" rel="noopener noreferrer">${{s.symbol}}</a>
+                <a class="usm-pop-sym" href="${{_naverUsUrl(s.symbol)}}" target="_blank" rel="noopener noreferrer" title="네이버 증권 차트 열기">${{s.symbol}}</a>
                 <span class="usm-pop-ko">${{escapeHtml(s.nameKo || '')}}</span>
                 ${{s.engName && s.engName !== s.symbol ? `<span class="usm-pop-eng">${{escapeHtml(s.engName)}}</span>` : ''}}
               </div>
@@ -13423,7 +13423,7 @@ def build_web_dashboard(here):
             ${{stockNewsHtml}}
             <div class="usm-pop-actions">
               <a class="usm-pop-act" href="${{krNewsUrl}}" target="_blank" rel="noopener noreferrer">🇰🇷 한국어 뉴스 ↗</a>
-              <a class="usm-pop-act" href="https://www.tradingview.com/symbols/${{s.symbol}}/" target="_blank" rel="noopener noreferrer">📈 TradingView 차트 ↗</a>
+              <a class="usm-pop-act" href="${{_naverUsUrl(s.symbol)}}" target="_blank" rel="noopener noreferrer">📈 네이버 증권 차트 ↗</a>
               <a class="usm-pop-act" href="https://finance.yahoo.com/quote/${{s.symbol}}/" target="_blank" rel="noopener noreferrer">📊 Yahoo Finance ↗</a>
             </div>
           </div>
@@ -13843,6 +13843,20 @@ def build_web_dashboard(here):
       pushNavHistory();
     }}
 
+    function _naverUsUrl(sym, opts = {{}}) {{
+      const s = String(sym || '').trim().toUpperCase();
+      if (!s) return 'https://stock.naver.com/worldstock';
+      const cmap = (US_DATA && US_DATA.naverCodeMap) ? US_DATA.naverCodeMap : {{}};
+      let rc = cmap[s];
+      if (!rc) {{
+        const norm = s.includes('.') ? s.replace(/\\.B$/, 'b').replace(/\\.A$/, 'a') : s;
+        const exch = String((opts && opts.exchange) || '').toUpperCase();
+        rc = (exch.includes('NASDAQ') || exch === 'NMS') ? `${{norm}}.O` : norm;
+      }}
+      const kind = (opts && opts.isEtf) ? 'etf' : 'stock';
+      return `https://stock.naver.com/worldstock/${{kind}}/${{encodeURIComponent(rc)}}/price`;
+    }}
+
     function setUsTab(tab) {{
       currentUsTab = tab || 'MORNING';
       const sortSel = document.getElementById('usSortSelect');
@@ -14185,7 +14199,7 @@ def build_web_dashboard(here):
                 : (v >= 2.0 ? 'up2' : (v > 0.1 ? 'up1' : (v <= -2.0 ? 'dn2' : (v < -0.1 ? 'dn1' : 'flat'))));
               const c5Clr = (c5 === null || c5 === undefined) ? '#475569'
                 : (c5 > 0.05 ? '#dc2626' : (c5 < -0.05 ? '#1d4ed8' : '#475569'));
-              return `<a class="usm-bt-tile ${{cls}}" href="https://www.tradingview.com/symbols/${{b.symbol}}/" target="_blank" title="${{b.symbol}} (${{b.nameKo}}) · 1일 ${{_usFmtPct(v)}} · 5일 ${{_usFmtPct(c5)}} · 대금 $${{b.dollarVolB ? b.dollarVolB.toFixed(1) : '-'}}B">
+              return `<a class="usm-bt-tile ${{cls}}" href="${{_naverUsUrl(b.symbol)}}" target="_blank" rel="noopener noreferrer" title="${{b.symbol}} (${{b.nameKo}}) · 1일 ${{_usFmtPct(v)}} · 5일 ${{_usFmtPct(c5)}} · 대금 $${{b.dollarVolB ? b.dollarVolB.toFixed(1) : '-'}}B · 클릭 시 네이버 증권 차트">
                 <div style="display:flex; justify-content:space-between; align-items:center; font-size:11.5px; font-weight:900;">
                   <span>${{b.symbol}}</span>
                   <span style="font-size:10px; opacity:0.8;">${{escapeHtml(b.group)}}</span>
@@ -14245,7 +14259,7 @@ def build_web_dashboard(here):
             </div>
             <div class="usm-mini-list">
               ${{topVolStocks.map((s, idx) => `
-                <a class="usm-mini-row" href="https://www.tradingview.com/symbols/${{s.symbol}}/" target="_blank">
+                <a class="usm-mini-row" href="${{_naverUsUrl(s.symbol)}}" target="_blank" rel="noopener noreferrer">
                   <span style="display:flex; align-items:center; gap:7px; min-width:0;">
                     <span style="font-size:11px; font-weight:900; color:#64748b; width:16px;">${{idx + 1}}</span>
                     <b style="color:#1d4ed8;">${{s.symbol}}</b>
@@ -14581,7 +14595,7 @@ def build_web_dashboard(here):
         const hoverAttr = inChart
           ? `onmouseenter="highlightUsD60Line(${{si}})" onmouseleave="highlightUsD60Line(-1)"`
           : '';
-        return `<a class="krm-leg-item" href="https://www.tradingview.com/symbols/${{s.symbol}}/" target="_blank" rel="noopener noreferrer" ${{hoverAttr}}>
+        return `<a class="krm-leg-item" href="${{_naverUsUrl(s.symbol)}}" target="_blank" rel="noopener noreferrer" ${{hoverAttr}}>
           <div class="krm-leg-top">
             <span style="display:flex; align-items:center; gap:7px; min-width:0;">
               ${{markerHtml}}
@@ -14837,7 +14851,9 @@ def build_web_dashboard(here):
       const groupsHtml = groups.length
         ? groups.map(g => {{
             const rowsHtml = g.items.map(x => {{
-              const tvUrl = `https://www.tradingview.com/chart/?symbol=${{encodeURIComponent(x.tvSymbol || x.symbol)}}`;
+              const tvUrl = isJp
+                ? `https://www.tradingview.com/chart/?symbol=${{encodeURIComponent(x.tvSymbol || x.symbol)}}`
+                : _naverUsUrl(x.symbol, {{ exchange: x.exchange }});
               const dispName = isJp
                 ? (x.nameKo || x.nameJa || x.name)
                 : (x.nameKo ? `${{x.nameKo}} (${{x.name}})` : x.name);
@@ -15021,7 +15037,7 @@ def build_web_dashboard(here):
           ${{(ud.indices || []).map(x => `
             <div class="us-idx-card">
               <div class="us-idx-top">
-                <span><a href="https://www.tradingview.com/symbols/${{x.symbol}}/" target="_blank" style="color:#0f172a; text-decoration:none;">${{x.symbol}}</a> · ${{escapeHtml(x.label)}}</span>
+                <span><a href="${{_naverUsUrl(x.symbol, {{ isEtf: true }})}}" target="_blank" rel="noopener noreferrer" style="color:#0f172a; text-decoration:none;" title="네이버 증권 ETF 차트 열기">${{x.symbol}} ↗</a> · ${{escapeHtml(x.label)}}</span>
                 <span style="font-size:10.5px; color:#64748b; font-weight:700;">RVOL ${{x.rvol ? x.rvol.toFixed(2) + 'x' : '-'}}</span>
               </div>
               <div class="us-idx-price">
@@ -15057,7 +15073,7 @@ def build_web_dashboard(here):
               const isAct = (currentUsSector && currentUsSector === etfFilterKey) ? 'active' : '';
               return `<div class="us-etf-tile ${{cls}} ${{isAct}}" onclick="setUsSector('${{etfFilterKey}}', true)" title="${{e.symbol}} (${{e.label}}) · 1일 ${{_usFmtPct(e.chg1d)}} / 5일 ${{_usFmtPct(e.chg5d)}} / 1개월 ${{_usFmtPct(e.chg1m)}} · RVOL ${{e.rvol || '-'}}x">
                 <div style="display:flex; justify-content:space-between; font-size:11px; font-weight:800;">
-                  <span>${{e.symbol}}</span>
+                  <a href="${{_naverUsUrl(e.symbol, {{ isEtf: true }})}}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" style="color:inherit; text-decoration:underline; text-underline-offset:2px;" title="네이버 증권 ETF 차트 열기">${{e.symbol}} ↗</a>
                   <span style="opacity:0.85;">${{escapeHtml(e.label)}}</span>
                 </div>
                 <div style="font-size:15px; font-weight:900;">${{_usFmtPct(v)}}</div>
@@ -15143,7 +15159,7 @@ def build_web_dashboard(here):
         return `<tr class="${{s.signal === 'ACCUM' ? 'pe-row-r1' : ''}}">
           <td class="ctr" style="color:#64748b; font-weight:800;">${{idx + 1}}</td>
           <td class="lft">
-            <a href="https://www.tradingview.com/symbols/${{s.symbol}}/" target="_blank" style="font-weight:900; color:#1d4ed8; text-decoration:none; margin-right:5px;" title="TradingView 차트 열기">${{s.symbol}}</a>
+            <a href="${{_naverUsUrl(s.symbol)}}" target="_blank" rel="noopener noreferrer" style="font-weight:900; color:#1d4ed8; text-decoration:none; margin-right:5px;" title="네이버 증권 차트 열기">${{s.symbol}}</a>
             <a href="https://finance.yahoo.com/quote/${{s.symbol}}/" target="_blank" style="color:#0f172a; font-weight:700; text-decoration:none;" title="Yahoo Finance 열기">${{escapeHtml(s.name)}}</a>
           </td>
           <td class="lft" style="font-size:11px; color:#475569;">${{escapeHtml(s.sectorKo || s.sector)}}</td>
@@ -18022,7 +18038,7 @@ def build_web_dashboard(here):
           const w5Val = (s.w !== null && s.w !== undefined) ? Number(s.w) : Number(s.r || 0);
           const w5Txt = `${{w5Val > 0 ? '+' : ''}}${{w5Val.toFixed(2)}}%`;
           const tipStr = `[${{g.sec}}] ${{s.c}} (${{s.n}}) · $${{Number(s.p || 0).toFixed(2)}} · 일간 ${{d1Txt}} · 주간(5D) ${{w5Txt}} · 시총 ${{fmtMcap(s.m)}}${{s.d ? ' — ' + s.d : ''}}`;
-          tilesHtml += `<a class="krmm-tile" href="https://www.tradingview.com/symbols/${{encodeURIComponent(s.c)}}/" target="_blank" rel="noopener noreferrer"
+          tilesHtml += `<a class="krmm-tile" href="${{_naverUsUrl(s.c, {{ exchange: s.e }})}}" target="_blank" rel="noopener noreferrer"
             title="${{escapeHtml(tipStr)}}"
             style="left:${{tb.x.toFixed(1)}}px; top:${{(innerTop + tb.y).toFixed(1)}}px; width:${{tb.w.toFixed(1)}}px; height:${{tb.h.toFixed(1)}}px; background:${{bg}};">
             ${{showSym ? `<span class="krmm-t-name" style="font-size:${{symFs.toFixed(1)}}px;">${{escapeHtml(s.c)}}</span>` : ''}}
@@ -28351,6 +28367,7 @@ def auto_push_to_github(here, commit_msg=None):
             "kr_econ_news.py",
             "us_market.py",
             "us_market_map.py",
+            "naver_us_resolver.py",
             "global_newhighs.py",
             "kr_market.py",
             "industry_reports.py",
@@ -28380,6 +28397,7 @@ def auto_push_to_github(here, commit_msg=None):
             "energy_spread.json",
             "us_market.json",
             "us_market_map.json",
+            "naver_us_codes.json",
             "global_newhighs.json",
             "kr_market.json",
             "favicon.svg",

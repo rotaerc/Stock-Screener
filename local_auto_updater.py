@@ -67,6 +67,7 @@ PUBLISH_FILES = [
     "energy_spread.json",
     "us_market.json",
     "us_market_map.json",
+    "naver_us_codes.json",
     "global_newhighs.json",
     "kr_market.json",
     "kospi_top200_latest.xlsx",

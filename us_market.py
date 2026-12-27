@@ -2247,6 +2247,11 @@ def collect_us_market(here=HERE):
     except Exception as e:
         print(f"  [경고] 미·일 신고가 수집 실패(계속 진행): {e}")
     try:
+        import naver_us_resolver
+        naver_us_resolver.collect_all_dashboard_us_codes(here=here)
+    except Exception as e:
+        print(f"  [경고] 네이버 미국주식 코드 매핑 실패(계속 진행): {e}")
+    try:
         import us_macro_indicators
         us_macro_indicators.collect_us_macro_indicators(here=here)
     except Exception as e:
