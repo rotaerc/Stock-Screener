@@ -1,6 +1,6 @@
 {
   "date": "2026-12-28",
-  "updatedAt": "2026-12-28 09:13",
+  "updatedAt": "2026-12-28 13:02",
   "retentionDays": 60,
   "sourceUrl": "https://consensus.hankyung.com/analysis/list?skinType=business",
   "dates": [
@@ -15061,6 +15061,48 @@
           "다만, Everllence향 신규 제품인 L35/44DF용 커넥팅로드 판매가 본격화되고 선박용 중속엔진 부품의 매출과 수주도 전년동기 대비 증가했다."
         ],
         "current_price": 9210.0
+      },
+      {
+        "date": "2026-12-28",
+        "stock_name": "브릴스",
+        "stock_code": "468670",
+        "title": "뉴페이스 자동화 기업 두둥등장",
+        "target_price": "0",
+        "target_change": "없음",
+        "opinion": "없음",
+        "analyst": "",
+        "broker": "IBK투자증권",
+        "report_idx": "naver_98932",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/40/20261228_company_894874000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98932",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "로봇 모듈화 플랫폼 기반 솔루션 기업",
+          "브릴스는 2015년 설립된 로봇 자동화 시스템 통합(SI) 전문 기업이다. 통상 로봇 SI 사업은 고객별로 설비를 맞춤 제작하는 과정에서 설계와 개발을 반복하는 비효율이 존재한다. 동사는 프로젝트 수행 과정에서 축적한 로봇 제어, 센싱, 검사, 안전 기술 등을 표준화해 100종 이상의 표준 모듈로 구성된 플랫폼을 구축했다는 점에서 차별화된다. 기존 모듈을 재사용해 설계 및 개발 기간을..."
+        ],
+        "current_price": 15260.0
+      },
+      {
+        "date": "2026-12-28",
+        "stock_name": "RF시스템즈",
+        "stock_code": "474610",
+        "title": "부체계로의 명확한 중장기 방향성",
+        "target_price": "0",
+        "target_change": "없음",
+        "opinion": "없음",
+        "analyst": "",
+        "broker": "교보증권",
+        "report_idx": "naver_98931",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/62/20261228_company_598419000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98931",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "견조했던 2026년, 고조되는 본업 실적 체력",
+          "RF시스템즈는 딥브레이징 특수 접합 기술을 기반으로 체계 설계 역량을 갖춘 밸류체인 내 핵심 기업. 방산과 민수를 모두 대응하고 있으며, 주로 방산은 레이다, 안테나, 환경제어시스템향으로 공급. 향후 레이다 확산과 무기체계 고도화에 맞춰 사업 확대가 기대되는 기업. 동사는 국내 Top-Tier 무기 체계업체와의 동행이 지속되는 가운데, 해당 기업의 수주 호조세에 발맞춘 견조한 한 해 성..."
+        ],
+        "current_price": 9080.0
       }
     ]
   },
@@ -15324,6 +15366,48 @@
         "다만, Everllence향 신규 제품인 L35/44DF용 커넥팅로드 판매가 본격화되고 선박용 중속엔진 부품의 매출과 수주도 전년동기 대비 증가했다."
       ],
       "current_price": 9210.0
+    },
+    {
+      "date": "2026-12-28",
+      "stock_name": "브릴스",
+      "stock_code": "468670",
+      "title": "뉴페이스 자동화 기업 두둥등장",
+      "target_price": "0",
+      "target_change": "없음",
+      "opinion": "없음",
+      "analyst": "",
+      "broker": "IBK투자증권",
+      "report_idx": "naver_98932",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/40/20261228_company_894874000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98932",
+      "source": "네이버",
+      "curated": false,
+      "summary": [
+        "로봇 모듈화 플랫폼 기반 솔루션 기업",
+        "브릴스는 2015년 설립된 로봇 자동화 시스템 통합(SI) 전문 기업이다. 통상 로봇 SI 사업은 고객별로 설비를 맞춤 제작하는 과정에서 설계와 개발을 반복하는 비효율이 존재한다. 동사는 프로젝트 수행 과정에서 축적한 로봇 제어, 센싱, 검사, 안전 기술 등을 표준화해 100종 이상의 표준 모듈로 구성된 플랫폼을 구축했다는 점에서 차별화된다. 기존 모듈을 재사용해 설계 및 개발 기간을..."
+      ],
+      "current_price": 15260.0
+    },
+    {
+      "date": "2026-12-28",
+      "stock_name": "RF시스템즈",
+      "stock_code": "474610",
+      "title": "부체계로의 명확한 중장기 방향성",
+      "target_price": "0",
+      "target_change": "없음",
+      "opinion": "없음",
+      "analyst": "",
+      "broker": "교보증권",
+      "report_idx": "naver_98931",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/62/20261228_company_598419000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98931",
+      "source": "네이버",
+      "curated": false,
+      "summary": [
+        "견조했던 2026년, 고조되는 본업 실적 체력",
+        "RF시스템즈는 딥브레이징 특수 접합 기술을 기반으로 체계 설계 역량을 갖춘 밸류체인 내 핵심 기업. 방산과 민수를 모두 대응하고 있으며, 주로 방산은 레이다, 안테나, 환경제어시스템향으로 공급. 향후 레이다 확산과 무기체계 고도화에 맞춰 사업 확대가 기대되는 기업. 동사는 국내 Top-Tier 무기 체계업체와의 동행이 지속되는 가운데, 해당 기업의 수주 호조세에 발맞춘 견조한 한 해 성..."
+      ],
+      "current_price": 9080.0
     }
   ],
   "reportCounts3m": {
@@ -15796,8 +15880,10 @@
     "464500": 2,
     "464580": 1,
     "466100": 1,
+    "468670": 1,
     "471820": 1,
     "473980": 1,
+    "474610": 1,
     "475400": 1,
     "475430": 1,
     "475460": 1,
@@ -25826,6 +25912,13 @@
         "DLS 인수 완료, 로봇 솔루션 기업으로 전환"
       ]
     ],
+    "468670": [
+      [
+        "2026-12-28",
+        "IBK투자증권",
+        "뉴페이스 자동화 기업 두둥등장"
+      ]
+    ],
     "471820": [
       [
         "2026-12-03",
@@ -25838,6 +25931,13 @@
         "2026-12-11",
         "신한투자증권",
         "2027년은 공연의 해"
+      ]
+    ],
+    "474610": [
+      [
+        "2026-12-28",
+        "교보증권",
+        "부체계로의 명확한 중장기 방향성"
       ]
     ],
     "475400": [
