@@ -190,6 +190,9 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           SCHEDULE_CRON: ${{ github.event.schedule }}
           KOSIS_API_KEY: ${{ secrets.KOSIS_API_KEY }}
+          DATA_GO_KR_API_KEY: ${{ secrets.DATA_GO_KR_API_KEY }}
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
         run: |
           if [ "$RUN_MODE" = "reports" ]; then
             if [ "$EVENT_NAME" = "workflow_dispatch" ] || [ "$SCHEDULE_CRON" = "15 0 * * *" ] || [ "$SCHEDULE_CRON" = "3 7 * * *" ]; then
@@ -216,6 +219,15 @@ jobs:
                 python kb_realestate_regions.py --no-build || true
                 echo "▶ [트렌드포스 · 08:12 백업] 주간 무료 반도체 리포트·현물가 갱신"
                 python trendforce_weekly.py --no-build || true
+                if [ -n "$DATA_GO_KR_API_KEY" ]; then
+                  echo "▶ [관세청 메모리 수출·단가 · 08:12 백업] 월별 DRAM·NAND 수출액 및 단가 갱신"
+                  CM_OUT=$(python customs_memory_export.py --no-build || true)
+                  echo "$CM_OUT"
+                  if echo "$CM_OUT" | grep -q "CUSTOMS_MEM_NEW_MONTH=1"; then
+                    echo "▶ [🚢 관세청 메모리 수출 신규 확정월 감지] 텔레그램 알림 발송"
+                    python telegram_notify.py customs_memory || true
+                  fi
+                fi
                 echo "▶ [통계청 KOSIS · 08:12 백업] 반도체 재고순환지표 갱신"
                 python kosis_semicon.py --no-push || true
               fi
@@ -238,6 +250,14 @@ jobs:
             python kr_investor_history.py --no-build || true
             echo "▶ [트렌드포스] 주간 무료 반도체 리포트·현물가 갱신"
             python trendforce_weekly.py --no-build || true
+            if [ -n "$DATA_GO_KR_API_KEY" ]; then
+              echo "▶ [관세청 메모리 수출·단가] 월별 확정치 체크"
+              CM_OUT=$(python customs_memory_export.py --no-build || true)
+              echo "$CM_OUT"
+              if echo "$CM_OUT" | grep -q "CUSTOMS_MEM_NEW_MONTH=1"; then
+                python telegram_notify.py customs_memory || true
+              fi
+            fi
             if [ -n "$KOSIS_API_KEY" ] && { [ "$EVENT_NAME" = "workflow_dispatch" ] || [ "$SCHEDULE_CRON" = "18 7 * * *" ]; }; then
               echo "▶ [통계청 KOSIS] 반도체 재고순환지표 갱신"
               python kosis_semicon.py --no-push || true
@@ -245,10 +265,13 @@ jobs:
             echo "▶ [스크리너 전용] 코스피/코스닥 200 수집 및 index.html 갱신"
             python kospi200_yoy.py --screener --no-push
           elif [ "$RUN_MODE" = "macro" ]; then
-            echo "▶ [반도체·매크로 사이클] 트렌드포스·미국 10대 거시지표·WTI/디젤 스프레드 갱신"
+            echo "▶ [반도체·매크로 사이클] 트렌드포스·미국 15대 거시지표·WTI/디젤 스프레드·관세청 메모리 갱신"
             python trendforce_weekly.py --no-build || true
             python us_macro_indicators.py --no-build || true
             python energy_spread.py --no-build || true
+            if [ -n "$DATA_GO_KR_API_KEY" ]; then
+              python customs_memory_export.py --no-build || true
+            fi
             if [ -n "$KOSIS_API_KEY" ]; then
               echo "▶ [통계청 KOSIS] 반도체 재고순환 · 닷컴 vs AI 갱신"
               python kosis_semicon.py --no-push || true
@@ -267,6 +290,9 @@ jobs:
             python trendforce_weekly.py --no-build || true
             python us_macro_indicators.py --no-build || true
             python energy_spread.py --no-build || true
+            if [ -n "$DATA_GO_KR_API_KEY" ]; then
+              python customs_memory_export.py --no-build || true
+            fi
             python kb_realestate_regions.py --no-build || true
             python macro_realestate.py --no-build || true
             if [ -n "$KOSIS_API_KEY" ]; then
@@ -298,7 +324,7 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add index.html version.json web_screener.json web_flow.json pc_sync_state.json telegram_notify_state.json hankyung_reports.json industry_reports.json op_estimate_history.json op_baseline.json quarterly_op_archive.json kr_stock_valuations.json kr_investor_history.json kr_adr.json kr_newhighs.json kr_sector_history.json kr_semco_ibiden.json kr_econ_news.json investor_flow.json semicon_cycle.json trendforce_weekly.json macro_realestate.json kb_realestate_regions.json us_macro_indicators.json energy_spread.json us_market.json us_market_map.json naver_us_codes.json global_newhighs.json kr_market.json kospi_top200_latest.xlsx kosdaq_top200_latest.xlsx
+          git add index.html version.json web_screener.json web_flow.json pc_sync_state.json telegram_notify_state.json hankyung_reports.json industry_reports.json op_estimate_history.json op_baseline.json quarterly_op_archive.json kr_stock_valuations.json kr_investor_history.json kr_adr.json kr_newhighs.json kr_sector_history.json kr_semco_ibiden.json kr_econ_news.json investor_flow.json semicon_cycle.json trendforce_weekly.json macro_realestate.json kb_realestate_regions.json us_macro_indicators.json energy_spread.json customs_memory_export.json us_market.json us_market_map.json naver_us_codes.json global_newhighs.json kr_market.json kospi_top200_latest.xlsx kosdaq_top200_latest.xlsx
           if ! git diff --staged --quiet; then
             SEND_TG=1
             # NXT 프리마켓 10분 단위 자동 실행 시에는 08:02(개장)/08:32(중반)/08:51(마감) 핵심 시점에만 텔레그램 알림 발송

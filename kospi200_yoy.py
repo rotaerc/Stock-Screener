@@ -3209,6 +3209,21 @@ def _load_energy_spread(here):
     return {"updatedAt": "", "summary": {}, "daily": [], "monthly": []}
 
 
+def _load_customs_memory_export(here):
+    json_path = os.path.join(here, "customs_memory_export.json")
+    if os.path.isfile(json_path):
+        try:
+            with open(json_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if isinstance(data, dict):
+                data.setdefault("summary", {})
+                data.setdefault("series", [])
+                return data
+        except Exception:
+            pass
+    return {"updatedAt": "", "latestYm": "", "startYm": "2018-01", "summary": {}, "series": []}
+
+
 def _load_kr_stock_valuations(here):
     json_path = os.path.join(here, "kr_stock_valuations.json")
     if os.path.isfile(json_path):
@@ -3584,6 +3599,10 @@ def build_web_dashboard(here):
     _es = energy_data.get("summary") or {}
     print(f"  - [WTI·디젤] WTI ${_es.get('wti') or '-'} / 디젤스프레드 ${_es.get('dCrack') or '-'} (일봉 {len(energy_data.get('daily', []))}일 · 월봉 {len(energy_data.get('monthly', []))}개월)")
 
+    customs_mem_data = _load_customs_memory_export(here)
+    _cms = customs_mem_data.get("summary") or {}
+    print(f"  - [관세청메모리] {customs_mem_data.get('startYm') or '-'} ~ {customs_mem_data.get('latestYm') or '-'} ({len(customs_mem_data.get('series', []))}개월) · 총 ${_cms.get('totalB') or '-'}B · DRAM단가 ${_cms.get('dramAsp') or '-'}k/kg · NAND단가 ${_cms.get('nandAsp') or '-'}k/kg")
+
     us_data = _load_us_market(here)
     print(f"  - [미국시장] 미국 거래대금·섹터 로드: {len(us_data.get('stocks', []))}종목 · 섹터ETF {len(us_data.get('sectorEtfs', []))}개 (거래일: {us_data.get('tradeDate') or '-'})")
 
@@ -3674,6 +3693,7 @@ def build_web_dashboard(here):
     us_macro_payload = json.dumps(us_macro_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     kb_reg_payload = json.dumps(kb_reg_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     energy_payload = json.dumps(energy_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    customs_mem_payload = json.dumps(customs_mem_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     us_payload = json.dumps(us_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     newhighs_payload = json.dumps(newhighs_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     kr_payload = json.dumps(kr_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
@@ -3857,6 +3877,24 @@ def build_web_dashboard(here):
         "shortDate": _econ_upd[5:16] if len(_econ_upd) >= 16 else _econ_upd,
         "headline": str(_econ_top.get("title") or "국내·해외 주요 경제 뉴스"),
     }
+    _cm_has = bool(customs_mem_data.get("series"))
+    _cm_ym = str(customs_mem_data.get("latestYm") or _cms.get("latestYm") or "")
+    _cm_key = str(customs_mem_data.get("dataSig") or _cm_ym or "").strip()
+    _cm_hl = (
+        f"{_cm_ym} 총 ${float(_cms['totalB']):.2f}B · DRAM ${float(_cms['dramAsp']):.1f}k/kg · NAND ${float(_cms['nandAsp']):.1f}k/kg"
+        if (_cm_has and _cms.get("totalB") is not None and _cms.get("dramAsp") is not None and _cms.get("nandAsp") is not None)
+        else "관세청 메모리 수출액·단가"
+    )
+    _cm_meta = {
+        "hasData": _cm_has,
+        "key": _cm_key,
+        "latestYm": _cm_ym,
+        "shortDate": _cm_ym[2:] if len(_cm_ym) >= 7 else _cm_ym,
+        "totalB": _cms.get("totalB"),
+        "dramAsp": _cms.get("dramAsp"),
+        "nandAsp": _cms.get("nandAsp"),
+        "headline": _cm_hl,
+    }
     lazy_meta = {
         "screener": _scr_meta,
         "reports": _rep_meta,
@@ -3866,6 +3904,7 @@ def build_web_dashboard(here):
         "tf": _tf_meta,
         "usMacro": _um_meta,
         "energy": _en_meta,
+        "customsMem": _cm_meta,
         "econNews": _econ_meta,
     }
     lazy_meta_payload = json.dumps(lazy_meta, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
@@ -3886,6 +3925,7 @@ def build_web_dashboard(here):
         "usMacroHash": _md5_short(us_macro_payload),
         "kbRegHash": _md5_short(kb_reg_payload),
         "energyHash": _md5_short(energy_payload),
+        "customsMemHash": _md5_short(customs_mem_payload),
         "valHash": _md5_short(val_payload),
         "krInvHistHash": _md5_short(kr_inv_hist_payload),
         "krAdrHash": _md5_short(kr_adr_payload),
@@ -10448,6 +10488,10 @@ def build_web_dashboard(here):
       <div class="semi-body-wrap" id="semiconBodyWrap"></div>
     </div>
 
+    <div class="semicon-view" id="customsMemView">
+      <div class="semi-body-wrap" id="customsMemBodyWrap"></div>
+    </div>
+
     <div class="semicon-view" id="sp500EraView">
       <div class="semi-body-wrap" id="sp500EraBodyWrap"></div>
     </div>
@@ -10615,6 +10659,7 @@ def build_web_dashboard(here):
     let US_MACRO_DATA = {{}};
     let KB_REG_DATA = {{}};
     let ENERGY_DATA = {{}};
+    let CUSTOMS_MEM_DATA = {{}};
     let GLOBAL_NH_DATA = {{}};
     let STOCK_VALUATIONS_DATA = {{}};
     let STOCK_VALUATIONS = {{}};
@@ -10652,6 +10697,7 @@ def build_web_dashboard(here):
       econnews:  {{ file: 'kr_econ_news.json',         hashField: 'econNewsHash',  label: '국내·해외 주요 경제 뉴스' }},
       usmm:      {{ file: 'us_market_map.json',        hashField: 'usMmHash',      label: '미국 마켓맵' }},
       energy:    {{ file: 'energy_spread.json',        hashField: 'energyHash',    label: 'WTI·디젤·항공유 스프레드' }},
+      customsmem:{{ file: 'customs_memory_export.json',hashField: 'customsMemHash',label: '관세청 메모리 수출·단가' }},
       usmacro:   {{ file: 'us_macro_indicators.json',  hashField: 'usMacroHash',   label: '미국 거시지표' }},
       re:        {{ file: 'macro_realestate.json',     hashField: 'reHash',        label: '금리·부동산' }},
       kbreg:     {{ file: 'kb_realestate_regions.json',hashField: 'kbRegHash',     label: 'KB 아파트 지역' }},
@@ -10710,6 +10756,8 @@ def build_web_dashboard(here):
         KR_SI_DATA = data;
       }} else if (key === 'energy') {{
         ENERGY_DATA = data;
+      }} else if (key === 'customsmem') {{
+        CUSTOMS_MEM_DATA = data;
       }} else if (key === 'usmacro') {{
         US_MACRO_DATA = data;
       }} else if (key === 're') {{
@@ -11047,7 +11095,7 @@ def build_web_dashboard(here):
     }}
 
     function _captureViewScrolls() {{
-      const ids = ['krMarketBodyWrap', 'usMarketBodyWrap', 'homeBodyWrap', 'flowBodyWrap', 'semiconBodyWrap', 'sp500EraBodyWrap', 'trendforceBodyWrap', 'reportsGrid', 'indBodyWrap'];
+      const ids = ['krMarketBodyWrap', 'usMarketBodyWrap', 'homeBodyWrap', 'flowBodyWrap', 'semiconBodyWrap', 'customsMemBodyWrap', 'sp500EraBodyWrap', 'trendforceBodyWrap', 'reportsGrid', 'indBodyWrap'];
       const map = {{ _winY: window.scrollY || 0 }};
       ids.forEach(id => {{
         const el = document.getElementById(id);
@@ -11098,6 +11146,7 @@ def build_web_dashboard(here):
       addTask('usmacro', 'usMacroHash', 'us_macro_indicators.json', '미국 거시지표');
       addTask('kbreg', 'kbRegHash', 'kb_realestate_regions.json', 'KB 아파트 지역');
       addTask('energy', 'energyHash', 'energy_spread.json', 'WTI·디젤 스프레드');
+      addTask('customsmem', 'customsMemHash', 'customs_memory_export.json', '관세청 메모리 수출·단가');
       addTask('val', 'valHash', 'kr_stock_valuations.json', '종목 밸류에이션');
       addTask('krinvhist', 'krInvHistHash', 'kr_investor_history.json', '투자자 기간별 동향');
       addTask('kradr', 'krAdrHash', 'kr_adr.json', '국내 ADR');
@@ -11178,6 +11227,8 @@ def build_web_dashboard(here):
             KB_REG_DATA = data;
           }} else if (t.key === 'energy') {{
             ENERGY_DATA = data;
+          }} else if (t.key === 'customsmem') {{
+            CUSTOMS_MEM_DATA = data;
           }} else if (t.key === 'val') {{
             STOCK_VALUATIONS_DATA = data;
             STOCK_VALUATIONS = (data && data.stocks) ? data.stocks : {{}};
@@ -11230,6 +11281,7 @@ def build_web_dashboard(here):
             ((vm === 'US_MACRO' || vm === 'FEDWATCH') && updatedKeys.has('usmacro')) ||
             (vm === 'KB_COMPARE' && updatedKeys.has('kbreg')) ||
             (vm === 'ENERGY' && updatedKeys.has('energy')) ||
+            (vm === 'CUSTOMS_MEM' && updatedKeys.has('customsmem')) ||
             (vm === 'REPORTS' && updatedKeys.has('rep')) ||
             (vm === 'IND_REPORTS' && updatedKeys.has('ind')) ||
             (vm === 'RADAR' && (updatedKeys.has('screener') || updatedKeys.has('flow') || updatedKeys.has('rep') || updatedKeys.has('val') || updatedKeys.has('kr'))) ||
@@ -11250,6 +11302,7 @@ def build_web_dashboard(here):
             else if (vm === 'FEDWATCH') renderFedWatchView();
             else if (vm === 'KB_COMPARE') renderKbCompareView();
             else if (vm === 'ENERGY') renderEnergySpreadView();
+            else if (vm === 'CUSTOMS_MEM') renderCustomsMemView();
             else if (vm === 'REPORTS') {{
               if (typeof updateReportsHeaderAndBadges === 'function') updateReportsHeaderAndBadges();
               renderReportsGrid();
@@ -11571,6 +11624,8 @@ def build_web_dashboard(here):
           setFlowMarket(st.flowMarket || '');
         }} else if (st.view === 'SEMICON') {{
           selectSemiconView();
+        }} else if (st.view === 'CUSTOMS_MEM') {{
+          selectCustomsMemView();
         }} else if (st.view === 'ERA') {{
           selectSp500EraView();
         }} else if (st.view === 'TRENDFORCE') {{
@@ -12771,6 +12826,7 @@ def build_web_dashboard(here):
 
     const US_MACRO_SEEN_STORAGE_KEY = 'us_macro_last_seen_key_v1';
     const ENERGY_SEEN_STORAGE_KEY = 'energy_last_seen_key_v1';
+    const CUSTOMS_MEM_SEEN_STORAGE_KEY = 'customs_mem_last_seen_key_v1';
 
     function _getUsMacroUpdateInfo() {{
       if (!_LAZY_LOADED.has('usmacro') && LAZY_META && LAZY_META.usMacro) {{
@@ -12846,6 +12902,48 @@ def build_web_dashboard(here):
       const info = _getEnergyUpdateInfo();
       if (info.key) {{
         try {{ localStorage.setItem(ENERGY_SEEN_STORAGE_KEY, info.key); }} catch (e) {{}}
+      }}
+    }}
+
+    function _getCustomsMemUpdateInfo() {{
+      if (!_LAZY_LOADED.has('customsmem') && LAZY_META && LAZY_META.customsMem) {{
+        const m = LAZY_META.customsMem;
+        let seenKey = '';
+        try {{ seenKey = localStorage.getItem(CUSTOMS_MEM_SEEN_STORAGE_KEY) || ''; }} catch (e) {{}}
+        return {{
+          hasNew: Boolean(m.hasData && m.key && seenKey !== m.key),
+          key: m.key || '',
+          latestYm: m.latestYm || '',
+          shortDate: m.shortDate || '',
+          totalB: m.totalB,
+          headline: m.headline || '관세청 메모리 수출액·단가',
+        }};
+      }}
+      const cm = CUSTOMS_MEM_DATA || {{}};
+      const sm = cm.summary || {{}};
+      const hasData = Array.isArray(cm.series) && cm.series.length > 0;
+      const latestYm = String(cm.latestYm || sm.latestYm || '');
+      const key = String(cm.dataSig || latestYm || '').trim();
+      let seenKey = '';
+      try {{ seenKey = localStorage.getItem(CUSTOMS_MEM_SEEN_STORAGE_KEY) || ''; }} catch (e) {{}}
+      const hasNew = hasData && Boolean(key) && (seenKey !== key);
+      const headline = (hasData && sm.totalB != null && sm.dramAsp != null)
+        ? `${{latestYm}} 총 $${{Number(sm.totalB).toFixed(2)}}B · DRAM $${{Number(sm.dramAsp).toFixed(1)}}k/kg`
+        : '관세청 메모리 수출액·단가';
+      return {{
+        hasNew,
+        key,
+        latestYm,
+        shortDate: latestYm.length >= 7 ? latestYm.slice(2) : latestYm,
+        totalB: sm.totalB,
+        headline,
+      }};
+    }}
+
+    function _markCustomsMemSeen() {{
+      const info = _getCustomsMemUpdateInfo();
+      if (info.key) {{
+        try {{ localStorage.setItem(CUSTOMS_MEM_SEEN_STORAGE_KEY, info.key); }} catch (e) {{}}
       }}
     }}
 
@@ -13001,6 +13099,10 @@ def build_web_dashboard(here):
       const enNewBtn = (enInfo.hasNew && currentViewMode !== 'ENERGY')
         ? `<button class="tf-top-new-btn" id="enTopNewBtn" onclick="selectEnergySpreadView()" title="WTI·디젤 업데이트 (${{escapeHtml(enInfo.shortDate)}}): ${{escapeHtml(enInfo.headline)}}">⛽ WTI·디젤 NEW</button>`
         : '';
+      const cmInfo = _getCustomsMemUpdateInfo();
+      const cmNewBtn = (cmInfo.hasNew && currentViewMode !== 'CUSTOMS_MEM')
+        ? `<button class="tf-top-new-btn" id="cmTopNewBtn" onclick="selectCustomsMemView()" title="관세청 메모리 수출 확정 (${{escapeHtml(cmInfo.latestYm)}}): ${{escapeHtml(cmInfo.headline)}}">🚢 메모리수출 NEW</button>`
+        : '';
       const econInfo = _getEconNewsUpdateInfo();
       const econNewBtn = (econInfo.hasNew && !(currentViewMode === 'KR' && currentKrTab === 'ECONEWS'))
         ? `<button class="tf-top-new-btn" id="econTopNewBtn" onclick="selectKrMarketView('ECONEWS')" title="새 경제뉴스 (${{escapeHtml(econInfo.shortDate)}}): ${{escapeHtml(econInfo.headline)}}">${{econInfo.brkCnt > 0 ? '🚨 경제속보 NEW' : '📰 경제뉴스 NEW'}}</button>`
@@ -13008,7 +13110,7 @@ def build_web_dashboard(here):
       const workerPill = _buildWorkerStatusPillHtml();
       const updBtn = `<button class="gh-upd-btn" id="ghUpdateTopBtn" onclick="openGhUpdateModal()" title="폰/PC에서 GitHub Actions 즉시 업데이트 실행">🔄 업데이트</button>`;
       const wlBtn = `<button class="wl-top-btn ${{wlCnt > 0 ? 'has-items' : ''}}" id="wlTopBtn" onclick="openWatchlistModal()" title="종목 옆 ☆을 눌러 모아둔 뒤 영웅문4 [0130] 관심종목 가져오기 파일로 다운로드">⭐ 영웅문 (<span id="wlTopCnt">${{wlCnt}}</span>)</button>`;
-      box.innerHTML = workerPill + econNewBtn + tfNewBtn + umNewBtn + enNewBtn + updBtn + wlBtn;
+      box.innerHTML = workerPill + econNewBtn + cmNewBtn + tfNewBtn + umNewBtn + enNewBtn + updBtn + wlBtn;
     }}
 
     function renderSidebar() {{
@@ -13127,6 +13229,17 @@ def build_web_dashboard(here):
           <button class="nav-item ${{currentViewMode === 'SEMICON' ? 'active' : ''}}" onclick="selectSemiconView()">
             <span class="nav-item-left"><span>🔄</span><span>반도체 재고순환</span></span>
           </button>
+          <button class="nav-item ${{currentViewMode === 'CUSTOMS_MEM' ? 'active' : ''}}" onclick="selectCustomsMemView()">
+            <span class="nav-item-left"><span>🚢</span><span>메모리 수출단가</span></span>
+            ${{(() => {{
+              const ci = _getCustomsMemUpdateInfo();
+              if (ci.hasNew) return `<span class="nav-badge tf-new">NEW</span>`;
+              if (ci.totalB !== null && ci.totalB !== undefined) {{
+                return `<span class="nav-badge" style="background:#fef2f2;color:#dc2626;font-weight:800;font-size:10px;padding:1px 5px;">$${{Number(ci.totalB).toFixed(1)}}B</span>`;
+              }}
+              return `<span class="nav-badge">관세청</span>`;
+            }})()}}
+          </button>
           <button class="nav-item ${{currentViewMode === 'ERA' ? 'active' : ''}}" onclick="selectSp500EraView()">
             <span class="nav-item-left"><span>📈</span><span>닷컴 vs AI (8년 비교)</span></span>
           </button>
@@ -13231,6 +13344,7 @@ def build_web_dashboard(here):
       const showFlow = (!showScreener && currentViewMode === 'FLOW');
       const showHome = (!showScreener && currentViewMode === 'HOME');
       const showSemi = (!showScreener && currentViewMode === 'SEMICON');
+      const showCm = (!showScreener && currentViewMode === 'CUSTOMS_MEM');
       const showEra = (!showScreener && currentViewMode === 'ERA');
       const showTf = (!showScreener && currentViewMode === 'TRENDFORCE');
       const showRe = (!showScreener && currentViewMode === 'REALESTATE');
@@ -13254,6 +13368,8 @@ def build_web_dashboard(here):
       if (hv) hv.classList.toggle('active', showHome);
       const sv = document.getElementById('semiconView');
       if (sv) sv.classList.toggle('active', showSemi);
+      const cmv = document.getElementById('customsMemView');
+      if (cmv) cmv.classList.toggle('active', showCm);
       const ev = document.getElementById('sp500EraView');
       if (ev) ev.classList.toggle('active', showEra);
       const tfv = document.getElementById('trendforceView');
@@ -22941,6 +23057,377 @@ def build_web_dashboard(here):
       if (currentViewMode === 'ERA') renderSp500EraView();
     }}
 
+    let currentCustomsMemRange = '5Y'; // '3Y' | '5Y' | 'ALL'
+
+    function selectCustomsMemView() {{
+      closeMobileNav();
+      currentViewMode = 'CUSTOMS_MEM';
+      _markCustomsMemSeen();
+      setScreenerVisibility(false);
+      renderDownloadButtons();
+      renderSidebar();
+      renderCustomsMemView();
+      pushNavHistory();
+    }}
+
+    function setCustomsMemRange(rg) {{
+      currentCustomsMemRange = (rg === '3Y' || rg === 'ALL') ? rg : '5Y';
+      if (currentViewMode === 'CUSTOMS_MEM') renderCustomsMemView();
+    }}
+
+    function _cmFmtPct(v) {{
+      if (v === null || v === undefined || isNaN(Number(v))) return '-';
+      const n = Number(v);
+      return `${{n > 0 ? '+' : ''}}${{n.toFixed(1)}}%`;
+    }}
+
+    function _drawCustomsMemChart(container, rows) {{
+      if (!container || !rows || !rows.length) return;
+      const W = 1040, H = 370;
+      const padL = 62, padR = 58, padT = 20, padB = 38;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const n = rows.length;
+
+      // 좌축: 수출단가 ($천/kg) — 깔끔한 $20k (또는 $10k) 배수 스케일
+      const aspMaxRaw = Math.max(
+        20,
+        ...rows.map(r => Math.max(Number(r.dramAsp || 0), Number(r.nandAsp || 0)))
+      );
+      const lStep = aspMaxRaw > 80 ? 20 : (aspMaxRaw > 40 ? 10 : 5);
+      const lTicks = Math.max(4, Math.ceil((aspMaxRaw * 1.08) / lStep));
+      const lMax = lTicks * lStep;
+
+      // 우축: 월 수출액 ($B) — 깔끔한 $5B (또는 $2B) 배수 스케일
+      const expMaxRaw = Math.max(
+        5,
+        ...rows.map(r => Number(r.totalB || 0))
+      );
+      const rStep = expMaxRaw > 15 ? 5 : (expMaxRaw > 6 ? 2 : 1);
+      const rMax = Math.max(5, Math.ceil((expMaxRaw * 1.05) / rStep) * rStep);
+
+      const slotW = plotW / Math.max(1, n);
+      const barW = Math.max(3, Math.min(18, slotW * 0.68));
+      const xOf = (i) => padL + (i + 0.5) * slotW;
+      const yL = (v) => padT + (1 - Math.max(0, v) / Math.max(1e-6, lMax)) * plotH;
+      const yR = (v) => padT + (1 - Math.max(0, v) / Math.max(1e-6, rMax)) * plotH;
+      const yBase = padT + plotH;
+
+      // 수평 그리드 + 좌/우축 눈금 (좌축 눈금 기준)
+      const gridCount = Math.min(8, lTicks);
+      let gridHtml = '';
+      for (let t = 0; t <= gridCount; t++) {{
+        const ratio = t / gridCount;
+        const y = padT + plotH * (1 - ratio);
+        const lv = Math.round(lMax * ratio);
+        const rv = rMax * ratio;
+        const rvTxt = Number.isInteger(rv) ? `$${{rv}}B` : `$${{rv.toFixed(1)}}B`;
+        gridHtml += `<line x1="${{padL}}" y1="${{y.toFixed(1)}}" x2="${{W - padR}}" y2="${{y.toFixed(1)}}" stroke="${{t === 0 ? '#cbd5e1' : '#e2e8f0'}}" stroke-width="${{t === 0 ? 1.2 : 1}}"/>`;
+        gridHtml += `<text x="${{padL - 8}}" y="${{(y + 4).toFixed(1)}}" text-anchor="end" font-size="11" font-weight="600" fill="#64748b">$${{lv}}k</text>`;
+        gridHtml += `<text x="${{W - padR + 8}}" y="${{(y + 4).toFixed(1)}}" text-anchor="start" font-size="11" font-weight="600" fill="#64748b">${{rvTxt}}</text>`;
+      }}
+
+      // 누적 막대 (하단 DRAM 핑크 + 상단 NAND 베이지/골드)
+      let barsHtml = '';
+      for (let i = 0; i < n; i++) {{
+        const r = rows[i];
+        const cx = xOf(i);
+        const x = cx - barW / 2;
+        const dB = Math.max(0, Number(r.dramB || 0));
+        const nB = Math.max(0, Number(r.nandB || 0));
+        const yDram = yR(dB);
+        const yTot = yR(dB + nB);
+        const hDram = Math.max(0, yBase - yDram);
+        const hNand = Math.max(0, yDram - yTot);
+        if (hDram > 0) {{
+          barsHtml += `<rect class="cm-bar-d" data-i="${{i}}" x="${{x.toFixed(1)}}" y="${{yDram.toFixed(1)}}" width="${{barW.toFixed(1)}}" height="${{hDram.toFixed(1)}}" rx="1" fill="#fecaca"/>`;
+        }}
+        if (hNand > 0) {{
+          barsHtml += `<rect class="cm-bar-n" data-i="${{i}}" x="${{x.toFixed(1)}}" y="${{yTot.toFixed(1)}}" width="${{barW.toFixed(1)}}" height="${{hNand.toFixed(1)}}" rx="1" fill="#f3dfb6"/>`;
+        }}
+      }}
+
+      // 단가 선 그래프 (DRAM 빨강 실선, NAND 골드 점선)
+      const buildLine = (key) => {{
+        let d = '', open = false;
+        for (let i = 0; i < n; i++) {{
+          const v = rows[i][key];
+          if (v === null || v === undefined || isNaN(Number(v))) {{ open = false; continue; }}
+          d += `${{open ? 'L' : 'M'}}${{xOf(i).toFixed(1)}},${{yL(Number(v)).toFixed(1)}}`;
+          open = true;
+        }}
+        return d;
+      }};
+      const dramPath = buildLine('dramAsp');
+      const nandPath = buildLine('nandAsp');
+
+      // X축 월 라벨 (6개월 간격 — 전체 기간 시 12개월 간격)
+      const xStep = n > 72 ? 12 : (n > 40 ? 6 : 4);
+      let xLblHtml = '';
+      for (let i = 0; i < n; i++) {{
+        const r = rows[i];
+        const m = Number(String(r.ym || '').slice(5, 7));
+        const show = (n > 72)
+          ? (m === 1 || i === 0 || i === n - 1)
+          : (m === 6 || m === 12 || (i === 0 && n > 12));
+        if (!show) continue;
+        // 겹침 방지: 마지막 라벨과 너무 가까우면 건너뜀
+        if (i !== n - 1 && (n - 1 - i) < Math.max(2, Math.floor(xStep / 2)) && n > 72) continue;
+        xLblHtml += `<text x="${{xOf(i).toFixed(1)}}" y="${{H - 12}}" text-anchor="middle" font-size="11" font-weight="600" fill="#64748b">${{r.ym}}</text>`;
+      }}
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${{W}} ${{H}}" style="width:100%; height:auto; display:block; overflow:visible;">
+          <rect x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{plotH}}" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.8"/>
+          ${{gridHtml}}
+          ${{barsHtml}}
+          ${{nandPath ? `<path d="${{nandPath}}" fill="none" stroke="#c58f17" stroke-width="2.1" stroke-dasharray="5,4" stroke-linejoin="round" stroke-linecap="round"/>` : ''}}
+          ${{dramPath ? `<path d="${{dramPath}}" fill="none" stroke="#ef4444" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>` : ''}}
+          ${{xLblHtml}}
+          <line id="cmCrosshair" x1="0" y1="${{padT}}" x2="0" y2="${{yBase}}" stroke="#475569" stroke-width="1" stroke-dasharray="3,3" style="display:none; pointer-events:none;"/>
+          <circle id="cmDotDram" cx="0" cy="0" r="4.5" fill="#ef4444" stroke="#ffffff" stroke-width="1.8" style="display:none; pointer-events:none;"/>
+          <circle id="cmDotNand" cx="0" cy="0" r="4.2" fill="#c58f17" stroke="#ffffff" stroke-width="1.8" style="display:none; pointer-events:none;"/>
+          <rect id="cmHoverArea" x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{plotH}}" fill="transparent" style="cursor:crosshair;"/>
+        </svg>
+        <div id="cmHoverTip" style="display:none; position:absolute; z-index:30; pointer-events:none; background:rgba(15,23,42,0.95); color:#f8fafc; padding:10px 13px; border-radius:9px; font-size:12px; line-height:1.55; box-shadow:0 8px 22px rgba(15,23,42,0.28); min-width:235px; border:1px solid rgba(148,163,184,0.28);"></div>
+      `;
+
+      const area = container.querySelector('#cmHoverArea');
+      const cross = container.querySelector('#cmCrosshair');
+      const dotD = container.querySelector('#cmDotDram');
+      const dotN = container.querySelector('#cmDotNand');
+      const tip = container.querySelector('#cmHoverTip');
+      const svg = container.querySelector('svg');
+      if (!area || !svg || !tip) return;
+      container.style.position = 'relative';
+
+      const onMove = (ev) => {{
+        const rect = svg.getBoundingClientRect();
+        const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+        const relX = ((clientX - rect.left) / Math.max(1, rect.width)) * W;
+        const idx = Math.max(0, Math.min(n - 1, Math.floor((relX - padL) / slotW)));
+        const r = rows[idx];
+        const cx = xOf(idx);
+
+        cross.setAttribute('x1', cx.toFixed(1));
+        cross.setAttribute('x2', cx.toFixed(1));
+        cross.style.display = '';
+
+        if (r.dramAsp != null) {{
+          dotD.setAttribute('cx', cx.toFixed(1));
+          dotD.setAttribute('cy', yL(Number(r.dramAsp)).toFixed(1));
+          dotD.style.display = '';
+        }} else {{
+          dotD.style.display = 'none';
+        }}
+        if (r.nandAsp != null) {{
+          dotN.setAttribute('cx', cx.toFixed(1));
+          dotN.setAttribute('cy', yL(Number(r.nandAsp)).toFixed(1));
+          dotN.style.display = '';
+        }} else {{
+          dotN.style.display = 'none';
+        }}
+
+        const pctClr = (v) => (v == null ? '#cbd5e1' : (Number(v) >= 0 ? '#fca5a5' : '#93c5fd'));
+        tip.innerHTML = `
+          <div style="font-weight:800; font-size:13px; color:#ffffff; border-bottom:1px solid rgba(148,163,184,0.3); padding-bottom:4px; margin-bottom:6px; display:flex; justify-content:space-between; gap:10px;">
+            <span>📅 ${{r.ym}} 관세청 확정</span>
+            <span style="color:#fde68a;">총 $${{Number(r.totalB || 0).toFixed(2)}}B</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; gap:12px;">
+            <span><span style="color:#fca5a5;">■</span> DRAM 수출액</span>
+            <b>$${{Number(r.dramB || 0).toFixed(2)}}B <span style="color:${{pctClr(r.dramYoY)}}; font-weight:600;">(YoY ${{_cmFmtPct(r.dramYoY)}})</span></b>
+          </div>
+          <div style="display:flex; justify-content:space-between; gap:12px;">
+            <span><span style="color:#f3dfb6;">■</span> NAND 수출액</span>
+            <b>$${{Number(r.nandB || 0).toFixed(2)}}B <span style="color:${{pctClr(r.nandYoY)}}; font-weight:600;">(YoY ${{_cmFmtPct(r.nandYoY)}})</span></b>
+          </div>
+          <div style="margin-top:5px; padding-top:5px; border-top:1px dashed rgba(148,163,184,0.28);">
+            <div style="display:flex; justify-content:space-between; gap:12px;">
+              <span><span style="color:#ef4444;">━</span> DRAM 단가</span>
+              <b>$${{r.dramAsp != null ? Number(r.dramAsp).toFixed(2) : '-'}}k/kg <span style="color:${{pctClr(r.dramAspMoM)}}; font-weight:600;">(MoM ${{_cmFmtPct(r.dramAspMoM)}})</span></b>
+            </div>
+            <div style="display:flex; justify-content:space-between; gap:12px;">
+              <span><span style="color:#eab308;">┅</span> NAND 단가</span>
+              <b>$${{r.nandAsp != null ? Number(r.nandAsp).toFixed(2) : '-'}}k/kg <span style="color:${{pctClr(r.nandAspMoM)}}; font-weight:600;">(MoM ${{_cmFmtPct(r.nandAspMoM)}})</span></b>
+            </div>
+          </div>
+          ${{r.mcpB ? `<div style="margin-top:5px; padding-top:4px; border-top:1px dashed rgba(148,163,184,0.22); font-size:11px; color:#cbd5e1; display:flex; justify-content:space-between; gap:10px;"><span>참고 MCP(8542323000)</span><span>$${{Number(r.mcpB).toFixed(2)}}B · $${{r.mcpAsp != null ? Number(r.mcpAsp).toFixed(1) : '-'}}k/kg</span></div>` : ''}}
+        `;
+        tip.style.display = 'block';
+        const pxX = (cx / W) * rect.width;
+        const tipW = tip.offsetWidth || 245;
+        const leftPos = (pxX + 16 + tipW > rect.width) ? Math.max(8, pxX - tipW - 16) : (pxX + 16);
+        tip.style.left = `${{leftPos}}px`;
+        tip.style.top = '18px';
+      }};
+
+      area.addEventListener('mousemove', onMove);
+      area.addEventListener('touchstart', onMove, {{ passive: true }});
+      area.addEventListener('touchmove', onMove, {{ passive: true }});
+      area.addEventListener('mouseleave', () => {{
+        cross.style.display = 'none';
+        dotD.style.display = 'none';
+        dotN.style.display = 'none';
+        tip.style.display = 'none';
+      }});
+    }}
+
+    function renderCustomsMemView() {{
+      const wrap = document.getElementById('customsMemBodyWrap');
+      if (!wrap) return;
+      if (!_LAZY_LOADED.has('customsmem')) {{
+        ensureLazy(['customsmem'], () => {{ if (currentViewMode === 'CUSTOMS_MEM') renderCustomsMemView(); }}, {{ el: wrap, label: '관세청 메모리 수출·단가 데이터' }});
+        return;
+      }}
+      const cm = CUSTOMS_MEM_DATA || {{ series: [], summary: {{}} }};
+      const allSeries = Array.isArray(cm.series) ? cm.series : [];
+      const sm = cm.summary || {{}};
+      const latestYm = cm.latestYm || sm.latestYm || '-';
+
+      document.getElementById('pageTitle').textContent = '메모리 수출액·수출단가 (관세청)';
+      document.getElementById('pageSubtitle').textContent = '관세청 품목별 수출입실적 (HS 8542321010 DRAM · 8542321030 NAND) · HBM 포함 계약 ASP 프록시(실적 방향)';
+
+      document.getElementById('metaBadges').innerHTML = `
+        <span class="meta-pill">🏛️ 관세청 품목확정 (data.go.kr)</span>
+        <span class="meta-pill" style="background:#fef2f2; color:#dc2626; border-color:#fecaca; font-weight:800;">📅 최신 확정월: ${{escapeHtml(latestYm)}}</span>
+        ${{sm.nextReleaseHint ? `<span class="meta-pill" style="background:#fffbeb; color:#b45309; border-color:#fcd34d;">🗓️ 다음 자동갱신: ${{escapeHtml(sm.nextReleaseHint)}}</span>` : ''}}
+        <span class="meta-pill">🕒 업데이트: ${{escapeHtml(cm.updatedAt || '-')}}</span>
+      `;
+
+      if (!allSeries.length) {{
+        wrap.innerHTML = `
+          <div class="flow-empty-guide" style="margin:0; max-width:none;">
+            <h3>🚢 관세청 메모리 수출·단가 데이터 대기 중</h3>
+            <p>공공데이터포털 <code>DATA_GO_KR_API_KEY</code>로 <code>python customs_memory_export.py</code>를 실행하면 2018년~최신 월별 DRAM·NAND 수출액 및 수출단가가 자동 표시됩니다.</p>
+          </div>
+        `;
+        return;
+      }}
+
+      const lim = currentCustomsMemRange === '3Y' ? 36 : (currentCustomsMemRange === '5Y' ? 54 : 0);
+      const rows = (lim > 0 && allSeries.length > lim) ? allSeries.slice(allSeries.length - lim) : allSeries;
+      const isTotalPeak = sm.totalBPeak && sm.totalBPeak.ym === latestYm;
+      const isDramPeak = sm.dramAspPeak && sm.dramAspPeak.ym === latestYm;
+      const isNandPeak = sm.nandAspPeak && sm.nandAspPeak.ym === latestYm;
+
+      const kpiHtml = `
+        <div class="semi-kpi-grid">
+          <div class="semi-kpi-card">
+            <div class="semi-kpi-label">
+              <span>📦 총 메모리 수출 (DRAM+NAND)</span>
+              ${{isTotalPeak ? `<span class="semi-phase-badge expand" style="white-space:nowrap; flex-shrink:0;">사상 최고</span>` : `<span style="font-size:11px; color:#64748b; white-space:nowrap; flex-shrink:0;">${{escapeHtml(latestYm)}}</span>`}}
+            </div>
+            <div class="semi-kpi-val up">$${{sm.totalB != null ? Number(sm.totalB).toFixed(2) : '-'}}B</div>
+            <div class="semi-kpi-sub">전월비 ${{_cmFmtPct(sm.totalMoM)}} · 전년비 ${{_cmFmtPct(sm.totalYoY)}}</div>
+          </div>
+          <div class="semi-kpi-card">
+            <div class="semi-kpi-label">
+              <span>🔴 DRAM 수출단가 (HBM 포함)</span>
+              ${{isDramPeak ? `<span class="semi-phase-badge expand" style="white-space:nowrap; flex-shrink:0;">최고가</span>` : ''}}
+            </div>
+            <div class="semi-kpi-val" style="color:#dc2626;">$${{sm.dramAsp != null ? Number(sm.dramAsp).toFixed(2) : '-'}}k/kg</div>
+            <div class="semi-kpi-sub">수출액 $${{sm.dramB != null ? Number(sm.dramB).toFixed(2) : '-'}}B · 단가 MoM ${{_cmFmtPct(sm.dramAspMoM)}} · YoY ${{_cmFmtPct(sm.dramAspYoY)}}</div>
+          </div>
+          <div class="semi-kpi-card">
+            <div class="semi-kpi-label">
+              <span>🟡 NAND 수출단가 (플래시)</span>
+              ${{isNandPeak ? `<span class="semi-phase-badge expand" style="white-space:nowrap; flex-shrink:0;">최고가</span>` : ''}}
+            </div>
+            <div class="semi-kpi-val" style="color:#b45309;">$${{sm.nandAsp != null ? Number(sm.nandAsp).toFixed(2) : '-'}}k/kg</div>
+            <div class="semi-kpi-sub">수출액 $${{sm.nandB != null ? Number(sm.nandB).toFixed(2) : '-'}}B · 단가 MoM ${{_cmFmtPct(sm.nandAspMoM)}} · YoY ${{_cmFmtPct(sm.nandAspYoY)}}</div>
+          </div>
+          <div class="semi-kpi-card">
+            <div class="semi-kpi-label">
+              <span>🧩 복합구조칩 MCP (참고)</span>
+              <span style="font-size:10px; color:#64748b;">HS 8542323000</span>
+            </div>
+            <div class="semi-kpi-val" style="color:#334155;">$${{sm.mcpB != null ? Number(sm.mcpB).toFixed(2) : '-'}}B</div>
+            <div class="semi-kpi-sub">단가 $${{sm.mcpAsp != null ? Number(sm.mcpAsp).toFixed(2) : '-'}}k/kg · 다음 발표 ${{escapeHtml(sm.nextReleaseHint || '매월 15일경')}}</div>
+          </div>
+        </div>
+      `;
+
+      const chartCard = `
+        <div class="semi-chart-card">
+          <div class="semi-chart-head" style="align-items:flex-start; flex-wrap:wrap; gap:10px;">
+            <div>
+              <div class="semi-chart-title" style="font-size:15px;">
+                메모리 수출액·수출단가 <span style="font-size:12px; font-weight:600; color:#475569;">· 관세청 · HBM 포함 계약 ASP 프록시(실적 방향)</span>
+              </div>
+              <div style="font-size:12px; color:#64748b; margin-top:3px;">
+                막대=월 수출액($B, 오른쪽) · 선=수출금액÷중량($천/kg, 왼쪽) · ${{escapeHtml(cm.startYm || '2018-01')}}~ · 최신 <b style="color:#0f172a;">${{escapeHtml(latestYm)}}</b> · 관세청 품목확정 공개 시 자동 갱신
+              </div>
+              <div class="semi-legend" style="margin-top:8px; gap:14px;">
+                <span><span class="semi-leg-dot" style="background:#ef4444; border-radius:3px;"></span>DRAM 단가</span>
+                <span><span class="semi-leg-dot" style="background:#c58f17; border-radius:3px;"></span>NAND 단가 (점선)</span>
+                <span><span class="semi-leg-dot" style="background:#fecaca; border:1px solid #fca5a5; border-radius:3px;"></span>DRAM 수출액</span>
+                <span><span class="semi-leg-dot" style="background:#f3dfb6; border:1px solid #e2c58a; border-radius:3px;"></span>NAND 수출액</span>
+              </div>
+            </div>
+            <div class="flow-mode-group" style="flex-shrink:0;">
+              <button class="flow-mode-btn ${{currentCustomsMemRange === '3Y' ? 'active' : ''}}" onclick="setCustomsMemRange('3Y')">3년</button>
+              <button class="flow-mode-btn ${{currentCustomsMemRange === '5Y' ? 'active' : ''}}" onclick="setCustomsMemRange('5Y')">5년</button>
+              <button class="flow-mode-btn ${{currentCustomsMemRange === 'ALL' ? 'active' : ''}}" onclick="setCustomsMemRange('ALL')">전체 (2018~)</button>
+            </div>
+          </div>
+          <div class="semi-svg-wrap" id="customsMemChartBox" style="margin-top:6px;"></div>
+        </div>
+      `;
+
+      const tblRows = [...rows].reverse().slice(0, 36).map(r => {{
+        const totCls = r.totalYoY != null ? (r.totalYoY >= 0 ? 'pct-up' : 'pct-down') : '';
+        const daCls = r.dramAspMoM != null ? (r.dramAspMoM >= 0 ? 'pct-up' : 'pct-down') : '';
+        const naCls = r.nandAspMoM != null ? (r.nandAspMoM >= 0 ? 'pct-up' : 'pct-down') : '';
+        return `<tr>
+          <td class="ctr" style="font-weight:800; color:#1e293b;">${{r.ym}}</td>
+          <td style="font-weight:800; color:#0f172a;">$${{Number(r.totalB || 0).toFixed(2)}}B</td>
+          <td class="${{totCls}}" style="font-weight:700;">${{_cmFmtPct(r.totalYoY)}}</td>
+          <td style="color:#be123c; font-weight:700;">$${{Number(r.dramB || 0).toFixed(2)}}B</td>
+          <td style="color:#dc2626; font-weight:800;">$${{r.dramAsp != null ? Number(r.dramAsp).toFixed(2) : '-'}}k</td>
+          <td class="${{daCls}}">${{_cmFmtPct(r.dramAspMoM)}}</td>
+          <td style="color:#a16207; font-weight:700;">$${{Number(r.nandB || 0).toFixed(2)}}B</td>
+          <td style="color:#b45309; font-weight:800;">$${{r.nandAsp != null ? Number(r.nandAsp).toFixed(2) : '-'}}k</td>
+          <td class="${{naCls}}">${{_cmFmtPct(r.nandAspMoM)}}</td>
+          <td style="color:#64748b;">$${{Number(r.mcpB || 0).toFixed(2)}}B</td>
+        </tr>`;
+      }}).join('');
+
+      const tableCard = `
+        <div class="semi-chart-card">
+          <div class="semi-chart-head">
+            <div class="semi-chart-title">📋 월별 관세청 메모리 수출액 · 수출단가 확정 데이터 (최근 ${{Math.min(rows.length, 36)}}개월)</div>
+            <div style="font-size:11px; color:#64748b; font-weight:600;">HS 8542321010(디램) · HS 8542321030(플래시 메모리) · 단가 = 수출금액(USD) ÷ 중량(kg)</div>
+          </div>
+          <div class="semi-tbl-wrap">
+            <table class="semi-tbl">
+              <thead>
+                <tr>
+                  <th class="ctr">년월</th>
+                  <th>총 수출액</th>
+                  <th>총액 YoY</th>
+                  <th>DRAM 수출</th>
+                  <th>DRAM 단가</th>
+                  <th>DRAM단가 MoM</th>
+                  <th>NAND 수출</th>
+                  <th>NAND 단가</th>
+                  <th>NAND단가 MoM</th>
+                  <th>참고 MCP</th>
+                </tr>
+              </thead>
+              <tbody>${{tblRows}}</tbody>
+            </table>
+          </div>
+          <div style="margin-top:10px; padding:10px 12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; font-size:11.5px; color:#475569; line-height:1.6;">
+            💡 <b>해석 포인트:</b> 관세청 품목별 수출단가(<code>$/kg</code>)는 HBM·고용량 서버 DDR5 등 고부가 제품 비중과 계약가(Contract ASP) 방향을 동시에 반영하는 국내 메모리 실적 선행 프록시입니다. 매월 15일경 관세청 전월 품목 확정치가 공개되면 PC·GitHub Actions에서 자동 수집되어 <b>NEW</b> 배지 및 텔레그램 알림으로 반영됩니다.
+          </div>
+        </div>
+      `;
+
+      wrap.innerHTML = kpiHtml + chartCard + tableCard;
+      _drawCustomsMemChart(document.getElementById('customsMemChartBox'), rows);
+    }}
+
     function selectSemiconView() {{
       closeMobileNav();
       currentViewMode = 'SEMICON';
@@ -28358,6 +28845,7 @@ def auto_push_to_github(here, commit_msg=None):
             "us_macro_indicators.py",
             "kb_realestate_regions.py",
             "energy_spread.py",
+            "customs_memory_export.py",
             "kr_stock_valuations.py",
             "kr_investor_history.py",
             "kr_adr.py",
@@ -28395,6 +28883,7 @@ def auto_push_to_github(here, commit_msg=None):
             "us_macro_indicators.json",
             "kb_realestate_regions.json",
             "energy_spread.json",
+            "customs_memory_export.json",
             "us_market.json",
             "us_market_map.json",
             "naver_us_codes.json",

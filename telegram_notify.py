@@ -166,10 +166,18 @@ def _build_mode_fingerprint(mode, here=HERE):
             "titles": [x.get("title") for x in nb[:5]],
         })
 
+    if m == "customs_memory":
+        cm = _read_json(os.path.join(here, "customs_memory_export.json")) or {}
+        return _sha256_short({
+            "latestYm": cm.get("latestYm") or "",
+            "dataSig": cm.get("dataSig") or "",
+        })
+
     if m == "macro":
         tf = _read_json(os.path.join(here, "trendforce_weekly.json")) or {}
         um = _read_json(os.path.join(here, "us_macro_indicators.json")) or {}
         en = _read_json(os.path.join(here, "energy_spread.json")) or {}
+        cm = _read_json(os.path.join(here, "customs_memory_export.json")) or {}
         radar = tf.get("weeklyRadar") or []
         latest_radar = radar[0] if radar and isinstance(radar[0], dict) else {}
         return _sha256_short({
@@ -178,6 +186,7 @@ def _build_mode_fingerprint(mode, here=HERE):
             "tfRadarTop": latest_radar.get("title") or latest_radar.get("issue") or "",
             "usMacroSig": um.get("dataSig") or um.get("lastDataChangeAt") or "",
             "energySig": en.get("dataSig") or en.get("lastDataChangeAt") or "",
+            "customsMemSig": cm.get("dataSig") or cm.get("latestYm") or "",
         })
 
     if m == "realestate":
@@ -620,15 +629,31 @@ def notify_update(mode="all", here=HERE, force=False):
             )
         lines.append(f"👉 {DASHBOARD_URL}")
         text = "\n".join(lines)
+    elif m == "customs_memory":
+        cm = _read_json(os.path.join(here, "customs_memory_export.json")) or {}
+        sm = cm.get("summary") or {}
+        ym = cm.get("latestYm") or sm.get("latestYm") or "-"
+        lines = [
+            f"🚢 [관세청 메모리 수출·단가 확정 · {ym}]",
+            f"• 총 메모리 수출액: ${sm.get('totalB') or '-'}B (MoM {_fmt_pct(sm.get('totalMoM'))} · YoY {_fmt_pct(sm.get('totalYoY'))})",
+            f"• DRAM (HBM 포함): ${sm.get('dramB') or '-'}B · 단가 ${sm.get('dramAsp') or '-'}k/kg (MoM {_fmt_pct(sm.get('dramAspMoM'))})",
+            f"• NAND (플래시): ${sm.get('nandB') or '-'}B · 단가 ${sm.get('nandAsp') or '-'}k/kg (MoM {_fmt_pct(sm.get('nandAspMoM'))})",
+            f"• 참고 MCP(8542323000): ${sm.get('mcpB') or '-'}B · 단가 ${sm.get('mcpAsp') or '-'}k/kg",
+            f"👉 {DASHBOARD_URL}",
+        ]
+        text = "\n".join(lines)
     elif m == "macro":
         now_kst = datetime.now(KST).strftime("%Y-%m-%d %H:%M KST")
         tf = _read_json(os.path.join(here, "trendforce_weekly.json")) or {}
         en = _read_json(os.path.join(here, "energy_spread.json")) or {}
+        cm = _read_json(os.path.join(here, "customs_memory_export.json")) or {}
         es = en.get("summary") or {}
+        cms = cm.get("summary") or {}
         lines = [
             f"🔄 [반도체 · 매크로 사이클 업데이트 완료 · {now_kst}]",
             f"• 트렌드포스 최신: {tf.get('latestDate') or '-'} (Weekly Radar {len(tf.get('weeklyRadar') or [])}호)",
-            f"• WTI ${es.get('wti') or '-'} / 디젤 스프레드 ${es.get('dCrack') or '-'} · 미국 10대 거시지표 갱신 완료",
+            f"• 관세청 메모리({cm.get('latestYm') or '-'}): 총 ${cms.get('totalB') or '-'}B · DRAM ${cms.get('dramAsp') or '-'}k/kg · NAND ${cms.get('nandAsp') or '-'}k/kg",
+            f"• WTI ${es.get('wti') or '-'} / 디젤 스프레드 ${es.get('dCrack') or '-'} · 미국 15대 거시지표 갱신 완료",
             f"👉 {DASHBOARD_URL}",
         ]
         text = "\n".join(lines)

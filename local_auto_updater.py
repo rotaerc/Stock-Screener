@@ -65,6 +65,7 @@ PUBLISH_FILES = [
     "kb_realestate_regions.json",
     "us_macro_indicators.json",
     "energy_spread.json",
+    "customs_memory_export.json",
     "us_market.json",
     "us_market_map.json",
     "naver_us_codes.json",
@@ -226,6 +227,21 @@ def _has_kosis_key():
             with open(env_p, "r", encoding="utf-8-sig") as f:
                 for ln in f:
                     if ln.strip().startswith("KOSIS_API_KEY=") and len(ln.strip().split("=", 1)[1].strip().strip("\"'")) > 5:
+                        return True
+        except Exception:
+            pass
+    return False
+
+
+def _has_data_go_kr_key():
+    if os.environ.get("DATA_GO_KR_API_KEY"):
+        return True
+    env_p = os.path.join(HERE, ".env")
+    if os.path.isfile(env_p):
+        try:
+            with open(env_p, "r", encoding="utf-8-sig") as f:
+                for ln in f:
+                    if ln.strip().startswith("DATA_GO_KR_API_KEY=") and len(ln.strip().split("=", 1)[1].strip().strip("\"'")) > 5:
                         return True
         except Exception:
             pass
@@ -880,6 +896,15 @@ def run_update(mode, force=False, dry_run=False):
             ren = _run_cmd([py, "energy_spread.py", "--no-build"], timeout=90)
             if ren.returncode != 0:
                 _log(f"  [경고] energy_spread.py 오류(계속 진행): {ren.stderr.strip()[-180:]}")
+            if _has_data_go_kr_key():
+                _log("  -> [관세청 메모리 수출·단가 · 08:10] customs_memory_export.py 실행")
+                rcm = _run_cmd([py, "customs_memory_export.py", "--no-build"], timeout=90)
+                if rcm.returncode != 0:
+                    _log(f"  [경고] customs_memory_export.py 오류(계속 진행): {rcm.stderr.strip()[-180:]}")
+                elif "CUSTOMS_MEM_NEW_MONTH=1" in (rcm.stdout or ""):
+                    _log("  -> [🚢 관세청 메모리 수출 신규 확정월 감지!] 텔레그램 알림 발송")
+                    _run_cmd([py, "telegram_notify.py", "customs_memory"], timeout=30)
+                    updated_modes.append("customs_memory")
             _log("  -> [트렌드포스 주간 리포트 · 08:10] trendforce_weekly.py 실행")
             rtf = _run_cmd([py, "trendforce_weekly.py", "--no-build" if _has_kosis_key() else "--no-push"], timeout=240)
             if rtf.returncode != 0:
@@ -930,6 +955,8 @@ def run_update(mode, force=False, dry_run=False):
 
         elif mode == "all":
             _run_cmd([py, "trendforce_weekly.py", "--no-build"], timeout=240)
+            if _has_data_go_kr_key():
+                _run_cmd([py, "customs_memory_export.py", "--no-build"], timeout=90)
             if _has_kosis_key():
                 _run_cmd([py, "kosis_semicon.py", "--no-push"], timeout=180)
             _run_cmd([py, "us_market.py", "--no-push"], timeout=300)
