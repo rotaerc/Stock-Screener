@@ -1,8 +1,23 @@
 {
-  "updatedAt": "2026-12-28 08:47",
-  "latestDate": "2026-12-24",
+  "updatedAt": "2026-12-28 20:08",
+  "latestDate": "2026-12-28",
   "source": "TrendForce (Weekly Radar, Press Center & Weekly Memory Spot Price Update)",
   "weeklyRadar": [
+    {
+      "issue": "#016",
+      "date": "2026-12-28",
+      "url": "https://insights.trendforce.com/p/weekly-radar-016",
+      "titleEn": "Weekly Radar 016: U.S. Chip Export Control Bill Set to Become Law on Jan 1",
+      "titleKo": "Weekly Radar 016: 미국 칩 수출 통제 법안이 1월 1일에 법제화될 예정",
+      "subtitleEn": "Component statuses and lead times hold steady across the radar.",
+      "subtitleKo": "구성 요소 상태와 리드 타임은 레이더 전체에서 안정적으로 유지됩니다.",
+      "bulletsKo": [
+        "구성 요소 상태와 리드 타임은 이번 주에도 안정적으로 유지됩니다. DRAM 리드타임은 14주로 유지되며 2027년 1분기에 초기 가격 신호가 나타납니다. 한편, ABF 기판 공급은 여전히 ​​심각한 제약을 받고 있습니다. NVIDIA 공급업체 Ibiden은 자사의 기판 용량이 2035년까지 거의 꽉 찼다고 밝혔습니다.",
+        "인텔이 중국 AI 칩 시장에 진출할 기회가 열리고 있다. NVIDIA가 중국으로의 출하를 축소함에 따라 중국의 거대 기술 기업들은 Intel의 Crescent Island 가속기에 대해 최대 220억 달러 규모의 구매 약속을 한 것으로 알려졌습니다.",
+        "미국 칩 수출 규제가 강화될 예정이다. 트럼프 대통령은 1월 1일 마감일을 앞두고 수출통제현대화법(Export Control Modernization Act)이 자신의 서명 없이 입법되도록 하겠다고 말하면서 이 조치가 미중 관계에 불필요하고 해롭다고 말했다."
+      ],
+      "tableImageUrl": "https://substackcdn.com/image/fetch/$s_!xMM0!,w_1456,c_limit,f_auto,q_auto:good,fl_progressive:steep/https%3A%2F%2Fsubstack-post-media.s3.amazonaws.com%2Fpublic%2Fimages%2F015d819e-9bbd-4ae0-a277-e2bbf7aa1cb9_1920x1210.png"
+    },
     {
       "issue": "#015",
       "date": "2026-12-21",
@@ -106,73 +121,59 @@
         "AI 거래에는 새로운 정치적, 거버넌스 위험이 걸려 있습니다. 민주당의 중간 선거 승리로 AI 및 데이터 센터 감독이 더욱 엄격해질 가능성이 높아지고 NVIDIA는…"
       ],
       "tableImageUrl": ""
-    },
-    {
-      "issue": "#008",
-      "date": "2026-11-02",
-      "url": "https://insights.trendforce.com/p/weekly-radar-008",
-      "titleEn": "Weekly Radar 008: DRAM Tightness Splits by Capacity",
-      "titleKo": "Weekly Radar 008: 용량에 따른 DRAM 압박감 분할",
-      "subtitleEn": "GPU supply tightens as the Rubin transition begins, while MLCC lead times extend.",
-      "subtitleKo": "Rubin 전환이 시작되면 GPU 공급이 강화되고 MLCC 리드 타임이 연장됩니다.",
-      "bulletsKo": [
-        "이번주 레이더는 엇갈린 움직임을 보여줍니다. GPU는 균형에서 강화로 전환되고 MLCC 리드 타임은 38주로 연장되며 DRAM은 19주로 완화되지만 특히 32GB/64GB RDIMM의 경우 매우 타이트한 상태를 유지합니다.",
-        "메모리 공급업체는 기록적인 이익을 기록하고 있는 반면, 최대 고객사는 현금 유출이 증가하고 있습니다. 삼성·SK하이닉스 실적 발표…"
-      ],
-      "tableImageUrl": ""
     }
   ],
   "spotPrices": {
-    "dramUpdatedAt": "2026-12-24 18:10 (GMT+8)",
-    "nandUpdatedAt": "2026-12-14 14:40 (GMT+8)",
+    "dramUpdatedAt": "2026-12-28 18:10 (GMT+8)",
+    "nandUpdatedAt": "2026-12-21 14:40 (GMT+8)",
     "dram": [
       {
         "item": "DDR5 16Gb (2Gx8) 4800/5600",
         "high": 62.0,
         "low": 34.5,
         "avg": 49.167,
-        "chgPct": -0.67,
-        "chgText": "▼ -0.67 %"
+        "chgPct": 0.0,
+        "chgText": "— 0.00 %"
       },
       {
         "item": "DDR5 16Gb (2Gx8) eTT",
         "high": 31.5,
         "low": 28.4,
-        "avg": 29.75,
-        "chgPct": -0.5,
-        "chgText": "▼ -0.50 %"
+        "avg": 29.65,
+        "chgPct": -0.34,
+        "chgText": "▼ -0.34 %"
       },
       {
         "item": "DDR4 16Gb (2Gx8) 3200",
         "high": 93.0,
-        "low": 36.5,
-        "avg": 64.875,
-        "chgPct": -0.95,
-        "chgText": "▼ -0.95 %"
+        "low": 36.0,
+        "avg": 64.5,
+        "chgPct": -0.58,
+        "chgText": "▼ -0.58 %"
       },
       {
         "item": "DDR4 16Gb (2Gx8) eTT",
         "high": 10.5,
         "low": 9.4,
         "avg": 10.1,
-        "chgPct": -0.98,
-        "chgText": "▼ -0.98 %"
+        "chgPct": 0.0,
+        "chgText": "— 0.00 %"
       },
       {
         "item": "DDR4 8Gb (1Gx8) 3200",
         "high": 60.0,
         "low": 23.5,
         "avg": 38.1,
-        "chgPct": -0.52,
-        "chgText": "▼ -0.52 %"
+        "chgPct": 0.0,
+        "chgText": "— 0.00 %"
       },
       {
         "item": "DDR4 8Gb (1Gx8) eTT",
-        "high": 4.45,
-        "low": 4.0,
-        "avg": 4.236,
-        "chgPct": -1.03,
-        "chgText": "▼ -1.03 %"
+        "high": 4.4,
+        "low": 3.95,
+        "avg": 4.21,
+        "chgPct": -0.61,
+        "chgText": "▼ -0.61 %"
       },
       {
         "item": "DDR3 4Gb 512Mx8 1600/1866",
@@ -187,18 +188,18 @@
       {
         "item": "512Gb TLC Wafer",
         "high": 14.0,
-        "low": 7.5,
-        "avg": 9.375,
-        "chgPct": -6.89,
-        "chgText": "▼ -6.89 %"
+        "low": 7.8,
+        "avg": 9.236,
+        "chgPct": -1.48,
+        "chgText": "▼ -1.48 %"
       },
       {
         "item": "256Gb TLC Wafer",
-        "high": 14.0,
-        "low": 7.5,
-        "avg": 11.571,
-        "chgPct": -8.86,
-        "chgText": "▼ -8.86 %"
+        "high": 13.0,
+        "low": 7.0,
+        "avg": 10.893,
+        "chgPct": -5.86,
+        "chgText": "▼ -5.86 %"
       },
       {
         "item": "128Gb TLC Wafer",
@@ -213,24 +214,24 @@
         "high": 4.75,
         "low": 4.4,
         "avg": 4.588,
-        "chgPct": -0.04,
-        "chgText": "▼ -0.04 %"
+        "chgPct": 0.0,
+        "chgText": "— 0.00 %"
       },
       {
         "item": "MLC 64Gb 8GBx8",
         "high": 55.0,
         "low": 42.8,
-        "avg": 45.333,
-        "chgPct": 0.55,
-        "chgText": "▲ 0.55 %"
+        "avg": 45.326,
+        "chgPct": -0.02,
+        "chgText": "▼ -0.02 %"
       },
       {
         "item": "MLC 32Gb 4GBx8",
         "high": 24.0,
         "low": 20.65,
-        "avg": 21.283,
-        "chgPct": 0.39,
-        "chgText": "▲ 0.39 %"
+        "avg": 21.317,
+        "chgPct": 0.16,
+        "chgText": "▲ 0.16 %"
       }
     ]
   },
