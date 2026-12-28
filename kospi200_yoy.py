@@ -12998,16 +12998,20 @@ def build_web_dashboard(here):
 
     function _getEconNewsUpdateInfo() {{
       let seenKey = '';
-      try {{ seenKey = localStorage.getItem(ECON_NEWS_SEEN_STORAGE_KEY) || ''; }} catch (e) {{}}
+      let seenMetaKey = '';
+      try {{
+        seenKey = localStorage.getItem(ECON_NEWS_SEEN_STORAGE_KEY) || '';
+        seenMetaKey = localStorage.getItem(ECON_NEWS_SEEN_STORAGE_KEY + '_meta') || '';
+      }} catch (e) {{}}
+      const metaKey = (LAZY_META && LAZY_META.econNews && LAZY_META.econNews.key)
+        ? String(LAZY_META.econNews.key).trim()
+        : String((PAGE_VERSIONS && PAGE_VERSIONS.econNewsHash) || '').trim();
       if (!_LAZY_LOADED.has('econnews') && LAZY_META && LAZY_META.econNews) {{
         const m = LAZY_META.econNews;
-        const key = String(m.key || (PAGE_VERSIONS && PAGE_VERSIONS.econNewsHash) || '').trim();
-        let seenMetaKey = '';
-        try {{ seenMetaKey = localStorage.getItem(ECON_NEWS_SEEN_STORAGE_KEY + '_meta') || ''; }} catch (e) {{}}
         const hasData = Boolean(m.hasData || (m.domCnt || 0) + (m.glbCnt || 0) + (m.brkCnt || 0) > 0);
         return {{
-          hasNew: hasData && Boolean(key) && (seenKey !== key) && (seenMetaKey !== key),
-          key,
+          hasNew: hasData && Boolean(metaKey) && (seenKey !== metaKey) && (seenMetaKey !== metaKey),
+          key: metaKey,
           shortDate: m.shortDate || '',
           headline: m.headline || '국내·해외 주요 경제 뉴스',
           brkCnt: Number(m.brkCnt || 0),
@@ -13018,12 +13022,8 @@ def build_web_dashboard(here):
       const dom = Array.isArray(en.domestic) ? en.domestic : [];
       const glb = Array.isArray(en.global) ? en.global : [];
       const hasData = (brk.length + dom.length + glb.length) > 0;
-      const metaKey = (LAZY_META && LAZY_META.econNews && LAZY_META.econNews.key) ? String(LAZY_META.econNews.key) : '';
       const dataSig = _computeEconNewsKeyFromData(en);
-      // 데이터 로드 후에도 metaKey가 최신과 같으면 동일 키 사용, 실시간 변동 시 dataSig 반영
-      const key = (dataSig && _krEconVisitMarkedKey && _krEconVisitMarkedKey !== metaKey && _krEconVisitMarkedKey !== dataSig)
-        ? dataSig
-        : (dataSig ? `${{metaKey || ''}}::${{dataSig.slice(0, 96)}}` : metaKey);
+      const key = dataSig || metaKey;
       const top = brk[0] || dom[0] || glb[0] || {{}};
       const upd = String(en.updatedAt || '');
       return {{
@@ -13041,25 +13041,31 @@ def build_web_dashboard(here):
       const dom = Array.isArray(en && en.domestic) ? en.domestic : [];
       const glb = Array.isArray(en && en.global) ? en.global : [];
       const allTitles = [...brk, ...dom, ...glb].map(x => String((x && x.title) || '').trim()).filter(Boolean);
-      if (info.key && _krEconVisitMarkedKey !== info.key) {{
-        let prevArr = null;
-        try {{
-          const raw = localStorage.getItem(ECON_NEWS_SEEN_ITEMS_KEY);
-          if (raw) prevArr = JSON.parse(raw);
-        }} catch (e) {{}}
-        if (Array.isArray(prevArr) && prevArr.length > 0) {{
-          const prevSet = new Set(prevArr);
-          _krEconVisitNewSet = new Set(allTitles.filter(t => !prevSet.has(t)));
-        }} else {{
-          _krEconVisitNewSet = new Set();
+      const metaKey = (LAZY_META && LAZY_META.econNews && LAZY_META.econNews.key)
+        ? String(LAZY_META.econNews.key).trim()
+        : String((PAGE_VERSIONS && PAGE_VERSIONS.econNewsHash) || '').trim();
+      if (info.key) {{
+        if (_krEconVisitMarkedKey !== info.key) {{
+          let prevArr = null;
+          try {{
+            const raw = localStorage.getItem(ECON_NEWS_SEEN_ITEMS_KEY);
+            if (raw) prevArr = JSON.parse(raw);
+          }} catch (e) {{}}
+          if (Array.isArray(prevArr) && prevArr.length > 0) {{
+            const prevSet = new Set(prevArr);
+            _krEconVisitNewSet = new Set(allTitles.filter(t => !prevSet.has(t)));
+          }} else {{
+            _krEconVisitNewSet = new Set();
+          }}
+          _krEconVisitMarkedKey = info.key;
+          try {{
+            const merged = Array.from(new Set([...allTitles, ...(Array.isArray(prevArr) ? prevArr : [])])).slice(0, 120);
+            localStorage.setItem(ECON_NEWS_SEEN_ITEMS_KEY, JSON.stringify(merged));
+          }} catch (e) {{}}
         }}
-        _krEconVisitMarkedKey = info.key;
-        const metaKey = (LAZY_META && LAZY_META.econNews && LAZY_META.econNews.key) ? String(LAZY_META.econNews.key) : '';
         try {{
           localStorage.setItem(ECON_NEWS_SEEN_STORAGE_KEY, info.key);
-          if (metaKey && metaKey !== info.key) localStorage.setItem(ECON_NEWS_SEEN_STORAGE_KEY + '_meta', metaKey);
-          const merged = Array.from(new Set([...allTitles, ...(Array.isArray(prevArr) ? prevArr : [])])).slice(0, 120);
-          localStorage.setItem(ECON_NEWS_SEEN_ITEMS_KEY, JSON.stringify(merged));
+          if (metaKey) localStorage.setItem(ECON_NEWS_SEEN_STORAGE_KEY + '_meta', metaKey);
         }} catch (e) {{}}
       }}
     }}
