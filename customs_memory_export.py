@@ -91,6 +91,43 @@ def _next_release_hint(latest_ym):
         return "매월 15일경 전월 확정치 공개"
 
 
+def _fetch_hynix_monthly():
+    """네이버 금융 월봉 차트에서 SK하이닉스(000660) 월말 종가(수정주가) 수집 (실패 시 semicon_cycle.json 폴백)."""
+    out = {}
+    try:
+        url = "https://fchart.stock.naver.com/sise.nhn?symbol=000660&timeframe=month&count=150&requestType=0"
+        r = requests.get(url, timeout=15, headers={"User-Agent": "Mozilla/5.0"})
+        r.raise_for_status()
+        root = ET.fromstring(r.text)
+        for it in root.findall(".//item"):
+            parts = (it.attrib.get("data") or "").split("|")
+            if len(parts) >= 5 and len(parts[0]) >= 6 and parts[0][:6].isdigit():
+                ym = f"{parts[0][:4]}-{parts[0][4:6]}"
+                try:
+                    close = int(float(parts[4]))
+                    if close > 0:
+                        out[ym] = close
+                except Exception:
+                    pass
+    except Exception as e:
+        print(f"  [경고] 네이버 SK하이닉스 월봉 조회 실패({e}) — semicon_cycle.json 폴백 시도")
+
+    if not out:
+        sc_path = os.path.join(HERE, "semicon_cycle.json")
+        if os.path.isfile(sc_path):
+            try:
+                with open(sc_path, "r", encoding="utf-8") as f:
+                    sd = json.load(f) or {}
+                for row in (sd.get("series") or []):
+                    ym = str(row.get("ym") or "")
+                    hv = row.get("hynix")
+                    if ym and hv:
+                        out[ym] = int(round(float(hv)))
+            except Exception:
+                pass
+    return out
+
+
 def _fetch_year(encoded_key, year, retries=3):
     strt = f"{year}01"
     end = f"{year}12"
@@ -210,6 +247,11 @@ def collect_customs_memory(full_refresh=False):
     if not month_map:
         raise RuntimeError("수집된 월별 관세청 메모리 수출 데이터가 없습니다.")
 
+    # SK하이닉스(000660) 월말 종가 수집
+    hynix_map = _fetch_hynix_monthly()
+    hynix_cur_ym = sorted(hynix_map.keys())[-1] if hynix_map else ""
+    hynix_cur_price = hynix_map.get(hynix_cur_ym) if hynix_cur_ym else None
+
     # 정렬 및 파생 지표 계산
     sorted_yms = sorted(month_map.keys())
     series = []
@@ -241,6 +283,7 @@ def collect_customs_memory(full_refresh=False):
             "nandAsp": nand_asp,
             "mcpB": mcp_b,
             "mcpAsp": mcp_asp,
+            "hynix": hynix_map.get(ym),
             "dramUsd": int(round(dram_usd)),
             "dramWgt": int(round(dram_wgt)),
             "nandUsd": int(round(nand_usd)),
@@ -263,12 +306,14 @@ def collect_customs_memory(full_refresh=False):
         row["nandMoM"] = _pct_chg(row["nandB"], prev_row["nandB"] if prev_row else None)
         row["dramAspMoM"] = _pct_chg(row["dramAsp"], prev_row["dramAsp"] if prev_row else None)
         row["nandAspMoM"] = _pct_chg(row["nandAsp"], prev_row["nandAsp"] if prev_row else None)
+        row["hynixMoM"] = _pct_chg(row["hynix"], prev_row["hynix"] if prev_row else None)
 
         row["totalYoY"] = _pct_chg(row["totalB"], yoy_row["totalB"] if yoy_row else None)
         row["dramYoY"] = _pct_chg(row["dramB"], yoy_row["dramB"] if yoy_row else None)
         row["nandYoY"] = _pct_chg(row["nandB"], yoy_row["nandB"] if yoy_row else None)
         row["dramAspYoY"] = _pct_chg(row["dramAsp"], yoy_row["dramAsp"] if yoy_row else None)
         row["nandAspYoY"] = _pct_chg(row["nandAsp"], yoy_row["nandAsp"] if yoy_row else None)
+        row["hynixYoY"] = _pct_chg(row["hynix"], yoy_row["hynix"] if yoy_row else None)
 
     latest = series[-1]
     prev_m = series[-2] if len(series) >= 2 else None
@@ -329,6 +374,11 @@ def collect_customs_memory(full_refresh=False):
             "dramAspPeak": {"ym": dram_asp_peak["ym"], "val": dram_asp_peak["dramAsp"]},
             "nandAspPeak": {"ym": nand_asp_peak["ym"], "val": nand_asp_peak["nandAsp"]},
             "totalBPeak": {"ym": total_b_peak["ym"], "val": total_b_peak["totalB"]},
+            "hynix": latest.get("hynix"),
+            "hynixMoM": latest.get("hynixMoM"),
+            "hynixYoY": latest.get("hynixYoY"),
+            "hynixCurrentYm": hynix_cur_ym,
+            "hynixCurrentPrice": hynix_cur_price,
             "nextReleaseHint": _next_release_hint(latest["ym"]),
         },
         "series": series,

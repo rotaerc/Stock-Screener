@@ -23058,6 +23058,7 @@ def build_web_dashboard(here):
     }}
 
     let currentCustomsMemRange = '5Y'; // '3Y' | '5Y' | 'ALL'
+    let currentCustomsMemShowHynix = true;
 
     function selectCustomsMemView() {{
       closeMobileNav();
@@ -23075,16 +23076,23 @@ def build_web_dashboard(here):
       if (currentViewMode === 'CUSTOMS_MEM') renderCustomsMemView();
     }}
 
+    function toggleCustomsMemHynix() {{
+      currentCustomsMemShowHynix = !currentCustomsMemShowHynix;
+      if (currentViewMode === 'CUSTOMS_MEM') renderCustomsMemView();
+    }}
+
     function _cmFmtPct(v) {{
       if (v === null || v === undefined || isNaN(Number(v))) return '-';
       const n = Number(v);
       return `${{n > 0 ? '+' : ''}}${{n.toFixed(1)}}%`;
     }}
 
-    function _drawCustomsMemChart(container, rows) {{
+    function _drawCustomsMemChart(container, rows, showHynix = true) {{
       if (!container || !rows || !rows.length) return;
-      const W = 1040, H = 370;
-      const padL = 62, padR = 58, padT = 20, padB = 38;
+      const hynixVals = rows.map(r => Number(r.hynix || 0)).filter(v => v > 0);
+      const hasHynix = Boolean(showHynix && hynixVals.length >= 2);
+      const W = 1040, H = 375;
+      const padL = 62, padR = hasHynix ? 124 : 58, padT = 22, padB = 38;
       const plotW = W - padL - padR;
       const plotH = H - padT - padB;
       const n = rows.length;
@@ -23098,7 +23106,7 @@ def build_web_dashboard(here):
       const lTicks = Math.max(4, Math.ceil((aspMaxRaw * 1.08) / lStep));
       const lMax = lTicks * lStep;
 
-      // 우축: 월 수출액 ($B) — 깔끔한 $5B (또는 $2B) 배수 스케일
+      // 우1축: 월 수출액 ($B) — 깔끔한 $5B (또는 $2B) 배수 스케일
       const expMaxRaw = Math.max(
         5,
         ...rows.map(r => Number(r.totalB || 0))
@@ -23106,16 +23114,33 @@ def build_web_dashboard(here):
       const rStep = expMaxRaw > 15 ? 5 : (expMaxRaw > 6 ? 2 : 1);
       const rMax = Math.max(5, Math.ceil((expMaxRaw * 1.05) / rStep) * rStep);
 
+      // 우2축: SK하이닉스 월말 종가 (원)
+      const hMaxRaw = hasHynix ? Math.max(...hynixVals) : 100000;
+      const hStep = hMaxRaw > 1500000 ? 500000 : (hMaxRaw > 500000 ? 200000 : (hMaxRaw > 200000 ? 50000 : 20000));
+      const hMax = Math.max(hStep, Math.ceil((hMaxRaw * 1.06) / hStep) * hStep);
+
       const slotW = plotW / Math.max(1, n);
       const barW = Math.max(3, Math.min(18, slotW * 0.68));
       const xOf = (i) => padL + (i + 0.5) * slotW;
       const yL = (v) => padT + (1 - Math.max(0, v) / Math.max(1e-6, lMax)) * plotH;
       const yR = (v) => padT + (1 - Math.max(0, v) / Math.max(1e-6, rMax)) * plotH;
+      const yH = (v) => padT + (1 - Math.max(0, v) / Math.max(1e-6, hMax)) * plotH;
       const yBase = padT + plotH;
 
-      // 수평 그리드 + 좌/우축 눈금 (좌축 눈금 기준)
+      const fmtMan = (won) => {{
+        const man = won / 10000;
+        if (man === 0) return '0원';
+        return Number.isInteger(man) ? `${{man}}만` : `${{man.toFixed(1)}}만`;
+      }};
+
+      // 수평 그리드 + 좌/우1/우2축 눈금
       const gridCount = Math.min(8, lTicks);
       let gridHtml = '';
+      if (hasHynix) {{
+        const axX = W - padR + 58;
+        gridHtml += `<line x1="${{axX}}" y1="${{padT}}" x2="${{axX}}" y2="${{yBase}}" stroke="#ddd6fe" stroke-width="1.2"/>`;
+        gridHtml += `<text x="${{axX + 6}}" y="${{padT - 7}}" text-anchor="start" font-size="10.5" font-weight="800" fill="#7c3aed">하이닉스</text>`;
+      }}
       for (let t = 0; t <= gridCount; t++) {{
         const ratio = t / gridCount;
         const y = padT + plotH * (1 - ratio);
@@ -23124,7 +23149,11 @@ def build_web_dashboard(here):
         const rvTxt = Number.isInteger(rv) ? `$${{rv}}B` : `$${{rv.toFixed(1)}}B`;
         gridHtml += `<line x1="${{padL}}" y1="${{y.toFixed(1)}}" x2="${{W - padR}}" y2="${{y.toFixed(1)}}" stroke="${{t === 0 ? '#cbd5e1' : '#e2e8f0'}}" stroke-width="${{t === 0 ? 1.2 : 1}}"/>`;
         gridHtml += `<text x="${{padL - 8}}" y="${{(y + 4).toFixed(1)}}" text-anchor="end" font-size="11" font-weight="600" fill="#64748b">$${{lv}}k</text>`;
-        gridHtml += `<text x="${{W - padR + 8}}" y="${{(y + 4).toFixed(1)}}" text-anchor="start" font-size="11" font-weight="600" fill="#64748b">${{rvTxt}}</text>`;
+        gridHtml += `<text x="${{W - padR + 7}}" y="${{(y + 4).toFixed(1)}}" text-anchor="start" font-size="11" font-weight="600" fill="#64748b">${{rvTxt}}</text>`;
+        if (hasHynix) {{
+          const hv = Math.round((hMax * ratio) / 10000) * 10000;
+          gridHtml += `<text x="${{W - padR + 64}}" y="${{(y + 4).toFixed(1)}}" text-anchor="start" font-size="11" font-weight="700" fill="#7c3aed">${{fmtMan(hv)}}</text>`;
+        }}
       }}
 
       // 누적 막대 (하단 DRAM 핑크 + 상단 NAND 베이지/골드)
@@ -23147,19 +23176,20 @@ def build_web_dashboard(here):
         }}
       }}
 
-      // 단가 선 그래프 (DRAM 빨강 실선, NAND 골드 점선)
-      const buildLine = (key) => {{
+      // 선 그래프 (DRAM 빨강 실선, NAND 골드 점선, SK하이닉스 보라 실선)
+      const buildLine = (key, yFn) => {{
         let d = '', open = false;
         for (let i = 0; i < n; i++) {{
           const v = rows[i][key];
-          if (v === null || v === undefined || isNaN(Number(v))) {{ open = false; continue; }}
-          d += `${{open ? 'L' : 'M'}}${{xOf(i).toFixed(1)}},${{yL(Number(v)).toFixed(1)}}`;
+          if (v === null || v === undefined || isNaN(Number(v)) || Number(v) <= 0) {{ open = false; continue; }}
+          d += `${{open ? 'L' : 'M'}}${{xOf(i).toFixed(1)}},${{yFn(Number(v)).toFixed(1)}}`;
           open = true;
         }}
         return d;
       }};
-      const dramPath = buildLine('dramAsp');
-      const nandPath = buildLine('nandAsp');
+      const dramPath = buildLine('dramAsp', yL);
+      const nandPath = buildLine('nandAsp', yL);
+      const hynixPath = hasHynix ? buildLine('hynix', yH) : '';
 
       // X축 월 라벨 (6개월 간격 — 전체 기간 시 12개월 간격)
       const xStep = n > 72 ? 12 : (n > 40 ? 6 : 4);
@@ -23171,7 +23201,6 @@ def build_web_dashboard(here):
           ? (m === 1 || i === 0 || i === n - 1)
           : (m === 6 || m === 12 || (i === 0 && n > 12));
         if (!show) continue;
-        // 겹침 방지: 마지막 라벨과 너무 가까우면 건너뜀
         if (i !== n - 1 && (n - 1 - i) < Math.max(2, Math.floor(xStep / 2)) && n > 72) continue;
         xLblHtml += `<text x="${{xOf(i).toFixed(1)}}" y="${{H - 12}}" text-anchor="middle" font-size="11" font-weight="600" fill="#64748b">${{r.ym}}</text>`;
       }}
@@ -23181,19 +23210,22 @@ def build_web_dashboard(here):
           <rect x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{plotH}}" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.8"/>
           ${{gridHtml}}
           ${{barsHtml}}
+          ${{hynixPath ? `<path class="cm-line-hynix" d="${{hynixPath}}" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>` : ''}}
           ${{nandPath ? `<path d="${{nandPath}}" fill="none" stroke="#c58f17" stroke-width="2.1" stroke-dasharray="5,4" stroke-linejoin="round" stroke-linecap="round"/>` : ''}}
           ${{dramPath ? `<path d="${{dramPath}}" fill="none" stroke="#ef4444" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>` : ''}}
           ${{xLblHtml}}
           <line id="cmCrosshair" x1="0" y1="${{padT}}" x2="0" y2="${{yBase}}" stroke="#475569" stroke-width="1" stroke-dasharray="3,3" style="display:none; pointer-events:none;"/>
+          <circle id="cmDotHynix" cx="0" cy="0" r="4.6" fill="#7c3aed" stroke="#ffffff" stroke-width="1.8" style="display:none; pointer-events:none;"/>
           <circle id="cmDotDram" cx="0" cy="0" r="4.5" fill="#ef4444" stroke="#ffffff" stroke-width="1.8" style="display:none; pointer-events:none;"/>
           <circle id="cmDotNand" cx="0" cy="0" r="4.2" fill="#c58f17" stroke="#ffffff" stroke-width="1.8" style="display:none; pointer-events:none;"/>
           <rect id="cmHoverArea" x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{plotH}}" fill="transparent" style="cursor:crosshair;"/>
         </svg>
-        <div id="cmHoverTip" style="display:none; position:absolute; z-index:30; pointer-events:none; background:rgba(15,23,42,0.95); color:#f8fafc; padding:10px 13px; border-radius:9px; font-size:12px; line-height:1.55; box-shadow:0 8px 22px rgba(15,23,42,0.28); min-width:235px; border:1px solid rgba(148,163,184,0.28);"></div>
+        <div id="cmHoverTip" style="display:none; position:absolute; z-index:30; pointer-events:none; background:rgba(15,23,42,0.95); color:#f8fafc; padding:10px 13px; border-radius:9px; font-size:12px; line-height:1.55; box-shadow:0 8px 22px rgba(15,23,42,0.28); min-width:250px; border:1px solid rgba(148,163,184,0.28);"></div>
       `;
 
       const area = container.querySelector('#cmHoverArea');
       const cross = container.querySelector('#cmCrosshair');
+      const dotH = container.querySelector('#cmDotHynix');
       const dotD = container.querySelector('#cmDotDram');
       const dotN = container.querySelector('#cmDotNand');
       const tip = container.querySelector('#cmHoverTip');
@@ -23213,6 +23245,13 @@ def build_web_dashboard(here):
         cross.setAttribute('x2', cx.toFixed(1));
         cross.style.display = '';
 
+        if (hasHynix && r.hynix) {{
+          dotH.setAttribute('cx', cx.toFixed(1));
+          dotH.setAttribute('cy', yH(Number(r.hynix)).toFixed(1));
+          dotH.style.display = '';
+        }} else {{
+          dotH.style.display = 'none';
+        }}
         if (r.dramAsp != null) {{
           dotD.setAttribute('cx', cx.toFixed(1));
           dotD.setAttribute('cy', yL(Number(r.dramAsp)).toFixed(1));
@@ -23252,11 +23291,12 @@ def build_web_dashboard(here):
               <b>$${{r.nandAsp != null ? Number(r.nandAsp).toFixed(2) : '-'}}k/kg <span style="color:${{pctClr(r.nandAspMoM)}}; font-weight:600;">(MoM ${{_cmFmtPct(r.nandAspMoM)}})</span></b>
             </div>
           </div>
+          ${{r.hynix ? `<div style="margin-top:5px; padding-top:5px; border-top:1px dashed rgba(196,181,253,0.4); display:flex; justify-content:space-between; gap:12px;"><span><span style="color:#c4b5fd;">━</span> SK하이닉스</span><b style="color:#ddd6fe;">${{Number(r.hynix).toLocaleString('ko-KR')}}원 <span style="color:${{pctClr(r.hynixMoM)}}; font-weight:600;">(MoM ${{_cmFmtPct(r.hynixMoM)}})</span></b></div>` : ''}}
           ${{r.mcpB ? `<div style="margin-top:5px; padding-top:4px; border-top:1px dashed rgba(148,163,184,0.22); font-size:11px; color:#cbd5e1; display:flex; justify-content:space-between; gap:10px;"><span>참고 MCP(8542323000)</span><span>$${{Number(r.mcpB).toFixed(2)}}B · $${{r.mcpAsp != null ? Number(r.mcpAsp).toFixed(1) : '-'}}k/kg</span></div>` : ''}}
         `;
         tip.style.display = 'block';
         const pxX = (cx / W) * rect.width;
-        const tipW = tip.offsetWidth || 245;
+        const tipW = tip.offsetWidth || 255;
         const leftPos = (pxX + 16 + tipW > rect.width) ? Math.max(8, pxX - tipW - 16) : (pxX + 16);
         tip.style.left = `${{leftPos}}px`;
         tip.style.top = '18px';
@@ -23267,6 +23307,7 @@ def build_web_dashboard(here):
       area.addEventListener('touchmove', onMove, {{ passive: true }});
       area.addEventListener('mouseleave', () => {{
         cross.style.display = 'none';
+        dotH.style.display = 'none';
         dotD.style.display = 'none';
         dotN.style.display = 'none';
         tip.style.display = 'none';
@@ -23286,11 +23327,12 @@ def build_web_dashboard(here):
       const latestYm = cm.latestYm || sm.latestYm || '-';
 
       document.getElementById('pageTitle').textContent = '메모리 수출액·수출단가 (관세청)';
-      document.getElementById('pageSubtitle').textContent = '관세청 품목별 수출입실적 (HS 8542321010 DRAM · 8542321030 NAND) · HBM 포함 계약 ASP 프록시(실적 방향)';
+      document.getElementById('pageSubtitle').textContent = '관세청 품목별 수출입실적 (HS 8542321010 DRAM · 8542321030 NAND) · HBM 포함 계약 ASP 프록시 · SK하이닉스 주가 비교';
 
       document.getElementById('metaBadges').innerHTML = `
         <span class="meta-pill">🏛️ 관세청 품목확정 (data.go.kr)</span>
         <span class="meta-pill" style="background:#fef2f2; color:#dc2626; border-color:#fecaca; font-weight:800;">📅 최신 확정월: ${{escapeHtml(latestYm)}}</span>
+        ${{sm.hynixCurrentPrice ? `<a class="meta-pill" href="https://finance.naver.com/item/main.naver?code=000660" target="_blank" data-live-code="000660" style="background:#f5f3ff; color:#6d28d9; border-color:#ddd6fe; font-weight:800; text-decoration:none;">🟣 SK하이닉스(${{escapeHtml(sm.hynixCurrentYm || latestYm)}}): ${{Number(sm.hynixCurrentPrice).toLocaleString('ko-KR')}}원</a>` : ''}}
         ${{sm.nextReleaseHint ? `<span class="meta-pill" style="background:#fffbeb; color:#b45309; border-color:#fcd34d;">🗓️ 다음 자동갱신: ${{escapeHtml(sm.nextReleaseHint)}}</span>` : ''}}
         <span class="meta-pill">🕒 업데이트: ${{escapeHtml(cm.updatedAt || '-')}}</span>
       `;
@@ -23339,11 +23381,11 @@ def build_web_dashboard(here):
           </div>
           <div class="semi-kpi-card">
             <div class="semi-kpi-label">
-              <span>🧩 복합구조칩 MCP (참고)</span>
-              <span style="font-size:10px; color:#64748b;">HS 8542323000</span>
+              <span>🟣 <a href="https://finance.naver.com/item/main.naver?code=000660" target="_blank" data-live-code="000660" style="color:#6d28d9; text-decoration:none; font-weight:800;">SK하이닉스</a> (${{escapeHtml(latestYm)}} 종가)</span>
+              <span style="font-size:10px; color:#7c3aed; white-space:nowrap; flex-shrink:0;">000660</span>
             </div>
-            <div class="semi-kpi-val" style="color:#334155;">$${{sm.mcpB != null ? Number(sm.mcpB).toFixed(2) : '-'}}B</div>
-            <div class="semi-kpi-sub">단가 $${{sm.mcpAsp != null ? Number(sm.mcpAsp).toFixed(2) : '-'}}k/kg · 다음 발표 ${{escapeHtml(sm.nextReleaseHint || '매월 15일경')}}</div>
+            <div class="semi-kpi-val" style="color:#6d28d9;">${{sm.hynix ? Number(sm.hynix).toLocaleString('ko-KR') + '원' : '-'}}</div>
+            <div class="semi-kpi-sub">MoM ${{_cmFmtPct(sm.hynixMoM)}} · YoY ${{_cmFmtPct(sm.hynixYoY)}} · MCP $${{sm.mcpB != null ? Number(sm.mcpB).toFixed(2) : '-'}}B</div>
           </div>
         </div>
       `;
@@ -23353,22 +23395,26 @@ def build_web_dashboard(here):
           <div class="semi-chart-head" style="align-items:flex-start; flex-wrap:wrap; gap:10px;">
             <div>
               <div class="semi-chart-title" style="font-size:15px;">
-                메모리 수출액·수출단가 <span style="font-size:12px; font-weight:600; color:#475569;">· 관세청 · HBM 포함 계약 ASP 프록시(실적 방향)</span>
+                메모리 수출액·수출단가 <span style="font-size:12px; font-weight:600; color:#475569;">· 관세청 · HBM 포함 계약 ASP 프록시 vs SK하이닉스</span>
               </div>
               <div style="font-size:12px; color:#64748b; margin-top:3px;">
-                막대=월 수출액($B, 오른쪽) · 선=수출금액÷중량($천/kg, 왼쪽) · ${{escapeHtml(cm.startYm || '2018-01')}}~ · 최신 <b style="color:#0f172a;">${{escapeHtml(latestYm)}}</b> · 관세청 품목확정 공개 시 자동 갱신
+                막대=월 수출액($B, 우1축) · 선=수출단가($천/kg, 좌축)${{currentCustomsMemShowHynix ? ' · 보라선=SK하이닉스 월말종가(원, 우2축)' : ''}} · ${{escapeHtml(cm.startYm || '2018-01')}}~ · 최신 <b style="color:#0f172a;">${{escapeHtml(latestYm)}}</b>
               </div>
               <div class="semi-legend" style="margin-top:8px; gap:14px;">
                 <span><span class="semi-leg-dot" style="background:#ef4444; border-radius:3px;"></span>DRAM 단가</span>
                 <span><span class="semi-leg-dot" style="background:#c58f17; border-radius:3px;"></span>NAND 단가 (점선)</span>
+                ${{currentCustomsMemShowHynix ? `<span><span class="semi-leg-dot" style="background:#7c3aed; border-radius:3px;"></span>SK하이닉스 주가</span>` : ''}}
                 <span><span class="semi-leg-dot" style="background:#fecaca; border:1px solid #fca5a5; border-radius:3px;"></span>DRAM 수출액</span>
                 <span><span class="semi-leg-dot" style="background:#f3dfb6; border:1px solid #e2c58a; border-radius:3px;"></span>NAND 수출액</span>
               </div>
             </div>
-            <div class="flow-mode-group" style="flex-shrink:0;">
-              <button class="flow-mode-btn ${{currentCustomsMemRange === '3Y' ? 'active' : ''}}" onclick="setCustomsMemRange('3Y')">3년</button>
-              <button class="flow-mode-btn ${{currentCustomsMemRange === '5Y' ? 'active' : ''}}" onclick="setCustomsMemRange('5Y')">5년</button>
-              <button class="flow-mode-btn ${{currentCustomsMemRange === 'ALL' ? 'active' : ''}}" onclick="setCustomsMemRange('ALL')">전체 (2018~)</button>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; flex-shrink:0;">
+              <button type="button" id="btnCmHynixToggle" onclick="toggleCustomsMemHynix()" style="padding:5px 11px; border-radius:7px; font-size:12px; font-weight:800; cursor:pointer; border:1px solid ${{currentCustomsMemShowHynix ? '#7c3aed' : '#cbd5e1'}}; background:${{currentCustomsMemShowHynix ? '#f5f3ff' : '#ffffff'}}; color:${{currentCustomsMemShowHynix ? '#6d28d9' : '#64748b'}};">🟣 SK하이닉스 ${{currentCustomsMemShowHynix ? 'ON' : 'OFF'}}</button>
+              <div class="flow-mode-group">
+                <button class="flow-mode-btn ${{currentCustomsMemRange === '3Y' ? 'active' : ''}}" onclick="setCustomsMemRange('3Y')">3년</button>
+                <button class="flow-mode-btn ${{currentCustomsMemRange === '5Y' ? 'active' : ''}}" onclick="setCustomsMemRange('5Y')">5년</button>
+                <button class="flow-mode-btn ${{currentCustomsMemRange === 'ALL' ? 'active' : ''}}" onclick="setCustomsMemRange('ALL')">전체 (2018~)</button>
+              </div>
             </div>
           </div>
           <div class="semi-svg-wrap" id="customsMemChartBox" style="margin-top:6px;"></div>
@@ -23389,6 +23435,7 @@ def build_web_dashboard(here):
           <td style="color:#a16207; font-weight:700;">$${{Number(r.nandB || 0).toFixed(2)}}B</td>
           <td style="color:#b45309; font-weight:800;">$${{r.nandAsp != null ? Number(r.nandAsp).toFixed(2) : '-'}}k</td>
           <td class="${{naCls}}">${{_cmFmtPct(r.nandAspMoM)}}</td>
+          <td style="color:#6d28d9; font-weight:800;">${{r.hynix ? Number(r.hynix).toLocaleString('ko-KR') : '-'}}</td>
           <td style="color:#64748b;">$${{Number(r.mcpB || 0).toFixed(2)}}B</td>
         </tr>`;
       }}).join('');
@@ -23396,8 +23443,8 @@ def build_web_dashboard(here):
       const tableCard = `
         <div class="semi-chart-card">
           <div class="semi-chart-head">
-            <div class="semi-chart-title">📋 월별 관세청 메모리 수출액 · 수출단가 확정 데이터 (최근 ${{Math.min(rows.length, 36)}}개월)</div>
-            <div style="font-size:11px; color:#64748b; font-weight:600;">HS 8542321010(디램) · HS 8542321030(플래시 메모리) · 단가 = 수출금액(USD) ÷ 중량(kg)</div>
+            <div class="semi-chart-title">📋 월별 관세청 메모리 수출액 · 수출단가 · SK하이닉스 확정 데이터 (최근 ${{Math.min(rows.length, 36)}}개월)</div>
+            <div style="font-size:11px; color:#64748b; font-weight:600;">HS 8542321010(디램) · HS 8542321030(플래시 메모리) · SK하이닉스 월말 수정종가(원)</div>
           </div>
           <div class="semi-tbl-wrap">
             <table class="semi-tbl">
@@ -23412,6 +23459,7 @@ def build_web_dashboard(here):
                   <th>NAND 수출</th>
                   <th>NAND 단가</th>
                   <th>NAND단가 MoM</th>
+                  <th>SK하이닉스(원)</th>
                   <th>참고 MCP</th>
                 </tr>
               </thead>
@@ -23419,13 +23467,15 @@ def build_web_dashboard(here):
             </table>
           </div>
           <div style="margin-top:10px; padding:10px 12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; font-size:11.5px; color:#475569; line-height:1.6;">
-            💡 <b>해석 포인트:</b> 관세청 품목별 수출단가(<code>$/kg</code>)는 HBM·고용량 서버 DDR5 등 고부가 제품 비중과 계약가(Contract ASP) 방향을 동시에 반영하는 국내 메모리 실적 선행 프록시입니다. 매월 15일경 관세청 전월 품목 확정치가 공개되면 PC·GitHub Actions에서 자동 수집되어 <b>NEW</b> 배지 및 텔레그램 알림으로 반영됩니다.
+            💡 <b>해석 포인트:</b> 관세청 품목별 수출단가(<code>$/kg</code>)는 HBM·고용량 서버 DDR5 등 고부가 제품 비중과 계약가(Contract ASP) 방향을 동시에 반영하는 국내 메모리 실적 선행 프록시입니다. 보라색 <b>SK하이닉스 월말 종가</b>와 함께 보면 주가와 실제 수출단가 사이클의 선행·동행 흐름을 한눈에 비교할 수 있습니다.
           </div>
         </div>
       `;
 
       wrap.innerHTML = kpiHtml + chartCard + tableCard;
-      _drawCustomsMemChart(document.getElementById('customsMemChartBox'), rows);
+      _drawCustomsMemChart(document.getElementById('customsMemChartBox'), rows, currentCustomsMemShowHynix);
+      bindLiveQuotes();
+      bindWatchlistStars();
     }}
 
     function selectSemiconView() {{
