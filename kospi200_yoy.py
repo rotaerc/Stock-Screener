@@ -23314,6 +23314,190 @@ def build_web_dashboard(here):
       }});
     }}
 
+    function _drawCustomsDramMcpChart(container, rows) {{
+      if (!container || !rows || !rows.length) return;
+      const W = 1040, H = 340;
+      const padL = 58, padR = 62, padT = 22, padB = 38;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const n = rows.length;
+
+      const calc = rows.map(r => {{
+        const dB = Math.max(0, Number(r.dramB || 0));
+        const mB = Math.max(0, Number(r.mcpB || 0));
+        const sumB = dB + mB;
+        const share = sumB > 0 ? (mB / sumB * 100.0) : null;
+        return {{ r, dB, mB, sumB, share }};
+      }});
+
+      // 좌축: 적층·복합구조칩 비중 (%) — 10% 단위 깔끔한 범위
+      const shVals = calc.map(c => c.share).filter(v => v !== null);
+      let lMin = shVals.length ? Math.max(0, Math.floor((Math.min(...shVals) - 6) / 10) * 10) : 0;
+      let lMax = shVals.length ? Math.min(100, Math.ceil((Math.max(...shVals) + 6) / 10) * 10) : 80;
+      if (lMax - lMin < 30) {{
+        lMin = Math.max(0, lMin - 10);
+        lMax = Math.min(100, lMax + 10);
+      }}
+
+      // 우축: 단일 DRAM + 적층·MCP 합산 수출액 ($B)
+      const expMaxRaw = Math.max(5, ...calc.map(c => c.sumB));
+      const rStep = expMaxRaw > 25 ? 10 : (expMaxRaw > 10 ? 5 : 2);
+      const rMax = Math.max(rStep * 2, Math.ceil((expMaxRaw * 1.08) / rStep) * rStep);
+
+      const slotW = plotW / Math.max(1, n);
+      const barW = Math.max(3, Math.min(18, slotW * 0.68));
+      const xOf = (i) => padL + (i + 0.5) * slotW;
+      const yL = (v) => padT + (1 - (v - lMin) / Math.max(1e-6, lMax - lMin)) * plotH;
+      const yR = (v) => padT + (1 - Math.max(0, v) / Math.max(1e-6, rMax)) * plotH;
+      const yBase = padT + plotH;
+
+      const gridCount = Math.max(4, Math.min(6, Math.round((lMax - lMin) / 10)));
+      let gridHtml = '';
+      for (let t = 0; t <= gridCount; t++) {{
+        const ratio = t / gridCount;
+        const y = padT + plotH * (1 - ratio);
+        const lv = Math.round(lMin + (lMax - lMin) * ratio);
+        const rv = rMax * ratio;
+        const rvTxt = Number.isInteger(rv) ? `$${{rv}}B` : `$${{rv.toFixed(1)}}B`;
+        gridHtml += `<line x1="${{padL}}" y1="${{y.toFixed(1)}}" x2="${{W - padR}}" y2="${{y.toFixed(1)}}" stroke="${{t === 0 ? '#cbd5e1' : '#e2e8f0'}}" stroke-width="${{t === 0 ? 1.2 : 1}}"/>`;
+        gridHtml += `<text x="${{padL - 8}}" y="${{(y + 4).toFixed(1)}}" text-anchor="end" font-size="11" font-weight="700" fill="#2563eb">${{lv}}%</text>`;
+        gridHtml += `<text x="${{W - padR + 8}}" y="${{(y + 4).toFixed(1)}}" text-anchor="start" font-size="11" font-weight="600" fill="#64748b">${{rvTxt}}</text>`;
+      }}
+      // 50% 기준선
+      if (lMin < 50 && lMax > 50) {{
+        const y50 = yL(50);
+        gridHtml += `<line x1="${{padL}}" y1="${{y50.toFixed(1)}}" x2="${{W - padR}}" y2="${{y50.toFixed(1)}}" stroke="#93c5fd" stroke-width="1.2" stroke-dasharray="4,4"/>`;
+        gridHtml += `<text x="${{padL + 6}}" y="${{(y50 - 4).toFixed(1)}}" font-size="10" font-weight="700" fill="#3b82f6">비중 50% 기준선</text>`;
+      }}
+
+      // 누적 막대: 하단 단일 DRAM(8542321010) 핑크 + 상단 적층·복합구조칩(8542323000) 블루/인디고
+      let barsHtml = '';
+      for (let i = 0; i < n; i++) {{
+        const c = calc[i];
+        const cx = xOf(i);
+        const x = cx - barW / 2;
+        const yDram = yR(c.dB);
+        const ySum = yR(c.sumB);
+        const hDram = Math.max(0, yBase - yDram);
+        const hMcp = Math.max(0, yDram - ySum);
+        if (hDram > 0) {{
+          barsHtml += `<rect class="cm-dm-bar-d" x="${{x.toFixed(1)}}" y="${{yDram.toFixed(1)}}" width="${{barW.toFixed(1)}}" height="${{hDram.toFixed(1)}}" rx="1" fill="#fecaca"/>`;
+        }}
+        if (hMcp > 0) {{
+          barsHtml += `<rect class="cm-dm-bar-m" x="${{x.toFixed(1)}}" y="${{ySum.toFixed(1)}}" width="${{barW.toFixed(1)}}" height="${{hMcp.toFixed(1)}}" rx="1" fill="#a5b4fc"/>`;
+        }}
+      }}
+
+      // 적층·복합구조칩 비중(%) 선 그래프
+      let shPath = '', open = false;
+      for (let i = 0; i < n; i++) {{
+        const v = calc[i].share;
+        if (v === null) {{ open = false; continue; }}
+        shPath += `${{open ? 'L' : 'M'}}${{xOf(i).toFixed(1)}},${{yL(v).toFixed(1)}}`;
+        open = true;
+      }}
+
+      const xStep = n > 72 ? 12 : (n > 40 ? 6 : 4);
+      let xLblHtml = '';
+      for (let i = 0; i < n; i++) {{
+        const r = rows[i];
+        const m = Number(String(r.ym || '').slice(5, 7));
+        const show = (n > 72)
+          ? (m === 1 || i === 0 || i === n - 1)
+          : (m === 6 || m === 12 || (i === 0 && n > 12));
+        if (!show) continue;
+        if (i !== n - 1 && (n - 1 - i) < Math.max(2, Math.floor(xStep / 2)) && n > 72) continue;
+        xLblHtml += `<text x="${{xOf(i).toFixed(1)}}" y="${{H - 12}}" text-anchor="middle" font-size="11" font-weight="600" fill="#64748b">${{r.ym}}</text>`;
+      }}
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${{W}} ${{H}}" style="width:100%; height:auto; display:block; overflow:visible;">
+          <rect x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{plotH}}" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.8"/>
+          ${{gridHtml}}
+          ${{barsHtml}}
+          ${{shPath ? `<path class="cm-dm-line-share" d="${{shPath}}" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>` : ''}}
+          ${{xLblHtml}}
+          <line id="cmDmCross" x1="0" y1="${{padT}}" x2="0" y2="${{yBase}}" stroke="#475569" stroke-width="1" stroke-dasharray="3,3" style="display:none; pointer-events:none;"/>
+          <circle id="cmDmDot" cx="0" cy="0" r="4.8" fill="#2563eb" stroke="#ffffff" stroke-width="1.8" style="display:none; pointer-events:none;"/>
+          <rect id="cmDmHover" x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{plotH}}" fill="transparent" style="cursor:crosshair;"/>
+        </svg>
+        <div id="cmDmTip" style="display:none; position:absolute; z-index:30; pointer-events:none; background:rgba(15,23,42,0.95); color:#f8fafc; padding:10px 13px; border-radius:9px; font-size:12px; line-height:1.55; box-shadow:0 8px 22px rgba(15,23,42,0.28); min-width:260px; border:1px solid rgba(148,163,184,0.28);"></div>
+      `;
+
+      const area = container.querySelector('#cmDmHover');
+      const cross = container.querySelector('#cmDmCross');
+      const dot = container.querySelector('#cmDmDot');
+      const tip = container.querySelector('#cmDmTip');
+      const svg = container.querySelector('svg');
+      if (!area || !svg || !tip) return;
+      container.style.position = 'relative';
+
+      const onMove = (ev) => {{
+        const rect = svg.getBoundingClientRect();
+        const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+        const relX = ((clientX - rect.left) / Math.max(1, rect.width)) * W;
+        const idx = Math.max(0, Math.min(n - 1, Math.floor((relX - padL) / slotW)));
+        const c = calc[idx];
+        const prevC = idx > 0 ? calc[idx - 1] : null;
+        const shDiff = (c.share !== null && prevC && prevC.share !== null) ? (c.share - prevC.share) : null;
+        const cx = xOf(idx);
+
+        cross.setAttribute('x1', cx.toFixed(1));
+        cross.setAttribute('x2', cx.toFixed(1));
+        cross.style.display = '';
+        if (c.share !== null) {{
+          dot.setAttribute('cx', cx.toFixed(1));
+          dot.setAttribute('cy', yL(c.share).toFixed(1));
+          dot.style.display = '';
+        }} else {{
+          dot.style.display = 'none';
+        }}
+
+        const dramShare = c.share !== null ? (100 - c.share) : null;
+        const diffTxt = shDiff !== null ? `${{shDiff >= 0 ? '+' : ''}}${{shDiff.toFixed(1)}}%p` : '-';
+        const diffClr = shDiff === null ? '#cbd5e1' : (shDiff >= 0 ? '#93c5fd' : '#fca5a5');
+        tip.innerHTML = `
+          <div style="font-weight:800; font-size:13px; color:#ffffff; border-bottom:1px solid rgba(148,163,184,0.3); padding-bottom:4px; margin-bottom:6px; display:flex; justify-content:space-between; gap:10px;">
+            <span>🧩 ${{c.r.ym}} DRAM · 적층 MCP</span>
+            <span style="color:#fde68a;">합계 $${{c.sumB.toFixed(2)}}B</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; gap:12px;">
+            <span><span style="color:#fca5a5;">■</span> 단일 DRAM (1010)</span>
+            <b>$${{c.dB.toFixed(2)}}B <span style="color:#cbd5e1; font-weight:600;">(${{dramShare !== null ? dramShare.toFixed(1) : '-'}}%)</span></b>
+          </div>
+          <div style="display:flex; justify-content:space-between; gap:12px;">
+            <span><span style="color:#a5b4fc;">■</span> 적층·MCP (3000)</span>
+            <b>$${{c.mB.toFixed(2)}}B <span style="color:#93c5fd; font-weight:700;">(${{c.share !== null ? c.share.toFixed(1) : '-'}}%)</span></b>
+          </div>
+          <div style="margin-top:5px; padding-top:5px; border-top:1px dashed rgba(148,163,184,0.28);">
+            <div style="display:flex; justify-content:space-between; gap:12px;">
+              <span><span style="color:#60a5fa;">━</span> 적층·복합구조칩 비중</span>
+              <b style="color:#93c5fd;">${{c.share !== null ? c.share.toFixed(1) + '%' : '-'}} <span style="color:${{diffClr}}; font-weight:600;">(전월비 ${{diffTxt}})</span></b>
+            </div>
+            <div style="display:flex; justify-content:space-between; gap:12px; font-size:11px; color:#cbd5e1; margin-top:2px;">
+              <span>단가 비교 ($/kg)</span>
+              <span>단일 $${{c.r.dramAsp != null ? Number(c.r.dramAsp).toFixed(1) : '-'}}k · 적층 $${{c.r.mcpAsp != null ? Number(c.r.mcpAsp).toFixed(1) : '-'}}k</span>
+            </div>
+          </div>
+        `;
+        tip.style.display = 'block';
+        const pxX = (cx / W) * rect.width;
+        const tipW = tip.offsetWidth || 265;
+        const leftPos = (pxX + 16 + tipW > rect.width) ? Math.max(8, pxX - tipW - 16) : (pxX + 16);
+        tip.style.left = `${{leftPos}}px`;
+        tip.style.top = '18px';
+      }};
+
+      area.addEventListener('mousemove', onMove);
+      area.addEventListener('touchstart', onMove, {{ passive: true }});
+      area.addEventListener('touchmove', onMove, {{ passive: true }});
+      area.addEventListener('mouseleave', () => {{
+        cross.style.display = 'none';
+        dot.style.display = 'none';
+        tip.style.display = 'none';
+      }});
+    }}
+
     function renderCustomsMemView() {{
       const wrap = document.getElementById('customsMemBodyWrap');
       if (!wrap) return;
@@ -23421,10 +23605,48 @@ def build_web_dashboard(here):
         </div>
       `;
 
+      const latestSumDM = Number(sm.dramB || 0) + Number(sm.mcpB || 0);
+      const latestMcpShare = latestSumDM > 0 ? (Number(sm.mcpB || 0) / latestSumDM * 100.0) : null;
+      const prevRowObj = allSeries.length >= 2 ? allSeries[allSeries.length - 2] : null;
+      const prevSumDM = prevRowObj ? (Number(prevRowObj.dramB || 0) + Number(prevRowObj.mcpB || 0)) : 0;
+      const prevMcpShare = prevSumDM > 0 ? (Number(prevRowObj.mcpB || 0) / prevSumDM * 100.0) : null;
+      const mcpShareDiff = (latestMcpShare !== null && prevMcpShare !== null) ? (latestMcpShare - prevMcpShare) : null;
+
+      const dramMcpCard = `
+        <div class="semi-chart-card">
+          <div class="semi-chart-head" style="align-items:flex-start; flex-wrap:wrap; gap:10px;">
+            <div>
+              <div class="semi-chart-title" style="font-size:15px;">
+                🧩 단일 DRAM (8542321010) vs 적층·복합구조칩 MCP (8542323000) · 적층 비중 추이
+              </div>
+              <div style="font-size:12px; color:#64748b; margin-top:3px;">
+                막대=월 수출액($B, 오른쪽 · 단일 DRAM + 적층·MCP 누적) · 파란선=적층·복합구조칩 비중(%, 왼쪽) · 상단 기간 선택 연동
+              </div>
+              <div class="semi-legend" style="margin-top:8px; gap:14px;">
+                <span><span class="semi-leg-dot" style="background:#2563eb; border-radius:3px;"></span>적층·복합구조칩 비중 (좌축, %)</span>
+                <span><span class="semi-leg-dot" style="background:#fecaca; border:1px solid #fca5a5; border-radius:3px;"></span>단일 DRAM (8542321010)</span>
+                <span><span class="semi-leg-dot" style="background:#a5b4fc; border:1px solid #818cf8; border-radius:3px;"></span>적층·복합구조칩 MCP (8542323000)</span>
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; max-width:100%;">
+              <span class="meta-pill" style="background:#eff6ff; color:#1d4ed8; border-color:#bfdbfe; font-weight:800; white-space:normal;">
+                적층 비중(${{escapeHtml(latestYm)}}): ${{latestMcpShare !== null ? latestMcpShare.toFixed(1) + '%' : '-'}}${{mcpShareDiff !== null ? ` (${{mcpShareDiff >= 0 ? '+' : ''}}${{mcpShareDiff.toFixed(1)}}%p)` : ''}}
+              </span>
+              <span class="meta-pill" style="background:#f8fafc; color:#334155; border-color:#cbd5e1; font-weight:700; white-space:normal;">
+                단일 $${{sm.dramB != null ? Number(sm.dramB).toFixed(2) : '-'}}B · 적층 $${{sm.mcpB != null ? Number(sm.mcpB).toFixed(2) : '-'}}B (합계 $${{latestSumDM.toFixed(2)}}B)
+              </span>
+            </div>
+          </div>
+          <div class="semi-svg-wrap" id="customsDramMcpChartBox" style="margin-top:6px;"></div>
+        </div>
+      `;
+
       const tblRows = [...rows].reverse().slice(0, 36).map(r => {{
         const totCls = r.totalYoY != null ? (r.totalYoY >= 0 ? 'pct-up' : 'pct-down') : '';
         const daCls = r.dramAspMoM != null ? (r.dramAspMoM >= 0 ? 'pct-up' : 'pct-down') : '';
         const naCls = r.nandAspMoM != null ? (r.nandAspMoM >= 0 ? 'pct-up' : 'pct-down') : '';
+        const dmSum = Number(r.dramB || 0) + Number(r.mcpB || 0);
+        const mShare = dmSum > 0 ? (Number(r.mcpB || 0) / dmSum * 100.0) : null;
         return `<tr>
           <td class="ctr" style="font-weight:800; color:#1e293b;">${{r.ym}}</td>
           <td style="font-weight:800; color:#0f172a;">$${{Number(r.totalB || 0).toFixed(2)}}B</td>
@@ -23436,7 +23658,8 @@ def build_web_dashboard(here):
           <td style="color:#b45309; font-weight:800;">$${{r.nandAsp != null ? Number(r.nandAsp).toFixed(2) : '-'}}k</td>
           <td class="${{naCls}}">${{_cmFmtPct(r.nandAspMoM)}}</td>
           <td style="color:#6d28d9; font-weight:800;">${{r.hynix ? Number(r.hynix).toLocaleString('ko-KR') : '-'}}</td>
-          <td style="color:#64748b;">$${{Number(r.mcpB || 0).toFixed(2)}}B</td>
+          <td style="color:#4338ca; font-weight:700;">$${{Number(r.mcpB || 0).toFixed(2)}}B</td>
+          <td style="color:#2563eb; font-weight:800;">${{mShare !== null ? mShare.toFixed(1) + '%' : '-'}}</td>
         </tr>`;
       }}).join('');
 
@@ -23444,7 +23667,7 @@ def build_web_dashboard(here):
         <div class="semi-chart-card">
           <div class="semi-chart-head">
             <div class="semi-chart-title">📋 월별 관세청 메모리 수출액 · 수출단가 · SK하이닉스 확정 데이터 (최근 ${{Math.min(rows.length, 36)}}개월)</div>
-            <div style="font-size:11px; color:#64748b; font-weight:600;">HS 8542321010(디램) · HS 8542321030(플래시 메모리) · SK하이닉스 월말 수정종가(원)</div>
+            <div style="font-size:11px; color:#64748b; font-weight:600;">HS 8542321010(단일 DRAM) · HS 8542321030(플래시) · HS 8542323000(적층·MCP) · SK하이닉스 월말 수정종가(원)</div>
           </div>
           <div class="semi-tbl-wrap">
             <table class="semi-tbl">
@@ -23453,27 +23676,29 @@ def build_web_dashboard(here):
                   <th class="ctr">년월</th>
                   <th>총 수출액</th>
                   <th>총액 YoY</th>
-                  <th>DRAM 수출</th>
+                  <th>단일 DRAM</th>
                   <th>DRAM 단가</th>
                   <th>DRAM단가 MoM</th>
                   <th>NAND 수출</th>
                   <th>NAND 단가</th>
                   <th>NAND단가 MoM</th>
                   <th>SK하이닉스(원)</th>
-                  <th>참고 MCP</th>
+                  <th>적층·MCP</th>
+                  <th>적층 비중</th>
                 </tr>
               </thead>
               <tbody>${{tblRows}}</tbody>
             </table>
           </div>
           <div style="margin-top:10px; padding:10px 12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; font-size:11.5px; color:#475569; line-height:1.6;">
-            💡 <b>해석 포인트:</b> 관세청 품목별 수출단가(<code>$/kg</code>)는 HBM·고용량 서버 DDR5 등 고부가 제품 비중과 계약가(Contract ASP) 방향을 동시에 반영하는 국내 메모리 실적 선행 프록시입니다. 보라색 <b>SK하이닉스 월말 종가</b>와 함께 보면 주가와 실제 수출단가 사이클의 선행·동행 흐름을 한눈에 비교할 수 있습니다.
+            💡 <b>해석 포인트:</b> 관세청 품목별 수출단가(<code>$/kg</code>)는 HBM·고용량 서버 DDR5 등 고부가 제품 비중과 계약가(Contract ASP) 방향을 동시에 반영하는 국내 메모리 실적 선행 프록시입니다. 보라색 <b>SK하이닉스 월말 종가</b>와 아래 <b>단일 DRAM(8542321010) vs 적층·복합구조칩(8542323000) 비중</b>을 함께 보면 HBM·패키징 적층 믹스 변화와 주가 사이클을 입체적으로 비교할 수 있습니다.
           </div>
         </div>
       `;
 
-      wrap.innerHTML = kpiHtml + chartCard + tableCard;
+      wrap.innerHTML = kpiHtml + chartCard + dramMcpCard + tableCard;
       _drawCustomsMemChart(document.getElementById('customsMemChartBox'), rows, currentCustomsMemShowHynix);
+      _drawCustomsDramMcpChart(document.getElementById('customsDramMcpChartBox'), rows);
       bindLiveQuotes();
       bindWatchlistStars();
     }}
