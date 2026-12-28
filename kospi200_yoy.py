@@ -23059,6 +23059,7 @@ def build_web_dashboard(here):
 
     let currentCustomsMemRange = '5Y'; // '3Y' | '5Y' | 'ALL'
     let currentCustomsMemShowHynix = true;
+    let currentCustomsPeakMode = 'YOY'; // 'YOY' | 'M3'
 
     function selectCustomsMemView() {{
       closeMobileNav();
@@ -23078,6 +23079,11 @@ def build_web_dashboard(here):
 
     function toggleCustomsMemHynix() {{
       currentCustomsMemShowHynix = !currentCustomsMemShowHynix;
+      if (currentViewMode === 'CUSTOMS_MEM') renderCustomsMemView();
+    }}
+
+    function setCustomsPeakMode(m) {{
+      currentCustomsPeakMode = (m === 'M3') ? 'M3' : 'YOY';
       if (currentViewMode === 'CUSTOMS_MEM') renderCustomsMemView();
     }}
 
@@ -23498,6 +23504,424 @@ def build_web_dashboard(here):
       }});
     }}
 
+    function _cmPQPhase(qYoY, pYoY) {{
+      if (qYoY == null || pYoY == null) return {{ label: '데이터 산출', cls: '', bg: '#f1f5f9', fg: '#475569', desc: '' }};
+      if (qYoY > 0 && pYoY <= 0) return {{ label: '🟢 바닥 선행 (Q↑·P↓)', cls: 'recover', bg: '#dcfce7', fg: '#15803d', desc: '단가 바닥 속 물량 먼저 반등 — 주가 선행 강세 구간' }};
+      if (qYoY > 0 && pYoY > 0) return {{ label: '🔥 실적 폭발 (Q↑·P↑)', cls: 'expand', bg: '#fee2e2', fg: '#dc2626', desc: '물량·단가 동반 상승 — 실적 가속 국면' }};
+      if (qYoY <= 0 && pYoY > 0) return {{ label: '⚠️ 고점 경계 (Q↓·P↑)', cls: 'slowdown', bg: '#fef3c7', fg: '#b45309', desc: '가격은 높으나 출하(물량) 역성장 — 주가 피크 경계 구간' }};
+      return {{ label: '🔵 침체·조정 (Q↓·P↓)', cls: 'contract', bg: '#e0f2fe', fg: '#0369a1', desc: '물량·단가 동반 위축 구간' }};
+    }}
+
+    function _drawCustomsPeakOutChart(container, rows, mode = 'YOY') {{
+      if (!container || !rows || !rows.length) return;
+      const isM3 = (mode === 'M3');
+      const W = 1040, H = 350;
+      const padL = 64, padR = 66, padT = 26, padB = 38;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const n = rows.length;
+
+      const metricKey = isM3 ? 'dramAsp3m' : 'dramAspYoY';
+      const mVals = rows.map(r => r[metricKey]).filter(v => v !== null && v !== undefined && !isNaN(Number(v))).map(Number);
+      const hVals = rows.map(r => Number(r.hynix || 0)).filter(v => v > 0);
+      if (!mVals.length) {{
+        container.innerHTML = `<div style="padding:24px; text-align:center; color:#94a3b8; font-size:12px;">표시할 증가율 데이터가 없습니다.</div>`;
+        return;
+      }}
+
+      let lMinRaw = Math.min(0, ...mVals);
+      let lMaxRaw = Math.max(20, ...mVals);
+      const lStep = lMaxRaw > 300 ? 100 : (lMaxRaw > 120 ? 50 : (lMaxRaw > 50 ? 20 : 10));
+      const lMin = Math.floor((lMinRaw - lStep * 0.15) / lStep) * lStep;
+      const lMax = Math.ceil((lMaxRaw * 1.1) / lStep) * lStep;
+
+      const hMaxRaw = hVals.length ? Math.max(...hVals) : 100000;
+      const hStep = hMaxRaw > 1500000 ? 500000 : (hMaxRaw > 500000 ? 200000 : (hMaxRaw > 200000 ? 50000 : 20000));
+      const hMax = Math.max(hStep, Math.ceil((hMaxRaw * 1.08) / hStep) * hStep);
+
+      const slotW = plotW / Math.max(1, n);
+      const barW = Math.max(3, Math.min(16, slotW * 0.62));
+      const xOf = (i) => padL + (i + 0.5) * slotW;
+      const yL = (v) => padT + (1 - (v - lMin) / Math.max(1e-6, lMax - lMin)) * plotH;
+      const yH = (v) => padT + (1 - Math.max(0, v) / Math.max(1e-6, hMax)) * plotH;
+      const yZero = yL(0);
+      const yBase = padT + plotH;
+
+      const fmtMan = (won) => {{
+        const man = won / 10000;
+        if (man === 0) return '0원';
+        return Number.isInteger(man) ? `${{man}}만` : `${{man.toFixed(1)}}만`;
+      }};
+
+      const gridCount = Math.max(4, Math.min(7, Math.round((lMax - lMin) / lStep)));
+      let gridHtml = '';
+      for (let t = 0; t <= gridCount; t++) {{
+        const ratio = t / gridCount;
+        const y = padT + plotH * (1 - ratio);
+        const lv = Math.round(lMin + (lMax - lMin) * ratio);
+        const hv = Math.round((hMax * ratio) / 10000) * 10000;
+        gridHtml += `<line x1="${{padL}}" y1="${{y.toFixed(1)}}" x2="${{W - padR}}" y2="${{y.toFixed(1)}}" stroke="${{t === 0 ? '#cbd5e1' : '#e2e8f0'}}" stroke-width="${{t === 0 ? 1.2 : 1}}"/>`;
+        gridHtml += `<text x="${{padL - 8}}" y="${{(y + 4).toFixed(1)}}" text-anchor="end" font-size="11" font-weight="700" fill="${{isM3 ? '#ea580c' : '#dc2626'}}">${{lv > 0 ? '+' : ''}}${{lv}}%</text>`;
+        gridHtml += `<text x="${{W - padR + 8}}" y="${{(y + 4).toFixed(1)}}" text-anchor="start" font-size="11" font-weight="700" fill="#7c3aed">${{fmtMan(hv)}}</text>`;
+      }}
+      // 0% 기준선
+      gridHtml += `<line x1="${{padL}}" y1="${{yZero.toFixed(1)}}" x2="${{W - padR}}" y2="${{yZero.toFixed(1)}}" stroke="#64748b" stroke-width="1.2" stroke-dasharray="4,3"/>`;
+
+      let seriesHtml = '';
+      let peakIdx = -1, peakVal = -1e9;
+      for (let i = 0; i < n; i++) {{
+        const v = rows[i][metricKey];
+        if (v !== null && v !== undefined && !isNaN(Number(v)) && Number(v) > peakVal) {{
+          peakVal = Number(v);
+          peakIdx = i;
+        }}
+      }}
+
+      if (isM3) {{
+        // 3개월 모멘텀: 막대 + 추세선
+        let lPath = '', open = false;
+        for (let i = 0; i < n; i++) {{
+          const v = rows[i][metricKey];
+          if (v === null || v === undefined || isNaN(Number(v))) {{ open = false; continue; }}
+          const num = Number(v);
+          const cx = xOf(i);
+          const yv = yL(num);
+          const topY = Math.min(yZero, yv);
+          const h = Math.max(1, Math.abs(yv - yZero));
+          seriesHtml += `<rect class="cm-pk-bar" x="${{(cx - barW / 2).toFixed(1)}}" y="${{topY.toFixed(1)}}" width="${{barW.toFixed(1)}}" height="${{h.toFixed(1)}}" rx="1.5" fill="${{num >= 0 ? 'rgba(249,115,22,0.34)' : 'rgba(59,130,246,0.30)'}}"/>`;
+          lPath += `${{open ? 'L' : 'M'}}${{cx.toFixed(1)}},${{yv.toFixed(1)}}`;
+          open = true;
+        }}
+        if (lPath) seriesHtml += `<path class="cm-pk-line" d="${{lPath}}" fill="none" stroke="#ea580c" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round"/>`;
+      }} else {{
+        // YoY 증가율: 소프트 영역 + 빨간 실선
+        let lPath = '', pts = [], open = false;
+        for (let i = 0; i < n; i++) {{
+          const v = rows[i][metricKey];
+          if (v === null || v === undefined || isNaN(Number(v))) {{ open = false; continue; }}
+          const cx = xOf(i), cy = yL(Number(v));
+          pts.push([cx, cy]);
+          lPath += `${{open ? 'L' : 'M'}}${{cx.toFixed(1)}},${{cy.toFixed(1)}}`;
+          open = true;
+        }}
+        if (pts.length >= 2) {{
+          const area = `M${{pts[0][0].toFixed(1)}},${{yZero.toFixed(1)}} ` + pts.map(p => `L${{p[0].toFixed(1)}},${{p[1].toFixed(1)}}`).join(' ') + ` L${{pts[pts.length - 1][0].toFixed(1)}},${{yZero.toFixed(1)}} Z`;
+          seriesHtml += `<path d="${{area}}" fill="rgba(239,68,68,0.10)"/>`;
+        }}
+        if (lPath) seriesHtml += `<path class="cm-pk-line" d="${{lPath}}" fill="none" stroke="#ef4444" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>`;
+      }}
+
+      // SK하이닉스 주가 선
+      let hPath = '', hOpen = false;
+      for (let i = 0; i < n; i++) {{
+        const hv = Number(rows[i].hynix || 0);
+        if (hv <= 0) {{ hOpen = false; continue; }}
+        hPath += `${{hOpen ? 'L' : 'M'}}${{xOf(i).toFixed(1)}},${{yH(hv).toFixed(1)}}`;
+        hOpen = true;
+      }}
+
+      // 정점(피크아웃) 포인트 마커
+      let peakHtml = '';
+      if (peakIdx >= 0 && peakVal > 0) {{
+        const px = xOf(peakIdx), py = yL(peakVal);
+        const anchor = px > W - padR - 140 ? 'end' : 'start';
+        const tx = anchor === 'end' ? px - 8 : px + 8;
+        peakHtml = `
+          <circle cx="${{px.toFixed(1)}}" cy="${{py.toFixed(1)}}" r="5" fill="${{isM3 ? '#ea580c' : '#dc2626'}}" stroke="#ffffff" stroke-width="2"/>
+          <text x="${{tx.toFixed(1)}}" y="${{Math.max(padT + 12, py - 6).toFixed(1)}}" text-anchor="${{anchor}}" font-size="11" font-weight="800" fill="${{isM3 ? '#c2410c' : '#b91c1c'}}">정점 ${{rows[peakIdx].ym}} (+${{peakVal.toFixed(1)}}%)</text>
+        `;
+      }}
+
+      const xStep = n > 72 ? 12 : (n > 40 ? 6 : 4);
+      let xLblHtml = '';
+      for (let i = 0; i < n; i++) {{
+        const r = rows[i];
+        const m = Number(String(r.ym || '').slice(5, 7));
+        const show = (n > 72)
+          ? (m === 1 || i === 0 || i === n - 1)
+          : (m === 6 || m === 12 || (i === 0 && n > 12));
+        if (!show) continue;
+        if (i !== n - 1 && (n - 1 - i) < Math.max(2, Math.floor(xStep / 2)) && n > 72) continue;
+        xLblHtml += `<text x="${{xOf(i).toFixed(1)}}" y="${{H - 12}}" text-anchor="middle" font-size="11" font-weight="600" fill="#64748b">${{r.ym}}</text>`;
+      }}
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${{W}} ${{H}}" style="width:100%; height:auto; display:block; overflow:visible;">
+          <rect x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{plotH}}" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.8"/>
+          ${{gridHtml}}
+          ${{seriesHtml}}
+          ${{hPath ? `<path class="cm-pk-hynix" d="${{hPath}}" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>` : ''}}
+          ${{peakHtml}}
+          ${{xLblHtml}}
+          <line id="cmPkCross" x1="0" y1="${{padT}}" x2="0" y2="${{yBase}}" stroke="#475569" stroke-width="1" stroke-dasharray="3,3" style="display:none; pointer-events:none;"/>
+          <circle id="cmPkDotM" cx="0" cy="0" r="4.6" fill="${{isM3 ? '#ea580c' : '#ef4444'}}" stroke="#ffffff" stroke-width="1.8" style="display:none; pointer-events:none;"/>
+          <circle id="cmPkDotH" cx="0" cy="0" r="4.6" fill="#7c3aed" stroke="#ffffff" stroke-width="1.8" style="display:none; pointer-events:none;"/>
+          <rect id="cmPkHover" x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{plotH}}" fill="transparent" style="cursor:crosshair;"/>
+        </svg>
+        <div id="cmPkTip" style="display:none; position:absolute; z-index:30; pointer-events:none; background:rgba(15,23,42,0.95); color:#f8fafc; padding:10px 13px; border-radius:9px; font-size:12px; line-height:1.55; box-shadow:0 8px 22px rgba(15,23,42,0.28); min-width:255px; border:1px solid rgba(148,163,184,0.28);"></div>
+      `;
+
+      const area = container.querySelector('#cmPkHover');
+      const cross = container.querySelector('#cmPkCross');
+      const dotM = container.querySelector('#cmPkDotM');
+      const dotH = container.querySelector('#cmPkDotH');
+      const tip = container.querySelector('#cmPkTip');
+      const svg = container.querySelector('svg');
+      if (!area || !svg || !tip) return;
+      container.style.position = 'relative';
+
+      const onMove = (ev) => {{
+        const rect = svg.getBoundingClientRect();
+        const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+        const relX = ((clientX - rect.left) / Math.max(1, rect.width)) * W;
+        const idx = Math.max(0, Math.min(n - 1, Math.floor((relX - padL) / slotW)));
+        const r = rows[idx];
+        const cx = xOf(idx);
+
+        cross.setAttribute('x1', cx.toFixed(1));
+        cross.setAttribute('x2', cx.toFixed(1));
+        cross.style.display = '';
+        if (r[metricKey] != null) {{
+          dotM.setAttribute('cx', cx.toFixed(1));
+          dotM.setAttribute('cy', yL(Number(r[metricKey])).toFixed(1));
+          dotM.style.display = '';
+        }} else {{
+          dotM.style.display = 'none';
+        }}
+        if (r.hynix) {{
+          dotH.setAttribute('cx', cx.toFixed(1));
+          dotH.setAttribute('cy', yH(Number(r.hynix)).toFixed(1));
+          dotH.style.display = '';
+        }} else {{
+          dotH.style.display = 'none';
+        }}
+
+        const pctClr = (v) => (v == null ? '#cbd5e1' : (Number(v) >= 0 ? '#fca5a5' : '#93c5fd'));
+        tip.innerHTML = `
+          <div style="font-weight:800; font-size:13px; color:#ffffff; border-bottom:1px solid rgba(148,163,184,0.3); padding-bottom:4px; margin-bottom:6px; display:flex; justify-content:space-between; gap:10px;">
+            <span>📈 ${{r.ym}} 단가 모멘텀 vs 주가</span>
+            <span style="color:#fde68a;">$${{r.dramAsp != null ? Number(r.dramAsp).toFixed(2) : '-'}}k/kg</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; gap:12px;">
+            <span><span style="color:#ef4444;">━</span> DRAM 단가 YoY</span>
+            <b style="color:${{pctClr(r.dramAspYoY)}};">${{_cmFmtPct(r.dramAspYoY)}}</b>
+          </div>
+          <div style="display:flex; justify-content:space-between; gap:12px;">
+            <span><span style="color:#fb923c;">■</span> DRAM 단가 3개월 모멘텀</span>
+            <b style="color:${{pctClr(r.dramAsp3m)}};">${{_cmFmtPct(r.dramAsp3m)}}</b>
+          </div>
+          <div style="display:flex; justify-content:space-between; gap:12px; font-size:11.5px; color:#cbd5e1;">
+            <span>NAND 단가 YoY</span>
+            <span>${{_cmFmtPct(r.nandAspYoY)}}</span>
+          </div>
+          ${{r.hynix ? `<div style="margin-top:5px; padding-top:5px; border-top:1px dashed rgba(196,181,253,0.4); display:flex; justify-content:space-between; gap:12px;"><span><span style="color:#c4b5fd;">━</span> SK하이닉스</span><b style="color:#ddd6fe;">${{Number(r.hynix).toLocaleString('ko-KR')}}원 <span style="color:${{pctClr(r.hynixMoM)}}; font-weight:600;">(MoM ${{_cmFmtPct(r.hynixMoM)}})</span></b></div>` : ''}}
+        `;
+        tip.style.display = 'block';
+        const pxX = (cx / W) * rect.width;
+        const tipW = tip.offsetWidth || 260;
+        const leftPos = (pxX + 16 + tipW > rect.width) ? Math.max(8, pxX - tipW - 16) : (pxX + 16);
+        tip.style.left = `${{leftPos}}px`;
+        tip.style.top = '18px';
+      }};
+
+      area.addEventListener('mousemove', onMove);
+      area.addEventListener('touchstart', onMove, {{ passive: true }});
+      area.addEventListener('touchmove', onMove, {{ passive: true }});
+      area.addEventListener('mouseleave', () => {{
+        cross.style.display = 'none';
+        dotM.style.display = 'none';
+        dotH.style.display = 'none';
+        tip.style.display = 'none';
+      }});
+    }}
+
+    function _drawCustomsPQChart(container, rows) {{
+      if (!container || !rows || !rows.length) return;
+      const W = 1040, H = 350;
+      const padL = 62, padR = 66, padT = 24, padB = 38;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const n = rows.length;
+
+      const qVals = rows.map(r => r.dramWgtYoY).filter(v => v !== null && v !== undefined && !isNaN(Number(v))).map(Number);
+      const pVals = rows.map(r => r.dramAspYoY).filter(v => v !== null && v !== undefined && !isNaN(Number(v))).map(Number);
+      if (!qVals.length || !pVals.length) {{
+        container.innerHTML = `<div style="padding:24px; text-align:center; color:#94a3b8; font-size:12px;">물량·단가 YoY 데이터가 부족합니다.</div>`;
+        return;
+      }}
+
+      // 좌축(Q 물량 YoY)과 우축(P 단가 YoY)의 0% 기준선을 완벽히 일치시킴
+      const qMaxPos = Math.max(40, Math.ceil((Math.max(0, ...qVals) * 1.15) / 20) * 20);
+      const qMaxNeg = Math.max(20, Math.ceil((Math.abs(Math.min(0, ...qVals)) * 1.2) / 20) * 20);
+      const pStep = Math.max(...pVals) > 250 ? 100 : (Math.max(...pVals) > 100 ? 50 : 20);
+      const pMaxPos = Math.max(pStep, Math.ceil((Math.max(0, ...pVals) * 1.1) / pStep) * pStep);
+      const pMaxNeg = Math.max(20, Math.ceil((Math.abs(Math.min(0, ...pVals)) * 1.2) / 20) * 20);
+
+      const negRatio = Math.min(0.45, Math.max(qMaxNeg / (qMaxPos + qMaxNeg), pMaxNeg / (pMaxPos + pMaxNeg), 0.22));
+      const posRatio = 1 - negRatio;
+
+      const lMax = qMaxPos;
+      const lMin = -qMaxPos * (negRatio / posRatio);
+      const rMax = pMaxPos;
+      const rMin = -pMaxPos * (negRatio / posRatio);
+
+      const slotW = plotW / Math.max(1, n);
+      const barW = Math.max(3, Math.min(16, slotW * 0.62));
+      const xOf = (i) => padL + (i + 0.5) * slotW;
+      const yL = (v) => padT + (1 - (v - lMin) / Math.max(1e-6, lMax - lMin)) * plotH;
+      const yR = (v) => padT + (1 - (v - rMin) / Math.max(1e-6, rMax - rMin)) * plotH;
+      const yZero = yL(0);
+      const yBase = padT + plotH;
+
+      // 배경 국면 밴드 (고점 경계 Q↓·P↑ = 연한 주황, 바닥 선행 Q↑·P↓ = 연한 민트)
+      let bandHtml = '';
+      for (let i = 0; i < n; i++) {{
+        const q = rows[i].dramWgtYoY, p = rows[i].dramAspYoY;
+        if (q == null || p == null) continue;
+        if (q <= 0 && p > 0) {{
+          bandHtml += `<rect x="${{(padL + i * slotW).toFixed(1)}}" y="${{padT}}" width="${{slotW.toFixed(1)}}" height="${{plotH}}" fill="rgba(251,191,36,0.16)"/>`;
+        }} else if (q > 0 && p <= 0) {{
+          bandHtml += `<rect x="${{(padL + i * slotW).toFixed(1)}}" y="${{padT}}" width="${{slotW.toFixed(1)}}" height="${{plotH}}" fill="rgba(16,185,129,0.10)"/>`;
+        }}
+      }}
+
+      // 그리드 + 좌/우 눈금
+      const tickRatios = [0, negRatio, negRatio + posRatio * 0.333, negRatio + posRatio * 0.667, 1];
+      let gridHtml = '';
+      tickRatios.forEach((rt, idx) => {{
+        const y = padT + plotH * (1 - rt);
+        const lv = Math.round(lMin + (lMax - lMin) * rt);
+        const rv = Math.round(rMin + (rMax - rMin) * rt);
+        const isZ = (idx === 1);
+        gridHtml += `<line x1="${{padL}}" y1="${{y.toFixed(1)}}" x2="${{W - padR}}" y2="${{y.toFixed(1)}}" stroke="${{isZ ? '#475569' : '#e2e8f0'}}" stroke-width="${{isZ ? 1.3 : 1}}" ${{isZ ? 'stroke-dasharray="4,3"' : ''}}/>`;
+        gridHtml += `<text x="${{padL - 8}}" y="${{(y + 4).toFixed(1)}}" text-anchor="end" font-size="11" font-weight="700" fill="#0d9488">${{lv > 0 ? '+' : ''}}${{lv}}%</text>`;
+        gridHtml += `<text x="${{W - padR + 8}}" y="${{(y + 4).toFixed(1)}}" text-anchor="start" font-size="11" font-weight="700" fill="#dc2626">${{rv > 0 ? '+' : ''}}${{rv}}%</text>`;
+      }});
+
+      // 물량(Q) YoY 막대 (좌축)
+      let barsHtml = '';
+      for (let i = 0; i < n; i++) {{
+        const q = rows[i].dramWgtYoY;
+        if (q == null || isNaN(Number(q))) continue;
+        const num = Number(q);
+        const cx = xOf(i);
+        const yv = yL(num);
+        const topY = Math.min(yZero, yv);
+        const h = Math.max(1.5, Math.abs(yv - yZero));
+        barsHtml += `<rect class="cm-pq-bar" x="${{(cx - barW / 2).toFixed(1)}}" y="${{topY.toFixed(1)}}" width="${{barW.toFixed(1)}}" height="${{h.toFixed(1)}}" rx="1.5" fill="${{num >= 0 ? 'rgba(20,184,166,0.72)' : 'rgba(100,116,139,0.52)'}}"/>`;
+      }}
+
+      // 단가(P) YoY 실선 (우축)
+      let pPath = '', open = false;
+      for (let i = 0; i < n; i++) {{
+        const p = rows[i].dramAspYoY;
+        if (p == null || isNaN(Number(p))) {{ open = false; continue; }}
+        pPath += `${{open ? 'L' : 'M'}}${{xOf(i).toFixed(1)}},${{yR(Number(p)).toFixed(1)}}`;
+        open = true;
+      }}
+
+      const xStep = n > 72 ? 12 : (n > 40 ? 6 : 4);
+      let xLblHtml = '';
+      for (let i = 0; i < n; i++) {{
+        const r = rows[i];
+        const m = Number(String(r.ym || '').slice(5, 7));
+        const show = (n > 72)
+          ? (m === 1 || i === 0 || i === n - 1)
+          : (m === 6 || m === 12 || (i === 0 && n > 12));
+        if (!show) continue;
+        if (i !== n - 1 && (n - 1 - i) < Math.max(2, Math.floor(xStep / 2)) && n > 72) continue;
+        xLblHtml += `<text x="${{xOf(i).toFixed(1)}}" y="${{H - 12}}" text-anchor="middle" font-size="11" font-weight="600" fill="#64748b">${{r.ym}}</text>`;
+      }}
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${{W}} ${{H}}" style="width:100%; height:auto; display:block; overflow:visible;">
+          <rect x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{plotH}}" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.8"/>
+          ${{bandHtml}}
+          ${{gridHtml}}
+          ${{barsHtml}}
+          ${{pPath ? `<path class="cm-pq-line" d="${{pPath}}" fill="none" stroke="#ef4444" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>` : ''}}
+          ${{xLblHtml}}
+          <line id="cmPqCross" x1="0" y1="${{padT}}" x2="0" y2="${{yBase}}" stroke="#475569" stroke-width="1" stroke-dasharray="3,3" style="display:none; pointer-events:none;"/>
+          <circle id="cmPqDotP" cx="0" cy="0" r="4.6" fill="#ef4444" stroke="#ffffff" stroke-width="1.8" style="display:none; pointer-events:none;"/>
+          <circle id="cmPqDotQ" cx="0" cy="0" r="4.2" fill="#0d9488" stroke="#ffffff" stroke-width="1.8" style="display:none; pointer-events:none;"/>
+          <rect id="cmPqHover" x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{plotH}}" fill="transparent" style="cursor:crosshair;"/>
+        </svg>
+        <div id="cmPqTip" style="display:none; position:absolute; z-index:30; pointer-events:none; background:rgba(15,23,42,0.95); color:#f8fafc; padding:10px 13px; border-radius:9px; font-size:12px; line-height:1.55; box-shadow:0 8px 22px rgba(15,23,42,0.28); min-width:265px; border:1px solid rgba(148,163,184,0.28);"></div>
+      `;
+
+      const area = container.querySelector('#cmPqHover');
+      const cross = container.querySelector('#cmPqCross');
+      const dotP = container.querySelector('#cmPqDotP');
+      const dotQ = container.querySelector('#cmPqDotQ');
+      const tip = container.querySelector('#cmPqTip');
+      const svg = container.querySelector('svg');
+      if (!area || !svg || !tip) return;
+      container.style.position = 'relative';
+
+      const onMove = (ev) => {{
+        const rect = svg.getBoundingClientRect();
+        const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+        const relX = ((clientX - rect.left) / Math.max(1, rect.width)) * W;
+        const idx = Math.max(0, Math.min(n - 1, Math.floor((relX - padL) / slotW)));
+        const r = rows[idx];
+        const cx = xOf(idx);
+        const ph = _cmPQPhase(r.dramWgtYoY, r.dramAspYoY);
+
+        cross.setAttribute('x1', cx.toFixed(1));
+        cross.setAttribute('x2', cx.toFixed(1));
+        cross.style.display = '';
+        if (r.dramAspYoY != null) {{
+          dotP.setAttribute('cx', cx.toFixed(1));
+          dotP.setAttribute('cy', yR(Number(r.dramAspYoY)).toFixed(1));
+          dotP.style.display = '';
+        }} else {{
+          dotP.style.display = 'none';
+        }}
+        if (r.dramWgtYoY != null) {{
+          dotQ.setAttribute('cx', cx.toFixed(1));
+          dotQ.setAttribute('cy', yL(Number(r.dramWgtYoY)).toFixed(1));
+          dotQ.style.display = '';
+        }} else {{
+          dotQ.style.display = 'none';
+        }}
+
+        const tonTxt = r.dramWgt ? `${{(Number(r.dramWgt) / 1000).toFixed(1)}}톤` : '-';
+        const pctClr = (v) => (v == null ? '#cbd5e1' : (Number(v) >= 0 ? '#5eead4' : '#fca5a5'));
+        tip.innerHTML = `
+          <div style="font-weight:800; font-size:13px; color:#ffffff; border-bottom:1px solid rgba(148,163,184,0.3); padding-bottom:4px; margin-bottom:6px; display:flex; justify-content:space-between; gap:10px;">
+            <span>⚖️ ${{r.ym}} P × Q 분해</span>
+            <span style="font-size:11px; color:#fde68a;">${{ph.label}}</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; gap:12px;">
+            <span><span style="color:#2dd4bf;">■</span> 물량(Q) YoY (${{tonTxt}})</span>
+            <b style="color:${{pctClr(r.dramWgtYoY)}};">${{_cmFmtPct(r.dramWgtYoY)}}</b>
+          </div>
+          <div style="display:flex; justify-content:space-between; gap:12px;">
+            <span><span style="color:#ef4444;">━</span> 단가(P) YoY ($${{r.dramAsp != null ? Number(r.dramAsp).toFixed(2) : '-'}}k)</span>
+            <b style="color:${{r.dramAspYoY != null && Number(r.dramAspYoY) >= 0 ? '#fca5a5' : '#93c5fd'}};">${{_cmFmtPct(r.dramAspYoY)}}</b>
+          </div>
+          ${{r.hynix ? `<div style="margin-top:5px; padding-top:5px; border-top:1px dashed rgba(196,181,253,0.4); display:flex; justify-content:space-between; gap:12px;"><span>🟣 SK하이닉스</span><b style="color:#ddd6fe;">${{Number(r.hynix).toLocaleString('ko-KR')}}원</b></div>` : ''}}
+          ${{ph.desc ? `<div style="margin-top:5px; font-size:11px; color:#cbd5e1;">${{ph.desc}}</div>` : ''}}
+        `;
+        tip.style.display = 'block';
+        const pxX = (cx / W) * rect.width;
+        const tipW = tip.offsetWidth || 270;
+        const leftPos = (pxX + 16 + tipW > rect.width) ? Math.max(8, pxX - tipW - 16) : (pxX + 16);
+        tip.style.left = `${{leftPos}}px`;
+        tip.style.top = '18px';
+      }};
+
+      area.addEventListener('mousemove', onMove);
+      area.addEventListener('touchstart', onMove, {{ passive: true }});
+      area.addEventListener('touchmove', onMove, {{ passive: true }});
+      area.addEventListener('mouseleave', () => {{
+        cross.style.display = 'none';
+        dotP.style.display = 'none';
+        dotQ.style.display = 'none';
+        tip.style.display = 'none';
+      }});
+    }}
+
     function renderCustomsMemView() {{
       const wrap = document.getElementById('customsMemBodyWrap');
       if (!wrap) return;
@@ -23641,10 +24065,81 @@ def build_web_dashboard(here):
         </div>
       `;
 
+      // 1번(단가 YoY 피크아웃 & 3M 모멘텀 vs 하이닉스) + 2번(물량 Q vs 단가 P 분해) 카드
+      const latestRowObj = allSeries[allSeries.length - 1] || {{}};
+      const prevRow2 = allSeries.length >= 2 ? allSeries[allSeries.length - 2] : null;
+      const curAspYoY = latestRowObj.dramAspYoY;
+      const prvAspYoY = prevRow2 ? prevRow2.dramAspYoY : null;
+      const curAsp3m = latestRowObj.dramAsp3m;
+      const curWgtYoY = latestRowObj.dramWgtYoY;
+      const yoyDirTxt = (curAspYoY != null && prvAspYoY != null)
+        ? (curAspYoY > prvAspYoY ? '▲ 재가속' : (curAspYoY < prvAspYoY ? '▼ 둔화(피크아웃)' : '보합'))
+        : '';
+      const curPqPh = _cmPQPhase(curWgtYoY, curAspYoY);
+
+      const peakOutCard = `
+        <div class="semi-chart-card">
+          <div class="semi-chart-head" style="align-items:flex-start; flex-wrap:wrap; gap:10px;">
+            <div>
+              <div class="semi-chart-title" style="font-size:15px;">
+                📈 [주가 선행 ①] DRAM 단가 증가율(피크아웃 · 3M 모멘텀) vs SK하이닉스
+              </div>
+              <div style="font-size:12px; color:#64748b; margin-top:3px;">
+                수출단가 <b>절대값</b>이 아니라 <b>증가율(YoY / 3개월 모멘텀)의 정점·바닥 전환</b>이 주가 꼭지와 바닥을 선행·동행합니다
+              </div>
+              <div class="semi-legend" style="margin-top:8px; gap:14px;">
+                <span><span class="semi-leg-dot" style="background:${{currentCustomsPeakMode === 'M3' ? '#ea580c' : '#ef4444'}}; border-radius:3px;"></span>${{currentCustomsPeakMode === 'M3' ? 'DRAM 단가 3M 모멘텀 (좌축, %)' : 'DRAM 단가 YoY (좌축, %)'}}</span>
+                <span><span class="semi-leg-dot" style="background:#7c3aed; border-radius:3px;"></span>SK하이닉스 월말종가 (우축, 원)</span>
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; max-width:100%;">
+              <span class="meta-pill" style="background:#fef2f2; color:#dc2626; border-color:#fecaca; font-weight:800; white-space:normal;">
+                YoY ${{_cmFmtPct(curAspYoY)}} ${{yoyDirTxt}} · 3M ${{_cmFmtPct(curAsp3m)}}
+              </span>
+              <div class="flow-mode-group">
+                <button class="flow-mode-btn ${{currentCustomsPeakMode === 'YOY' ? 'active' : ''}}" onclick="setCustomsPeakMode('YOY')">YoY 전년비</button>
+                <button class="flow-mode-btn ${{currentCustomsPeakMode === 'M3' ? 'active' : ''}}" onclick="setCustomsPeakMode('M3')">3개월 모멘텀</button>
+              </div>
+            </div>
+          </div>
+          <div class="semi-svg-wrap" id="customsPeakOutChartBox" style="margin-top:6px;"></div>
+        </div>
+      `;
+
+      const pqCard = `
+        <div class="semi-chart-card">
+          <div class="semi-chart-head" style="align-items:flex-start; flex-wrap:wrap; gap:10px;">
+            <div>
+              <div class="semi-chart-title" style="font-size:15px;">
+                ⚖️ [주가 선행 ②] DRAM 수출 물량(Q · kg YoY) vs 단가(P · $/kg YoY) 분해
+              </div>
+              <div style="font-size:12px; color:#64748b; margin-top:3px;">
+                막대=물량 Q YoY(좌축) · 빨간선=단가 P YoY(우축) · <span style="background:rgba(16,185,129,0.16); padding:0 4px; border-radius:3px; color:#047857; font-weight:700;">민트 배경=바닥 선행(Q↑·P↓)</span> · <span style="background:rgba(251,191,36,0.28); padding:0 4px; border-radius:3px; color:#b45309; font-weight:700;">노랑 배경=고점 경계(Q↓·P↑)</span>
+              </div>
+              <div class="semi-legend" style="margin-top:8px; gap:14px;">
+                <span><span class="semi-leg-dot" style="background:#14b8a6; border-radius:3px;"></span>물량(Q) YoY +</span>
+                <span><span class="semi-leg-dot" style="background:#64748b; border-radius:3px;"></span>물량(Q) YoY −</span>
+                <span><span class="semi-leg-dot" style="background:#ef4444; border-radius:3px;"></span>단가(P) YoY (우축)</span>
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; max-width:100%;">
+              <span class="meta-pill" style="background:${{curPqPh.bg}}; color:${{curPqPh.fg}}; border-color:transparent; font-weight:800; white-space:normal;">
+                ${{curPqPh.label}}
+              </span>
+              <span class="meta-pill" style="background:#f0fdfa; color:#0f766e; border-color:#99f6e4; font-weight:700; white-space:normal;">
+                물량 ${{latestRowObj.dramWgt ? (Number(latestRowObj.dramWgt) / 1000).toFixed(1) + '톤' : '-'}} (YoY ${{_cmFmtPct(curWgtYoY)}})
+              </span>
+            </div>
+          </div>
+          <div class="semi-svg-wrap" id="customsPQChartBox" style="margin-top:6px;"></div>
+        </div>
+      `;
+
       const tblRows = [...rows].reverse().slice(0, 36).map(r => {{
         const totCls = r.totalYoY != null ? (r.totalYoY >= 0 ? 'pct-up' : 'pct-down') : '';
         const daCls = r.dramAspMoM != null ? (r.dramAspMoM >= 0 ? 'pct-up' : 'pct-down') : '';
         const naCls = r.nandAspMoM != null ? (r.nandAspMoM >= 0 ? 'pct-up' : 'pct-down') : '';
+        const wqCls = r.dramWgtYoY != null ? (r.dramWgtYoY >= 0 ? 'pct-up' : 'pct-down') : '';
         const dmSum = Number(r.dramB || 0) + Number(r.mcpB || 0);
         const mShare = dmSum > 0 ? (Number(r.mcpB || 0) / dmSum * 100.0) : null;
         return `<tr>
@@ -23654,6 +24149,7 @@ def build_web_dashboard(here):
           <td style="color:#be123c; font-weight:700;">$${{Number(r.dramB || 0).toFixed(2)}}B</td>
           <td style="color:#dc2626; font-weight:800;">$${{r.dramAsp != null ? Number(r.dramAsp).toFixed(2) : '-'}}k</td>
           <td class="${{daCls}}">${{_cmFmtPct(r.dramAspMoM)}}</td>
+          <td class="${{wqCls}}" style="font-weight:700;">${{_cmFmtPct(r.dramWgtYoY)}}</td>
           <td style="color:#a16207; font-weight:700;">$${{Number(r.nandB || 0).toFixed(2)}}B</td>
           <td style="color:#b45309; font-weight:800;">$${{r.nandAsp != null ? Number(r.nandAsp).toFixed(2) : '-'}}k</td>
           <td class="${{naCls}}">${{_cmFmtPct(r.nandAspMoM)}}</td>
@@ -23679,6 +24175,7 @@ def build_web_dashboard(here):
                   <th>단일 DRAM</th>
                   <th>DRAM 단가</th>
                   <th>DRAM단가 MoM</th>
+                  <th>DRAM 물량YoY</th>
                   <th>NAND 수출</th>
                   <th>NAND 단가</th>
                   <th>NAND단가 MoM</th>
@@ -23691,13 +24188,15 @@ def build_web_dashboard(here):
             </table>
           </div>
           <div style="margin-top:10px; padding:10px 12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; font-size:11.5px; color:#475569; line-height:1.6;">
-            💡 <b>해석 포인트:</b> 관세청 품목별 수출단가(<code>$/kg</code>)는 HBM·고용량 서버 DDR5 등 고부가 제품 비중과 계약가(Contract ASP) 방향을 동시에 반영하는 국내 메모리 실적 선행 프록시입니다. 보라색 <b>SK하이닉스 월말 종가</b>와 아래 <b>단일 DRAM(8542321010) vs 적층·복합구조칩(8542323000) 비중</b>을 함께 보면 HBM·패키징 적층 믹스 변화와 주가 사이클을 입체적으로 비교할 수 있습니다.
+            💡 <b>해석 포인트:</b> 수출액·단가 절대값은 실적을 확인하는 동행·후행 지표인 반면, <b>① DRAM 단가 YoY·3개월 모멘텀의 정점/바닥 전환</b>과 <b>② 물량(Q) YoY 선행 반등(민트) · 가격만 상승하고 물량이 꺾이는 고점 경계(노랑)</b>는 주가 변곡점을 포착하는 핵심 선행 시그널입니다.
           </div>
         </div>
       `;
 
-      wrap.innerHTML = kpiHtml + chartCard + dramMcpCard + tableCard;
+      wrap.innerHTML = kpiHtml + chartCard + peakOutCard + pqCard + dramMcpCard + tableCard;
       _drawCustomsMemChart(document.getElementById('customsMemChartBox'), rows, currentCustomsMemShowHynix);
+      _drawCustomsPeakOutChart(document.getElementById('customsPeakOutChartBox'), rows, currentCustomsPeakMode);
+      _drawCustomsPQChart(document.getElementById('customsPQChartBox'), rows);
       _drawCustomsDramMcpChart(document.getElementById('customsDramMcpChartBox'), rows);
       bindLiveQuotes();
       bindWatchlistStars();

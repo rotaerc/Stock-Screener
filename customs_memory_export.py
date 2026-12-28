@@ -313,7 +313,12 @@ def collect_customs_memory(full_refresh=False):
         row["nandYoY"] = _pct_chg(row["nandB"], yoy_row["nandB"] if yoy_row else None)
         row["dramAspYoY"] = _pct_chg(row["dramAsp"], yoy_row["dramAsp"] if yoy_row else None)
         row["nandAspYoY"] = _pct_chg(row["nandAsp"], yoy_row["nandAsp"] if yoy_row else None)
+        row["dramWgtYoY"] = _pct_chg(row["dramWgt"], yoy_row["dramWgt"] if yoy_row else None)
+        row["nandWgtYoY"] = _pct_chg(row["nandWgt"], yoy_row["nandWgt"] if yoy_row else None)
         row["hynixYoY"] = _pct_chg(row["hynix"], yoy_row["hynix"] if yoy_row else None)
+        prev3_row = series[i - 3] if i >= 3 else None
+        row["dramAsp3m"] = _pct_chg(row["dramAsp"], prev3_row["dramAsp"] if prev3_row else None)
+        row["nandAsp3m"] = _pct_chg(row["nandAsp"], prev3_row["nandAsp"] if prev3_row else None)
 
     latest = series[-1]
     prev_m = series[-2] if len(series) >= 2 else None
@@ -371,6 +376,10 @@ def collect_customs_memory(full_refresh=False):
             "nandAspMoM": latest["nandAspMoM"],
             "dramAspYoY": latest["dramAspYoY"],
             "nandAspYoY": latest["nandAspYoY"],
+            "dramWgtYoY": latest["dramWgtYoY"],
+            "nandWgtYoY": latest["nandWgtYoY"],
+            "dramAsp3m": latest["dramAsp3m"],
+            "nandAsp3m": latest["nandAsp3m"],
             "dramAspPeak": {"ym": dram_asp_peak["ym"], "val": dram_asp_peak["dramAsp"]},
             "nandAspPeak": {"ym": nand_asp_peak["ym"], "val": nand_asp_peak["nandAsp"]},
             "totalBPeak": {"ym": total_b_peak["ym"], "val": total_b_peak["totalB"]},
