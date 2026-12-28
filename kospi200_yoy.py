@@ -3224,6 +3224,24 @@ def _load_customs_memory_export(here):
     return {"updatedAt": "", "latestYm": "", "startYm": "2018-01", "summary": {}, "series": []}
 
 
+def _load_semicon_leading(here):
+    json_path = os.path.join(here, "semicon_leading.json")
+    if os.path.isfile(json_path):
+        try:
+            with open(json_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if isinstance(data, dict):
+                data.setdefault("overall", {})
+                data.setdefault("supply", {})
+                data.setdefault("globalPeers", {})
+                data.setdefault("spot", {})
+                data.setdefault("consensus", {})
+                return data
+        except Exception:
+            pass
+    return {"updatedAt": "", "overall": {}, "supply": {}, "globalPeers": {}, "spot": {}, "consensus": {}}
+
+
 def _load_kr_stock_valuations(here):
     json_path = os.path.join(here, "kr_stock_valuations.json")
     if os.path.isfile(json_path):
@@ -3603,6 +3621,10 @@ def build_web_dashboard(here):
     _cms = customs_mem_data.get("summary") or {}
     print(f"  - [관세청메모리] {customs_mem_data.get('startYm') or '-'} ~ {customs_mem_data.get('latestYm') or '-'} ({len(customs_mem_data.get('series', []))}개월) · 총 ${_cms.get('totalB') or '-'}B · DRAM단가 ${_cms.get('dramAsp') or '-'}k/kg · NAND단가 ${_cms.get('nandAsp') or '-'}k/kg")
 
+    semi_lead_data = _load_semicon_leading(here)
+    _slo = semi_lead_data.get("overall") or {}
+    print(f"  - [반도체선행보드] 종합: {_slo.get('label') or '-'} · 글로벌 {len((semi_lead_data.get('globalPeers') or {}).get('dates') or [])}일 ({semi_lead_data.get('updatedAt') or '-'})")
+
     us_data = _load_us_market(here)
     print(f"  - [미국시장] 미국 거래대금·섹터 로드: {len(us_data.get('stocks', []))}종목 · 섹터ETF {len(us_data.get('sectorEtfs', []))}개 (거래일: {us_data.get('tradeDate') or '-'})")
 
@@ -3694,6 +3716,7 @@ def build_web_dashboard(here):
     kb_reg_payload = json.dumps(kb_reg_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     energy_payload = json.dumps(energy_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     customs_mem_payload = json.dumps(customs_mem_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    semi_lead_payload = json.dumps(semi_lead_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     us_payload = json.dumps(us_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     newhighs_payload = json.dumps(newhighs_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     kr_payload = json.dumps(kr_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
@@ -3926,6 +3949,7 @@ def build_web_dashboard(here):
         "kbRegHash": _md5_short(kb_reg_payload),
         "energyHash": _md5_short(energy_payload),
         "customsMemHash": _md5_short(customs_mem_payload),
+        "semiLeadHash": _md5_short(semi_lead_payload),
         "valHash": _md5_short(val_payload),
         "krInvHistHash": _md5_short(kr_inv_hist_payload),
         "krAdrHash": _md5_short(kr_adr_payload),
@@ -10660,6 +10684,7 @@ def build_web_dashboard(here):
     let KB_REG_DATA = {{}};
     let ENERGY_DATA = {{}};
     let CUSTOMS_MEM_DATA = {{}};
+    let SEMI_LEAD_DATA = {{}};
     let GLOBAL_NH_DATA = {{}};
     let STOCK_VALUATIONS_DATA = {{}};
     let STOCK_VALUATIONS = {{}};
@@ -10698,6 +10723,7 @@ def build_web_dashboard(here):
       usmm:      {{ file: 'us_market_map.json',        hashField: 'usMmHash',      label: '미국 마켓맵' }},
       energy:    {{ file: 'energy_spread.json',        hashField: 'energyHash',    label: 'WTI·디젤·항공유 스프레드' }},
       customsmem:{{ file: 'customs_memory_export.json',hashField: 'customsMemHash',label: '관세청 메모리 수출·단가' }},
+      semilead:  {{ file: 'semicon_leading.json',      hashField: 'semiLeadHash',  label: '반도체 실시간 선행 보드' }},
       usmacro:   {{ file: 'us_macro_indicators.json',  hashField: 'usMacroHash',   label: '미국 거시지표' }},
       re:        {{ file: 'macro_realestate.json',     hashField: 'reHash',        label: '금리·부동산' }},
       kbreg:     {{ file: 'kb_realestate_regions.json',hashField: 'kbRegHash',     label: 'KB 아파트 지역' }},
@@ -10758,6 +10784,8 @@ def build_web_dashboard(here):
         ENERGY_DATA = data;
       }} else if (key === 'customsmem') {{
         CUSTOMS_MEM_DATA = data;
+      }} else if (key === 'semilead') {{
+        SEMI_LEAD_DATA = data;
       }} else if (key === 'usmacro') {{
         US_MACRO_DATA = data;
       }} else if (key === 're') {{
@@ -11147,6 +11175,7 @@ def build_web_dashboard(here):
       addTask('kbreg', 'kbRegHash', 'kb_realestate_regions.json', 'KB 아파트 지역');
       addTask('energy', 'energyHash', 'energy_spread.json', 'WTI·디젤 스프레드');
       addTask('customsmem', 'customsMemHash', 'customs_memory_export.json', '관세청 메모리 수출·단가');
+      addTask('semilead', 'semiLeadHash', 'semicon_leading.json', '반도체 실시간 선행');
       addTask('val', 'valHash', 'kr_stock_valuations.json', '종목 밸류에이션');
       addTask('krinvhist', 'krInvHistHash', 'kr_investor_history.json', '투자자 기간별 동향');
       addTask('kradr', 'krAdrHash', 'kr_adr.json', '국내 ADR');
@@ -11229,6 +11258,8 @@ def build_web_dashboard(here):
             ENERGY_DATA = data;
           }} else if (t.key === 'customsmem') {{
             CUSTOMS_MEM_DATA = data;
+          }} else if (t.key === 'semilead') {{
+            SEMI_LEAD_DATA = data;
           }} else if (t.key === 'val') {{
             STOCK_VALUATIONS_DATA = data;
             STOCK_VALUATIONS = (data && data.stocks) ? data.stocks : {{}};
@@ -11281,7 +11312,7 @@ def build_web_dashboard(here):
             ((vm === 'US_MACRO' || vm === 'FEDWATCH') && updatedKeys.has('usmacro')) ||
             (vm === 'KB_COMPARE' && updatedKeys.has('kbreg')) ||
             (vm === 'ENERGY' && updatedKeys.has('energy')) ||
-            (vm === 'CUSTOMS_MEM' && updatedKeys.has('customsmem')) ||
+            (vm === 'CUSTOMS_MEM' && (updatedKeys.has('customsmem') || updatedKeys.has('semilead'))) ||
             (vm === 'REPORTS' && updatedKeys.has('rep')) ||
             (vm === 'IND_REPORTS' && updatedKeys.has('ind')) ||
             (vm === 'RADAR' && (updatedKeys.has('screener') || updatedKeys.has('flow') || updatedKeys.has('rep') || updatedKeys.has('val') || updatedKeys.has('kr'))) ||
@@ -23060,16 +23091,26 @@ def build_web_dashboard(here):
     let currentCustomsMemRange = '5Y'; // '3Y' | '5Y' | 'ALL'
     let currentCustomsMemShowHynix = true;
     let currentCustomsPeakMode = 'YOY'; // 'YOY' | 'M3'
+    let currentCustomsShiftRelease = false; // false: 기준월 | true: 실제 발표일(+1개월, 익월 15일 기준)
+    let currentCustomsSubTab = 'CUSTOMS'; // 'CUSTOMS' | 'LEADING'
+    let currentLeadSupplyCode = '000660'; // '000660' | '005930'
+    let currentLeadPeerDays = 120; // 60 | 120 | 250
 
-    function selectCustomsMemView() {{
+    function selectCustomsMemView(subTab) {{
       closeMobileNav();
       currentViewMode = 'CUSTOMS_MEM';
+      if (subTab === 'LEADING' || subTab === 'CUSTOMS') currentCustomsSubTab = subTab;
       _markCustomsMemSeen();
       setScreenerVisibility(false);
       renderDownloadButtons();
       renderSidebar();
       renderCustomsMemView();
       pushNavHistory();
+    }}
+
+    function setCustomsSubTab(t) {{
+      currentCustomsSubTab = (t === 'LEADING') ? 'LEADING' : 'CUSTOMS';
+      if (currentViewMode === 'CUSTOMS_MEM') renderCustomsMemView();
     }}
 
     function setCustomsMemRange(rg) {{
@@ -23085,6 +23126,49 @@ def build_web_dashboard(here):
     function setCustomsPeakMode(m) {{
       currentCustomsPeakMode = (m === 'M3') ? 'M3' : 'YOY';
       if (currentViewMode === 'CUSTOMS_MEM') renderCustomsMemView();
+    }}
+
+    function setCustomsShiftRelease(on) {{
+      currentCustomsShiftRelease = Boolean(on);
+      if (currentViewMode === 'CUSTOMS_MEM') renderCustomsMemView();
+    }}
+
+    function setLeadSupplyCode(code) {{
+      currentLeadSupplyCode = (code === '005930') ? '005930' : '000660';
+      if (currentViewMode === 'CUSTOMS_MEM' && currentCustomsSubTab === 'LEADING') renderCustomsMemView();
+    }}
+
+    function setLeadPeerDays(d) {{
+      currentLeadPeerDays = Number(d) || 120;
+      if (currentViewMode === 'CUSTOMS_MEM' && currentCustomsSubTab === 'LEADING') renderCustomsMemView();
+    }}
+
+    function _cmAddOneMonth(ym) {{
+      const s = String(ym || '');
+      if (s.length < 7) return s;
+      let y = Number(s.slice(0, 4)), m = Number(s.slice(5, 7));
+      if (!y || !m) return s;
+      m += 1;
+      if (m > 12) {{ m = 1; y += 1; }}
+      return `${{y}}-${{String(m).padStart(2, '0')}}`;
+    }}
+
+    function _cmApplyReleaseShift(allSeries, summary, shiftOn) {{
+      if (!shiftOn) return allSeries;
+      // 각 월의 실제 SK하이닉스 종가 맵 (최신 진행월 hynixCurrentYm 포함)
+      const hynixByYm = {{}};
+      allSeries.forEach(r => {{ if (r.ym && r.hynix) hynixByYm[r.ym] = r.hynix; }});
+      if (summary && summary.hynixCurrentYm && summary.hynixCurrentPrice) {{
+        hynixByYm[summary.hynixCurrentYm] = summary.hynixCurrentPrice;
+      }}
+      return allSeries.map(r => {{
+        const pubYm = _cmAddOneMonth(r.ym);
+        return Object.assign({{}}, r, {{
+          origYm: r.ym,
+          ym: pubYm,
+          hynix: hynixByYm[pubYm] != null ? hynixByYm[pubYm] : null,
+        }});
+      }});
     }}
 
     function _cmFmtPct(v) {{
@@ -23922,6 +24006,497 @@ def build_web_dashboard(here):
       }});
     }}
 
+    function _slToneStyle(tone) {{
+      if (tone === 'up') return {{ bg: '#dcfce7', fg: '#15803d', bd: '#86efac' }};
+      if (tone === 'recover') return {{ bg: '#ecfdf5', fg: '#047857', bd: '#6ee7b7' }};
+      if (tone === 'down') return {{ bg: '#fee2e2', fg: '#b91c1c', bd: '#fca5a5' }};
+      if (tone === 'warn') return {{ bg: '#fef3c7', fg: '#b45309', bd: '#fcd34d' }};
+      return {{ bg: '#f1f5f9', fg: '#475569', bd: '#cbd5e1' }};
+    }}
+
+    function _drawLeadSupplyChart(container, daily, stockName) {{
+      if (!container || !daily || daily.length < 2) {{
+        if (container) container.innerHTML = `<div style="padding:24px; text-align:center; color:#94a3b8; font-size:12px;">수급 데이터가 부족합니다.</div>`;
+        return;
+      }}
+      const W = 1040, H = 335;
+      const padL = 68, padR = 66, padT = 22, padB = 36;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const n = daily.length;
+
+      const fVals = daily.map(r => Number(r.frg20d || 0));
+      const pVals = daily.map(r => Number(r.close || 0)).filter(v => v > 0);
+      const fAbsMax = Math.max(2000, ...fVals.map(v => Math.abs(v)));
+      const fStep = fAbsMax > 25000 ? 10000 : (fAbsMax > 10000 ? 5000 : (fAbsMax > 4000 ? 2000 : 1000));
+      const fLim = Math.ceil((fAbsMax * 1.1) / fStep) * fStep;
+
+      const pMinRaw = Math.min(...pVals), pMaxRaw = Math.max(...pVals);
+      const pPad = Math.max(5000, (pMaxRaw - pMinRaw) * 0.12);
+      const pMin = Math.max(0, pMinRaw - pPad);
+      const pMax = pMaxRaw + pPad;
+
+      const slotW = plotW / Math.max(1, n);
+      const barW = Math.max(2, Math.min(7, slotW * 0.72));
+      const xOf = (i) => padL + (i + 0.5) * slotW;
+      const yL = (v) => padT + (1 - (v + fLim) / Math.max(1e-6, 2 * fLim)) * plotH;
+      const yR = (v) => padT + (1 - (v - pMin) / Math.max(1e-6, pMax - pMin)) * plotH;
+      const yZero = yL(0);
+      const yBase = padT + plotH;
+
+      const fmtEok = (v) => {{
+        if (Math.abs(v) >= 10000) return `${{v > 0 ? '+' : ''}}${{(v / 10000).toFixed(1)}}조`;
+        return `${{v > 0 ? '+' : ''}}${{Math.round(v).toLocaleString('ko-KR')}}억`;
+      }};
+      const fmtWon = (v) => {{
+        const m = v / 10000;
+        return m >= 10 ? `${{Math.round(m)}}만` : `${{m.toFixed(1)}}만`;
+      }};
+
+      let gridHtml = '';
+      for (let t = 0; t <= 4; t++) {{
+        const rt = t / 4;
+        const y = padT + plotH * (1 - rt);
+        const lv = -fLim + 2 * fLim * rt;
+        const rv = pMin + (pMax - pMin) * rt;
+        const isZ = (t === 2);
+        gridHtml += `<line x1="${{padL}}" y1="${{y.toFixed(1)}}" x2="${{W - padR}}" y2="${{y.toFixed(1)}}" stroke="${{isZ ? '#475569' : '#e2e8f0'}}" stroke-width="${{isZ ? 1.3 : 1}}" ${{isZ ? 'stroke-dasharray="4,3"' : ''}}/>`;
+        gridHtml += `<text x="${{padL - 8}}" y="${{(y + 4).toFixed(1)}}" text-anchor="end" font-size="11" font-weight="700" fill="${{lv > 0 ? '#059669' : (lv < 0 ? '#dc2626' : '#64748b')}}">${{lv === 0 ? '0' : fmtEok(lv)}}</text>`;
+        gridHtml += `<text x="${{W - padR + 8}}" y="${{(y + 4).toFixed(1)}}" text-anchor="start" font-size="11" font-weight="700" fill="#7c3aed">${{fmtWon(rv)}}</text>`;
+      }}
+
+      let barsHtml = '', pPath = '', open = false;
+      for (let i = 0; i < n; i++) {{
+        const r = daily[i];
+        const cx = xOf(i);
+        const fv = Number(r.frg20d || 0);
+        const yv = yL(fv);
+        const topY = Math.min(yZero, yv);
+        const h = Math.max(1, Math.abs(yv - yZero));
+        barsHtml += `<rect class="sl-sup-bar" x="${{(cx - barW / 2).toFixed(1)}}" y="${{topY.toFixed(1)}}" width="${{barW.toFixed(1)}}" height="${{h.toFixed(1)}}" fill="${{fv >= 0 ? 'rgba(16,185,129,0.58)' : 'rgba(239,68,68,0.50)'}}"/>`;
+        if (r.close > 0) {{
+          pPath += `${{open ? 'L' : 'M'}}${{cx.toFixed(1)}},${{yR(r.close).toFixed(1)}}`;
+          open = true;
+        }}
+      }}
+
+      let xLblHtml = '';
+      const step = Math.max(1, Math.floor(n / 6));
+      for (let i = 0; i < n; i += step) {{
+        xLblHtml += `<text x="${{xOf(i).toFixed(1)}}" y="${{H - 12}}" text-anchor="middle" font-size="11" font-weight="600" fill="#64748b">${{daily[i].d.slice(2)}}</text>`;
+      }}
+      if (n - 1 > 0 && ((n - 1) % step) > step * 0.45) {{
+        xLblHtml += `<text x="${{xOf(n - 1).toFixed(1)}}" y="${{H - 12}}" text-anchor="middle" font-size="11" font-weight="600" fill="#64748b">${{daily[n - 1].d.slice(2)}}</text>`;
+      }}
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${{W}} ${{H}}" style="width:100%; height:auto; display:block; overflow:visible;">
+          <rect x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{plotH}}" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.8"/>
+          ${{gridHtml}}
+          ${{barsHtml}}
+          ${{pPath ? `<path class="sl-sup-line" d="${{pPath}}" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>` : ''}}
+          ${{xLblHtml}}
+          <line id="slSupCross" x1="0" y1="${{padT}}" x2="0" y2="${{yBase}}" stroke="#475569" stroke-width="1" stroke-dasharray="3,3" style="display:none; pointer-events:none;"/>
+          <circle id="slSupDot" cx="0" cy="0" r="4.6" fill="#7c3aed" stroke="#ffffff" stroke-width="1.8" style="display:none; pointer-events:none;"/>
+          <rect id="slSupHover" x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{plotH}}" fill="transparent" style="cursor:crosshair;"/>
+        </svg>
+        <div id="slSupTip" style="display:none; position:absolute; z-index:30; pointer-events:none; background:rgba(15,23,42,0.95); color:#f8fafc; padding:10px 13px; border-radius:9px; font-size:12px; line-height:1.55; box-shadow:0 8px 22px rgba(15,23,42,0.28); min-width:250px; border:1px solid rgba(148,163,184,0.28);"></div>
+      `;
+
+      const area = container.querySelector('#slSupHover');
+      const cross = container.querySelector('#slSupCross');
+      const dot = container.querySelector('#slSupDot');
+      const tip = container.querySelector('#slSupTip');
+      const svg = container.querySelector('svg');
+      if (!area || !svg || !tip) return;
+      container.style.position = 'relative';
+
+      const onMove = (ev) => {{
+        const rect = svg.getBoundingClientRect();
+        const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+        const relX = ((clientX - rect.left) / Math.max(1, rect.width)) * W;
+        const idx = Math.max(0, Math.min(n - 1, Math.floor((relX - padL) / slotW)));
+        const r = daily[idx];
+        const cx = xOf(idx);
+        cross.setAttribute('x1', cx.toFixed(1));
+        cross.setAttribute('x2', cx.toFixed(1));
+        cross.style.display = '';
+        dot.setAttribute('cx', cx.toFixed(1));
+        dot.setAttribute('cy', yR(r.close).toFixed(1));
+        dot.style.display = '';
+
+        const clr = (v) => (v >= 0 ? '#6ee7b7' : '#fca5a5');
+        tip.innerHTML = `
+          <div style="font-weight:800; font-size:13px; color:#ffffff; border-bottom:1px solid rgba(148,163,184,0.3); padding-bottom:4px; margin-bottom:6px; display:flex; justify-content:space-between; gap:10px;">
+            <span>🏦 ${{r.d}} ${{escapeHtml(stockName)}}</span>
+            <span style="color:#ddd6fe;">${{Number(r.close).toLocaleString('ko-KR')}}원</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; gap:12px;">
+            <span>외국인 20일 누적</span>
+            <b style="color:${{clr(r.frg20d)}};">${{fmtEok(r.frg20d)}}</b>
+          </div>
+          <div style="display:flex; justify-content:space-between; gap:12px;">
+            <span>외국인 5일 / 당일</span>
+            <span style="color:#e2e8f0;">${{fmtEok(r.frg5d)}} / <b style="color:${{clr(r.frgAmt)}};">${{fmtEok(r.frgAmt)}}</b></span>
+          </div>
+          <div style="display:flex; justify-content:space-between; gap:12px;">
+            <span>기관 20일 누적</span>
+            <b style="color:${{clr(r.inst20d)}};">${{fmtEok(r.inst20d)}}</b>
+          </div>
+          <div style="margin-top:4px; padding-top:4px; border-top:1px dashed rgba(148,163,184,0.28); display:flex; justify-content:space-between; gap:12px; font-size:11.5px; color:#cbd5e1;">
+            <span>외국인 보유비중</span>
+            <b>${{r.holdPct != null ? Number(r.holdPct).toFixed(2) + '%' : '-'}}</b>
+          </div>
+        `;
+        tip.style.display = 'block';
+        const pxX = (cx / W) * rect.width;
+        const tipW = tip.offsetWidth || 255;
+        tip.style.left = `${{(pxX + 16 + tipW > rect.width) ? Math.max(8, pxX - tipW - 16) : (pxX + 16)}}px`;
+        tip.style.top = '18px';
+      }};
+      area.addEventListener('mousemove', onMove);
+      area.addEventListener('touchstart', onMove, {{ passive: true }});
+      area.addEventListener('touchmove', onMove, {{ passive: true }});
+      area.addEventListener('mouseleave', () => {{
+        cross.style.display = 'none';
+        dot.style.display = 'none';
+        tip.style.display = 'none';
+      }});
+    }}
+
+    function _drawLeadPeersChart(container, peers, days) {{
+      if (!container || !peers || !Array.isArray(peers.dates) || peers.dates.length < 2) {{
+        if (container) container.innerHTML = `<div style="padding:24px; text-align:center; color:#94a3b8; font-size:12px;">글로벌 선행주 데이터가 없습니다.</div>`;
+        return;
+      }}
+      const allDates = peers.dates;
+      const start = Math.max(0, allDates.length - Number(days || 120));
+      const dates = allDates.slice(start);
+      const n = dates.length;
+      const lineDefs = [
+        {{ key: 'HYNIX', label: 'SK하이닉스', color: '#7c3aed', w: 2.8, dash: '' }},
+        {{ key: 'MU',    label: '마이크론(MU)', color: '#2563eb', w: 2.2, dash: '' }},
+        {{ key: 'EQUIP', label: '장비 3사', color: '#0d9488', w: 2.2, dash: '' }},
+        {{ key: 'TSM',   label: 'TSMC', color: '#ea580c', w: 2.0, dash: '' }},
+        {{ key: 'SOX',   label: 'SOX 지수', color: '#64748b', w: 1.7, dash: '5,4' }},
+      ];
+
+      const norm = {{}};
+      let minV = 100, maxV = 100;
+      lineDefs.forEach(ld => {{
+        const raw = ((peers.series || {{}})[ld.key] || []).slice(start);
+        const base = Number(raw[0] || 0);
+        const arr = raw.map(v => (base > 0 && v != null) ? (Number(v) / base * 100.0) : null);
+        norm[ld.key] = arr;
+        arr.forEach(v => {{ if (v != null) {{ if (v < minV) minV = v; if (v > maxV) maxV = v; }} }});
+      }});
+      const span = Math.max(12, maxV - minV);
+      const yMin = Math.floor((minV - span * 0.08) / 5) * 5;
+      const yMax = Math.ceil((maxV + span * 0.1) / 5) * 5;
+
+      const W = 1040, H = 335;
+      const padL = 56, padR = 24, padT = 20, padB = 36;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const xOf = (i) => padL + (n <= 1 ? plotW / 2 : (i / (n - 1)) * plotW);
+      const yOf = (v) => padT + (1 - (v - yMin) / Math.max(1e-6, yMax - yMin)) * plotH;
+      const yBase = padT + plotH;
+
+      let gridHtml = '';
+      for (let t = 0; t <= 4; t++) {{
+        const rt = t / 4;
+        const y = padT + plotH * (1 - rt);
+        const val = Math.round(yMin + (yMax - yMin) * rt);
+        gridHtml += `<line x1="${{padL}}" y1="${{y.toFixed(1)}}" x2="${{W - padR}}" y2="${{y.toFixed(1)}}" stroke="#e2e8f0" stroke-width="1"/>`;
+        gridHtml += `<text x="${{padL - 8}}" y="${{(y + 4).toFixed(1)}}" text-anchor="end" font-size="11" font-weight="600" fill="#64748b">${{val}}</text>`;
+      }}
+      if (yMin < 100 && yMax > 100) {{
+        const y100 = yOf(100);
+        gridHtml += `<line x1="${{padL}}" y1="${{y100.toFixed(1)}}" x2="${{W - padR}}" y2="${{y100.toFixed(1)}}" stroke="#475569" stroke-width="1.2" stroke-dasharray="4,3"/>`;
+      }}
+
+      let pathsHtml = '';
+      lineDefs.forEach(ld => {{
+        const arr = norm[ld.key] || [];
+        let d = '', open = false;
+        for (let i = 0; i < n; i++) {{
+          if (arr[i] == null) {{ open = false; continue; }}
+          d += `${{open ? 'L' : 'M'}}${{xOf(i).toFixed(1)}},${{yOf(arr[i]).toFixed(1)}}`;
+          open = true;
+        }}
+        if (d) {{
+          pathsHtml += `<path class="sl-peer-line" d="${{d}}" fill="none" stroke="${{ld.color}}" stroke-width="${{ld.w}}" ${{ld.dash ? `stroke-dasharray="${{ld.dash}}"` : ''}} stroke-linejoin="round" stroke-linecap="round"/>`;
+        }}
+      }});
+
+      let xLblHtml = '';
+      const step = Math.max(1, Math.floor(n / 6));
+      for (let i = 0; i < n; i += step) {{
+        xLblHtml += `<text x="${{xOf(i).toFixed(1)}}" y="${{H - 12}}" text-anchor="middle" font-size="11" font-weight="600" fill="#64748b">${{dates[i].slice(2)}}</text>`;
+      }}
+      if (n - 1 > 0 && ((n - 1) % step) > step * 0.45) {{
+        xLblHtml += `<text x="${{xOf(n - 1).toFixed(1)}}" y="${{H - 12}}" text-anchor="middle" font-size="11" font-weight="600" fill="#64748b">${{dates[n - 1].slice(2)}}</text>`;
+      }}
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${{W}} ${{H}}" style="width:100%; height:auto; display:block; overflow:visible;">
+          <rect x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{plotH}}" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.8"/>
+          ${{gridHtml}}
+          ${{pathsHtml}}
+          ${{xLblHtml}}
+          <line id="slPrCross" x1="0" y1="${{padT}}" x2="0" y2="${{yBase}}" stroke="#475569" stroke-width="1" stroke-dasharray="3,3" style="display:none; pointer-events:none;"/>
+          <rect id="slPrHover" x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{plotH}}" fill="transparent" style="cursor:crosshair;"/>
+        </svg>
+        <div id="slPrTip" style="display:none; position:absolute; z-index:30; pointer-events:none; background:rgba(15,23,42,0.95); color:#f8fafc; padding:10px 13px; border-radius:9px; font-size:12px; line-height:1.55; box-shadow:0 8px 22px rgba(15,23,42,0.28); min-width:235px; border:1px solid rgba(148,163,184,0.28);"></div>
+      `;
+
+      const area = container.querySelector('#slPrHover');
+      const cross = container.querySelector('#slPrCross');
+      const tip = container.querySelector('#slPrTip');
+      const svg = container.querySelector('svg');
+      if (!area || !svg || !tip) return;
+      container.style.position = 'relative';
+
+      const onMove = (ev) => {{
+        const rect = svg.getBoundingClientRect();
+        const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+        const relX = ((clientX - rect.left) / Math.max(1, rect.width)) * W;
+        const idx = Math.max(0, Math.min(n - 1, Math.round(((relX - padL) / Math.max(1, plotW)) * (n - 1))));
+        const cx = xOf(idx);
+        cross.setAttribute('x1', cx.toFixed(1));
+        cross.setAttribute('x2', cx.toFixed(1));
+        cross.style.display = '';
+        const rowsHtml = lineDefs.map(ld => {{
+          const v = norm[ld.key][idx];
+          const pct = v != null ? (v - 100) : null;
+          const clr = pct == null ? '#cbd5e1' : (pct >= 0 ? '#fca5a5' : '#93c5fd');
+          return `<div style="display:flex; justify-content:space-between; gap:14px;"><span><span style="color:${{ld.color}};">━</span> ${{ld.label}}</span><b style="color:${{clr}};">${{pct != null ? `${{pct >= 0 ? '+' : ''}}${{pct.toFixed(1)}}%` : '-'}}</b></div>`;
+        }}).join('');
+        tip.innerHTML = `<div style="font-weight:800; font-size:13px; color:#ffffff; border-bottom:1px solid rgba(148,163,184,0.3); padding-bottom:4px; margin-bottom:6px;">🌍 ${{dates[idx]}} (시작일 대비)</div>${{rowsHtml}}`;
+        tip.style.display = 'block';
+        const pxX = (cx / W) * rect.width;
+        const tipW = tip.offsetWidth || 240;
+        tip.style.left = `${{(pxX + 16 + tipW > rect.width) ? Math.max(8, pxX - tipW - 16) : (pxX + 16)}}px`;
+        tip.style.top = '18px';
+      }};
+      area.addEventListener('mousemove', onMove);
+      area.addEventListener('touchstart', onMove, {{ passive: true }});
+      area.addEventListener('touchmove', onMove, {{ passive: true }});
+      area.addEventListener('mouseleave', () => {{
+        cross.style.display = 'none';
+        tip.style.display = 'none';
+      }});
+    }}
+
+    function _buildMiniOpSparkSvg(hist) {{
+      if (!Array.isArray(hist) || hist.length < 2) return '';
+      const W = 260, H = 56, pad = 6;
+      const vals = hist.map(h => Number(h.v || 0));
+      const mn = Math.min(...vals), mx = Math.max(...vals);
+      const sp = Math.max(1e-6, mx - mn);
+      const pts = vals.map((v, i) => [
+        pad + (i / (vals.length - 1)) * (W - pad * 2),
+        pad + (1 - (v - mn) / sp) * (H - pad * 2)
+      ]);
+      const d = pts.map((p, i) => `${{i === 0 ? 'M' : 'L'}}${{p[0].toFixed(1)}},${{p[1].toFixed(1)}}`).join(' ');
+      const up = vals[vals.length - 1] >= vals[0];
+      const clr = up ? '#16a34a' : '#dc2626';
+      return `<svg viewBox="0 0 ${{W}} ${{H}}" style="width:100%; height:56px; display:block; background:#f8fafc; border-radius:6px; border:1px solid #e2e8f0;"><path d="${{d}}" fill="none" stroke="${{clr}}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="${{pts[pts.length - 1][0].toFixed(1)}}" cy="${{pts[pts.length - 1][1].toFixed(1)}}" r="3.2" fill="${{clr}}"/></svg>`;
+    }}
+
+    function _renderCustomsLeadingTab(wrap, tabBarHtml) {{
+      if (!_LAZY_LOADED.has('semilead')) {{
+        ensureLazy(['semilead'], () => {{ if (currentViewMode === 'CUSTOMS_MEM') renderCustomsMemView(); }}, {{ el: wrap, label: '반도체 시차 0일 실시간 선행 보드' }});
+        return;
+      }}
+      const sl = SEMI_LEAD_DATA || {{}};
+      const ov = sl.overall || {{}};
+      const ovSt = _slToneStyle(ov.tone);
+      const supMap = sl.supply || {{}};
+      const activeSup = supMap[currentLeadSupplyCode] || supMap['000660'] || {{ summary: {{}}, daily: [] }};
+      const supSm = activeSup.summary || {{}};
+      const peers = sl.globalPeers || {{}};
+      const spot = sl.spot || {{}};
+      const cons = sl.consensus || {{}};
+
+      const pillarsHtml = (ov.pillars || []).map(p => {{
+        const st = _slToneStyle(p.tone);
+        return `
+          <div class="semi-kpi-card" style="border-color:${{st.bd}};">
+            <div class="semi-kpi-label"><span>${{escapeHtml(p.name)}}</span></div>
+            <div style="font-size:13px; font-weight:800; color:${{st.fg}}; margin-top:4px; line-height:1.4;">${{escapeHtml(p.signal)}}</div>
+          </div>
+        `;
+      }}).join('');
+
+      const fmtEok = (v) => {{
+        if (v == null || isNaN(Number(v))) return '-';
+        const n = Number(v);
+        if (Math.abs(n) >= 10000) return `${{n > 0 ? '+' : ''}}${{(n / 10000).toFixed(2)}}조`;
+        return `${{n > 0 ? '+' : ''}}${{Math.round(n).toLocaleString('ko-KR')}}억`;
+      }};
+
+      const peerCardsHtml = (peers.cards || []).map(c => {{
+        const r20 = c.ret20d;
+        const rClr = r20 == null ? '#64748b' : (r20 >= 0 ? '#dc2626' : '#2563eb');
+        return `
+          <div style="background:#f8fafc; border:1px solid #e2e8f0; border-top:3px solid ${{c.color}}; border-radius:8px; padding:8px 10px; min-width:0;">
+            <div style="font-size:11.5px; font-weight:800; color:#1e293b; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${{escapeHtml(c.label)}}</div>
+            <div style="font-size:15px; font-weight:900; color:${{rClr}}; margin-top:2px;">20일 ${{_cmFmtPct(r20)}}</div>
+            <div style="font-size:11px; color:#64748b; margin-top:2px;">5일 ${{_cmFmtPct(c.ret5d)}} · 60일 ${{_cmFmtPct(c.ret60d)}}</div>
+            ${{c.vsHynix20d != null ? `<div style="font-size:10.5px; font-weight:700; color:${{c.vsHynix20d >= 0 ? '#059669' : '#dc2626'}}; margin-top:2px;">하이닉스 대비 ${{c.vsHynix20d >= 0 ? '+' : ''}}${{c.vsHynix20d.toFixed(1)}}%p</div>` : `<div style="font-size:10.5px; color:#7c3aed; font-weight:700; margin-top:2px;">기준 종목</div>`}}
+          </div>
+        `;
+      }}).join('');
+
+      const dramRowsHtml = (spot.dramItems || []).map(x => {{
+        const c = x.chgPct;
+        const clr = c == null ? '#64748b' : (c > 0 ? '#dc2626' : (c < 0 ? '#2563eb' : '#64748b'));
+        return `<tr>
+          <td style="text-align:left; font-weight:700; color:#1e293b;">${{escapeHtml(x.item || '-')}}</td>
+          <td style="font-weight:800;">$${{x.avg != null ? Number(x.avg).toFixed(2) : '-'}}</td>
+          <td style="color:${{clr}}; font-weight:800;">${{x.chgPct != null ? `${{c > 0 ? '+' : ''}}${{Number(c).toFixed(2)}}%` : '-'}}</td>
+        </tr>`;
+      }}).join('');
+
+      const nandRowsHtml = (spot.nandItems || []).map(x => {{
+        const c = x.chgPct;
+        const clr = c == null ? '#64748b' : (c > 0 ? '#dc2626' : (c < 0 ? '#2563eb' : '#64748b'));
+        return `<tr>
+          <td style="text-align:left; font-weight:700; color:#1e293b;">${{escapeHtml(x.item || '-')}}</td>
+          <td style="font-weight:800;">$${{x.avg != null ? Number(x.avg).toFixed(2) : '-'}}</td>
+          <td style="color:${{clr}}; font-weight:800;">${{x.chgPct != null ? `${{c > 0 ? '+' : ''}}${{Number(c).toFixed(2)}}%` : '-'}}</td>
+        </tr>`;
+      }}).join('');
+
+      const weeklyHtml = (spot.weeklyReports || []).map(w => {{
+        const isBear = String(w.direction || '').includes('하락') || String(w.direction || '').includes('약세');
+        const isBull = String(w.direction || '').includes('상승') || String(w.direction || '').includes('강세');
+        const bBg = isBear ? '#fee2e2' : (isBull ? '#dcfce7' : '#f1f5f9');
+        const bFg = isBear ? '#b91c1c' : (isBull ? '#15803d' : '#475569');
+        return `
+          <div style="padding:8px 10px; border:1px solid #e2e8f0; border-radius:8px; background:#ffffff;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span style="font-size:11px; font-weight:800; color:#64748b;">📅 ${{escapeHtml(w.date)}}</span>
+              ${{w.direction ? `<span style="font-size:10.5px; font-weight:800; padding:1px 7px; border-radius:999px; background:${{bBg}}; color:${{bFg}};">${{escapeHtml(w.direction)}}</span>` : ''}}
+            </div>
+            <a href="${{escapeHtml(w.url || '#')}}" target="_blank" style="display:block; margin-top:4px; font-size:12.5px; font-weight:800; color:#0f172a; text-decoration:none; line-height:1.4;">${{escapeHtml(w.titleKo)}}</a>
+            ${{w.dramKo ? `<div style="margin-top:3px; font-size:11.5px; color:#475569; line-height:1.45;">• DRAM: ${{escapeHtml(w.dramKo)}}</div>` : ''}}
+            ${{w.nandKo ? `<div style="margin-top:2px; font-size:11.5px; color:#475569; line-height:1.45;">• NAND: ${{escapeHtml(w.nandKo)}}</div>` : ''}}
+          </div>
+        `;
+      }}).join('');
+
+      const consCardsHtml = (cons.items || []).map(it => {{
+        const st = _slToneStyle(it.tone);
+        return `
+          <div style="padding:12px; border:1px solid #e2e8f0; border-radius:10px; background:#ffffff;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; flex-wrap:wrap;">
+              <a href="https://finance.naver.com/item/main.naver?code=${{it.code}}" target="_blank" data-live-code="${{it.code}}" style="font-size:14px; font-weight:900; color:#0f172a; text-decoration:none;">${{escapeHtml(it.name)}} <span style="font-size:11px; color:#64748b; font-weight:600;">${{it.code}}</span></a>
+              <span style="font-size:11px; font-weight:800; padding:2px 8px; border-radius:999px; background:${{st.bg}}; color:${{st.fg}};">${{escapeHtml(it.signal)}}</span>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:6px; margin-top:8px; font-size:11.5px;">
+              <div style="background:#f8fafc; padding:6px 8px; border-radius:6px;"><div style="color:#64748b; font-size:10.5px;">추정치 변화</div><div style="font-weight:800; color:${{(it.totalPct || 0) >= 0 ? '#dc2626' : '#2563eb'}};">${{_cmFmtPct(it.totalPct)}}</div></div>
+              <div style="background:#f8fafc; padding:6px 8px; border-radius:6px;"><div style="color:#64748b; font-size:10.5px;">12F PER / PBR</div><div style="font-weight:800; color:#0f172a;">${{it.f12Per != null ? it.f12Per + 'x' : '-'}} / ${{it.pbr != null ? it.pbr + 'x' : '-'}}</div></div>
+              <div style="background:#f8fafc; padding:6px 8px; border-radius:6px;"><div style="color:#64748b; font-size:10.5px;">목표가 괴리</div><div style="font-weight:800; color:#15803d;">${{it.upsidePct != null ? '+' + it.upsidePct + '%' : '-'}}</div></div>
+            </div>
+            <div style="margin-top:8px;">${{_buildMiniOpSparkSvg(it.history)}}</div>
+            <div style="margin-top:5px; font-size:11px; color:#64748b; display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px;">
+              <span>현재가 ${{it.price ? Number(it.price).toLocaleString('ko-KR') + '원' : '-'}} · 목표가 ${{it.targetPrice ? Number(it.targetPrice).toLocaleString('ko-KR') + '원' : '-'}}</span>
+              <span>상향 ${{it.upCount}}회 · 하향 ${{it.downCount}}회</span>
+            </div>
+          </div>
+        `;
+      }}).join('');
+
+      wrap.innerHTML = `
+        ${{tabBarHtml}}
+        <div class="semi-chart-card" style="background:linear-gradient(135deg, #ffffff 0%, #f8fafc 100%); border-color:${{ovSt.bd}};">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <div>
+              <div style="font-size:15px; font-weight:900; color:#0f172a;">⚡ 시차 0일 반도체 실시간 선행 종합 판정</div>
+              <div style="font-size:12px; color:#64748b; margin-top:2px;">관세청 확정치(+45일 발표 시차)를 기다리지 않고 외국인 수급 · 글로벌 선행주 · 주간 현물가 · 이익 리비전을 매일 추적합니다</div>
+            </div>
+            <span style="padding:5px 12px; border-radius:999px; font-size:13px; font-weight:900; background:${{ovSt.bg}}; color:${{ovSt.fg}}; border:1px solid ${{ovSt.bd}};">${{escapeHtml(ov.label || '데이터 대기')}}</span>
+          </div>
+          <div class="semi-kpi-grid">${{pillarsHtml}}</div>
+        </div>
+
+        <div class="semi-chart-card">
+          <div class="semi-chart-head" style="align-items:flex-start; flex-wrap:wrap; gap:10px;">
+            <div>
+              <div class="semi-chart-title" style="font-size:15px;">🏦 [실시간 ①] 외국인 20일 누적 순매수 vs 주가 (시차 0일)</div>
+              <div style="font-size:12px; color:#64748b; margin-top:3px;">
+                막대=외국인 20영업일 누적 순매수(좌축, 억원) · 보라선=일별 종가(우축, 원) · 20일 누적 ${{fmtEok(supSm.frg20d)}} · 외국인 지분율 ${{supSm.holdPct != null ? supSm.holdPct + '%' : '-'}} (20일 ${{supSm.holdPct20dDiff != null ? (supSm.holdPct20dDiff >= 0 ? '+' : '') + supSm.holdPct20dDiff.toFixed(2) + '%p' : '-'}})
+              </div>
+            </div>
+            <div class="flow-mode-group" style="flex-shrink:0;">
+              <button class="flow-mode-btn ${{currentLeadSupplyCode === '000660' ? 'active' : ''}}" onclick="setLeadSupplyCode('000660')">SK하이닉스</button>
+              <button class="flow-mode-btn ${{currentLeadSupplyCode === '005930' ? 'active' : ''}}" onclick="setLeadSupplyCode('005930')">삼성전자</button>
+            </div>
+          </div>
+          <div class="semi-svg-wrap" id="leadSupplyChartBox" style="margin-top:6px;"></div>
+        </div>
+
+        <div class="semi-chart-card">
+          <div class="semi-chart-head" style="align-items:flex-start; flex-wrap:wrap; gap:10px;">
+            <div>
+              <div class="semi-chart-title" style="font-size:15px;">🌍 [실시간 ②] 글로벌 메모리·장비 선행주 상대강도 (시작=100)</div>
+              <div style="font-size:12px; color:#64748b; margin-top:3px;">
+                ${{escapeHtml(peers.leadSignal || '')}} · 마이크론(MU) · 장비 3사(ASML·LRCX·AMAT) · TSMC · SOX와 SK하이닉스 추이 실시간 비교
+              </div>
+              <div class="semi-legend" style="margin-top:8px; gap:12px;">
+                <span><span class="semi-leg-dot" style="background:#7c3aed; border-radius:3px;"></span>SK하이닉스</span>
+                <span><span class="semi-leg-dot" style="background:#2563eb; border-radius:3px;"></span>마이크론(MU)</span>
+                <span><span class="semi-leg-dot" style="background:#0d9488; border-radius:3px;"></span>장비 3사</span>
+                <span><span class="semi-leg-dot" style="background:#ea580c; border-radius:3px;"></span>TSMC</span>
+                <span><span class="semi-leg-dot" style="background:#64748b; border-radius:3px;"></span>SOX (점선)</span>
+              </div>
+            </div>
+            <div class="flow-mode-group" style="flex-shrink:0;">
+              <button class="flow-mode-btn ${{currentLeadPeerDays === 60 ? 'active' : ''}}" onclick="setLeadPeerDays(60)">3개월</button>
+              <button class="flow-mode-btn ${{currentLeadPeerDays === 120 ? 'active' : ''}}" onclick="setLeadPeerDays(120)">6개월</button>
+              <button class="flow-mode-btn ${{currentLeadPeerDays === 250 ? 'active' : ''}}" onclick="setLeadPeerDays(250)">1년</button>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:8px; margin:10px 0;">${{peerCardsHtml}}</div>
+          <div class="semi-svg-wrap" id="leadPeersChartBox"></div>
+        </div>
+
+        <div class="semi-split-grid">
+          <div class="semi-chart-card">
+            <div class="semi-chart-head" style="align-items:flex-start; flex-wrap:wrap; gap:6px;">
+              <div>
+                <div class="semi-chart-title">💎 [실시간 ③] 주간 DRAM · NAND 현물가 (Spot)</div>
+                <div style="font-size:11.5px; color:#64748b; margin-top:2px;">계약가(관세청)보다 1~2분기 선행 · 기준 ${{escapeHtml(spot.dramUpdatedAt || '-')}} · 누적 스냅샷 ${{(spot.history || []).length}}일</div>
+              </div>
+            </div>
+            <div class="semi-tbl-wrap" style="margin-bottom:10px;">
+              <table class="semi-tbl">
+                <thead><tr><th style="text-align:left;">품목 (DRAM / NAND Spot)</th><th>평균가</th><th>등락률</th></tr></thead>
+                <tbody>${{dramRowsHtml}}${{nandRowsHtml}}</tbody>
+              </table>
+            </div>
+            <div style="font-size:12px; font-weight:800; color:#334155; margin:6px 0;">🗞️ 트렌드포스 최근 주간 현물 리포트 흐름</div>
+            <div style="display:flex; flex-direction:column; gap:8px;">${{weeklyHtml || '<div style="color:#94a3b8; font-size:12px;">주간 현물 리포트 대기 중</div>'}}</div>
+          </div>
+
+          <div class="semi-chart-card">
+            <div class="semi-chart-head">
+              <div>
+                <div class="semi-chart-title">📊 [실시간 ④] 12F 영업이익 추정치 리비전 & 밸류에이션</div>
+                <div style="font-size:11.5px; color:#64748b; margin-top:2px;">실적 정점 여부 = 내년 영업이익 추정치 상향 속도가 유지되는가 (${{escapeHtml(cons.quarter || '')}} 기준)</div>
+              </div>
+            </div>
+            <div style="display:flex; flex-direction:column; gap:10px;">${{consCardsHtml}}</div>
+          </div>
+        </div>
+      `;
+
+      _drawLeadSupplyChart(document.getElementById('leadSupplyChartBox'), activeSup.daily || [], supSm.name || 'SK하이닉스');
+      _drawLeadPeersChart(document.getElementById('leadPeersChartBox'), peers, currentLeadPeerDays);
+      bindLiveQuotes();
+      bindWatchlistStars();
+    }}
+
     function renderCustomsMemView() {{
       const wrap = document.getElementById('customsMemBodyWrap');
       if (!wrap) return;
@@ -23955,8 +24530,37 @@ def build_web_dashboard(here):
         return;
       }}
 
+      const tabBarHtml = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px; background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:8px 12px;">
+          <div class="flow-mode-group">
+            <button class="flow-mode-btn ${{currentCustomsSubTab === 'CUSTOMS' ? 'active' : ''}}" id="btnCmTabCustoms" onclick="setCustomsSubTab('CUSTOMS')">🚢 관세청 수출·단가 (월별 확정)</button>
+            <button class="flow-mode-btn ${{currentCustomsSubTab === 'LEADING' ? 'active' : ''}}" id="btnCmTabLeading" onclick="setCustomsSubTab('LEADING')">⚡ 시차 0일 실시간 선행 보드</button>
+          </div>
+          ${{currentCustomsSubTab === 'CUSTOMS' ? `
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <span style="font-size:11.5px; color:#64748b; font-weight:700;">시차 보정:</span>
+              <div class="flow-mode-group">
+                <button class="flow-mode-btn ${{!currentCustomsShiftRelease ? 'active' : ''}}" id="btnCmShiftOff" onclick="setCustomsShiftRelease(false)">📅 기준월</button>
+                <button class="flow-mode-btn ${{currentCustomsShiftRelease ? 'active' : ''}}" id="btnCmShiftOn" onclick="setCustomsShiftRelease(true)" title="관세청 확정치가 실제 공개되는 익월 15일 시점(+1개월)으로 이동하여 주가와 정직 비교">⏱️ 발표일 기준 (+1M)</button>
+              </div>
+            </div>
+          ` : `<span style="font-size:11.5px; color:#64748b; font-weight:700;">매일 자동 갱신 · 시차 0~7일</span>`}}
+        </div>
+      `;
+
+      if (currentCustomsSubTab === 'LEADING') {{
+        _renderCustomsLeadingTab(wrap, tabBarHtml);
+        return;
+      }}
+
+      const shiftedSeries = _cmApplyReleaseShift(allSeries, sm, currentCustomsShiftRelease);
       const lim = currentCustomsMemRange === '3Y' ? 36 : (currentCustomsMemRange === '5Y' ? 54 : 0);
-      const rows = (lim > 0 && allSeries.length > lim) ? allSeries.slice(allSeries.length - lim) : allSeries;
+      const rows = (lim > 0 && shiftedSeries.length > lim) ? shiftedSeries.slice(shiftedSeries.length - lim) : shiftedSeries;
+      const shiftBannerHtml = currentCustomsShiftRelease ? `
+        <div style="margin-bottom:10px; padding:9px 12px; border-radius:9px; background:#eff6ff; border:1px solid #93c5fd; color:#1e40af; font-size:12px; font-weight:700; line-height:1.5;">
+          ⏱️ <b>발표일 기준 (+1개월 시프트) 적용 중:</b> 관세청 확정치가 실제 공개되는 <b>익월 15일</b> 위치로 모든 관세청 지표(막대·단가·YoY·3M·물량Q)를 1개월 우측 이동해 <b>당월 실제 SK하이닉스 주가</b>와 시차 착시 없이 비교합니다. (예: 2026-05 확정치 → 2026-06 발표 시점 주가와 비교)
+        </div>
+      ` : '';
       const isTotalPeak = sm.totalBPeak && sm.totalBPeak.ym === latestYm;
       const isDramPeak = sm.dramAspPeak && sm.dramAspPeak.ym === latestYm;
       const isNandPeak = sm.nandAspPeak && sm.nandAspPeak.ym === latestYm;
@@ -24193,7 +24797,7 @@ def build_web_dashboard(here):
         </div>
       `;
 
-      wrap.innerHTML = kpiHtml + chartCard + peakOutCard + pqCard + dramMcpCard + tableCard;
+      wrap.innerHTML = tabBarHtml + shiftBannerHtml + kpiHtml + chartCard + peakOutCard + pqCard + dramMcpCard + tableCard;
       _drawCustomsMemChart(document.getElementById('customsMemChartBox'), rows, currentCustomsMemShowHynix);
       _drawCustomsPeakOutChart(document.getElementById('customsPeakOutChartBox'), rows, currentCustomsPeakMode);
       _drawCustomsPQChart(document.getElementById('customsPQChartBox'), rows);
@@ -29620,6 +30224,7 @@ def auto_push_to_github(here, commit_msg=None):
             "kb_realestate_regions.py",
             "energy_spread.py",
             "customs_memory_export.py",
+            "semicon_leading.py",
             "kr_stock_valuations.py",
             "kr_investor_history.py",
             "kr_adr.py",
@@ -29658,6 +30263,7 @@ def auto_push_to_github(here, commit_msg=None):
             "kb_realestate_regions.json",
             "energy_spread.json",
             "customs_memory_export.json",
+            "semicon_leading.json",
             "us_market.json",
             "us_market_map.json",
             "naver_us_codes.json",

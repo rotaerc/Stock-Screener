@@ -66,6 +66,7 @@ PUBLISH_FILES = [
     "us_macro_indicators.json",
     "energy_spread.json",
     "customs_memory_export.json",
+    "semicon_leading.json",
     "us_market.json",
     "us_market_map.json",
     "naver_us_codes.json",
@@ -807,6 +808,8 @@ def run_update(mode, force=False, dry_run=False):
                     r_ih = _run_cmd([py, "kr_investor_history.py", "--no-build"], timeout=60)
                     _log("  -> [국내 섹터 주간·월간·연간] kr_sector_history.py 갱신")
                     _run_cmd([py, "kr_sector_history.py"], timeout=90)
+                    _log("  -> [반도체 시차 0일 선행 보드] semicon_leading.py 갱신")
+                    _run_cmd([py, "semicon_leading.py", "--no-build"], timeout=60)
                     if r_ih.returncode != 0:
                         _log(f"  [경고] kr_investor_history.py 오류(계속 진행): {r_ih.stderr.strip()[-160:]}")
                 except Exception as _ihe:
@@ -905,6 +908,10 @@ def run_update(mode, force=False, dry_run=False):
                     _log("  -> [🚢 관세청 메모리 수출 신규 확정월 감지!] 텔레그램 알림 발송")
                     _run_cmd([py, "telegram_notify.py", "customs_memory"], timeout=30)
                     updated_modes.append("customs_memory")
+            _log("  -> [반도체 시차 0일 선행 보드 · 08:10] semicon_leading.py 실행")
+            rsl = _run_cmd([py, "semicon_leading.py", "--no-build"], timeout=60)
+            if rsl.returncode != 0:
+                _log(f"  [경고] semicon_leading.py 오류(계속 진행): {rsl.stderr.strip()[-180:]}")
             _log("  -> [트렌드포스 주간 리포트 · 08:10] trendforce_weekly.py 실행")
             rtf = _run_cmd([py, "trendforce_weekly.py", "--no-build" if _has_kosis_key() else "--no-push"], timeout=240)
             if rtf.returncode != 0:
@@ -957,6 +964,7 @@ def run_update(mode, force=False, dry_run=False):
             _run_cmd([py, "trendforce_weekly.py", "--no-build"], timeout=240)
             if _has_data_go_kr_key():
                 _run_cmd([py, "customs_memory_export.py", "--no-build"], timeout=90)
+            _run_cmd([py, "semicon_leading.py", "--no-build"], timeout=60)
             if _has_kosis_key():
                 _run_cmd([py, "kosis_semicon.py", "--no-push"], timeout=180)
             _run_cmd([py, "us_market.py", "--no-push"], timeout=300)
