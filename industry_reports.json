@@ -1,6 +1,6 @@
 {
   "latestDate": "2026-12-28",
-  "updatedAt": "2026-12-28 16:00",
+  "updatedAt": "2026-12-29 02:39",
   "retentionDays": 30,
   "scheduleInfo": "매일 2회 자동 업데이트 (09:15 · 16:03 KST)",
   "sources": {
@@ -80,7 +80,7 @@
           "업황모멘텀"
         ],
         "isRoutine": false,
-        "readCount": 1051,
+        "readCount": 1761,
         "naver_url": "https://stock.naver.com/research/industry/47680",
         "naverCategory": "유틸리티"
       },
@@ -94,7 +94,7 @@
         "report_idx": "nv_ind_47668",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261228_industry_746732000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47668",
-        "readCount": 673,
+        "readCount": 1206,
         "pageCount": 30,
         "summary": [
           "Weekly Issue: 2027년 고무 부족 가능성에 대비",
@@ -142,7 +142,7 @@
         ],
         "source": "네이버",
         "bothSources": false,
-        "importanceScore": 95,
+        "importanceScore": 98,
         "importanceGrade": "CORE",
         "importanceReasons": [
           "🎯 탑픽 6",
@@ -172,13 +172,86 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47663",
         "naverCategory": "기타",
-        "readCount": 1178,
-        "importanceScore": 86,
+        "readCount": 2344,
+        "importanceScore": 89,
         "importanceGrade": "CORE",
         "importanceReasons": [
           "정책·실적",
           "한경+네이버",
-          "오늘 3건 집중"
+          "조회 2,344"
+        ],
+        "isRoutine": false
+      },
+      {
+        "date": "2026-12-28",
+        "title": "로봇 기대감에 급반등한 자동차 섹터",
+        "sector": "로봇·기계",
+        "naverCategory": "자동차",
+        "analyst": "",
+        "broker": "iM증권",
+        "report_idx": "nv_ind_47667",
+        "pdf_url": "https://stock.pstatic.net/stock-research/industry/61/20261228_industry_214447000.pdf",
+        "naver_url": "https://stock.naver.com/research/industry/47667",
+        "readCount": 1385,
+        "pageCount": 26,
+        "summary": [
+          "로봇 기대감에 급반등한 자동차 섹터, 그럼에도 현대모비스가 핵심일 것",
+          "이슈 ① 현대차 +19.8%, 본업보다 로봇 기대가 끌어올린 주가. 주요 자동차 업체 12개 모두 KOSPI(+1.9%)를 상회. 현대오토에버(+20.0%), 기아(+15.8%), HL만도(+13.2%), 현대모비스(+11.8%)도 동반 강세. 주가 상승은 기아가 CES에서 Atlas의 물류 진출 전략을 공개하겠다고 밝힌 12/21에 집중(현대차 +15.2%). 매수 주체는 기관(+5,...",
+          "이슈 ② 기아의 CES2027에 참여를 공식화한 Boston Dynamics. 기아는 실물 크기 이지스왑 스테이션에서 모듈 교체를 시연하고 PBV 콘셉트카 4종을 CES 2027에서 최초 공개할 것이라고 밝힘. Atlas의 물류 진출 방향과 신규 물류 로봇도 함께 발표할 예정(미디어데이 한국시간 1/6 06시). 현대차가 불참하는 만큼 일정 중 시장 기대는 기아로 향할 것. 단순 테마에...",
+          "이슈 ③ 현대모비스, 액츄에이터와 덱스트러스 전시. 로보틱스 존을 따로 꾸려 액츄에이터에이어 핸드그리퍼 시제품을 공개하고, 모빌리티 신기술 27종을 전시. 주요 고객사 대상 비공개 부스로 운영됨. Atlas 1대당 공급 품목 확대와 그룹 외 고객사 확보가 관전 포인트라 판단됨."
+        ],
+        "topPicks": [
+          {
+            "name": "현대모비스",
+            "code": "012330",
+            "role": "Top Pick"
+          },
+          {
+            "name": "기아",
+            "code": "000270",
+            "role": "Top Pick"
+          },
+          {
+            "name": "이지스",
+            "code": "261520",
+            "role": "Top Pick"
+          },
+          {
+            "name": "현대차",
+            "code": "005380",
+            "role": "Top Pick"
+          }
+        ],
+        "topPickNote": "이슈 ① 현대차 +19.8%, 본업보다 로봇 기대가 끌어올린 주가. 주요 자동차 업체 12개 모두 KOSPI(+1.9%)를 상회. 현대오토에버(+20.0%), 기아(+15.8%), HL만도(+13.2%), 현대모비스(+11.8%)도 동반 강세. 주가 상승은 기아가 CES에서 Atlas의 물류 진출 전략을 공...",
+        "mentionedStocks": [
+          {
+            "name": "현대오토에버",
+            "code": "307950"
+          },
+          {
+            "name": "디케이티",
+            "code": "290550"
+          },
+          {
+            "name": "원익홀딩스",
+            "code": "030530"
+          },
+          {
+            "name": "삼현",
+            "code": "437730"
+          },
+          {
+            "name": "LG전자",
+            "code": "066570"
+          }
+        ],
+        "source": "네이버",
+        "bothSources": false,
+        "importanceScore": 87,
+        "importanceGrade": "CORE",
+        "importanceReasons": [
+          "🎯 탑픽 4",
+          "심층 26p"
         ],
         "isRoutine": false
       },
@@ -192,7 +265,7 @@
         "report_idx": "nv_ind_47671",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261228_industry_88557000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47671",
-        "readCount": 823,
+        "readCount": 1471,
         "pageCount": 30,
         "summary": [
           "데이터 포인트 및 주간 리뷰: 예상보다 강한 수출 데이터",
@@ -307,79 +380,6 @@
       },
       {
         "date": "2026-12-28",
-        "title": "로봇 기대감에 급반등한 자동차 섹터",
-        "sector": "로봇·기계",
-        "naverCategory": "자동차",
-        "analyst": "",
-        "broker": "iM증권",
-        "report_idx": "nv_ind_47667",
-        "pdf_url": "https://stock.pstatic.net/stock-research/industry/61/20261228_industry_214447000.pdf",
-        "naver_url": "https://stock.naver.com/research/industry/47667",
-        "readCount": 785,
-        "pageCount": 26,
-        "summary": [
-          "로봇 기대감에 급반등한 자동차 섹터, 그럼에도 현대모비스가 핵심일 것",
-          "이슈 ① 현대차 +19.8%, 본업보다 로봇 기대가 끌어올린 주가. 주요 자동차 업체 12개 모두 KOSPI(+1.9%)를 상회. 현대오토에버(+20.0%), 기아(+15.8%), HL만도(+13.2%), 현대모비스(+11.8%)도 동반 강세. 주가 상승은 기아가 CES에서 Atlas의 물류 진출 전략을 공개하겠다고 밝힌 12/21에 집중(현대차 +15.2%). 매수 주체는 기관(+5,...",
-          "이슈 ② 기아의 CES2027에 참여를 공식화한 Boston Dynamics. 기아는 실물 크기 이지스왑 스테이션에서 모듈 교체를 시연하고 PBV 콘셉트카 4종을 CES 2027에서 최초 공개할 것이라고 밝힘. Atlas의 물류 진출 방향과 신규 물류 로봇도 함께 발표할 예정(미디어데이 한국시간 1/6 06시). 현대차가 불참하는 만큼 일정 중 시장 기대는 기아로 향할 것. 단순 테마에...",
-          "이슈 ③ 현대모비스, 액츄에이터와 덱스트러스 전시. 로보틱스 존을 따로 꾸려 액츄에이터에이어 핸드그리퍼 시제품을 공개하고, 모빌리티 신기술 27종을 전시. 주요 고객사 대상 비공개 부스로 운영됨. Atlas 1대당 공급 품목 확대와 그룹 외 고객사 확보가 관전 포인트라 판단됨."
-        ],
-        "topPicks": [
-          {
-            "name": "현대모비스",
-            "code": "012330",
-            "role": "Top Pick"
-          },
-          {
-            "name": "기아",
-            "code": "000270",
-            "role": "Top Pick"
-          },
-          {
-            "name": "이지스",
-            "code": "261520",
-            "role": "Top Pick"
-          },
-          {
-            "name": "현대차",
-            "code": "005380",
-            "role": "Top Pick"
-          }
-        ],
-        "topPickNote": "이슈 ① 현대차 +19.8%, 본업보다 로봇 기대가 끌어올린 주가. 주요 자동차 업체 12개 모두 KOSPI(+1.9%)를 상회. 현대오토에버(+20.0%), 기아(+15.8%), HL만도(+13.2%), 현대모비스(+11.8%)도 동반 강세. 주가 상승은 기아가 CES에서 Atlas의 물류 진출 전략을 공...",
-        "mentionedStocks": [
-          {
-            "name": "현대오토에버",
-            "code": "307950"
-          },
-          {
-            "name": "디케이티",
-            "code": "290550"
-          },
-          {
-            "name": "원익홀딩스",
-            "code": "030530"
-          },
-          {
-            "name": "삼현",
-            "code": "437730"
-          },
-          {
-            "name": "LG전자",
-            "code": "066570"
-          }
-        ],
-        "source": "네이버",
-        "bothSources": false,
-        "importanceScore": 84,
-        "importanceGrade": "CORE",
-        "importanceReasons": [
-          "🎯 탑픽 4",
-          "심층 26p"
-        ],
-        "isRoutine": false
-      },
-      {
-        "date": "2026-12-28",
         "title": "올해는 중국의 해, 내년 LNGC 만큼은 다를 것",
         "sector": "조선·해운",
         "naverCategory": "조선",
@@ -388,7 +388,7 @@
         "report_idx": "nv_ind_47659",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/64/20261228_industry_686346000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47659",
-        "readCount": 927,
+        "readCount": 1416,
         "pageCount": 14,
         "summary": [
           "신조선가지수 187.95pt(+0.32pt), 중고선가지수 232.09pt(+0.60pt) 기록",
@@ -471,12 +471,13 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47662",
         "naverCategory": "건설",
-        "readCount": 1065,
-        "importanceScore": 78,
+        "readCount": 2176,
+        "importanceScore": 81,
         "importanceGrade": "CORE",
         "importanceReasons": [
           "10p",
-          "한경+네이버"
+          "한경+네이버",
+          "조회 2,176"
         ],
         "isRoutine": false
       },
@@ -490,7 +491,7 @@
         "report_idx": "nv_ind_47674",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/63/20261228_industry_663860000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47674",
-        "readCount": 1174,
+        "readCount": 2507,
         "pageCount": 32,
         "summary": [
           "거래 조건 변경 없이 일정만 9개월 순연",
@@ -508,10 +509,11 @@
         ],
         "source": "네이버",
         "bothSources": false,
-        "importanceScore": 78,
+        "importanceScore": 81,
         "importanceGrade": "CORE",
         "importanceReasons": [
-          "심층 32p"
+          "심층 32p",
+          "조회 2,507"
         ],
         "isRoutine": false
       },
@@ -525,7 +527,7 @@
         "report_idx": "nv_ind_47664",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261228_industry_119849000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47664",
-        "readCount": 644,
+        "readCount": 1133,
         "pageCount": 29,
         "summary": [
           "데이터 포인트 해석 및 투자 전략 : 대형주 매수",
@@ -559,7 +561,7 @@
         ],
         "source": "네이버",
         "bothSources": false,
-        "importanceScore": 77,
+        "importanceScore": 80,
         "importanceGrade": "CORE",
         "importanceReasons": [
           "심층 29p"
@@ -596,11 +598,12 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47676",
         "naverCategory": "자동차",
-        "readCount": 1148,
-        "importanceScore": 76,
+        "readCount": 2446,
+        "importanceScore": 79,
         "importanceGrade": "CORE",
         "importanceReasons": [
-          "한경+네이버"
+          "한경+네이버",
+          "조회 2,446"
         ],
         "isRoutine": false
       },
@@ -626,11 +629,12 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47677",
         "naverCategory": "기타",
-        "readCount": 1258,
-        "importanceScore": 72,
-        "importanceGrade": "NOTABLE",
+        "readCount": 2527,
+        "importanceScore": 75,
+        "importanceGrade": "CORE",
         "importanceReasons": [
-          "한경+네이버"
+          "한경+네이버",
+          "조회 2,527"
         ],
         "isRoutine": false
       },
@@ -644,7 +648,7 @@
         "report_idx": "nv_ind_47658",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/40/20261228_industry_151741000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47658",
-        "readCount": 1208,
+        "readCount": 2280,
         "pageCount": 36,
         "summary": [
           "IT/반도체 삼성전자, SK하이닉스 IT/가전/전자부품 LG전자, KH바텍 AI/인터넷/게임 더블유게임즈, 카카오 화학/정유 S-Oil, HS효성첨단소재 유통/식자재 현대그린푸드, 서부T&D 유틸리티 효성중공업, LS에코에너지 방산 한화에어로스페이스, 한국항공우주 자동차 현대모비스, HL만도 2차전지 LG에너지솔루션, 포스코퓨처엠 건설/부동산 삼성E&A, GS건설 은행 우리금융지주, 하..."
@@ -706,11 +710,12 @@
         ],
         "source": "네이버",
         "bothSources": false,
-        "importanceScore": 69,
+        "importanceScore": 72,
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
           "🎯 탑픽 6",
-          "심층 36p"
+          "심층 36p",
+          "조회 2,280"
         ],
         "isRoutine": true
       },
@@ -752,11 +757,12 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47675",
         "naverCategory": "기타",
-        "readCount": 1286,
-        "importanceScore": 67,
+        "readCount": 2654,
+        "importanceScore": 70,
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
-          "한경+네이버"
+          "한경+네이버",
+          "조회 2,654"
         ],
         "isRoutine": false
       },
@@ -770,7 +776,7 @@
         "report_idx": "nv_ind_47669",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261228_industry_74885000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47669",
-        "readCount": 602,
+        "readCount": 1078,
         "pageCount": 15,
         "summary": [
           "열연 유통가: 93만원(WoW, +1.1%), 열연 수입유통가: 85만원(WoW, 0.0%), 철근 유통가: 75.5만원(WoW, 0.0%), 후판 유통가: 100만원(WoW, 0.0%)",
@@ -800,10 +806,90 @@
         ],
         "source": "네이버",
         "bothSources": false,
-        "importanceScore": 67,
+        "importanceScore": 70,
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
           "15p"
+        ],
+        "isRoutine": false
+      },
+      {
+        "date": "2026-12-28",
+        "title": "연말 수주 성과 점검",
+        "sector": "건설·부동산",
+        "naverCategory": "건설",
+        "analyst": "",
+        "broker": "대신증권",
+        "report_idx": "nv_ind_47681",
+        "pdf_url": "https://stock.pstatic.net/stock-research/industry/15/20261228_industry_670158000.pdf",
+        "naver_url": "https://stock.naver.com/research/industry/47681",
+        "readCount": 1311,
+        "pageCount": 4,
+        "summary": [
+          "① 국내 주택: 역대 최대 도시정비사업 수주 실적",
+          "2026년 12월 현재 시공능력평가 상위 10대 건설사의 합산 도시정비사업 수주액은 69.2조 원으로, 지난해 연간 수주액(48.7조 원) 대비 +42.1%, 2024년(27.9조 원) 대비 +148.2% 증가하며 역대 최대 수주 실적 기록. 4분기에만 약 30.6조 원의 신규 시공권 확보. 현대건설(15.1조 원), 삼성물산(12.8조 원), GS건설(11.2조 원) 등 상위 3개사가...",
+          "지역별 수주 비중은 서울 72.5%, 경기·인천 19.3%, 지방 8.2%로 수도권 집중 현상 뚜렷. 특히 삼성물산과 현대건설은 전체 정비사업 수주액의 각각 94.3%, 80.4%를 서울에서 확보. 압구정·여의도·목동·성수 등 서울 및 수도권 핵심 입지의 대규모 정비사업 추진 본격화와 건설사들의 사업성 중심 선별 수주 전략이 맞물린 결과",
+          "2027년에도 목동, 여의도, 송파 및 분당을 비롯한 1기 신도시 등 수도권 주요 정비사업지를 중심으로 수주 기회 확대 전망. 다만 도시정비사업 특성상 시공권 확보 이후 실제 수주 인식 및 착공, 매출 발생까지 시차가 존재하는 만큼, 수주 규모뿐 아니라 개별 사업장의 수익성과 착공 전환 시점에 대한 확인 필요"
+        ],
+        "topPicks": [],
+        "topPickNote": "",
+        "mentionedStocks": [
+          {
+            "name": "현대건설",
+            "code": "000720"
+          },
+          {
+            "name": "삼성물산",
+            "code": "028260"
+          },
+          {
+            "name": "GS건설",
+            "code": "006360"
+          },
+          {
+            "name": "대우건설",
+            "code": "047040"
+          },
+          {
+            "name": "IPARK현대산업개발",
+            "code": "294870"
+          }
+        ],
+        "source": "네이버",
+        "bothSources": false,
+        "importanceScore": 67,
+        "importanceGrade": "NOTABLE",
+        "importanceReasons": [
+          "업황모멘텀"
+        ],
+        "isRoutine": false
+      },
+      {
+        "date": "2026-12-28",
+        "title": "디지털 자산Daily",
+        "sector": "인터넷·SW·게임",
+        "naverCategory": "기타",
+        "analyst": "",
+        "broker": "유안타증권",
+        "report_idx": "nv_ind_47679",
+        "pdf_url": "https://stock.pstatic.net/stock-research/industry/18/20261228_industry_59501000.pdf",
+        "naver_url": "https://stock.naver.com/research/industry/47679",
+        "readCount": 2205,
+        "pageCount": 0,
+        "summary": [
+          "[시장] 비트코인 연휴 지나며 $49K 회복, ETF 순유입 전환",
+          "비트코인이 성탄 연휴를 거치며 $49,463 로 올라 23 일 종가 대비 약 4.7% 상승, $49,000 선을 회복함.",
+          "현물 ETF 가 12 월 23 일 +19.8, 24"
+        ],
+        "topPicks": [],
+        "topPickNote": "",
+        "mentionedStocks": [],
+        "source": "네이버",
+        "bothSources": false,
+        "importanceScore": 67,
+        "importanceGrade": "NOTABLE",
+        "importanceReasons": [
+          "조회 2,205"
         ],
         "isRoutine": false
       },
@@ -853,84 +939,6 @@
         ],
         "isRoutine": false,
         "readCount": 0
-      },
-      {
-        "date": "2026-12-28",
-        "title": "연말 수주 성과 점검",
-        "sector": "건설·부동산",
-        "naverCategory": "건설",
-        "analyst": "",
-        "broker": "대신증권",
-        "report_idx": "nv_ind_47681",
-        "pdf_url": "https://stock.pstatic.net/stock-research/industry/15/20261228_industry_670158000.pdf",
-        "naver_url": "https://stock.naver.com/research/industry/47681",
-        "readCount": 707,
-        "pageCount": 4,
-        "summary": [
-          "① 국내 주택: 역대 최대 도시정비사업 수주 실적",
-          "2026년 12월 현재 시공능력평가 상위 10대 건설사의 합산 도시정비사업 수주액은 69.2조 원으로, 지난해 연간 수주액(48.7조 원) 대비 +42.1%, 2024년(27.9조 원) 대비 +148.2% 증가하며 역대 최대 수주 실적 기록. 4분기에만 약 30.6조 원의 신규 시공권 확보. 현대건설(15.1조 원), 삼성물산(12.8조 원), GS건설(11.2조 원) 등 상위 3개사가...",
-          "지역별 수주 비중은 서울 72.5%, 경기·인천 19.3%, 지방 8.2%로 수도권 집중 현상 뚜렷. 특히 삼성물산과 현대건설은 전체 정비사업 수주액의 각각 94.3%, 80.4%를 서울에서 확보. 압구정·여의도·목동·성수 등 서울 및 수도권 핵심 입지의 대규모 정비사업 추진 본격화와 건설사들의 사업성 중심 선별 수주 전략이 맞물린 결과",
-          "2027년에도 목동, 여의도, 송파 및 분당을 비롯한 1기 신도시 등 수도권 주요 정비사업지를 중심으로 수주 기회 확대 전망. 다만 도시정비사업 특성상 시공권 확보 이후 실제 수주 인식 및 착공, 매출 발생까지 시차가 존재하는 만큼, 수주 규모뿐 아니라 개별 사업장의 수익성과 착공 전환 시점에 대한 확인 필요"
-        ],
-        "topPicks": [],
-        "topPickNote": "",
-        "mentionedStocks": [
-          {
-            "name": "현대건설",
-            "code": "000720"
-          },
-          {
-            "name": "삼성물산",
-            "code": "028260"
-          },
-          {
-            "name": "GS건설",
-            "code": "006360"
-          },
-          {
-            "name": "대우건설",
-            "code": "047040"
-          },
-          {
-            "name": "IPARK현대산업개발",
-            "code": "294870"
-          }
-        ],
-        "source": "네이버",
-        "bothSources": false,
-        "importanceScore": 64,
-        "importanceGrade": "NOTABLE",
-        "importanceReasons": [
-          "업황모멘텀"
-        ],
-        "isRoutine": false
-      },
-      {
-        "date": "2026-12-28",
-        "title": "디지털 자산Daily",
-        "sector": "인터넷·SW·게임",
-        "naverCategory": "기타",
-        "analyst": "",
-        "broker": "유안타증권",
-        "report_idx": "nv_ind_47679",
-        "pdf_url": "https://stock.pstatic.net/stock-research/industry/18/20261228_industry_59501000.pdf",
-        "naver_url": "https://stock.naver.com/research/industry/47679",
-        "readCount": 992,
-        "pageCount": 0,
-        "summary": [
-          "[시장] 비트코인 연휴 지나며 $49K 회복, ETF 순유입 전환",
-          "비트코인이 성탄 연휴를 거치며 $49,463 로 올라 23 일 종가 대비 약 4.7% 상승, $49,000 선을 회복함.",
-          "현물 ETF 가 12 월 23 일 +19.8, 24"
-        ],
-        "topPicks": [],
-        "topPickNote": "",
-        "mentionedStocks": [],
-        "source": "네이버",
-        "bothSources": false,
-        "importanceScore": 64,
-        "importanceGrade": "NOTABLE",
-        "importanceReasons": [],
-        "isRoutine": false
       },
       {
         "date": "2026-12-28",
@@ -1010,11 +1018,12 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47670",
         "naverCategory": "기타",
-        "readCount": 1141,
-        "importanceScore": 52,
+        "readCount": 2329,
+        "importanceScore": 55,
         "importanceGrade": "NORMAL",
         "importanceReasons": [
-          "한경+네이버"
+          "한경+네이버",
+          "조회 2,329"
         ],
         "isRoutine": true
       },
@@ -1028,7 +1037,7 @@
         "report_idx": "nv_ind_47666",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261228_industry_4652000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47666",
-        "readCount": 1060,
+        "readCount": 2241,
         "pageCount": 0,
         "summary": [
           "1. 화장품 4분기 실적 동향과 특징",
@@ -1062,10 +1071,11 @@
         ],
         "source": "네이버",
         "bothSources": false,
-        "importanceScore": 51,
+        "importanceScore": 54,
         "importanceGrade": "NORMAL",
         "importanceReasons": [
-          "업황모멘텀"
+          "업황모멘텀",
+          "조회 2,241"
         ],
         "isRoutine": true
       },
@@ -1079,7 +1089,7 @@
         "report_idx": "nv_ind_47657",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/21/20261228_industry_418984000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47657",
-        "readCount": 702,
+        "readCount": 1073,
         "pageCount": 5,
         "summary": [
           "중국 주요 철강제품 유통가격 추이 ◆ 스포듀민 연평균 가격 추이 및 전망",
@@ -1115,7 +1125,7 @@
         ],
         "source": "네이버",
         "bothSources": false,
-        "importanceScore": 49,
+        "importanceScore": 52,
         "importanceGrade": "NORMAL",
         "importanceReasons": [
           "🎯 탑픽 1"
@@ -1132,7 +1142,7 @@
         "report_idx": "nv_ind_47665",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/21/20261228_industry_131135000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47665",
-        "readCount": 633,
+        "readCount": 1157,
         "pageCount": 0,
         "summary": [
           "[유틸리티] PJM 용량경매, 가격 상승만으로는 부족하다",
@@ -1145,7 +1155,7 @@
         "mentionedStocks": [],
         "source": "네이버",
         "bothSources": false,
-        "importanceScore": 48,
+        "importanceScore": 51,
         "importanceGrade": "NORMAL",
         "importanceReasons": [
           "업황모멘텀"
@@ -1195,11 +1205,12 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47661",
         "naverCategory": "게임",
-        "readCount": 976,
-        "importanceScore": 44,
+        "readCount": 1994,
+        "importanceScore": 47,
         "importanceGrade": "NORMAL",
         "importanceReasons": [
-          "한경+네이버"
+          "한경+네이버",
+          "조회 1,994"
         ],
         "isRoutine": true
       },
@@ -1213,7 +1224,7 @@
         "report_idx": "nv_ind_47660",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/39/20261228_industry_521443000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47660",
-        "readCount": 1172,
+        "readCount": 2283,
         "pageCount": 0,
         "summary": [
           "이젠 중국서 불닭 11억 개 만든다…삼양식품, 첫 해외공장 준공",
@@ -1231,9 +1242,11 @@
         ],
         "source": "네이버",
         "bothSources": false,
-        "importanceScore": 43,
+        "importanceScore": 46,
         "importanceGrade": "NORMAL",
-        "importanceReasons": [],
+        "importanceReasons": [
+          "조회 2,283"
+        ],
         "isRoutine": true
       },
       {
@@ -1246,7 +1259,7 @@
         "report_idx": "nv_ind_47682",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/62/20261228_industry_958039000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47682",
-        "readCount": 642,
+        "readCount": 1373,
         "pageCount": 0,
         "summary": [
           "테슬라의 미국 태양광 양산 시점이 당초 계획 대비 1년 이상 앞당겨질 것으로 기대. 12/24 일론 머스크 테슬라 CEO는 향후 12개월 내 태양광 양산 개시를 기대한다고 언급. 기존 텍사스주 투자 신청서상 상업가동 시점은 1Q29로, 4Q27 양산을 목표로 할 경우 내년 중 생산설비 반입 및 시운전이 본격화될 것으로 예상",
@@ -1258,7 +1271,7 @@
         "mentionedStocks": [],
         "source": "네이버",
         "bothSources": false,
-        "importanceScore": 43,
+        "importanceScore": 46,
         "importanceGrade": "NORMAL",
         "importanceReasons": [],
         "isRoutine": true
@@ -1273,7 +1286,7 @@
         "report_idx": "nv_ind_47678",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/21/20261228_industry_36193000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47678",
-        "readCount": 600,
+        "readCount": 1186,
         "pageCount": 0,
         "summary": [
           "Trend Comment: CJ대한통운 CID 후기, 물류 자동화의 경제성에 주목",
@@ -1291,7 +1304,7 @@
         ],
         "source": "네이버",
         "bothSources": false,
-        "importanceScore": 42,
+        "importanceScore": 45,
         "importanceGrade": "NORMAL",
         "importanceReasons": [],
         "isRoutine": true
@@ -1306,7 +1319,7 @@
         "report_idx": "nv_ind_47673",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/16/20261228_industry_254616000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47673",
-        "readCount": 954,
+        "readCount": 2048,
         "pageCount": 0,
         "summary": [
           "2. 주요 Issue | ① Kraken, 비상장기업 주식 기반 토큰(xPO) 첫 출시",
@@ -1319,9 +1332,11 @@
         "mentionedStocks": [],
         "source": "네이버",
         "bothSources": false,
-        "importanceScore": 41,
+        "importanceScore": 44,
         "importanceGrade": "NORMAL",
-        "importanceReasons": [],
+        "importanceReasons": [
+          "조회 2,048"
+        ],
         "isRoutine": true
       },
       {
@@ -1334,7 +1349,7 @@
         "report_idx": "nv_ind_47672",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/21/20261228_industry_993394000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47672",
-        "readCount": 593,
+        "readCount": 1071,
         "pageCount": 0,
         "summary": [
           "엔터/미디어/레저 - 11월 누적 방한객 2,115만명, 27년 신규 IP 모멘텀 부활",
@@ -1346,7 +1361,7 @@
         "mentionedStocks": [],
         "source": "네이버",
         "bothSources": false,
-        "importanceScore": 41,
+        "importanceScore": 44,
         "importanceGrade": "NORMAL",
         "importanceReasons": [],
         "isRoutine": true
