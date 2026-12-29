@@ -1,9 +1,10 @@
 {
-  "date": "2026-12-28",
-  "updatedAt": "2026-12-29 08:01",
+  "date": "2026-12-29",
+  "updatedAt": "2026-12-29 09:13",
   "retentionDays": 60,
   "sourceUrl": "https://consensus.hankyung.com/analysis/list?skinType=business",
   "dates": [
+    "2026-12-29",
     "2026-12-28",
     "2026-12-24",
     "2026-12-23",
@@ -15104,310 +15105,986 @@
         ],
         "current_price": 9080.0
       }
+    ],
+    "2026-12-29": [
+      {
+        "date": "2026-12-29",
+        "stock_name": "서진시스템",
+        "stock_code": "178320",
+        "title": "투자 매력 높아진 지금이 비중 확대 시점",
+        "target_price": "70,000",
+        "opinion": "매수",
+        "analyst": "나승두",
+        "broker": "SK증권",
+        "report_idx": "655188",
+        "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=655188",
+        "current_price": 27050.0,
+        "upside_pct": 158.8,
+        "target_change": "유지",
+        "target_change_pct": 0.0,
+        "summary": [
+          "서진시스템 (178320/KQ) 투자 매력 높아진 지금이 비중 확대 시점 글로벌 ‘병목 해소’의 적임자 2027 년 세계의 공통적인 키워드는 '병목 해소'가 될 것이다.",
+          "2026 년은 부족한 것에 대한 강한 수요가 부각되었다면, 2027 년은 지속가능한 공급망을 갖춰가는 과정에서의 병목을 빠르게 해소하는 국가와 기업이 두각을 나타낼 가능성이 높다.",
+          "서진시스템은 '병 목 해소'의 적임자라는 점에서 2027 년 눈부신 성장 국면을 맞이할 것으로 기대된다."
+        ],
+        "source": "한경",
+        "curated": false
+      },
+      {
+        "date": "2026-12-29",
+        "stock_name": "CJ프레시웨이",
+        "stock_code": "051500",
+        "title": "밥 잘 해주는 급식, 장 잘 봐주는 식봄",
+        "target_price": "0",
+        "opinion": "투자의견없음",
+        "analyst": "서진경,이금민",
+        "broker": "한국IR협의회",
+        "report_idx": "655186",
+        "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=655186",
+        "target_change": "없음",
+        "summary": [
+          "동사는 1988년 설립된 국내 1위 B2B 식자재유통 기업으로, 3Q26 누적 매출 비중은 식자재유통 75.1%, 푸드서비스(단체급식) 24.2%로 구성. 2026년 매출은 3조 6,835억 원(+5.8% YoY)으로 증가하나, 식봄 할인쿠폰 등 온라인 비용으로 영업이익은 799억 원(-21.4% YoY)으로 감소할 전망",
+          "투자포인트: 1) 꾸준히 성장하는 급식 사업: 트랙레코드와 규모의 경제가 진입장벽으로 작용하는 과점 시장에서, 비캡티브 수주 경쟁력을 바탕으로 급식 부문 매출 이 2016~2025년 연평균 11.2% 증가. CK(중앙 조리시설)를 통한 비용 절감으로 안정적인 수익성을 유지하는 가운데, 군급식 등 수요처를 확대하며 성장세 지 속 전망, 2) 식봄을 통한 식자재 유통 온라인 전환 기대감:...",
+          "2026F PER은 4.8배로 2022년 이후 밴드(3.6~13.7배) 하단에 위치. 식자재유통 부문의 수익성 하락이 반영된 결과로, 식봄의 성장 가치는 주가에 거의 반영되 지 않은 것으로 판단. 단기적으로는 식자재유통 부문의 감익 폭 축소가, 중장기적으로는 영업이익률 회복과 할인쿠폰 축소 이후의 식봄 거래액 유지가 밸류에이션 회복의 관건"
+        ],
+        "source": "한경",
+        "curated": false
+      },
+      {
+        "date": "2026-12-29",
+        "stock_name": "마키나락스",
+        "stock_code": "477850",
+        "title": "제조, 국방 AI 플랫폼 기업",
+        "target_price": "0",
+        "opinion": "투자의견없음",
+        "analyst": "김선호,홍소현",
+        "broker": "한국IR협의회",
+        "report_idx": "655185",
+        "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=655185",
+        "current_price": 16950.0,
+        "target_change": "없음",
+        "summary": [
+          "제조, 국방 AI 플랫폼 기업. 고객이 보유한 GPU가 탑재된 서버 위에 현장 맞춤형 AI 모델을 개발하고, 그 위에 AI 운영체제 Runway를 공급. 2026년 3분기 누적 매출액 비중은 Runway 12%, AI 컨설팅이 88%",
+          "투자포인트: 1) 제조 AI, 실증에서 확산으로 2) 제조에서 검증된 AI 경쟁력, 국방으로 확장",
+          "2026년에는 AI 컨설팅과 Runway 매출 성장에 힘입어 매출액은 223억 원(YoY 95%)이 기대되나, 일회성 비용이 증가하며 영업손실이 88 억 원으로 전년 대비 소폭 확대가 예상됨"
+        ],
+        "source": "한경",
+        "curated": false
+      },
+      {
+        "date": "2026-12-29",
+        "stock_name": "NC",
+        "stock_code": "036570",
+        "title": "한국 대표 클래식 IP 보유",
+        "target_price": "250,000",
+        "opinion": "Buy",
+        "analyst": "정해창",
+        "broker": "대신증권",
+        "report_idx": "655181",
+        "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=655181",
+        "target_change": "신규",
+        "summary": [
+          "한국 대표 클래식 IP 보유"
+        ],
+        "source": "한경",
+        "curated": false
+      },
+      {
+        "date": "2026-12-29",
+        "stock_name": "컴투스",
+        "stock_code": "078340",
+        "title": "야구로 기본은 하는 회사, RPG가 더하는 이익",
+        "target_price": "45,000",
+        "opinion": "Buy",
+        "analyst": "정해창",
+        "broker": "대신증권",
+        "report_idx": "655180",
+        "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=655180",
+        "target_change": "신규",
+        "summary": [
+          "스포츠, MMORPG의 안정적인 장수 IP 보유 중 ◼ 제우스의 초기 흥행으로 본업인 퍼블리싱 역량이 견고함을 입증 투자의견 매수, 목표주가 45,000원으로 커버리지 개시 목표주가는 EV/EBITDA 방식으로 산출. 27년 예상 EBITDA 1,491억원에 EV/EBITDA 멀티플 3.1배 적용. 동사의 1년 평균 EV/EBITDA인 4.4배에 신작 의존성을 고려한 30% 할인 적용...",
+          "스포츠, MMORPG의 안정적인 장수 IP 보유 중 동사를 대표하는 장기 IP는 ‘컴투스 프로야구’와 ‘서머너즈 워’ KBO와 MLB 공식 라이선스를 기반으로 국내 야구 게임 분야에서 독보적 인 점유율을 보유하고 있으며, 낚시, 골프 등 스포츠 캐주얼 장르 IP 보유 서머너즈 워는 한국 모바일 게임 최초로 단일 누적 매출 1조원을 돌파했 던 2014년 출시된 장수 IP, 스마트폰 MMO...",
+          "이후 핵심 역량인 게임 개발과 퍼블리싱에 집중하며 수익성을 회복하는 기조 ‘26년 8월 출시한 ‘제우스: 오만의 신’의 초기 흥행으로 3분기 흑자전환에 성공. AI 모드 운영과 게임 이코노미 관리 등에서 호평을 받으며 퍼블리싱 역량이 여전히 견고함을 입증 2027년 본격적으로 실적이 반영될 ‘도원암귀’ 신작과 ‘제우스’의 글로벌 확장이 2027년 연속된 실적 개선을 주도할 것으로 전망..."
+        ],
+        "source": "한경",
+        "curated": false
+      },
+      {
+        "date": "2026-12-29",
+        "stock_name": "크래프톤",
+        "stock_code": "259960",
+        "title": "배틀그라운드, 원툴이 아닌 플랫폼",
+        "target_price": "280,000",
+        "opinion": "Buy",
+        "analyst": "정해창",
+        "broker": "대신증권",
+        "report_idx": "655179",
+        "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=655179",
+        "target_change": "신규",
+        "summary": [
+          "오픈월드라는 게임 특성을 플랫폼으로 활용하여 캐릭 터 스킨과 옷, 차량 등의 다양한 브랜드 IP 콜라보가 가능. 이는 낮은 비용 으로 고효율의 수익 전환이 가능한 수익모델로 판단하며 단일 IP에 의존한 다는 동사에 대한 평가 절하의 시각에 대한 재평가 요인 영업실적 및 주요 투자지표 (단위: 십억원, 원 , 배, %) 2024A 2025A 2026F 2027F 2028F 매출액 2,71..."
+        ],
+        "source": "한경",
+        "curated": false
+      },
+      {
+        "date": "2026-12-29",
+        "stock_name": "더블유게임즈",
+        "stock_code": "192080",
+        "title": "불황 속에 찾게 되는 카지노 게임",
+        "target_price": "85,000",
+        "opinion": "Buy",
+        "analyst": "정해창",
+        "broker": "대신증권",
+        "report_idx": "655178",
+        "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=655178",
+        "target_change": "신규",
+        "summary": [
+          "불황 속에 찾게 되는 카지노 게임"
+        ],
+        "source": "한경",
+        "curated": false
+      },
+      {
+        "date": "2026-12-29",
+        "stock_name": "시프트업",
+        "stock_code": "462870",
+        "title": "서브컬처 승리의 여신 반복되는 강림의 가능성",
+        "target_price": "35,000",
+        "opinion": "Buy",
+        "analyst": "정해창",
+        "broker": "대신증권",
+        "report_idx": "655177",
+        "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=655177",
+        "target_change": "신규",
+        "summary": [
+          "서브컬처 승리의 여신 반복되는 강림의 가능성"
+        ],
+        "source": "한경",
+        "curated": false
+      },
+      {
+        "date": "2026-12-29",
+        "stock_name": "펄어비스",
+        "stock_code": "263750",
+        "title": "사막에서 축적한 기술력",
+        "target_price": "34,000",
+        "opinion": "marketperform",
+        "analyst": "정해창",
+        "broker": "대신증권",
+        "report_idx": "655176",
+        "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=655176",
+        "target_change": "신규",
+        "summary": [
+          "사막에서 축적한 기술력"
+        ],
+        "source": "한경",
+        "curated": false
+      },
+      {
+        "date": "2026-12-29",
+        "stock_name": "카카오게임즈",
+        "stock_code": "293490",
+        "title": "운영자금 수혈 이후 사업 정상화 시도 중",
+        "target_price": "13,000",
+        "opinion": "marketperform",
+        "analyst": "정해창",
+        "broker": "대신증권",
+        "report_idx": "655175",
+        "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=655175",
+        "target_change": "신규",
+        "summary": [
+          "운영자금 수혈 이후 사업 정상화 시도 중"
+        ],
+        "source": "한경",
+        "curated": false
+      },
+      {
+        "date": "2026-12-29",
+        "stock_name": "롯데쇼핑",
+        "stock_code": "023530",
+        "title": "4Q26 Preview : 과도한 우려 지양해야",
+        "target_price": "120,000",
+        "target_change": "하향",
+        "opinion": "Buy",
+        "analyst": "",
+        "broker": "한화투자증권",
+        "report_idx": "naver_98949",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/16/20261229_company_251343000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98949",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "Analyst 이진협 jinhyeob.lee@hanwha.com 3772-7638 Buy (유지) 목표주가(하향): 120,000원 현재 주가(12/24) 74,500원 상승여력 ▲61.1% 시가총액 21,075억원 발행주식수 28,289천주 52 주 최고가 / 최저가 203,500 / 68,500원 90 일 일평균 거래대금 97.31억원 외국인 지분율 14.4% 주주 구성 롯데지주 (..."
+        ],
+        "current_price": 74500.0
+      },
+      {
+        "date": "2026-12-29",
+        "stock_name": "신세계",
+        "stock_code": "004170",
+        "title": "4Q26 Preview : 공격이 최선의 방어",
+        "target_price": "380,000",
+        "target_change": "하향",
+        "opinion": "Buy",
+        "analyst": "",
+        "broker": "한화투자증권",
+        "report_idx": "naver_98948",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/16/20261229_company_470754000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98948",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "Analyst 이진협 jinhyeob.lee@hanwha.com 3772-7638 Buy (유지) 목표주가(하향): 380,000원 현재 주가(12/24) 285,500원 상승여력 ▲33.1% 시가총액 26,966억원 발행주식수 9,445천주 52 주 최고가 / 최저가 776,000 / 231,000원 90 일 일평균 거래대금 195.22억원 외국인 지분율 29.2% 주주 구성 정유경..."
+        ],
+        "current_price": 285500.0
+      },
+      {
+        "date": "2026-12-29",
+        "stock_name": "현대백화점",
+        "stock_code": "069960",
+        "title": "4Q26 Preview : 실적 측면에서는 상대적으로 편안",
+        "target_price": "110,000",
+        "target_change": "하향",
+        "opinion": "Buy",
+        "analyst": "",
+        "broker": "한화투자증권",
+        "report_idx": "naver_98947",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/16/20261229_company_731757000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98947",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "Analyst 이진협 jinhyeob.lee@hanwha.com 3772-7638 Buy (유지) 목표주가(하향): 110,000원 현재 주가(12/24) 81,000원 상승여력 ▲35.8% 시가총액 17,279억원 발행주식수 21,332천주 52 주 최고가 / 최저가 207,000 / 72,100원 90 일 일평균 거래대금 88.7억원 외국인 지분율 25.8% 주주 구성 현대지에프홀딩..."
+        ],
+        "current_price": 81000.0
+      },
+      {
+        "date": "2026-12-29",
+        "stock_name": "삼성전자",
+        "stock_code": "005930",
+        "title": "4Q26 Preview 눈높이를 낮춰도 역대 최대 실적",
+        "target_price": "500,000",
+        "target_change": "유지",
+        "opinion": "Buy",
+        "analyst": "",
+        "broker": "교보증권",
+        "report_idx": "naver_98946",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/62/20261229_company_650108000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98946",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "4Q26 Preview 눈높이를 낮춰도 역대 최대 실적",
+          "삼성전자의 4Q26 연결 매출액은 212.7조원(YoY+126.7%, QoQ +8.9%), 영업이익은 125.7조원(YoY+525.5%, QoQ+17.0%)으로 분기 최대 실적 경신 전망. 영업이익률은 전분기 55.0%에서 59.1%로 개선 예상. DRAM과 NAND의 B/G는 기존예상 대비 하회하는 성장을 전망하며 ASP는 각각 +11.0%, +10.0% QoQ로 추정. HBM4와 서..."
+        ],
+        "target_change_pct": 0.0,
+        "current_price": 178700.0
+      },
+      {
+        "date": "2026-12-29",
+        "stock_name": "포스코인터내셔널",
+        "stock_code": "047050",
+        "title": "인도네시아 가스전 지분 인수 발표",
+        "target_price": "105,000",
+        "target_change": "유지",
+        "opinion": "Buy",
+        "analyst": "",
+        "broker": "하나증권",
+        "report_idx": "naver_98945",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/57/20261229_company_370036000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98945",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "인도네시아 Andaman 가스전 개발자산 지분 인수",
+          "포스코인터내셔널은 Harbour Energy가 보유하고 있던 기발견 미개발 가스자산을 인수한다. 인도네시아 북수마트라 해상에 위치한 Andaman II(40%), South Andaman(20%), Central Andaman(60%) 3개 광구 인수 대상이다. 인도네시아 현지 Andaman 지주회사를 신설하고 3개 광구 광권을 보유한 100% 자회사들의 사업과 수익을 통합 관리한다...."
+        ],
+        "current_price": 53300.0
+      },
+      {
+        "date": "2026-12-29",
+        "stock_name": "포스코인터내셔널",
+        "stock_code": "047050",
+        "title": "인도네시아 가스전, 미얀마 이후를 준비하다",
+        "target_price": "112,000",
+        "target_change": "유지",
+        "opinion": "Buy",
+        "analyst": "",
+        "broker": "유안타증권",
+        "report_idx": "naver_98944",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/18/20261229_company_945976000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98944",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "미국에 이어 인도네시아 가스전 확보, 2개 광구 운영권까지",
+          "포스코인터내셔널은 지난 9월 미국 Marcellus 셰일가스 자산 인수에 이어 인도네시아 북수마트라 해상 Andaman 가스전 3개 광구의 지분 인수를 추진한다. 인수대금은 1.2억달러로 1단계 개발사업비를 포함한 투자금액은 총 4.42억달러(약 6,188억원)다. 총 평가 매장량은 4.4Tcf로 동사 지분에 해당하는 물량은 미국 Marcellus와 유사한 1.3Tcf다. 특히 비운영..."
+        ],
+        "target_change_pct": 0.0,
+        "current_price": 53300.0
+      },
+      {
+        "date": "2026-12-29",
+        "stock_name": "지아이이노베이션",
+        "stock_code": "358570",
+        "title": "알레르기 GI-301 순항의 방증",
+        "target_price": "0",
+        "target_change": "없음",
+        "opinion": "없음",
+        "analyst": "",
+        "broker": "신한투자증권",
+        "report_idx": "naver_98943",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/21/20261229_company_241973000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98943",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "유한양행 알레르기 추가 L/O: GI-301 2상 순항의 신호",
+          "12월 28일 유한양행에 전임상 알레르기 3종(GI-305·307·308) 추가 L/O. 글로벌 L/O 논의 중인 알레르기 치료제 GI-301 다국가 2상을 진행 중인 파트너사의 선택 자체가 임상 순항 의미. GI-301과 후속 3종을 묶은 패키지 협상 전환도 가능. 1월 JPMHC 전후 글로벌 L/O 기대감 여전히 유효"
+        ],
+        "current_price": 10120.0
+      },
+      {
+        "date": "2026-12-29",
+        "stock_name": "삼성E&A",
+        "stock_code": "028050",
+        "title": "선순환의 시작",
+        "target_price": "85,000",
+        "target_change": "상향",
+        "opinion": "매수",
+        "analyst": "",
+        "broker": "신한투자증권",
+        "report_idx": "naver_98942",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/21/20261229_company_1668000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98942",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "선순환의 시작"
+        ],
+        "prev_target_price": 79000,
+        "target_change_pct": 7.6,
+        "current_price": 69300.0
+      },
+      {
+        "date": "2026-12-29",
+        "stock_name": "에스투더블유",
+        "stock_code": "488280",
+        "title": "AI 에이전트 모의해킹 플랫폼 아트라 성장성 가속화",
+        "target_price": "0",
+        "target_change": "없음",
+        "opinion": "없음",
+        "analyst": "",
+        "broker": "iM증권",
+        "report_idx": "naver_98941",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/61/20261229_company_683139000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98941",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "사이버 위협 등 안보 및 보안 대응에 적합한 AI∙빅데이터 분석 기반 데이터 인텔리전스 전문기업",
+          "동사는 지난 2018년에 설립된 AI∙빅데이터 분석 기반 데이터 인텔리전스(Data Intelligence) 전문기업으로 다크웹 등에서 발생하는 불법 활동부터 기업 대상 보안 위협까지 해커의 침입 징후를 종합적으로 추적하여 선제적으로 차단하는 역할을 한다.",
+          "이를 위하여 방대한 정형 및 비정형 데이터를 수집하여 정제한 이후 데이터 간의 연관성을 분석해 지식그래프 등을 통하여 유의미한 상관관계를 도출하거나 숨겨진 정보 등을 시각화 하여 고객이 원하는 핵심 정보만을 추출하여 제공하고 있다.",
+          "이러한 멀티 도메인 데이터 교차분석 기술 등을 기반으로 적용한 주요 제품 및 서비스는 국가안보·수사기관 대상 사이버 안보 인텔리전스인 자비스(XARVIS), 기업·기관 대상 사이버 위협 대응 인텔리전스인 퀘이사(QUAXAR), 도메인별로 특화된 빅데이터 분석 역량에 대한 시장 수요에 부응할 수 있는 산업특화 AI 플랫폼인 SAIP 등이 있다."
+        ],
+        "current_price": 15100.0
+      },
+      {
+        "date": "2026-12-29",
+        "stock_name": "파이오링크",
+        "stock_code": "170790",
+        "title": "사이버보안 투자 확대로 수혜 가능할 듯",
+        "target_price": "0",
+        "target_change": "없음",
+        "opinion": "없음",
+        "analyst": "",
+        "broker": "iM증권",
+        "report_idx": "naver_98940",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/61/20261229_company_611811000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98940",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "동사는 지난 2000년에 설립된 네트워크 보안 전문기업으로서 네트워크 서비스∙보안 솔루션 관련 제품 및 보안 서비스 등을 주력 사업으로 영위하고 있다.",
+          "사업영역은 ADC(Application Delivery Controller), 보안스위치, 웹방화벽, HCI(Hyper-Converged Infrastructure) 등의 네트워크 서비스∙보안 솔루션 관련 제품과 더불어 정보보안 침해∙서비스 동향을 24시간 365일 모니터링하여 사전 확인, 분석, 컨설팅 등의 전반적인 보안서비스 등을 제공하고 있다."
+        ],
+        "current_price": 28750.0
+      },
+      {
+        "date": "2026-12-29",
+        "stock_name": "포스코인터내셔널",
+        "stock_code": "047050",
+        "title": "Andaman: 인니에서 찾은 신성장동력",
+        "target_price": "82,000",
+        "target_change": "유지",
+        "opinion": "매수",
+        "analyst": "",
+        "broker": "신한투자증권",
+        "report_idx": "naver_98939",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/21/20261229_company_328170000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98939",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "Andaman: 인니에서 찾은 신성장동력"
+        ],
+        "target_change_pct": 0.0,
+        "current_price": 53300.0
+      },
+      {
+        "date": "2026-12-29",
+        "stock_name": "에피소드컴퍼니",
+        "stock_code": "317530",
+        "title": "셀럽 IP 기반의 커머스 사업 성장 기대",
+        "target_price": "0",
+        "target_change": "없음",
+        "opinion": "없음",
+        "analyst": "",
+        "broker": "한국IR협의회",
+        "report_idx": "naver_98937",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/74/20261229_company_21238000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98937",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "기업가치 제고계획을 통해 커머스 중심의 성장 목표와 주주환원 정책을 제시하고 실제 10억원 규모의 자기주식취득 신탁계약 체결",
+          "다양한 분야의 셀럽 IP와 콘텐츠 제작 역량을 기반으로 기존 브랜드의 국내외 유통채널 확대와 신규 브랜드 출시를 통한 커머스 사업 성장 기대",
+          "신규 종속회사 인수 효과로 2026년 외형이 크게 확대될 것으로 예상되나, 커머스 사업 확대에 따른 비용 부담으로 영업적자 지속 전망"
+        ]
+      },
+      {
+        "date": "2026-12-29",
+        "stock_name": "한국피아이엠",
+        "stock_code": "448900",
+        "title": "더 강하게, 더 정밀하게, 더 저렴하게",
+        "target_price": "100,000",
+        "target_change": "신규",
+        "opinion": "매수",
+        "analyst": "",
+        "broker": "IBK투자증권",
+        "report_idx": "naver_98934",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/40/20261229_company_310315000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98934",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "휴머노이드 원가 절감의 해법으로 MIM에 주목",
+          "한국피아이엠은 국내 1위 금속분말사출성형(MIM) 기업으로 자동차용 정밀부품을 제조한다. 휴머노이드 대량 양산을 위해서는 관절의 강도와 손끝의 정밀도를 확보하면서도 제조원가를 낮춰야 한다. MIM은 복잡한 형상일수록 소재 및 가공비 절감 효과가 커 부품에 따라 기존 공정 대비 50% 이상의 원가 절감이 가능하다. 동사는 소재별 소결 수축률까지 고려해 금형을 직접 설계하는 만큼 치수 보정..."
+        ],
+        "current_price": 86500.0
+      },
+      {
+        "date": "2026-12-29",
+        "stock_name": "나이스정보통신",
+        "stock_code": "036800",
+        "title": "소비 부진에도 결제주를 추천하는 이유",
+        "target_price": "10,000",
+        "target_change": "신규",
+        "opinion": "매수",
+        "analyst": "",
+        "broker": "IBK투자증권",
+        "report_idx": "naver_98933",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/40/20261229_company_271895000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98933",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "소비 위축 국면에서 부상하는 정책적 반등 모멘텀",
+          "2027년 고금리, 고물가 등 부정적인 소비 환경 속에서도 1) 2026년 대비 100조 원 가까이 늘어난 정부예산, 2) 세수 증가에 따른 재정 여력 확대, 3) 추경을 통한 현금성 지원금 지급 가능성 등 긍정적인 요인들도 존재한다. 특히, VAN 사업이 주력인 동사에는 구매단가 감소 등 부정적인 영향은 제한적이고, 구매건수 확대 등에 따른 긍정적 영향은 클 것으로 전망한다. 이에 소..."
+        ],
+        "current_price": 7500.0
+      }
     ]
   },
   "reports": [
     {
-      "date": "2026-12-28",
-      "stock_name": "기아",
-      "stock_code": "000270",
-      "title": "멀티플 반전 요소를 기다리는 ’27년",
-      "target_price": "180,000",
-      "opinion": "Buy",
-      "analyst": "김성래",
-      "broker": "한화투자증권",
-      "report_idx": "655161",
-      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=655161",
+      "date": "2026-12-29",
+      "stock_name": "서진시스템",
+      "stock_code": "178320",
+      "title": "투자 매력 높아진 지금이 비중 확대 시점",
+      "target_price": "70,000",
+      "opinion": "매수",
+      "analyst": "나승두",
+      "broker": "SK증권",
+      "report_idx": "655188",
+      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=655188",
+      "current_price": 27050.0,
+      "upside_pct": 158.8,
       "target_change": "유지",
       "target_change_pct": 0.0,
       "summary": [
-        "Analyst 김성래 sr.kim@hanwha.com 3772-7751 Buy (유지) 목표주가(유지): 180,000원 현재 주가(12/24) 111,500원 상승여력 ▲61.4% 시가총액 435,310억원 발행주식수 390,413천주 52 주 최고가 / 최저가 206,000 / 86,400원 90 일 일평균 거래대금 964.15억원 외국인 지분율 38.5% 주주 구성 현대자동차 (외...",
-        "BD 기업가치는 종전 추정치($993억)에서 25% 할인 적용",
-        "4Q26 평균환율 전망치 1,335원/$ 적용 유통 주식수 (백만주) 390.5 보통주 기준 주당 로봇 지분가치 (원 48,579 로봇 지분가치 / 유통 주식수 적정주가 (원) 180,913 주당 영업가치 + 주당 로봇 지분가치 목표주가 (원) 180,000 복합 Target PER 10.1, PBR 1.03 현재주가 (원) 111,500 12/24 종가 기준 상승여력 (%) 61.4..."
+        "서진시스템 (178320/KQ) 투자 매력 높아진 지금이 비중 확대 시점 글로벌 ‘병목 해소’의 적임자 2027 년 세계의 공통적인 키워드는 '병목 해소'가 될 것이다.",
+        "2026 년은 부족한 것에 대한 강한 수요가 부각되었다면, 2027 년은 지속가능한 공급망을 갖춰가는 과정에서의 병목을 빠르게 해소하는 국가와 기업이 두각을 나타낼 가능성이 높다.",
+        "서진시스템은 '병 목 해소'의 적임자라는 점에서 2027 년 눈부신 성장 국면을 맞이할 것으로 기대된다."
       ],
       "source": "한경",
       "curated": false
     },
     {
-      "date": "2026-12-28",
-      "stock_name": "현대차",
-      "stock_code": "005380",
-      "title": "실적보단 밸류에이션 매력도 부각이 중요할 ’27년",
-      "target_price": "490,000",
-      "opinion": "Buy",
-      "analyst": "김성래",
-      "broker": "한화투자증권",
-      "report_idx": "655160",
-      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=655160",
-      "target_change": "유지",
-      "target_change_pct": 0.0,
+      "date": "2026-12-29",
+      "stock_name": "CJ프레시웨이",
+      "stock_code": "051500",
+      "title": "밥 잘 해주는 급식, 장 잘 봐주는 식봄",
+      "target_price": "0",
+      "opinion": "투자의견없음",
+      "analyst": "서진경,이금민",
+      "broker": "한국IR협의회",
+      "report_idx": "655186",
+      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=655186",
+      "target_change": "없음",
       "summary": [
-        "Analyst 김성래 sr.kim@hanwha.com 3772-7751 Buy (유지) 목표주가(유지): 490,000원 현재 주가(12/24) 326,500원 상승여력 ▲50.1% 시가총액 664,318억원 발행주식수 203,466천주 52 주 최고가 / 최저가 750,000 / 247,500원 90 일 일평균 거래대금 1,714.63억원 외국인 지분율 23.7% 주주 구성 현대모비스...",
-        "BD 기업가치는 종전 추정치($993억)에서 25% 할인 적용",
-        "4Q26 평균환율 전망치 1,335원/$ 적용 유통 주식수 (백만주) 203.4 보통주 기준 주당 로봇 지분가치 (원 151,327 로봇 지분가치 / 유통 주식수 적정주가 (원) 492,128 주당 영업가치 + 주당 로봇 지분가치 목표주가 (원) 490,000 복합 Target PER 12.9, PBR 1.03 현재주가 (원) 326,500 12/24 종가 기준 상승여력 (%) 50.1..."
+        "동사는 1988년 설립된 국내 1위 B2B 식자재유통 기업으로, 3Q26 누적 매출 비중은 식자재유통 75.1%, 푸드서비스(단체급식) 24.2%로 구성. 2026년 매출은 3조 6,835억 원(+5.8% YoY)으로 증가하나, 식봄 할인쿠폰 등 온라인 비용으로 영업이익은 799억 원(-21.4% YoY)으로 감소할 전망",
+        "투자포인트: 1) 꾸준히 성장하는 급식 사업: 트랙레코드와 규모의 경제가 진입장벽으로 작용하는 과점 시장에서, 비캡티브 수주 경쟁력을 바탕으로 급식 부문 매출 이 2016~2025년 연평균 11.2% 증가. CK(중앙 조리시설)를 통한 비용 절감으로 안정적인 수익성을 유지하는 가운데, 군급식 등 수요처를 확대하며 성장세 지 속 전망, 2) 식봄을 통한 식자재 유통 온라인 전환 기대감:...",
+        "2026F PER은 4.8배로 2022년 이후 밴드(3.6~13.7배) 하단에 위치. 식자재유통 부문의 수익성 하락이 반영된 결과로, 식봄의 성장 가치는 주가에 거의 반영되 지 않은 것으로 판단. 단기적으로는 식자재유통 부문의 감익 폭 축소가, 중장기적으로는 영업이익률 회복과 할인쿠폰 축소 이후의 식봄 거래액 유지가 밸류에이션 회복의 관건"
       ],
       "source": "한경",
       "curated": false
     },
     {
-      "date": "2026-12-28",
-      "stock_name": "한전KPS",
-      "stock_code": "051600",
-      "title": "중장기 원전 정비 확대, 실적 턴어라운드 시작",
-      "target_price": "49,000",
-      "opinion": "Buy",
-      "analyst": "허민호",
-      "broker": "대신증권",
-      "report_idx": "655156",
-      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=655156",
-      "target_change": "유지",
-      "target_change_pct": 0.0,
+      "date": "2026-12-29",
+      "stock_name": "마키나락스",
+      "stock_code": "477850",
+      "title": "제조, 국방 AI 플랫폼 기업",
+      "target_price": "0",
+      "opinion": "투자의견없음",
+      "analyst": "김선호,홍소현",
+      "broker": "한국IR협의회",
+      "report_idx": "655185",
+      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=655185",
+      "current_price": 16950.0,
+      "target_change": "없음",
       "summary": [
-        "중장기 원전 정비 확대, 실적 턴어라운드 시작"
+        "제조, 국방 AI 플랫폼 기업. 고객이 보유한 GPU가 탑재된 서버 위에 현장 맞춤형 AI 모델을 개발하고, 그 위에 AI 운영체제 Runway를 공급. 2026년 3분기 누적 매출액 비중은 Runway 12%, AI 컨설팅이 88%",
+        "투자포인트: 1) 제조 AI, 실증에서 확산으로 2) 제조에서 검증된 AI 경쟁력, 국방으로 확장",
+        "2026년에는 AI 컨설팅과 Runway 매출 성장에 힘입어 매출액은 223억 원(YoY 95%)이 기대되나, 일회성 비용이 증가하며 영업손실이 88 억 원으로 전년 대비 소폭 확대가 예상됨"
       ],
       "source": "한경",
       "curated": false
     },
     {
-      "date": "2026-12-28",
-      "stock_name": "티씨케이",
-      "stock_code": "064760",
-      "title": "높아지는 이익, 낮아지는 눈높이",
+      "date": "2026-12-29",
+      "stock_name": "NC",
+      "stock_code": "036570",
+      "title": "한국 대표 클래식 IP 보유",
       "target_price": "250,000",
       "opinion": "Buy",
-      "analyst": "손인준",
-      "broker": "유진투자증권",
-      "report_idx": "655153",
-      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=655153",
-      "current_price": 176300.0,
-      "target_change": "하향",
-      "prev_target_price": 380000,
-      "target_change_pct": -34.2,
+      "analyst": "정해창",
+      "broker": "대신증권",
+      "report_idx": "655181",
+      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=655181",
+      "target_change": "신규",
       "summary": [
-        "환율 하락에도 성장세 지속, 2H27부터 Capa 확대 본격화: 4Q26 매출액은 1,185억원(+8%qoq, +67%yoy), 영업이익은 338억원(+12%qoq, +82%yoy)으로 전망한다. YMTC의 신규 투자와 북미 주요 고객사의 공정 전환 투자에 힘입어 출하량 증가세가 이어지는 가운데, 고수익성 제품군의 매출 비중 확대에 따른 수익성 개선이 예상된다. 다만 적용 환율이 1,4...",
-        "DRAM과 NAND의 엇갈리는 업황: 다만 동사 매출의 약 70%를 차지하는 NAND 업황에 대한 불확실성이 커지고 있다. 컨슈머 시장의 수요 부진과 GPU 수출 통제에 따른 중국향 서버 메모리 오더컷이 이어지면서, DRAM 대비 수급이 취약한 NAND의 Blended ASP는 1Q27부터 하락 전환할 것 으로 예상된다. 반면 DRAM은 HBM 중심의 수요 성장세가 이어지는 가운 데,...",
-        "MATCH Act, 중국 소부장 국산화 앞당겨질 전망: MATCH Act의 연내 입법 가능성이 높아졌다. 수출 통제 대상 장비가 대폭 확대되고 동맹국에도 유지 보수 서비스에 대한 통제가 요구되는 만큼, 중국은 장비에 이어 포커스링, 샤워헤드 등 주요 소모성 부품의 국산화에도 속도를 낼 것으로 예상된다. 3Q26 기준 동사의 중국 매출 비중은 18.5%로, 중국향 매출의 10%가 현 지...",
-        "NAND 업황 불확실성 확대, 중국 국산화 우려를 반영해 목표 주가 하향: 기 존에는 NAND 업황 강세를 감안해 역대 벨류에이션 고점을 기준으로 목표 주를 산정했으나, 최근 NAND 업황 변화 및 중국 내 국산화 우려를 반영해 목표 벨류에이션을 하향 조정한다. 12MF PER의 10년 평균인 12.6배에 2 표준편차를 더한 16.3배를 목표 배수로 제시하며, 2027~2028년 평균..."
+        "한국 대표 클래식 IP 보유"
       ],
       "source": "한경",
       "curated": false
     },
     {
-      "date": "2026-12-28",
-      "stock_name": "SK하이닉스",
-      "stock_code": "000660",
-      "title": "무난한 실적. 미중 갈등 예의주시 필요",
-      "target_price": "2,800,000",
-      "target_change": "유지",
+      "date": "2026-12-29",
+      "stock_name": "컴투스",
+      "stock_code": "078340",
+      "title": "야구로 기본은 하는 회사, RPG가 더하는 이익",
+      "target_price": "45,000",
       "opinion": "Buy",
-      "analyst": "",
-      "broker": "하나증권",
-      "report_idx": "naver_98927",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/57/20261228_company_900961000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98927",
-      "source": "네이버",
-      "curated": false,
+      "analyst": "정해창",
+      "broker": "대신증권",
+      "report_idx": "655180",
+      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=655180",
+      "target_change": "신규",
       "summary": [
-        "4Q26 Preview: 예상 대비 낮은 출하",
-        "SK하이닉스의 26년 4분기 매출액은 124조원(YoY +276%, QoQ +18%), 영업이익은 99조원(YoY +415%, QoQ +18%)으로 전망한다. 기존 전망치를 소폭 하향하는데, DRAM과 NAND 모두 예상 대비 출하량이 낮을 것으로 예상된다. 스마트폰과 PC 등의 B2C 제품 수요가 부진한 가운데 연말 재고조정까지 진행되며 B/G가 가이던스 및 기존 전망치를 하회할 것으..."
+        "스포츠, MMORPG의 안정적인 장수 IP 보유 중 ◼ 제우스의 초기 흥행으로 본업인 퍼블리싱 역량이 견고함을 입증 투자의견 매수, 목표주가 45,000원으로 커버리지 개시 목표주가는 EV/EBITDA 방식으로 산출. 27년 예상 EBITDA 1,491억원에 EV/EBITDA 멀티플 3.1배 적용. 동사의 1년 평균 EV/EBITDA인 4.4배에 신작 의존성을 고려한 30% 할인 적용...",
+        "스포츠, MMORPG의 안정적인 장수 IP 보유 중 동사를 대표하는 장기 IP는 ‘컴투스 프로야구’와 ‘서머너즈 워’ KBO와 MLB 공식 라이선스를 기반으로 국내 야구 게임 분야에서 독보적 인 점유율을 보유하고 있으며, 낚시, 골프 등 스포츠 캐주얼 장르 IP 보유 서머너즈 워는 한국 모바일 게임 최초로 단일 누적 매출 1조원을 돌파했 던 2014년 출시된 장수 IP, 스마트폰 MMO...",
+        "이후 핵심 역량인 게임 개발과 퍼블리싱에 집중하며 수익성을 회복하는 기조 ‘26년 8월 출시한 ‘제우스: 오만의 신’의 초기 흥행으로 3분기 흑자전환에 성공. AI 모드 운영과 게임 이코노미 관리 등에서 호평을 받으며 퍼블리싱 역량이 여전히 견고함을 입증 2027년 본격적으로 실적이 반영될 ‘도원암귀’ 신작과 ‘제우스’의 글로벌 확장이 2027년 연속된 실적 개선을 주도할 것으로 전망..."
       ],
-      "target_change_pct": 0.0,
-      "current_price": 1178000.0
+      "source": "한경",
+      "curated": false
     },
     {
-      "date": "2026-12-28",
-      "stock_name": "농심",
-      "stock_code": "004370",
-      "title": "4Q26 Pre: 호실적 예상, 주가는 낙폭 과대",
-      "target_price": "540,000",
-      "target_change": "유지",
+      "date": "2026-12-29",
+      "stock_name": "크래프톤",
+      "stock_code": "259960",
+      "title": "배틀그라운드, 원툴이 아닌 플랫폼",
+      "target_price": "280,000",
       "opinion": "Buy",
-      "analyst": "",
-      "broker": "하나증권",
-      "report_idx": "naver_98926",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/57/20261228_company_560236000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98926",
-      "source": "네이버",
-      "curated": false,
+      "analyst": "정해창",
+      "broker": "대신증권",
+      "report_idx": "655179",
+      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=655179",
+      "target_change": "신규",
       "summary": [
-        "4Q26 Pre: 국내외 라면 판매 호조로 시장 기대 상회 전망",
-        "4분기 연결 매출액 및 영업이익을 각각 9,433억원(YoY 6.9%), 454억원(YoY 36.0%)으로 추정한다. 별도 매출액 및 영업이익은 각각 7,283억원(YoY 8.3%), 320억원(YoY 38.4%)으로 예상한다. 국내는 용기면 및 스낵 판가 인상 효과와 더불어 신제품 중심 판매가 주효했던 것으로 파악된다. 해외도 미주 및 중국에서의 견조한 물량 성장 흐름이 이어지고 있는...",
-        "① 라면 총매출액(국내+해외수출)은 YoY 8.4% 증가할 것으로 예상한다. 국내 라면 총매출이 YoY 5.7% 증가하면서 탑라인 및 손익 개선을 견인할 것으로 기대한다. 판가 인상 효과와 더불어 물량도 전년대비 증가한 것으로 파악된다. 수출은 YoY 20% 내외 증가할 것으로 추산된다. 유럽 유통 거래선 정비 이슈가 마무리 되면서 12월부터는 거래가 재개된 것으로 파악된다. 녹산공산은..."
+        "오픈월드라는 게임 특성을 플랫폼으로 활용하여 캐릭 터 스킨과 옷, 차량 등의 다양한 브랜드 IP 콜라보가 가능. 이는 낮은 비용 으로 고효율의 수익 전환이 가능한 수익모델로 판단하며 단일 IP에 의존한 다는 동사에 대한 평가 절하의 시각에 대한 재평가 요인 영업실적 및 주요 투자지표 (단위: 십억원, 원 , 배, %) 2024A 2025A 2026F 2027F 2028F 매출액 2,71..."
       ],
-      "current_price": 346000.0
+      "source": "한경",
+      "curated": false
     },
     {
-      "date": "2026-12-28",
-      "stock_name": "삼성전자",
-      "stock_code": "005930",
-      "title": "타이밍보다는 밸류에이션으로 접근",
-      "target_price": "290,000",
+      "date": "2026-12-29",
+      "stock_name": "더블유게임즈",
+      "stock_code": "192080",
+      "title": "불황 속에 찾게 되는 카지노 게임",
+      "target_price": "85,000",
+      "opinion": "Buy",
+      "analyst": "정해창",
+      "broker": "대신증권",
+      "report_idx": "655178",
+      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=655178",
+      "target_change": "신규",
+      "summary": [
+        "불황 속에 찾게 되는 카지노 게임"
+      ],
+      "source": "한경",
+      "curated": false
+    },
+    {
+      "date": "2026-12-29",
+      "stock_name": "시프트업",
+      "stock_code": "462870",
+      "title": "서브컬처 승리의 여신 반복되는 강림의 가능성",
+      "target_price": "35,000",
+      "opinion": "Buy",
+      "analyst": "정해창",
+      "broker": "대신증권",
+      "report_idx": "655177",
+      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=655177",
+      "target_change": "신규",
+      "summary": [
+        "서브컬처 승리의 여신 반복되는 강림의 가능성"
+      ],
+      "source": "한경",
+      "curated": false
+    },
+    {
+      "date": "2026-12-29",
+      "stock_name": "펄어비스",
+      "stock_code": "263750",
+      "title": "사막에서 축적한 기술력",
+      "target_price": "34,000",
+      "opinion": "marketperform",
+      "analyst": "정해창",
+      "broker": "대신증권",
+      "report_idx": "655176",
+      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=655176",
+      "target_change": "신규",
+      "summary": [
+        "사막에서 축적한 기술력"
+      ],
+      "source": "한경",
+      "curated": false
+    },
+    {
+      "date": "2026-12-29",
+      "stock_name": "카카오게임즈",
+      "stock_code": "293490",
+      "title": "운영자금 수혈 이후 사업 정상화 시도 중",
+      "target_price": "13,000",
+      "opinion": "marketperform",
+      "analyst": "정해창",
+      "broker": "대신증권",
+      "report_idx": "655175",
+      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=655175",
+      "target_change": "신규",
+      "summary": [
+        "운영자금 수혈 이후 사업 정상화 시도 중"
+      ],
+      "source": "한경",
+      "curated": false
+    },
+    {
+      "date": "2026-12-29",
+      "stock_name": "롯데쇼핑",
+      "stock_code": "023530",
+      "title": "4Q26 Preview : 과도한 우려 지양해야",
+      "target_price": "120,000",
       "target_change": "하향",
       "opinion": "Buy",
       "analyst": "",
+      "broker": "한화투자증권",
+      "report_idx": "naver_98949",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/16/20261229_company_251343000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98949",
+      "source": "네이버",
+      "curated": false,
+      "summary": [
+        "Analyst 이진협 jinhyeob.lee@hanwha.com 3772-7638 Buy (유지) 목표주가(하향): 120,000원 현재 주가(12/24) 74,500원 상승여력 ▲61.1% 시가총액 21,075억원 발행주식수 28,289천주 52 주 최고가 / 최저가 203,500 / 68,500원 90 일 일평균 거래대금 97.31억원 외국인 지분율 14.4% 주주 구성 롯데지주 (..."
+      ],
+      "current_price": 74500.0
+    },
+    {
+      "date": "2026-12-29",
+      "stock_name": "신세계",
+      "stock_code": "004170",
+      "title": "4Q26 Preview : 공격이 최선의 방어",
+      "target_price": "380,000",
+      "target_change": "하향",
+      "opinion": "Buy",
+      "analyst": "",
+      "broker": "한화투자증권",
+      "report_idx": "naver_98948",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/16/20261229_company_470754000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98948",
+      "source": "네이버",
+      "curated": false,
+      "summary": [
+        "Analyst 이진협 jinhyeob.lee@hanwha.com 3772-7638 Buy (유지) 목표주가(하향): 380,000원 현재 주가(12/24) 285,500원 상승여력 ▲33.1% 시가총액 26,966억원 발행주식수 9,445천주 52 주 최고가 / 최저가 776,000 / 231,000원 90 일 일평균 거래대금 195.22억원 외국인 지분율 29.2% 주주 구성 정유경..."
+      ],
+      "current_price": 285500.0
+    },
+    {
+      "date": "2026-12-29",
+      "stock_name": "현대백화점",
+      "stock_code": "069960",
+      "title": "4Q26 Preview : 실적 측면에서는 상대적으로 편안",
+      "target_price": "110,000",
+      "target_change": "하향",
+      "opinion": "Buy",
+      "analyst": "",
+      "broker": "한화투자증권",
+      "report_idx": "naver_98947",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/16/20261229_company_731757000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98947",
+      "source": "네이버",
+      "curated": false,
+      "summary": [
+        "Analyst 이진협 jinhyeob.lee@hanwha.com 3772-7638 Buy (유지) 목표주가(하향): 110,000원 현재 주가(12/24) 81,000원 상승여력 ▲35.8% 시가총액 17,279억원 발행주식수 21,332천주 52 주 최고가 / 최저가 207,000 / 72,100원 90 일 일평균 거래대금 88.7억원 외국인 지분율 25.8% 주주 구성 현대지에프홀딩..."
+      ],
+      "current_price": 81000.0
+    },
+    {
+      "date": "2026-12-29",
+      "stock_name": "삼성전자",
+      "stock_code": "005930",
+      "title": "4Q26 Preview 눈높이를 낮춰도 역대 최대 실적",
+      "target_price": "500,000",
+      "target_change": "유지",
+      "opinion": "Buy",
+      "analyst": "",
+      "broker": "교보증권",
+      "report_idx": "naver_98946",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/62/20261229_company_650108000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98946",
+      "source": "네이버",
+      "curated": false,
+      "summary": [
+        "4Q26 Preview 눈높이를 낮춰도 역대 최대 실적",
+        "삼성전자의 4Q26 연결 매출액은 212.7조원(YoY+126.7%, QoQ +8.9%), 영업이익은 125.7조원(YoY+525.5%, QoQ+17.0%)으로 분기 최대 실적 경신 전망. 영업이익률은 전분기 55.0%에서 59.1%로 개선 예상. DRAM과 NAND의 B/G는 기존예상 대비 하회하는 성장을 전망하며 ASP는 각각 +11.0%, +10.0% QoQ로 추정. HBM4와 서..."
+      ],
+      "target_change_pct": 0.0,
+      "current_price": 178700.0
+    },
+    {
+      "date": "2026-12-29",
+      "stock_name": "포스코인터내셔널",
+      "stock_code": "047050",
+      "title": "인도네시아 가스전 지분 인수 발표",
+      "target_price": "105,000",
+      "target_change": "유지",
+      "opinion": "Buy",
+      "analyst": "",
+      "broker": "하나증권",
+      "report_idx": "naver_98945",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/57/20261229_company_370036000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98945",
+      "source": "네이버",
+      "curated": false,
+      "summary": [
+        "인도네시아 Andaman 가스전 개발자산 지분 인수",
+        "포스코인터내셔널은 Harbour Energy가 보유하고 있던 기발견 미개발 가스자산을 인수한다. 인도네시아 북수마트라 해상에 위치한 Andaman II(40%), South Andaman(20%), Central Andaman(60%) 3개 광구 인수 대상이다. 인도네시아 현지 Andaman 지주회사를 신설하고 3개 광구 광권을 보유한 100% 자회사들의 사업과 수익을 통합 관리한다...."
+      ],
+      "current_price": 53300.0
+    },
+    {
+      "date": "2026-12-29",
+      "stock_name": "포스코인터내셔널",
+      "stock_code": "047050",
+      "title": "인도네시아 가스전, 미얀마 이후를 준비하다",
+      "target_price": "112,000",
+      "target_change": "유지",
+      "opinion": "Buy",
+      "analyst": "",
+      "broker": "유안타증권",
+      "report_idx": "naver_98944",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/18/20261229_company_945976000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98944",
+      "source": "네이버",
+      "curated": false,
+      "summary": [
+        "미국에 이어 인도네시아 가스전 확보, 2개 광구 운영권까지",
+        "포스코인터내셔널은 지난 9월 미국 Marcellus 셰일가스 자산 인수에 이어 인도네시아 북수마트라 해상 Andaman 가스전 3개 광구의 지분 인수를 추진한다. 인수대금은 1.2억달러로 1단계 개발사업비를 포함한 투자금액은 총 4.42억달러(약 6,188억원)다. 총 평가 매장량은 4.4Tcf로 동사 지분에 해당하는 물량은 미국 Marcellus와 유사한 1.3Tcf다. 특히 비운영..."
+      ],
+      "target_change_pct": 0.0,
+      "current_price": 53300.0
+    },
+    {
+      "date": "2026-12-29",
+      "stock_name": "지아이이노베이션",
+      "stock_code": "358570",
+      "title": "알레르기 GI-301 순항의 방증",
+      "target_price": "0",
+      "target_change": "없음",
+      "opinion": "없음",
+      "analyst": "",
+      "broker": "신한투자증권",
+      "report_idx": "naver_98943",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/21/20261229_company_241973000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98943",
+      "source": "네이버",
+      "curated": false,
+      "summary": [
+        "유한양행 알레르기 추가 L/O: GI-301 2상 순항의 신호",
+        "12월 28일 유한양행에 전임상 알레르기 3종(GI-305·307·308) 추가 L/O. 글로벌 L/O 논의 중인 알레르기 치료제 GI-301 다국가 2상을 진행 중인 파트너사의 선택 자체가 임상 순항 의미. GI-301과 후속 3종을 묶은 패키지 협상 전환도 가능. 1월 JPMHC 전후 글로벌 L/O 기대감 여전히 유효"
+      ],
+      "current_price": 10120.0
+    },
+    {
+      "date": "2026-12-29",
+      "stock_name": "삼성E&A",
+      "stock_code": "028050",
+      "title": "선순환의 시작",
+      "target_price": "85,000",
+      "target_change": "상향",
+      "opinion": "매수",
+      "analyst": "",
+      "broker": "신한투자증권",
+      "report_idx": "naver_98942",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/21/20261229_company_1668000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98942",
+      "source": "네이버",
+      "curated": false,
+      "summary": [
+        "선순환의 시작"
+      ],
+      "prev_target_price": 79000,
+      "target_change_pct": 7.6,
+      "current_price": 69300.0
+    },
+    {
+      "date": "2026-12-29",
+      "stock_name": "에스투더블유",
+      "stock_code": "488280",
+      "title": "AI 에이전트 모의해킹 플랫폼 아트라 성장성 가속화",
+      "target_price": "0",
+      "target_change": "없음",
+      "opinion": "없음",
+      "analyst": "",
       "broker": "iM증권",
-      "report_idx": "naver_98925",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/61/20261228_company_915608000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98925",
+      "report_idx": "naver_98941",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/61/20261229_company_683139000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98941",
       "source": "네이버",
       "curated": false,
       "summary": [
-        "목표주가를 기존 37만원에서 29만원으로 하향한다. '27년 BPS에 역사적 평균 PBR의 +1SD인 1.9배를 적용했다. 목표주가 하향은 '28년 중심의 이익 추정치 하향과 목표 멀티플 조정(기존 +2SD)을 반영한 결과다. 그럼에도 현 주가에서 리스크 대비 리턴이 크다. 평균 PBR인 1.5배로의 회귀만 가정해도 상승여력은 25%에 이른다. 현 주가에서는 반등의 타이밍을 고민하기보다...",
-        "12월 들어 동사 주가는 16만원에서 20만원 사이를 오가고 있다. 7월과 10월 두 차례 가파른 가격 조정 이후 기간 조정을 통해 악재를 소화하는 모습이다. 그 사이 데이터센터 투자 지연, 대중국 수출 규제 강화, 현물가 하락 등 투자심리를 흔드는 뉴스가 이어졌고, 컨센서스도 '28년을 중심으로 하향되기 시작했다.",
-        "다행히 주가는 추가 하락하기보다 변동성을 줄여 가고 있다. 동사 주가는 지난 11월 저가 기준 16.6만원까지 하락했는데, 이는 '27년 BPS 기준 PBR 1.1배에 해당한다. 이를 RIM으로 역산해보면 '28년 EPS가 '27년 대비 52% 감소하는 상황을 한 차례 반영한 것이다. (PBR 1.0배 기준으로는 -70%대 [링크])",
-        "당사는 '27년 DRAM ASP와 원가를 각각 $2.41/Gb, $0.41/Gb로 전망하며, 이에 따른 영업이익률은 83%에 달한다. 원가를 그대로 가정하면 과거 다운사이클처럼 ASP가 60~70% 하락하더라도 44~58%의 영업이익률을 시현할 수 있다는 의미다."
+        "사이버 위협 등 안보 및 보안 대응에 적합한 AI∙빅데이터 분석 기반 데이터 인텔리전스 전문기업",
+        "동사는 지난 2018년에 설립된 AI∙빅데이터 분석 기반 데이터 인텔리전스(Data Intelligence) 전문기업으로 다크웹 등에서 발생하는 불법 활동부터 기업 대상 보안 위협까지 해커의 침입 징후를 종합적으로 추적하여 선제적으로 차단하는 역할을 한다.",
+        "이를 위하여 방대한 정형 및 비정형 데이터를 수집하여 정제한 이후 데이터 간의 연관성을 분석해 지식그래프 등을 통하여 유의미한 상관관계를 도출하거나 숨겨진 정보 등을 시각화 하여 고객이 원하는 핵심 정보만을 추출하여 제공하고 있다.",
+        "이러한 멀티 도메인 데이터 교차분석 기술 등을 기반으로 적용한 주요 제품 및 서비스는 국가안보·수사기관 대상 사이버 안보 인텔리전스인 자비스(XARVIS), 기업·기관 대상 사이버 위협 대응 인텔리전스인 퀘이사(QUAXAR), 도메인별로 특화된 빅데이터 분석 역량에 대한 시장 수요에 부응할 수 있는 산업특화 AI 플랫폼인 SAIP 등이 있다."
       ],
-      "prev_target_price": 370000,
-      "target_change_pct": -21.6,
-      "current_price": 183700.0
+      "current_price": 15100.0
     },
     {
-      "date": "2026-12-28",
-      "stock_name": "LIG아큐버",
-      "stock_code": "073490",
-      "title": "세 자릿수 이익 체력",
+      "date": "2026-12-29",
+      "stock_name": "파이오링크",
+      "stock_code": "170790",
+      "title": "사이버보안 투자 확대로 수혜 가능할 듯",
       "target_price": "0",
       "target_change": "없음",
       "opinion": "없음",
+      "analyst": "",
+      "broker": "iM증권",
+      "report_idx": "naver_98940",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/61/20261229_company_611811000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98940",
+      "source": "네이버",
+      "curated": false,
+      "summary": [
+        "동사는 지난 2000년에 설립된 네트워크 보안 전문기업으로서 네트워크 서비스∙보안 솔루션 관련 제품 및 보안 서비스 등을 주력 사업으로 영위하고 있다.",
+        "사업영역은 ADC(Application Delivery Controller), 보안스위치, 웹방화벽, HCI(Hyper-Converged Infrastructure) 등의 네트워크 서비스∙보안 솔루션 관련 제품과 더불어 정보보안 침해∙서비스 동향을 24시간 365일 모니터링하여 사전 확인, 분석, 컨설팅 등의 전반적인 보안서비스 등을 제공하고 있다."
+      ],
+      "current_price": 28750.0
+    },
+    {
+      "date": "2026-12-29",
+      "stock_name": "포스코인터내셔널",
+      "stock_code": "047050",
+      "title": "Andaman: 인니에서 찾은 신성장동력",
+      "target_price": "82,000",
+      "target_change": "유지",
+      "opinion": "매수",
       "analyst": "",
       "broker": "신한투자증권",
-      "report_idx": "naver_98923",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/21/20261228_company_962354000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98923",
+      "report_idx": "naver_98939",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/21/20261229_company_328170000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98939",
       "source": "네이버",
       "curated": false,
       "summary": [
-        "스페이스X향 직납 여부 확인이 Key",
-        "3년 만에 세 자릿수 이익 체력 회복. 향후 주가재료는 스페이스X에 지상 무선망 최적화 장비, 시험장비, 스몰셀* 판매해 외형 성장 이어갈지 여부. 2027년초 스페이스X 미팅 결과에 주목"
+        "Andaman: 인니에서 찾은 신성장동력"
       ],
-      "current_price": 53000.0
+      "target_change_pct": 0.0,
+      "current_price": 53300.0
     },
     {
-      "date": "2026-12-28",
-      "stock_name": "지슨",
-      "stock_code": "446840",
-      "title": "AI 시험부정방지가 가세하는 2027년",
-      "target_price": "0",
-      "target_change": "없음",
-      "opinion": "없음",
-      "analyst": "",
-      "broker": "신한투자증권",
-      "report_idx": "naver_98922",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/21/20261228_company_649304000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98922",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "본업 바닥에 시험 부정 탐지가 더해지는 초입",
-        "2027년은 화장실 불법촬영 상시 점검 의무화·금융권 백도어 점검에 시험 부정 탐지 분야의 신규 반복 매출이 더해지는 국면. 시험 부정의 높은 매출잠재력 감안 시 주가 바닥 탈피 가능성 높음"
-      ],
-      "current_price": 3055.0
-    },
-    {
-      "date": "2026-12-28",
-      "stock_name": "파라택시스이더리움",
-      "stock_code": "290560",
-      "title": "신제품 출시에 따른 업그레이드 수요 기대",
-      "target_price": "0",
-      "target_change": "없음",
-      "opinion": "없음",
-      "analyst": "",
-      "broker": "IBK투자증권",
-      "report_idx": "naver_98921",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/40/20261228_company_991796000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98921",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "DB 접근제어와 암호화를 모두 공급하는 20년 업력의 보안 기업",
-        "파라택시스이더리움은 2005년 설립돼 2023년 코스닥에 상장한 데이터 보안 기업이다. 주요 고객은 대규모 개인정보를 보유한 공공·금융기관이다. 국내 DB 접근제어 시장에서는 피앤피시큐어(비상장)에 이어 2위 사업자이며, DB 암호화 시장에서는 동사를 포함한 3개사가 유사한 점유율을 확보하고 있다. 영구 라이선스 판매 방식으로 통상 교체 주기는 5~6년이나, 보안 위협 증가와 이에 대응..."
-      ],
-      "current_price": 1728.0
-    },
-    {
-      "date": "2026-12-28",
-      "stock_name": "엘앤씨바이오",
-      "stock_code": "290650",
-      "title": "개선되는 OPM과 본격화되는 리투오 증설",
+      "date": "2026-12-29",
+      "stock_name": "에피소드컴퍼니",
+      "stock_code": "317530",
+      "title": "셀럽 IP 기반의 커머스 사업 성장 기대",
       "target_price": "0",
       "target_change": "없음",
       "opinion": "없음",
       "analyst": "",
       "broker": "한국IR협의회",
-      "report_idx": "naver_98920",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/74/20261228_company_483459000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98920",
+      "report_idx": "naver_98937",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/74/20261229_company_21238000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98937",
       "source": "네이버",
       "curated": false,
       "summary": [
-        "엘앤씨바이오는 무세포동종진피 ‘메가덤’과 ECM 스킨부스터 ‘엘라비에 리투오’를 보유한 인체조직이식재 전문기업",
-        "동사의 투자포인트는 1) 리투오가 견인하는 수익성 개선과 기업가치 제고 목표 가시화, 2) 리투오 생산능력 증설과 차세대 ECM 제품 개발",
-        "동사 주가는 2022년 이후 PBR Band 1.3x~13.3x에서 형성. 2026년 추정 실적 기준 현재 주가는 PBR 2.4x로 Band 하단에 위치함"
+        "기업가치 제고계획을 통해 커머스 중심의 성장 목표와 주주환원 정책을 제시하고 실제 10억원 규모의 자기주식취득 신탁계약 체결",
+        "다양한 분야의 셀럽 IP와 콘텐츠 제작 역량을 기반으로 기존 브랜드의 국내외 유통채널 확대와 신규 브랜드 출시를 통한 커머스 사업 성장 기대",
+        "신규 종속회사 인수 효과로 2026년 외형이 크게 확대될 것으로 예상되나, 커머스 사업 확대에 따른 비용 부담으로 영업적자 지속 전망"
       ]
     },
     {
-      "date": "2026-12-28",
-      "stock_name": "삼미금속",
-      "stock_code": "012210",
-      "title": "발전 부문 성장 본격화",
-      "target_price": "0",
-      "target_change": "없음",
-      "opinion": "없음",
+      "date": "2026-12-29",
+      "stock_name": "한국피아이엠",
+      "stock_code": "448900",
+      "title": "더 강하게, 더 정밀하게, 더 저렴하게",
+      "target_price": "100,000",
+      "target_change": "신규",
+      "opinion": "매수",
       "analyst": "",
       "broker": "IBK투자증권",
-      "report_idx": "naver_98919",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/40/20261228_company_143650000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98919",
+      "report_idx": "naver_98934",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/40/20261229_company_310315000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98934",
       "source": "네이버",
       "curated": false,
       "summary": [
-        "실적 둔화에도 견조한 선박엔진 부문 삼미금속의 3분기 매출액과 영업이익은 각각 191억원(YoY +8.9%, QoQ -14.1%), 9억원(YoY -2.6%, QoQ -65.4%)을 기록했다.",
-        "환율 하락과 2분기 금형보수비 정산에 따른 높은 기저가 전분기 대비 매출 감소의 주요 원인이다.",
-        "다만, Everllence향 신규 제품인 L35/44DF용 커넥팅로드 판매가 본격화되고 선박용 중속엔진 부품의 매출과 수주도 전년동기 대비 증가했다."
+        "휴머노이드 원가 절감의 해법으로 MIM에 주목",
+        "한국피아이엠은 국내 1위 금속분말사출성형(MIM) 기업으로 자동차용 정밀부품을 제조한다. 휴머노이드 대량 양산을 위해서는 관절의 강도와 손끝의 정밀도를 확보하면서도 제조원가를 낮춰야 한다. MIM은 복잡한 형상일수록 소재 및 가공비 절감 효과가 커 부품에 따라 기존 공정 대비 50% 이상의 원가 절감이 가능하다. 동사는 소재별 소결 수축률까지 고려해 금형을 직접 설계하는 만큼 치수 보정..."
       ],
-      "current_price": 9210.0
+      "current_price": 86500.0
     },
     {
-      "date": "2026-12-28",
-      "stock_name": "브릴스",
-      "stock_code": "468670",
-      "title": "뉴페이스 자동화 기업 두둥등장",
-      "target_price": "0",
-      "target_change": "없음",
-      "opinion": "없음",
+      "date": "2026-12-29",
+      "stock_name": "나이스정보통신",
+      "stock_code": "036800",
+      "title": "소비 부진에도 결제주를 추천하는 이유",
+      "target_price": "10,000",
+      "target_change": "신규",
+      "opinion": "매수",
       "analyst": "",
       "broker": "IBK투자증권",
-      "report_idx": "naver_98932",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/40/20261228_company_894874000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98932",
+      "report_idx": "naver_98933",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/40/20261229_company_271895000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98933",
       "source": "네이버",
       "curated": false,
       "summary": [
-        "로봇 모듈화 플랫폼 기반 솔루션 기업",
-        "브릴스는 2015년 설립된 로봇 자동화 시스템 통합(SI) 전문 기업이다. 통상 로봇 SI 사업은 고객별로 설비를 맞춤 제작하는 과정에서 설계와 개발을 반복하는 비효율이 존재한다. 동사는 프로젝트 수행 과정에서 축적한 로봇 제어, 센싱, 검사, 안전 기술 등을 표준화해 100종 이상의 표준 모듈로 구성된 플랫폼을 구축했다는 점에서 차별화된다. 기존 모듈을 재사용해 설계 및 개발 기간을..."
+        "소비 위축 국면에서 부상하는 정책적 반등 모멘텀",
+        "2027년 고금리, 고물가 등 부정적인 소비 환경 속에서도 1) 2026년 대비 100조 원 가까이 늘어난 정부예산, 2) 세수 증가에 따른 재정 여력 확대, 3) 추경을 통한 현금성 지원금 지급 가능성 등 긍정적인 요인들도 존재한다. 특히, VAN 사업이 주력인 동사에는 구매단가 감소 등 부정적인 영향은 제한적이고, 구매건수 확대 등에 따른 긍정적 영향은 클 것으로 전망한다. 이에 소..."
       ],
-      "current_price": 15260.0
-    },
-    {
-      "date": "2026-12-28",
-      "stock_name": "RF시스템즈",
-      "stock_code": "474610",
-      "title": "부체계로의 명확한 중장기 방향성",
-      "target_price": "0",
-      "target_change": "없음",
-      "opinion": "없음",
-      "analyst": "",
-      "broker": "교보증권",
-      "report_idx": "naver_98931",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/62/20261228_company_598419000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98931",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "견조했던 2026년, 고조되는 본업 실적 체력",
-        "RF시스템즈는 딥브레이징 특수 접합 기술을 기반으로 체계 설계 역량을 갖춘 밸류체인 내 핵심 기업. 방산과 민수를 모두 대응하고 있으며, 주로 방산은 레이다, 안테나, 환경제어시스템향으로 공급. 향후 레이다 확산과 무기체계 고도화에 맞춰 사업 확대가 기대되는 기업. 동사는 국내 Top-Tier 무기 체계업체와의 동행이 지속되는 가운데, 해당 기업의 수주 호조세에 발맞춘 견조한 한 해 성..."
-      ],
-      "current_price": 9080.0
+      "current_price": 7500.0
     }
   ],
   "reportCounts3m": {
@@ -15458,7 +16135,7 @@
     "003850": 1,
     "0039P0": 2,
     "004150": 1,
-    "004170": 15,
+    "004170": 16,
     "004370": 7,
     "004430": 1,
     "004490": 1,
@@ -15486,7 +16163,7 @@
     "005850": 4,
     "005870": 1,
     "005880": 1,
-    "005930": 28,
+    "005930": 29,
     "005940": 6,
     "006260": 6,
     "006280": 6,
@@ -15547,13 +16224,13 @@
     "019170": 1,
     "0203K0": 1,
     "022100": 1,
-    "023530": 13,
+    "023530": 14,
     "025540": 1,
     "025560": 2,
     "025860": 1,
     "025980": 1,
     "027970": 1,
-    "028050": 23,
+    "028050": 24,
     "028100": 1,
     "028260": 10,
     "028670": 13,
@@ -15575,9 +16252,9 @@
     "035420": 14,
     "035760": 7,
     "035900": 9,
-    "036570": 15,
+    "036570": 16,
     "036620": 1,
-    "036800": 2,
+    "036800": 3,
     "036810": 1,
     "036890": 1,
     "036930": 1,
@@ -15594,10 +16271,11 @@
     "043370": 2,
     "044450": 1,
     "044990": 1,
-    "047050": 16,
+    "047050": 19,
     "047810": 15,
     "049470": 1,
     "051370": 2,
+    "051500": 5,
     "051600": 7,
     "051900": 7,
     "051910": 7,
@@ -15622,7 +16300,7 @@
     "067390": 1,
     "068270": 11,
     "069620": 4,
-    "069960": 16,
+    "069960": 17,
     "070960": 1,
     "071050": 7,
     "072130": 1,
@@ -15630,7 +16308,7 @@
     "074600": 3,
     "077500": 2,
     "078160": 2,
-    "078340": 2,
+    "078340": 3,
     "078520": 1,
     "078600": 3,
     "079160": 3,
@@ -15714,19 +16392,21 @@
     "161890": 14,
     "162300": 1,
     "163560": 1,
+    "170790": 1,
     "170900": 4,
     "171090": 5,
     "172670": 1,
     "175330": 5,
     "176590": 1,
     "177900": 2,
+    "178320": 4,
     "179720": 1,
     "181710": 8,
     "183300": 2,
     "185750": 4,
     "189300": 5,
     "189980": 1,
-    "192080": 8,
+    "192080": 9,
     "192820": 17,
     "195870": 7,
     "195940": 7,
@@ -15765,7 +16445,8 @@
     "253450": 8,
     "253590": 2,
     "257720": 6,
-    "263750": 2,
+    "259960": 14,
+    "263750": 3,
     "265520": 1,
     "267260": 16,
     "267320": 1,
@@ -15783,6 +16464,7 @@
     "290560": 1,
     "290650": 3,
     "290740": 2,
+    "293490": 11,
     "294570": 1,
     "294870": 8,
     "295310": 2,
@@ -15795,6 +16477,7 @@
     "310200": 1,
     "316140": 11,
     "317400": 2,
+    "317530": 1,
     "318160": 1,
     "322180": 1,
     "323350": 2,
@@ -15817,7 +16500,7 @@
     "356860": 10,
     "357120": 1,
     "357780": 2,
-    "358570": 1,
+    "358570": 2,
     "360070": 1,
     "360350": 1,
     "365340": 2,
@@ -15861,7 +16544,7 @@
     "443670": 2,
     "445090": 1,
     "446840": 2,
-    "448900": 1,
+    "448900": 2,
     "452200": 1,
     "452280": 2,
     "452430": 2,
@@ -15876,7 +16559,7 @@
     "460930": 1,
     "460940": 1,
     "461030": 1,
-    "462870": 7,
+    "462870": 8,
     "464500": 2,
     "464580": 1,
     "466100": 1,
@@ -15890,12 +16573,14 @@
     "475660": 1,
     "475960": 3,
     "476060": 2,
+    "477850": 1,
     "483650": 10,
     "484120": 2,
     "484590": 2,
     "484870": 1,
     "487400": 1,
     "487580": 1,
+    "488280": 1,
     "489460": 1,
     "490470": 4,
     "493280": 2,
@@ -16845,6 +17530,11 @@
     ],
     "004170": [
       [
+        "2026-12-29",
+        "한화투자증권",
+        "4Q26 Preview : 공격이 최선의 방어"
+      ],
+      [
         "2026-12-08",
         "키움증권",
         "실적 가시성 확보가 중요"
@@ -17375,6 +18065,11 @@
       ]
     ],
     "005930": [
+      [
+        "2026-12-29",
+        "교보증권",
+        "4Q26 Preview 눈높이를 낮춰도 역대 최대 실적"
+      ],
       [
         "2026-12-28",
         "iM증권",
@@ -19028,6 +19723,11 @@
     ],
     "023530": [
       [
+        "2026-12-29",
+        "한화투자증권",
+        "4Q26 Preview : 과도한 우려 지양해야"
+      ],
+      [
         "2026-12-15",
         "하나증권",
         "가볍지 않은 업황 부진의 무게"
@@ -19134,6 +19834,11 @@
       ]
     ],
     "028050": [
+      [
+        "2026-12-29",
+        "신한투자증권",
+        "선순환의 시작"
+      ],
       [
         "2026-12-24",
         "유안타증권",
@@ -19979,6 +20684,11 @@
     ],
     "036570": [
       [
+        "2026-12-29",
+        "대신증권",
+        "한국 대표 클래식 IP 보유"
+      ],
+      [
         "2026-12-22",
         "IBK투자증권",
         "스크램블리 인수로 완성한 모바일 캐주얼 시너지"
@@ -20062,6 +20772,11 @@
       ]
     ],
     "036800": [
+      [
+        "2026-12-29",
+        "IBK투자증권",
+        "소비 부진에도 결제주를 추천하는 이유"
+      ],
       [
         "2026-12-01",
         "신한투자증권",
@@ -20327,6 +21042,21 @@
     ],
     "047050": [
       [
+        "2026-12-29",
+        "하나증권",
+        "인도네시아 가스전 지분 인수 발표"
+      ],
+      [
+        "2026-12-29",
+        "유안타증권",
+        "인도네시아 가스전, 미얀마 이후를 준비하다"
+      ],
+      [
+        "2026-12-29",
+        "신한투자증권",
+        "Andaman: 인니에서 찾은 신성장동력"
+      ],
+      [
         "2026-12-22",
         "대신증권",
         "수확의 해"
@@ -20501,6 +21231,33 @@
         "2026-11-17",
         "대신증권",
         "4Q 흑자전환 예상"
+      ]
+    ],
+    "051500": [
+      [
+        "2026-12-29",
+        "한국IR협의회",
+        "밥 잘 해주는 급식, 장 잘 봐주는 식봄"
+      ],
+      [
+        "2026-11-06",
+        "키움증권",
+        "온라인 고성장과 수익성 개선의 잠재력"
+      ],
+      [
+        "2026-10-22",
+        "IBK투자증권",
+        "무엇이 중요한가?"
+      ],
+      [
+        "2026-10-15",
+        "DS투자증권",
+        "온라인 성장 비용과 성과 공존"
+      ],
+      [
+        "2026-10-08",
+        "하나증권",
+        "3Q26 Pre: 손익은 다소 하회하나 온라인 매출은 경신"
       ]
     ],
     "051600": [
@@ -21108,6 +21865,11 @@
     ],
     "069960": [
       [
+        "2026-12-29",
+        "한화투자증권",
+        "4Q26 Preview : 실적 측면에서는 상대적으로 편안"
+      ],
+      [
         "2026-12-03",
         "키움증권",
         "불확실성 해소가 중요"
@@ -21303,6 +22065,11 @@
       ]
     ],
     "078340": [
+      [
+        "2026-12-29",
+        "대신증권",
+        "야구로 기본은 하는 회사, RPG가 더하는 이익"
+      ],
       [
         "2026-12-15",
         "LS증권",
@@ -22980,6 +23747,13 @@
         "글로벌 공급망을 보유한 산업용 고무제품 제조 전문기업"
       ]
     ],
+    "170790": [
+      [
+        "2026-12-29",
+        "iM증권",
+        "사이버보안 투자 확대로 수혜 가능할 듯"
+      ]
+    ],
     "170900": [
       [
         "2026-11-27",
@@ -23080,6 +23854,28 @@
         "2026-12-04",
         "미래에셋증권",
         "ESL 중심의 외형 회복"
+      ]
+    ],
+    "178320": [
+      [
+        "2026-12-29",
+        "SK증권",
+        "투자 매력 높아진 지금이 비중 확대 시점"
+      ],
+      [
+        "2026-11-17",
+        "DS투자증권",
+        "노이즈 캔슬링"
+      ],
+      [
+        "2026-11-16",
+        "iM증권",
+        "적자사업부 정리에 따른 빅배스 반영"
+      ],
+      [
+        "2026-10-26",
+        "iM증권",
+        "정상화되는 방향성에 집중하자"
       ]
     ],
     "179720": [
@@ -23200,6 +23996,11 @@
       ]
     ],
     "192080": [
+      [
+        "2026-12-29",
+        "대신증권",
+        "불황 속에 찾게 되는 카지노 게임"
+      ],
       [
         "2026-12-22",
         "키움증권",
@@ -23967,7 +24768,84 @@
         "아프니까 수출주다"
       ]
     ],
+    "259960": [
+      [
+        "2026-12-29",
+        "대신증권",
+        "배틀그라운드, 원툴이 아닌 플랫폼"
+      ],
+      [
+        "2026-11-11",
+        "한화투자증권",
+        "많은 것이 선명해질 2027년"
+      ],
+      [
+        "2026-11-11",
+        "교보증권",
+        "10주년을 앞두고 보여준 주주환원 의지"
+      ],
+      [
+        "2026-11-11",
+        "하나증권",
+        "2027년 3월, PUBG 10주년을 믿자"
+      ],
+      [
+        "2026-11-11",
+        "유안타증권",
+        "PUBG 10주년과 신작을 기다리며"
+      ],
+      [
+        "2026-11-11",
+        "신한투자증권",
+        "10주년 <PUBG>와 신작, 결과 증명 필요"
+      ],
+      [
+        "2026-11-11",
+        "유진투자증권",
+        "예상보다 컸던 PC매출 부진"
+      ],
+      [
+        "2026-11-11",
+        "SK증권",
+        "더 무거워진 PUBG의 어깨"
+      ],
+      [
+        "2026-11-11",
+        "IBK투자증권",
+        "강력한 주주환원과 내년 성장"
+      ],
+      [
+        "2026-10-22",
+        "미래에셋증권",
+        "잠시 쉬어가는 구간"
+      ],
+      [
+        "2026-10-13",
+        "유안타증권",
+        "신작이 관건"
+      ],
+      [
+        "2026-10-12",
+        "하나증권",
+        "웰메이드/UGC 모드 성과, 신작 일정 구체화 필요"
+      ],
+      [
+        "2026-10-12",
+        "유진투자증권",
+        "잘나갔던 상반기, 부진한 하반기"
+      ],
+      [
+        "2026-10-06",
+        "교보증권",
+        "27년은 신작 출시 본격화와 PUBG 10주년 도래"
+      ]
+    ],
     "263750": [
+      [
+        "2026-12-29",
+        "대신증권",
+        "사막에서 축적한 기술력"
+      ],
       [
         "2026-11-27",
         "키움증권",
@@ -24418,6 +25296,63 @@
         "NDR 後記: 자율주행차, 로봇 등 사업 다변화 성공"
       ]
     ],
+    "293490": [
+      [
+        "2026-12-29",
+        "대신증권",
+        "운영자금 수혈 이후 사업 정상화 시도 중"
+      ],
+      [
+        "2026-11-09",
+        "키움증권",
+        "신중한 투자 관점 요구"
+      ],
+      [
+        "2026-11-05",
+        "한화투자증권",
+        "내년 가장 가파른 실적 반등을 기대하는 이유"
+      ],
+      [
+        "2026-11-05",
+        "SK증권",
+        "신작의 온기와 밸류 부담의 사이"
+      ],
+      [
+        "2026-11-05",
+        "신한투자증권",
+        "2027년, 진짜다"
+      ],
+      [
+        "2026-11-05",
+        "유진투자증권",
+        "기대 이상의 도깨비, 남은 건 오딘Q"
+      ],
+      [
+        "2026-11-05",
+        "IBK투자증권",
+        "도깨비가 연 길, 오딘Q가 흑자로 잇는다"
+      ],
+      [
+        "2026-11-05",
+        "미래에셋증권",
+        "게임 업종 Top Pick 유지"
+      ],
+      [
+        "2026-10-22",
+        "미래에셋증권",
+        "기다림의 끝, 턴어라운드의 시작"
+      ],
+      [
+        "2026-10-15",
+        "한화투자증권",
+        "기업가치 정상화를 위한 모든 변화 시작"
+      ],
+      [
+        "2026-10-12",
+        "유진투자증권",
+        "2027년을 기다리며"
+      ]
+    ],
     "294570": [
       [
         "2026-11-19",
@@ -24625,6 +25560,13 @@
         "2026-11-02",
         "신한투자증권",
         "DC 기반 고성장은 시작"
+      ]
+    ],
+    "317530": [
+      [
+        "2026-12-29",
+        "한국IR협의회",
+        "셀럽 IP 기반의 커머스 사업 성장 기대"
       ]
     ],
     "318160": [
@@ -25047,6 +25989,11 @@
       ]
     ],
     "358570": [
+      [
+        "2026-12-29",
+        "신한투자증권",
+        "알레르기 GI-301 순항의 방증"
+      ],
       [
         "2026-12-11",
         "신한투자증권",
@@ -25606,6 +26553,11 @@
     ],
     "448900": [
       [
+        "2026-12-29",
+        "IBK투자증권",
+        "더 강하게, 더 정밀하게, 더 저렴하게"
+      ],
+      [
         "2026-12-10",
         "iM증권",
         "덱스트러스를 만들기 위해 꼭 필요한 업체"
@@ -25750,6 +26702,11 @@
       ]
     ],
     "462870": [
+      [
+        "2026-12-29",
+        "대신증권",
+        "서브컬처 승리의 여신 반복되는 강림의 가능성"
+      ],
       [
         "2026-12-21",
         "교보증권",
@@ -25897,6 +26854,13 @@
         "돈버는 신약이 키우는 ‘다음 신약’"
       ]
     ],
+    "477850": [
+      [
+        "2026-12-29",
+        "한국IR협의회",
+        "제조, 국방 AI 플랫폼 기업"
+      ]
+    ],
     "483650": [
       [
         "2026-12-24",
@@ -25992,6 +26956,13 @@
         "2026-11-30",
         "한국IR협의회",
         "유아용품의 영역을 넓혀가는 기업"
+      ]
+    ],
+    "488280": [
+      [
+        "2026-12-29",
+        "iM증권",
+        "AI 에이전트 모의해킹 플랫폼 아트라 성장성 가속화"
       ]
     ],
     "489460": [
