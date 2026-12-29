@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-29 12:00",
+  "updatedAt": "2026-12-29 12:51",
   "modes": {
     "us": {
       "sig": "5e84edaabeb71f6dcd4d6317",
@@ -56,9 +56,9 @@
       "head": "seed:all"
     },
     "econ_news": {
-      "sig": "d82eafc32768d6a3a3e2320c",
-      "sentAt": "2026-12-29 06:30",
-      "sentTs": 1798493438,
+      "sig": "69107518542c26855733ab2e",
+      "sentAt": "2026-12-29 12:51",
+      "sentTs": 1798516259,
       "head": "📰 [아침 주요 경제 뉴스 · 2026-12-29 06:30]"
     },
     "econ_breaking": {
