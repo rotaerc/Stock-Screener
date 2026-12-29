@@ -67,6 +67,7 @@ PUBLISH_FILES = [
     "energy_spread.json",
     "customs_memory_export.json",
     "semicon_leading.json",
+    "global_ai_demand.json",
     "us_market.json",
     "us_market_map.json",
     "naver_us_codes.json",
@@ -912,6 +913,14 @@ def run_update(mode, force=False, dry_run=False):
             rsl = _run_cmd([py, "semicon_leading.py", "--no-build"], timeout=60)
             if rsl.returncode != 0:
                 _log(f"  [경고] semicon_leading.py 오류(계속 진행): {rsl.stderr.strip()[-180:]}")
+            _log("  -> [글로벌 AI 수요 (TSMC·빅테크 CapEx) · 08:10] global_ai_demand.py 실행")
+            rga = _run_cmd([py, "global_ai_demand.py", "--no-build"], timeout=90)
+            if rga.returncode != 0:
+                _log(f"  [경고] global_ai_demand.py 오류(계속 진행): {rga.stderr.strip()[-180:]}")
+            elif "TSMC_NEW_MONTH=1" in (rga.stdout or ""):
+                _log("  -> [🇹🇼 TSMC 신규 월매출 발표 감지!] 텔레그램 알림 발송")
+                _run_cmd([py, "telegram_notify.py", "tsmc_monthly"], timeout=30)
+                updated_modes.append("tsmc_monthly")
             _log("  -> [트렌드포스 주간 리포트 · 08:10] trendforce_weekly.py 실행")
             rtf = _run_cmd([py, "trendforce_weekly.py", "--no-build" if _has_kosis_key() else "--no-push"], timeout=240)
             if rtf.returncode != 0:
@@ -965,6 +974,7 @@ def run_update(mode, force=False, dry_run=False):
             if _has_data_go_kr_key():
                 _run_cmd([py, "customs_memory_export.py", "--no-build"], timeout=90)
             _run_cmd([py, "semicon_leading.py", "--no-build"], timeout=60)
+            _run_cmd([py, "global_ai_demand.py", "--no-build"], timeout=90)
             if _has_kosis_key():
                 _run_cmd([py, "kosis_semicon.py", "--no-push"], timeout=180)
             _run_cmd([py, "us_market.py", "--no-push"], timeout=300)

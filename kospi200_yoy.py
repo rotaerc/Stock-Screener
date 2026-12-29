@@ -3242,6 +3242,22 @@ def _load_semicon_leading(here):
     return {"updatedAt": "", "overall": {}, "supply": {}, "globalPeers": {}, "spot": {}, "consensus": {}}
 
 
+def _load_global_ai_demand(here):
+    json_path = os.path.join(here, "global_ai_demand.json")
+    if os.path.isfile(json_path):
+        try:
+            with open(json_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if isinstance(data, dict):
+                data.setdefault("diagnosis", {})
+                data.setdefault("tsmc", {})
+                data.setdefault("bigTechCapex", {})
+                return data
+        except Exception:
+            pass
+    return {"updatedAt": "", "diagnosis": {}, "tsmc": {}, "bigTechCapex": {}}
+
+
 def _load_kr_stock_valuations(here):
     json_path = os.path.join(here, "kr_stock_valuations.json")
     if os.path.isfile(json_path):
@@ -3625,6 +3641,11 @@ def build_web_dashboard(here):
     _slo = semi_lead_data.get("overall") or {}
     print(f"  - [반도체선행보드] 종합: {_slo.get('label') or '-'} · 글로벌 {len((semi_lead_data.get('globalPeers') or {}).get('dates') or [])}일 ({semi_lead_data.get('updatedAt') or '-'})")
 
+    global_ai_data = _load_global_ai_demand(here)
+    _ga_ts = (global_ai_data.get("tsmc") or {}).get("summary") or {}
+    _ga_cx = (global_ai_data.get("bigTechCapex") or {}).get("summary") or {}
+    print(f"  - [글로벌AI수요] TSMC({_ga_ts.get('latestYm') or '-'}) YoY {_ga_ts.get('revYoY')}% · 빅테크4사({_ga_cx.get('latestQ') or '-'}) ${_ga_cx.get('totalB') or '-'}B (YoY {_ga_cx.get('yoy')}%)")
+
     us_data = _load_us_market(here)
     print(f"  - [미국시장] 미국 거래대금·섹터 로드: {len(us_data.get('stocks', []))}종목 · 섹터ETF {len(us_data.get('sectorEtfs', []))}개 (거래일: {us_data.get('tradeDate') or '-'})")
 
@@ -3717,6 +3738,7 @@ def build_web_dashboard(here):
     energy_payload = json.dumps(energy_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     customs_mem_payload = json.dumps(customs_mem_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     semi_lead_payload = json.dumps(semi_lead_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    global_ai_payload = json.dumps(global_ai_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     us_payload = json.dumps(us_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     newhighs_payload = json.dumps(newhighs_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     kr_payload = json.dumps(kr_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
@@ -3950,6 +3972,7 @@ def build_web_dashboard(here):
         "energyHash": _md5_short(energy_payload),
         "customsMemHash": _md5_short(customs_mem_payload),
         "semiLeadHash": _md5_short(semi_lead_payload),
+        "globalAiHash": _md5_short(global_ai_payload),
         "valHash": _md5_short(val_payload),
         "krInvHistHash": _md5_short(kr_inv_hist_payload),
         "krAdrHash": _md5_short(kr_adr_payload),
@@ -10686,6 +10709,7 @@ def build_web_dashboard(here):
     let ENERGY_DATA = {{}};
     let CUSTOMS_MEM_DATA = {{}};
     let SEMI_LEAD_DATA = {{}};
+    let GLOBAL_AI_DATA = {{}};
     let GLOBAL_NH_DATA = {{}};
     let STOCK_VALUATIONS_DATA = {{}};
     let STOCK_VALUATIONS = {{}};
@@ -10725,6 +10749,7 @@ def build_web_dashboard(here):
       energy:    {{ file: 'energy_spread.json',        hashField: 'energyHash',    label: 'WTI·디젤·항공유 스프레드' }},
       customsmem:{{ file: 'customs_memory_export.json',hashField: 'customsMemHash',label: '관세청 메모리 수출·단가' }},
       semilead:  {{ file: 'semicon_leading.json',      hashField: 'semiLeadHash',  label: '반도체 실시간 선행 보드' }},
+      globalai:  {{ file: 'global_ai_demand.json',     hashField: 'globalAiHash',  label: '글로벌 AI 수요 (TSMC·빅테크)' }},
       usmacro:   {{ file: 'us_macro_indicators.json',  hashField: 'usMacroHash',   label: '미국 거시지표' }},
       re:        {{ file: 'macro_realestate.json',     hashField: 'reHash',        label: '금리·부동산' }},
       kbreg:     {{ file: 'kb_realestate_regions.json',hashField: 'kbRegHash',     label: 'KB 아파트 지역' }},
@@ -10787,6 +10812,8 @@ def build_web_dashboard(here):
         CUSTOMS_MEM_DATA = data;
       }} else if (key === 'semilead') {{
         SEMI_LEAD_DATA = data;
+      }} else if (key === 'globalai') {{
+        GLOBAL_AI_DATA = data;
       }} else if (key === 'usmacro') {{
         US_MACRO_DATA = data;
       }} else if (key === 're') {{
@@ -11177,6 +11204,7 @@ def build_web_dashboard(here):
       addTask('energy', 'energyHash', 'energy_spread.json', 'WTI·디젤 스프레드');
       addTask('customsmem', 'customsMemHash', 'customs_memory_export.json', '관세청 메모리 수출·단가');
       addTask('semilead', 'semiLeadHash', 'semicon_leading.json', '반도체 실시간 선행');
+      addTask('globalai', 'globalAiHash', 'global_ai_demand.json', '글로벌 AI 수요');
       addTask('val', 'valHash', 'kr_stock_valuations.json', '종목 밸류에이션');
       addTask('krinvhist', 'krInvHistHash', 'kr_investor_history.json', '투자자 기간별 동향');
       addTask('kradr', 'krAdrHash', 'kr_adr.json', '국내 ADR');
@@ -11261,6 +11289,8 @@ def build_web_dashboard(here):
             CUSTOMS_MEM_DATA = data;
           }} else if (t.key === 'semilead') {{
             SEMI_LEAD_DATA = data;
+          }} else if (t.key === 'globalai') {{
+            GLOBAL_AI_DATA = data;
           }} else if (t.key === 'val') {{
             STOCK_VALUATIONS_DATA = data;
             STOCK_VALUATIONS = (data && data.stocks) ? data.stocks : {{}};
@@ -11313,7 +11343,7 @@ def build_web_dashboard(here):
             ((vm === 'US_MACRO' || vm === 'FEDWATCH') && updatedKeys.has('usmacro')) ||
             (vm === 'KB_COMPARE' && updatedKeys.has('kbreg')) ||
             (vm === 'ENERGY' && updatedKeys.has('energy')) ||
-            (vm === 'CUSTOMS_MEM' && (updatedKeys.has('customsmem') || updatedKeys.has('semilead'))) ||
+            (vm === 'CUSTOMS_MEM' && (updatedKeys.has('customsmem') || updatedKeys.has('semilead') || updatedKeys.has('globalai'))) ||
             (vm === 'REPORTS' && updatedKeys.has('rep')) ||
             (vm === 'IND_REPORTS' && updatedKeys.has('ind')) ||
             (vm === 'RADAR' && (updatedKeys.has('screener') || updatedKeys.has('flow') || updatedKeys.has('rep') || updatedKeys.has('val') || updatedKeys.has('kr'))) ||
@@ -23099,7 +23129,8 @@ def build_web_dashboard(here):
     let currentCustomsSubTab = 'CUSTOMS'; // 'CUSTOMS' | 'LEADING'
     let currentLeadSupplyCode = '000660'; // '000660' | '005930'
     let currentLeadPeerDays = 120; // 60 | 120 | 250
-
+    let currentAiTsmcRange = '5Y'; // '3Y' | '5Y' | 'ALL'
+    let currentAiTsmcOverlay = 'ALL_IDX'; // 'ALL_IDX' | 'HYNIX' | 'MU' | 'SOX'
     let currentMemCycleLastView = 'SEMICON'; // 'SEMICON' | 'CUSTOMS_MEM'
 
     function selectMemoryCycleView() {{
@@ -23108,6 +23139,16 @@ def build_web_dashboard(here):
       }} else {{
         selectSemiconView();
       }}
+    }}
+
+    function setAiTsmcRange(rg) {{
+      currentAiTsmcRange = (rg === '3Y' || rg === 'ALL') ? rg : '5Y';
+      if (currentViewMode === 'CUSTOMS_MEM' && currentCustomsSubTab === 'GLOBAL_AI') renderCustomsMemView();
+    }}
+
+    function setAiTsmcOverlay(ov) {{
+      currentAiTsmcOverlay = (ov === 'HYNIX' || ov === 'MU' || ov === 'SOX') ? ov : 'ALL_IDX';
+      if (currentViewMode === 'CUSTOMS_MEM' && currentCustomsSubTab === 'GLOBAL_AI') renderCustomsMemView();
     }}
 
     function _buildMemoryCycleTabBar(activeKey) {{
@@ -23122,13 +23163,16 @@ def build_web_dashboard(here):
            </div>`
         : (activeKey === 'LEADING'
           ? `<span style="font-size:11.5px; color:#64748b; font-weight:700;">매일 자동 갱신 · 시차 0~7일</span>`
-          : `<span style="font-size:11.5px; color:#64748b; font-weight:700;">통계청 KOSIS · 삼전·하이닉스 월봉</span>`);
+          : (activeKey === 'GLOBAL_AI'
+            ? `<span style="font-size:11.5px; color:#64748b; font-weight:700;">TSMC 매월 10일 발표 · SEC 10-Q/10-K 공식 CapEx</span>`
+            : `<span style="font-size:11.5px; color:#64748b; font-weight:700;">통계청 KOSIS · 삼전·하이닉스 월봉</span>`));
       return `
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px; background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:8px 12px;">
-          <div class="flow-mode-group">
+          <div class="flow-mode-group" style="flex-wrap:wrap;">
             <button class="flow-mode-btn ${{activeKey === 'CYCLE' ? 'active' : ''}}" id="btnMcTabCycle" onclick="selectSemiconView()">🔄 반도체 재고순환</button>
             <button class="flow-mode-btn ${{activeKey === 'CUSTOMS' ? 'active' : ''}}" id="btnCmTabCustoms" onclick="selectCustomsMemView('CUSTOMS')">🚢 메모리 수출·단가${{cmNew ? ' <span style="display:inline-block;margin-left:3px;padding:0 5px;border-radius:999px;background:#fee2e2;color:#dc2626;font-size:10px;font-weight:900;">NEW</span>' : ''}}</button>
             <button class="flow-mode-btn ${{activeKey === 'LEADING' ? 'active' : ''}}" id="btnCmTabLeading" onclick="selectCustomsMemView('LEADING')">⚡ 시차 0일 선행 보드</button>
+            <button class="flow-mode-btn ${{activeKey === 'GLOBAL_AI' ? 'active' : ''}}" id="btnCmTabGlobalAi" onclick="selectCustomsMemView('GLOBAL_AI')">🌐 글로벌 AI 수요 (TSMC·빅테크)</button>
           </div>
           ${{rightCtrl}}
         </div>
@@ -23139,7 +23183,7 @@ def build_web_dashboard(here):
       closeMobileNav();
       currentViewMode = 'CUSTOMS_MEM';
       currentMemCycleLastView = 'CUSTOMS_MEM';
-      if (subTab === 'LEADING' || subTab === 'CUSTOMS') currentCustomsSubTab = subTab;
+      if (subTab === 'LEADING' || subTab === 'CUSTOMS' || subTab === 'GLOBAL_AI') currentCustomsSubTab = subTab;
       if (currentCustomsSubTab === 'CUSTOMS') _markCustomsMemSeen();
       setScreenerVisibility(false);
       renderDownloadButtons();
@@ -23149,7 +23193,7 @@ def build_web_dashboard(here):
     }}
 
     function setCustomsSubTab(t) {{
-      currentCustomsSubTab = (t === 'LEADING') ? 'LEADING' : 'CUSTOMS';
+      currentCustomsSubTab = (t === 'LEADING' || t === 'GLOBAL_AI') ? t : 'CUSTOMS';
       if (currentViewMode === 'CUSTOMS_MEM') renderCustomsMemView();
     }}
 
@@ -24537,6 +24581,520 @@ def build_web_dashboard(here):
       bindWatchlistStars();
     }}
 
+    function _drawAiTsmcChart(container, rows, overlayMode) {{
+      if (!container || !rows || rows.length < 2) {{
+        if (container) container.innerHTML = `<div style="padding:24px; text-align:center; color:#94a3b8; font-size:12px;">TSMC 매출 데이터가 부족합니다.</div>`;
+        return;
+      }}
+      const W = 1040, H = 360;
+      const padL = 62, padR = 66, padT = 24, padB = 38;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const n = rows.length;
+
+      const yoyVals = rows.flatMap(r => [r.revYoY, r.rev3mYoY]).filter(v => v != null && !isNaN(Number(v))).map(Number);
+      const lMinRaw = Math.min(-10, ...yoyVals);
+      const lMaxRaw = Math.max(30, ...yoyVals);
+      const lStep = (lMaxRaw - lMinRaw) > 80 ? 20 : 10;
+      const lMin = Math.floor((lMinRaw - lStep * 0.2) / lStep) * lStep;
+      const lMax = Math.ceil((lMaxRaw + lStep * 0.2) / lStep) * lStep;
+
+      // 우축 시리즈 구성 (ALL_IDX: SK하이닉스 + MU + SOX 시작=100 지수화)
+      let rLines = [];
+      let rUnit = '';
+      if (overlayMode === 'HYNIX') {{
+        rLines = [{{ key: 'hynix', label: 'SK하이닉스', color: '#7c3aed', w: 2.5, dash: '', vals: rows.map(r => r.hynix ? Number(r.hynix) : null) }}];
+        rUnit = '원';
+      }} else if (overlayMode === 'MU') {{
+        rLines = [{{ key: 'mu', label: '마이크론(MU)', color: '#2563eb', w: 2.5, dash: '', vals: rows.map(r => r.mu ? Number(r.mu) : null) }}];
+        rUnit = '$';
+      }} else if (overlayMode === 'SOX') {{
+        rLines = [{{ key: 'sox', label: 'SOX 지수', color: '#475569', w: 2.4, dash: '', vals: rows.map(r => r.sox ? Number(r.sox) : null) }}];
+        rUnit = 'pt';
+      }} else {{
+        const normArr = (k) => {{
+          const first = rows.find(r => Number(r[k] || 0) > 0);
+          const base = first ? Number(first[k]) : 0;
+          return rows.map(r => (base > 0 && Number(r[k] || 0) > 0) ? (Number(r[k]) / base * 100.0) : null);
+        }};
+        rLines = [
+          {{ key: 'hynix', label: 'SK하이닉스', color: '#7c3aed', w: 2.5, dash: '', vals: normArr('hynix') }},
+          {{ key: 'mu',    label: '마이크론(MU)', color: '#2563eb', w: 2.2, dash: '', vals: normArr('mu') }},
+          {{ key: 'sox',   label: 'SOX 지수', color: '#475569', w: 1.9, dash: '5,4', vals: normArr('sox') }},
+        ];
+        rUnit = 'idx';
+      }}
+
+      const allRVals = rLines.flatMap(s => s.vals.filter(v => v != null));
+      let rMin = allRVals.length ? Math.min(...allRVals) : 0;
+      let rMax = allRVals.length ? Math.max(...allRVals) : 100;
+      const rPad = Math.max(5, (rMax - rMin) * 0.1);
+      rMin = Math.max(0, rMin - rPad);
+      rMax = rMax + rPad;
+
+      const slotW = plotW / Math.max(1, n);
+      const barW = Math.max(3, Math.min(16, slotW * 0.62));
+      const xOf = (i) => padL + (i + 0.5) * slotW;
+      const yL = (v) => padT + (1 - (v - lMin) / Math.max(1e-6, lMax - lMin)) * plotH;
+      const yR = (v) => padT + (1 - (v - rMin) / Math.max(1e-6, rMax - rMin)) * plotH;
+      const yZero = yL(0);
+      const yBase = padT + plotH;
+
+      const fmtR = (v) => {{
+        if (rUnit === '원') {{
+          const m = v / 10000;
+          return m >= 10 ? `${{Math.round(m)}}만` : `${{m.toFixed(1)}}만`;
+        }}
+        if (rUnit === '$') return `$${{Math.round(v)}}`;
+        if (rUnit === 'pt') return Math.round(v).toLocaleString('ko-KR');
+        return `${{Math.round(v)}}`;
+      }};
+
+      const gridCount = Math.max(4, Math.min(6, Math.round((lMax - lMin) / lStep)));
+      let gridHtml = '';
+      for (let t = 0; t <= gridCount; t++) {{
+        const rt = t / gridCount;
+        const y = padT + plotH * (1 - rt);
+        const lv = Math.round(lMin + (lMax - lMin) * rt);
+        const rv = rMin + (rMax - rMin) * rt;
+        gridHtml += `<line x1="${{padL}}" y1="${{y.toFixed(1)}}" x2="${{W - padR}}" y2="${{y.toFixed(1)}}" stroke="${{t === 0 ? '#cbd5e1' : '#e2e8f0'}}" stroke-width="${{t === 0 ? 1.2 : 1}}"/>`;
+        gridHtml += `<text x="${{padL - 8}}" y="${{(y + 4).toFixed(1)}}" text-anchor="end" font-size="11" font-weight="700" fill="#ea580c">${{lv > 0 ? '+' : ''}}${{lv}}%</text>`;
+        gridHtml += `<text x="${{W - padR + 8}}" y="${{(y + 4).toFixed(1)}}" text-anchor="start" font-size="11" font-weight="600" fill="#64748b">${{fmtR(rv)}}</text>`;
+      }}
+      if (lMin < 0 && lMax > 0) {{
+        gridHtml += `<line x1="${{padL}}" y1="${{yZero.toFixed(1)}}" x2="${{W - padR}}" y2="${{yZero.toFixed(1)}}" stroke="#64748b" stroke-width="1.2" stroke-dasharray="4,3"/>`;
+      }}
+
+      // TSMC 월매출 YoY 막대 + 3개월 이동합계 YoY 추세선
+      let barsHtml = '', t3Path = '', t3Open = false;
+      for (let i = 0; i < n; i++) {{
+        const r = rows[i];
+        const cx = xOf(i);
+        if (r.revYoY != null) {{
+          const num = Number(r.revYoY);
+          const yv = yL(num);
+          const topY = Math.min(yZero, yv);
+          const h = Math.max(1.5, Math.abs(yv - yZero));
+          barsHtml += `<rect class="ai-tsmc-bar" x="${{(cx - barW / 2).toFixed(1)}}" y="${{topY.toFixed(1)}}" width="${{barW.toFixed(1)}}" height="${{h.toFixed(1)}}" rx="1.5" fill="${{num >= 0 ? 'rgba(251,146,60,0.42)' : 'rgba(148,163,184,0.42)'}}"/>`;
+        }}
+        if (r.rev3mYoY != null) {{
+          t3Path += `${{t3Open ? 'L' : 'M'}}${{cx.toFixed(1)}},${{yL(Number(r.rev3mYoY)).toFixed(1)}}`;
+          t3Open = true;
+        }} else {{
+          t3Open = false;
+        }}
+      }}
+
+      let rPathsHtml = '';
+      rLines.forEach(s => {{
+        let d = '', open = false;
+        for (let i = 0; i < n; i++) {{
+          if (s.vals[i] == null) {{ open = false; continue; }}
+          d += `${{open ? 'L' : 'M'}}${{xOf(i).toFixed(1)}},${{yR(s.vals[i]).toFixed(1)}}`;
+          open = true;
+        }}
+        if (d) {{
+          rPathsHtml += `<path class="ai-tsmc-stock" d="${{d}}" fill="none" stroke="${{s.color}}" stroke-width="${{s.w}}" ${{s.dash ? `stroke-dasharray="${{s.dash}}"` : ''}} stroke-linejoin="round" stroke-linecap="round"/>`;
+        }}
+      }});
+
+      const xStep = n > 72 ? 12 : (n > 40 ? 6 : 4);
+      let xLblHtml = '';
+      for (let i = 0; i < n; i++) {{
+        const r = rows[i];
+        const m = Number(String(r.ym || '').slice(5, 7));
+        const show = (n > 72) ? (m === 1 || i === 0 || i === n - 1) : (m === 6 || m === 12 || (i === 0 && n > 12));
+        if (!show) continue;
+        if (i !== n - 1 && (n - 1 - i) < Math.max(2, Math.floor(xStep / 2)) && n > 72) continue;
+        xLblHtml += `<text x="${{xOf(i).toFixed(1)}}" y="${{H - 12}}" text-anchor="middle" font-size="11" font-weight="600" fill="#64748b">${{r.ym}}</text>`;
+      }}
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${{W}} ${{H}}" style="width:100%; height:auto; display:block; overflow:visible;">
+          <rect x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{plotH}}" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.8"/>
+          ${{gridHtml}}
+          ${{barsHtml}}
+          ${{t3Path ? `<path class="ai-tsmc-trend" d="${{t3Path}}" fill="none" stroke="#ea580c" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/>` : ''}}
+          ${{rPathsHtml}}
+          ${{xLblHtml}}
+          <line id="aiTsCross" x1="0" y1="${{padT}}" x2="0" y2="${{yBase}}" stroke="#475569" stroke-width="1" stroke-dasharray="3,3" style="display:none; pointer-events:none;"/>
+          <rect id="aiTsHover" x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{plotH}}" fill="transparent" style="cursor:crosshair;"/>
+        </svg>
+        <div id="aiTsTip" style="display:none; position:absolute; z-index:30; pointer-events:none; background:rgba(15,23,42,0.95); color:#f8fafc; padding:10px 13px; border-radius:9px; font-size:12px; line-height:1.55; box-shadow:0 8px 22px rgba(15,23,42,0.28); min-width:255px; border:1px solid rgba(148,163,184,0.28);"></div>
+      `;
+
+      const area = container.querySelector('#aiTsHover');
+      const cross = container.querySelector('#aiTsCross');
+      const tip = container.querySelector('#aiTsTip');
+      const svg = container.querySelector('svg');
+      if (!area || !svg || !tip) return;
+      container.style.position = 'relative';
+
+      const onMove = (ev) => {{
+        const rect = svg.getBoundingClientRect();
+        const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+        const relX = ((clientX - rect.left) / Math.max(1, rect.width)) * W;
+        const idx = Math.max(0, Math.min(n - 1, Math.floor((relX - padL) / slotW)));
+        const r = rows[idx];
+        const cx = xOf(idx);
+        cross.setAttribute('x1', cx.toFixed(1));
+        cross.setAttribute('x2', cx.toFixed(1));
+        cross.style.display = '';
+        const clr = (v) => (v == null ? '#cbd5e1' : (Number(v) >= 0 ? '#fdba74' : '#93c5fd'));
+        tip.innerHTML = `
+          <div style="font-weight:800; font-size:13px; color:#ffffff; border-bottom:1px solid rgba(148,163,184,0.3); padding-bottom:4px; margin-bottom:6px; display:flex; justify-content:space-between; gap:10px;">
+            <span>🇹🇼 ${{r.ym}} TSMC 월매출</span>
+            <span style="color:#fde68a;">NT$${{Number(r.revNtdB || 0).toFixed(1)}}B</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; gap:12px;">
+            <span><span style="color:#fb923c;">■</span> 월매출 YoY / MoM</span>
+            <b style="color:${{clr(r.revYoY)}};">${{_cmFmtPct(r.revYoY)}} <span style="color:#cbd5e1; font-weight:600;">(${{_cmFmtPct(r.revMoM)}})</span></b>
+          </div>
+          <div style="display:flex; justify-content:space-between; gap:12px;">
+            <span><span style="color:#ea580c;">━</span> 3개월 이동합 YoY</span>
+            <b style="color:${{clr(r.rev3mYoY)}};">${{_cmFmtPct(r.rev3mYoY)}}</b>
+          </div>
+          <div style="margin-top:5px; padding-top:5px; border-top:1px dashed rgba(148,163,184,0.28); font-size:11.5px;">
+            <div style="display:flex; justify-content:space-between; gap:12px;"><span><span style="color:#c4b5fd;">━</span> SK하이닉스</span><b>${{r.hynix ? Number(r.hynix).toLocaleString('ko-KR') + '원' : '-'}}</b></div>
+            <div style="display:flex; justify-content:space-between; gap:12px;"><span><span style="color:#60a5fa;">━</span> 마이크론 (MU)</span><b>${{r.mu != null ? '$' + Number(r.mu).toFixed(2) : '-'}}</b></div>
+            <div style="display:flex; justify-content:space-between; gap:12px;"><span><span style="color:#cbd5e1;">┅</span> SOX 지수</span><b>${{r.sox != null ? Number(r.sox).toLocaleString('ko-KR') : '-'}}</b></div>
+          </div>
+          ${{r.announceDate ? `<div style="margin-top:4px; font-size:10.5px; color:#94a3b8;">공식 발표일: ${{r.announceDate}}</div>` : ''}}
+        `;
+        tip.style.display = 'block';
+        const pxX = (cx / W) * rect.width;
+        const tipW = tip.offsetWidth || 260;
+        tip.style.left = `${{(pxX + 16 + tipW > rect.width) ? Math.max(8, pxX - tipW - 16) : (pxX + 16)}}px`;
+        tip.style.top = '18px';
+      }};
+      area.addEventListener('mousemove', onMove);
+      area.addEventListener('touchstart', onMove, {{ passive: true }});
+      area.addEventListener('touchmove', onMove, {{ passive: true }});
+      area.addEventListener('mouseleave', () => {{ cross.style.display = 'none'; tip.style.display = 'none'; }});
+    }}
+
+    function _drawAiBigTechCapexChart(container, series) {{
+      if (!container || !series || series.length < 2) {{
+        if (container) container.innerHTML = `<div style="padding:24px; text-align:center; color:#94a3b8; font-size:12px;">빅테크 CapEx 데이터가 부족합니다.</div>`;
+        return;
+      }}
+      const W = 1040, H = 355;
+      const padL = 60, padR = 62, padT = 24, padB = 38;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const n = series.length;
+
+      const yoyVals = series.map(r => r.yoy).filter(v => v != null && !isNaN(Number(v))).map(Number);
+      const lMin = Math.min(-20, Math.floor((Math.min(0, ...yoyVals) - 10) / 20) * 20);
+      const lMax = Math.max(80, Math.ceil((Math.max(40, ...yoyVals) * 1.1) / 20) * 20);
+
+      const maxTot = Math.max(50, ...series.map(r => Number(r.totalB || 0)));
+      const rStep = maxTot > 150 ? 50 : (maxTot > 60 ? 20 : 10);
+      const rMax = Math.ceil((maxTot * 1.08) / rStep) * rStep;
+
+      const slotW = plotW / Math.max(1, n);
+      const barW = Math.max(6, Math.min(24, slotW * 0.68));
+      const xOf = (i) => padL + (i + 0.5) * slotW;
+      const yL = (v) => padT + (1 - (v - lMin) / Math.max(1e-6, lMax - lMin)) * plotH;
+      const yR = (v) => padT + (1 - Math.max(0, v) / Math.max(1e-6, rMax)) * plotH;
+      const yBase = padT + plotH;
+
+      const gridCount = 5;
+      let gridHtml = '';
+      for (let t = 0; t <= gridCount; t++) {{
+        const rt = t / gridCount;
+        const y = padT + plotH * (1 - rt);
+        const lv = Math.round(lMin + (lMax - lMin) * rt);
+        const rv = Math.round(rMax * rt);
+        gridHtml += `<line x1="${{padL}}" y1="${{y.toFixed(1)}}" x2="${{W - padR}}" y2="${{y.toFixed(1)}}" stroke="${{t === 0 ? '#cbd5e1' : '#e2e8f0'}}" stroke-width="${{t === 0 ? 1.2 : 1}}"/>`;
+        gridHtml += `<text x="${{padL - 8}}" y="${{(y + 4).toFixed(1)}}" text-anchor="end" font-size="11" font-weight="700" fill="#dc2626">${{lv > 0 ? '+' : ''}}${{lv}}%</text>`;
+        gridHtml += `<text x="${{W - padR + 8}}" y="${{(y + 4).toFixed(1)}}" text-anchor="start" font-size="11" font-weight="600" fill="#64748b">$${{rv}}B</text>`;
+      }}
+      if (lMin < 0 && lMax > 0) {{
+        const yZ = yL(0);
+        gridHtml += `<line x1="${{padL}}" y1="${{yZ.toFixed(1)}}" x2="${{W - padR}}" y2="${{yZ.toFixed(1)}}" stroke="#64748b" stroke-width="1.1" stroke-dasharray="4,3"/>`;
+      }}
+
+      // 4사 누적 막대 (하단부터 AMZN -> GOOGL -> MSFT -> META)
+      const segs = [
+        {{ key: 'amzn', color: '#818cf8' }},
+        {{ key: 'googl', color: '#34d399' }},
+        {{ key: 'msft', color: '#60a5fa' }},
+        {{ key: 'meta', color: '#fbbf24' }},
+      ];
+      let barsHtml = '', yPath = '', yOpen = false;
+      for (let i = 0; i < n; i++) {{
+        const r = series[i];
+        const cx = xOf(i);
+        const x = cx - barW / 2;
+        let acc = 0;
+        segs.forEach(sg => {{
+          const v = Math.max(0, Number(r[sg.key] || 0));
+          const yBot = yR(acc);
+          acc += v;
+          const yTop = yR(acc);
+          const h = Math.max(0, yBot - yTop);
+          if (h > 0) {{
+            barsHtml += `<rect class="ai-cx-bar" x="${{x.toFixed(1)}}" y="${{yTop.toFixed(1)}}" width="${{barW.toFixed(1)}}" height="${{h.toFixed(1)}}" fill="${{sg.color}}"/>`;
+          }}
+        }});
+        if (r.yoy != null) {{
+          yPath += `${{yOpen ? 'L' : 'M'}}${{cx.toFixed(1)}},${{yL(Number(r.yoy)).toFixed(1)}}`;
+          yOpen = true;
+        }} else {{
+          yOpen = false;
+        }}
+      }}
+
+      let xLblHtml = '';
+      for (let i = 0; i < n; i++) {{
+        const q = String(series[i].q || '');
+        if (q.endsWith('Q1') || i === n - 1) {{
+          if (i !== n - 1 && (n - 1 - i) <= 1) continue;
+          xLblHtml += `<text x="${{xOf(i).toFixed(1)}}" y="${{H - 12}}" text-anchor="middle" font-size="11" font-weight="600" fill="#64748b">${{q.slice(2)}}</text>`;
+        }}
+      }}
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${{W}} ${{H}}" style="width:100%; height:auto; display:block; overflow:visible;">
+          <rect x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{plotH}}" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.8"/>
+          ${{gridHtml}}
+          ${{barsHtml}}
+          ${{yPath ? `<path class="ai-cx-yoy" d="${{yPath}}" fill="none" stroke="#dc2626" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>` : ''}}
+          ${{xLblHtml}}
+          <line id="aiCxCross" x1="0" y1="${{padT}}" x2="0" y2="${{yBase}}" stroke="#475569" stroke-width="1" stroke-dasharray="3,3" style="display:none; pointer-events:none;"/>
+          <circle id="aiCxDot" cx="0" cy="0" r="4.6" fill="#dc2626" stroke="#ffffff" stroke-width="1.8" style="display:none; pointer-events:none;"/>
+          <rect id="aiCxHover" x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{plotH}}" fill="transparent" style="cursor:crosshair;"/>
+        </svg>
+        <div id="aiCxTip" style="display:none; position:absolute; z-index:30; pointer-events:none; background:rgba(15,23,42,0.95); color:#f8fafc; padding:10px 13px; border-radius:9px; font-size:12px; line-height:1.55; box-shadow:0 8px 22px rgba(15,23,42,0.28); min-width:255px; border:1px solid rgba(148,163,184,0.28);"></div>
+      `;
+
+      const area = container.querySelector('#aiCxHover');
+      const cross = container.querySelector('#aiCxCross');
+      const dot = container.querySelector('#aiCxDot');
+      const tip = container.querySelector('#aiCxTip');
+      const svg = container.querySelector('svg');
+      if (!area || !svg || !tip) return;
+      container.style.position = 'relative';
+
+      const onMove = (ev) => {{
+        const rect = svg.getBoundingClientRect();
+        const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+        const relX = ((clientX - rect.left) / Math.max(1, rect.width)) * W;
+        const idx = Math.max(0, Math.min(n - 1, Math.floor((relX - padL) / slotW)));
+        const r = series[idx];
+        const cx = xOf(idx);
+        cross.setAttribute('x1', cx.toFixed(1));
+        cross.setAttribute('x2', cx.toFixed(1));
+        cross.style.display = '';
+        if (r.yoy != null) {{
+          dot.setAttribute('cx', cx.toFixed(1));
+          dot.setAttribute('cy', yL(Number(r.yoy)).toFixed(1));
+          dot.style.display = '';
+        }} else {{
+          dot.style.display = 'none';
+        }}
+        const tot = Number(r.totalB || 0);
+        const sh = (v) => (tot > 0 ? `${{(v / tot * 100).toFixed(0)}}%` : '-');
+        tip.innerHTML = `
+          <div style="font-weight:800; font-size:13px; color:#ffffff; border-bottom:1px solid rgba(148,163,184,0.3); padding-bottom:4px; margin-bottom:6px; display:flex; justify-content:space-between; gap:10px;">
+            <span>🏗️ ${{r.q}} 빅테크 4사 CapEx</span>
+            <span style="color:#fde68a;">$${{tot.toFixed(2)}}B</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; gap:12px;">
+            <span><span style="color:#ef4444;">━</span> 합산 YoY / QoQ</span>
+            <b style="color:#fca5a5;">${{_cmFmtPct(r.yoy)}} <span style="color:#cbd5e1; font-weight:600;">(${{_cmFmtPct(r.qoq)}})</span></b>
+          </div>
+          <div style="margin-top:5px; padding-top:5px; border-top:1px dashed rgba(148,163,184,0.28); font-size:11.5px;">
+            <div style="display:flex; justify-content:space-between; gap:12px;"><span><span style="color:#818cf8;">■</span> Amazon (AMZN)</span><b>$${{Number(r.amzn || 0).toFixed(2)}}B (${{sh(r.amzn)}})</b></div>
+            <div style="display:flex; justify-content:space-between; gap:12px;"><span><span style="color:#34d399;">■</span> Alphabet (GOOGL)</span><b>$${{Number(r.googl || 0).toFixed(2)}}B (${{sh(r.googl)}})</b></div>
+            <div style="display:flex; justify-content:space-between; gap:12px;"><span><span style="color:#60a5fa;">■</span> Microsoft (MSFT)</span><b>$${{Number(r.msft || 0).toFixed(2)}}B (${{sh(r.msft)}})</b></div>
+            <div style="display:flex; justify-content:space-between; gap:12px;"><span><span style="color:#fbbf24;">■</span> Meta (META)</span><b>$${{Number(r.meta || 0).toFixed(2)}}B (${{sh(r.meta)}})</b></div>
+          </div>
+          ${{r.ttmB != null ? `<div style="margin-top:5px; padding-top:4px; border-top:1px dashed rgba(148,163,184,0.22); font-size:11px; color:#cbd5e1; display:flex; justify-content:space-between;"><span>최근 4분기 누적 (TTM)</span><b>$${{Number(r.ttmB).toFixed(1)}}B</b></div>` : ''}}
+        `;
+        tip.style.display = 'block';
+        const pxX = (cx / W) * rect.width;
+        const tipW = tip.offsetWidth || 260;
+        tip.style.left = `${{(pxX + 16 + tipW > rect.width) ? Math.max(8, pxX - tipW - 16) : (pxX + 16)}}px`;
+        tip.style.top = '18px';
+      }};
+      area.addEventListener('mousemove', onMove);
+      area.addEventListener('touchstart', onMove, {{ passive: true }});
+      area.addEventListener('touchmove', onMove, {{ passive: true }});
+      area.addEventListener('mouseleave', () => {{ cross.style.display = 'none'; dot.style.display = 'none'; tip.style.display = 'none'; }});
+    }}
+
+    function _renderGlobalAiTab(wrap, tabBarHtml) {{
+      if (!_LAZY_LOADED.has('globalai')) {{
+        ensureLazy(['globalai'], () => {{ if (currentViewMode === 'CUSTOMS_MEM') renderCustomsMemView(); }}, {{ el: wrap, label: '글로벌 AI 수요 (TSMC·빅테크 CapEx)' }});
+        return;
+      }}
+      const ga = GLOBAL_AI_DATA || {{}};
+      const diag = ga.diagnosis || {{}};
+      const dSt = _slToneStyle(diag.tone);
+      const tsmc = ga.tsmc || {{}};
+      const tsSm = tsmc.summary || {{}};
+      const tsAll = Array.isArray(tsmc.series) ? tsmc.series : [];
+      const cx = ga.bigTechCapex || {{}};
+      const cxSm = cx.summary || {{}};
+      const cxAll = Array.isArray(cx.series) ? cx.series : [];
+
+      const lim = currentAiTsmcRange === '3Y' ? 36 : (currentAiTsmcRange === '5Y' ? 60 : 0);
+      const tsRows = (lim > 0 && tsAll.length > lim) ? tsAll.slice(tsAll.length - lim) : tsAll;
+
+      const kpiHtml = `
+        <div class="semi-kpi-grid">
+          <div class="semi-kpi-card">
+            <div class="semi-kpi-label">
+              <span>🇹🇼 TSMC 월별 매출 (${{escapeHtml(tsSm.latestYm || '-')}})</span>
+              <span class="semi-phase-badge expand" style="white-space:nowrap; flex-shrink:0;">YoY ${{_cmFmtPct(tsSm.revYoY)}}</span>
+            </div>
+            <div class="semi-kpi-val up">NT$${{tsSm.revNtdB != null ? Number(tsSm.revNtdB).toFixed(1) : '-'}}B</div>
+            <div class="semi-kpi-sub">3개월 이동합 YoY ${{_cmFmtPct(tsSm.rev3mYoY)}} · 발표일 ${{escapeHtml(tsSm.announceDate || '매월 10일')}}</div>
+          </div>
+          <div class="semi-kpi-card">
+            <div class="semi-kpi-label">
+              <span>🏗️ 빅테크 4사 분기 CapEx (${{escapeHtml(cxSm.latestQ || '-')}})</span>
+              <span class="semi-phase-badge expand" style="white-space:nowrap; flex-shrink:0;">YoY ${{_cmFmtPct(cxSm.yoy)}}</span>
+            </div>
+            <div class="semi-kpi-val" style="color:#dc2626;">$${{cxSm.totalB != null ? Number(cxSm.totalB).toFixed(2) : '-'}}B</div>
+            <div class="semi-kpi-sub">전분기비 ${{_cmFmtPct(cxSm.qoq)}} · 최근 4분기 누적(TTM) $${{cxSm.ttmB != null ? Number(cxSm.ttmB).toFixed(1) : '-'}}B</div>
+          </div>
+          <div class="semi-kpi-card">
+            <div class="semi-kpi-label"><span>🏢 빅테크 4사별 (${{escapeHtml(cxSm.latestQ || '-')}})</span></div>
+            <div style="display:grid; grid-template-columns:1fr 1fr; gap:3px 8px; font-size:12px; font-weight:800; margin-top:3px;">
+              <span style="color:#4f46e5;">AMZN $${{cxSm.amzn != null ? Number(cxSm.amzn).toFixed(1) : '-'}}B</span>
+              <span style="color:#059669;">GOOGL $${{cxSm.googl != null ? Number(cxSm.googl).toFixed(1) : '-'}}B</span>
+              <span style="color:#2563eb;">MSFT $${{cxSm.msft != null ? Number(cxSm.msft).toFixed(1) : '-'}}B</span>
+              <span style="color:#d97706;">META $${{cxSm.meta != null ? Number(cxSm.meta).toFixed(1) : '-'}}B</span>
+            </div>
+          </div>
+          <div class="semi-kpi-card">
+            <div class="semi-kpi-label"><span>🗓️ 다음 TSMC 발표 일정</span></div>
+            <div style="font-size:14px; font-weight:900; color:#0f172a; margin-top:4px;">${{escapeHtml(tsmc.nextReleaseHint || '매월 10일경')}}</div>
+            <div class="semi-kpi-sub">관세청 확정(15일)보다 5일 선행 공개</div>
+          </div>
+        </div>
+      `;
+
+      const tsTblRows = [...tsAll].reverse().slice(0, 18).map(r => {{
+        const yc = r.revYoY != null ? (r.revYoY >= 0 ? 'pct-up' : 'pct-down') : '';
+        const y3c = r.rev3mYoY != null ? (r.rev3mYoY >= 0 ? 'pct-up' : 'pct-down') : '';
+        return `<tr>
+          <td class="ctr" style="font-weight:800;">${{r.ym}}</td>
+          <td style="font-weight:800;">NT$${{Number(r.revNtdB || 0).toFixed(1)}}B</td>
+          <td class="${{yc}}" style="font-weight:800;">${{_cmFmtPct(r.revYoY)}}</td>
+          <td class="${{y3c}}" style="font-weight:700;">${{_cmFmtPct(r.rev3mYoY)}}</td>
+          <td style="color:#6d28d9; font-weight:700;">${{r.hynix ? Number(r.hynix).toLocaleString('ko-KR') : '-'}}</td>
+          <td style="color:#2563eb; font-weight:700;">${{r.mu != null ? '$' + Number(r.mu).toFixed(1) : '-'}}</td>
+        </tr>`;
+      }}).join('');
+
+      const cxTblRows = [...cxAll].reverse().slice(0, 12).map(r => {{
+        const yc = r.yoy != null ? (r.yoy >= 0 ? 'pct-up' : 'pct-down') : '';
+        return `<tr>
+          <td class="ctr" style="font-weight:800;">${{r.q}}</td>
+          <td style="font-weight:900; color:#0f172a;">$${{Number(r.totalB || 0).toFixed(1)}}B</td>
+          <td class="${{yc}}" style="font-weight:800;">${{_cmFmtPct(r.yoy)}}</td>
+          <td style="color:#4f46e5;">$${{Number(r.amzn || 0).toFixed(1)}}</td>
+          <td style="color:#059669;">$${{Number(r.googl || 0).toFixed(1)}}</td>
+          <td style="color:#2563eb;">$${{Number(r.msft || 0).toFixed(1)}}</td>
+          <td style="color:#d97706;">$${{Number(r.meta || 0).toFixed(1)}}</td>
+        </tr>`;
+      }}).join('');
+
+      wrap.innerHTML = `
+        ${{tabBarHtml}}
+        <div class="semi-chart-card" style="background:linear-gradient(135deg, #ffffff 0%, #f8fafc 100%); border-color:${{dSt.bd}};">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+            <div>
+              <div style="font-size:15px; font-weight:900; color:#0f172a;">🌐 글로벌 AI 칩 · 데이터센터 설비투자 수요 진단</div>
+              <div style="font-size:12px; color:#475569; margin-top:4px; line-height:1.5;">${{escapeHtml(diag.desc || '')}}</div>
+            </div>
+            <span style="padding:5px 12px; border-radius:999px; font-size:12.5px; font-weight:900; background:${{dSt.bg}}; color:${{dSt.fg}}; border:1px solid ${{dSt.bd}}; white-space:normal;">${{escapeHtml(diag.label || '-')}}</span>
+          </div>
+        </div>
+        ${{kpiHtml}}
+        <div class="semi-chart-card">
+          <div class="semi-chart-head" style="align-items:flex-start; flex-wrap:wrap; gap:10px;">
+            <div>
+              <div class="semi-chart-title" style="font-size:15px;">🇹🇼 TSMC 월별 매출 YoY vs SOX · 마이크론(MU) · SK하이닉스</div>
+              <div style="font-size:12px; color:#64748b; margin-top:3px;">
+                막대=TSMC 월매출 YoY(좌축) · 주황선=3개월 이동합 YoY · 우축=반도체 주가 비교 (매월 10일 발표, 관세청보다 5일 선행)
+              </div>
+              <div class="semi-legend" style="margin-top:8px; gap:12px;">
+                <span><span class="semi-leg-dot" style="background:#fb923c; border-radius:3px;"></span>TSMC 월매출 YoY</span>
+                <span><span class="semi-leg-dot" style="background:#ea580c; border-radius:3px;"></span>3개월 이동합 YoY</span>
+                ${{currentAiTsmcOverlay === 'ALL_IDX'
+                  ? `<span><span class="semi-leg-dot" style="background:#7c3aed; border-radius:3px;"></span>SK하이닉스</span><span><span class="semi-leg-dot" style="background:#2563eb; border-radius:3px;"></span>마이크론(MU)</span><span><span class="semi-leg-dot" style="background:#475569; border-radius:3px;"></span>SOX (점선)</span>`
+                  : (currentAiTsmcOverlay === 'HYNIX'
+                    ? `<span><span class="semi-leg-dot" style="background:#7c3aed; border-radius:3px;"></span>SK하이닉스 (원)</span>`
+                    : (currentAiTsmcOverlay === 'MU'
+                      ? `<span><span class="semi-leg-dot" style="background:#2563eb; border-radius:3px;"></span>마이크론 MU ($)</span>`
+                      : `<span><span class="semi-leg-dot" style="background:#475569; border-radius:3px;"></span>SOX 지수</span>`))}}
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; max-width:100%;">
+              <div class="flow-mode-group">
+                <button class="flow-mode-btn ${{currentAiTsmcOverlay === 'ALL_IDX' ? 'active' : ''}}" onclick="setAiTsmcOverlay('ALL_IDX')">3종 비교(지수)</button>
+                <button class="flow-mode-btn ${{currentAiTsmcOverlay === 'HYNIX' ? 'active' : ''}}" onclick="setAiTsmcOverlay('HYNIX')">하이닉스</button>
+                <button class="flow-mode-btn ${{currentAiTsmcOverlay === 'MU' ? 'active' : ''}}" onclick="setAiTsmcOverlay('MU')">MU</button>
+                <button class="flow-mode-btn ${{currentAiTsmcOverlay === 'SOX' ? 'active' : ''}}" onclick="setAiTsmcOverlay('SOX')">SOX</button>
+              </div>
+              <div class="flow-mode-group">
+                <button class="flow-mode-btn ${{currentAiTsmcRange === '3Y' ? 'active' : ''}}" onclick="setAiTsmcRange('3Y')">3년</button>
+                <button class="flow-mode-btn ${{currentAiTsmcRange === '5Y' ? 'active' : ''}}" onclick="setAiTsmcRange('5Y')">5년</button>
+                <button class="flow-mode-btn ${{currentAiTsmcRange === 'ALL' ? 'active' : ''}}" onclick="setAiTsmcRange('ALL')">전체</button>
+              </div>
+            </div>
+          </div>
+          <div class="semi-svg-wrap" id="aiTsmcChartBox" style="margin-top:6px;"></div>
+        </div>
+
+        <div class="semi-chart-card">
+          <div class="semi-chart-head" style="align-items:flex-start; flex-wrap:wrap; gap:10px;">
+            <div>
+              <div class="semi-chart-title" style="font-size:15px;">🏗️ 미국 빅테크 4사 (MSFT · GOOGL · META · AMZN) 분기 AI 설비투자(CapEx) & 합산 YoY</div>
+              <div style="font-size:12px; color:#64748b; margin-top:3px;">
+                누적 막대=분기별 설비투자($B, 우축 · SEC EDGAR 10-Q/10-K 공식 캘린더 분기 정렬) · 빨간선=4사 합산 YoY(%, 좌축)
+              </div>
+              <div class="semi-legend" style="margin-top:8px; gap:12px;">
+                <span><span class="semi-leg-dot" style="background:#dc2626; border-radius:3px;"></span>합산 YoY (좌축, %)</span>
+                <span><span class="semi-leg-dot" style="background:#818cf8; border-radius:3px;"></span>Amazon</span>
+                <span><span class="semi-leg-dot" style="background:#34d399; border-radius:3px;"></span>Alphabet</span>
+                <span><span class="semi-leg-dot" style="background:#60a5fa; border-radius:3px;"></span>Microsoft</span>
+                <span><span class="semi-leg-dot" style="background:#fbbf24; border-radius:3px;"></span>Meta</span>
+              </div>
+            </div>
+          </div>
+          <div class="semi-svg-wrap" id="aiCapexChartBox" style="margin-top:6px;"></div>
+        </div>
+
+        <div class="semi-split-grid">
+          <div class="semi-chart-card">
+            <div class="semi-chart-head"><div class="semi-chart-title">📋 TSMC 최근 18개월 월별 매출 · YoY</div></div>
+            <div class="semi-tbl-wrap">
+              <table class="semi-tbl">
+                <thead><tr><th class="ctr">년월</th><th>매출(NT$)</th><th>YoY</th><th>3M합 YoY</th><th>하이닉스</th><th>MU($)</th></tr></thead>
+                <tbody>${{tsTblRows}}</tbody>
+              </table>
+            </div>
+          </div>
+          <div class="semi-chart-card">
+            <div class="semi-chart-head"><div class="semi-chart-title">📋 빅테크 4사 최근 12분기 CapEx ($B)</div></div>
+            <div class="semi-tbl-wrap">
+              <table class="semi-tbl">
+                <thead><tr><th class="ctr">분기</th><th>합계($B)</th><th>YoY</th><th>AMZN</th><th>GOOGL</th><th>MSFT</th><th>META</th></tr></thead>
+                <tbody>${{cxTblRows}}</tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+
+      _drawAiTsmcChart(document.getElementById('aiTsmcChartBox'), tsRows, currentAiTsmcOverlay);
+      _drawAiBigTechCapexChart(document.getElementById('aiCapexChartBox'), cxAll);
+    }}
+
     function renderCustomsMemView() {{
       const wrap = document.getElementById('customsMemBodyWrap');
       if (!wrap) return;
@@ -24551,10 +25109,14 @@ def build_web_dashboard(here):
 
       document.getElementById('pageTitle').textContent = currentCustomsSubTab === 'LEADING'
         ? '메모리 사이클 · 시차 0일 실시간 선행 보드'
-        : '메모리 사이클 · 관세청 수출·단가';
+        : (currentCustomsSubTab === 'GLOBAL_AI'
+          ? '메모리 사이클 · 글로벌 AI 수요 (TSMC·빅테크 CapEx)'
+          : '메모리 사이클 · 관세청 수출·단가');
       document.getElementById('pageSubtitle').textContent = currentCustomsSubTab === 'LEADING'
         ? '외국인 20일 누적 수급 · 글로벌 메모리/장비 선행주(MU·ASML·LRCX·AMAT·TSMC) · 주간 현물가(Spot) · 12F 영업이익 리비전'
-        : '관세청 품목별 수출입실적 (HS 8542321010 DRAM · 8542321030 NAND) · HBM 포함 계약 ASP 프록시 · SK하이닉스 주가 비교';
+        : (currentCustomsSubTab === 'GLOBAL_AI'
+          ? 'TSMC 월별 매출 YoY(매월 10일 발표) · SOX/마이크론/SK하이닉스 비교 · 미국 빅테크 4사(MSFT·GOOGL·META·AMZN) SEC 공식 분기 CapEx'
+          : '관세청 품목별 수출입실적 (HS 8542321010 DRAM · 8542321030 NAND) · HBM 포함 계약 ASP 프록시 · SK하이닉스 주가 비교');
 
       document.getElementById('metaBadges').innerHTML = `
         <span class="meta-pill">🏛️ 관세청 품목확정 (data.go.kr)</span>
@@ -24574,10 +25136,15 @@ def build_web_dashboard(here):
         return;
       }}
 
-      const tabBarHtml = _buildMemoryCycleTabBar(currentCustomsSubTab === 'LEADING' ? 'LEADING' : 'CUSTOMS');
+      const tabKey = (currentCustomsSubTab === 'LEADING' || currentCustomsSubTab === 'GLOBAL_AI') ? currentCustomsSubTab : 'CUSTOMS';
+      const tabBarHtml = _buildMemoryCycleTabBar(tabKey);
 
       if (currentCustomsSubTab === 'LEADING') {{
         _renderCustomsLeadingTab(wrap, tabBarHtml);
+        return;
+      }}
+      if (currentCustomsSubTab === 'GLOBAL_AI') {{
+        _renderGlobalAiTab(wrap, tabBarHtml);
         return;
       }}
 
@@ -30256,6 +30823,7 @@ def auto_push_to_github(here, commit_msg=None):
             "energy_spread.py",
             "customs_memory_export.py",
             "semicon_leading.py",
+            "global_ai_demand.py",
             "kr_stock_valuations.py",
             "kr_investor_history.py",
             "kr_adr.py",
@@ -30295,6 +30863,7 @@ def auto_push_to_github(here, commit_msg=None):
             "energy_spread.json",
             "customs_memory_export.json",
             "semicon_leading.json",
+            "global_ai_demand.json",
             "us_market.json",
             "us_market_map.json",
             "naver_us_codes.json",

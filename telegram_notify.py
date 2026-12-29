@@ -166,6 +166,14 @@ def _build_mode_fingerprint(mode, here=HERE):
             "titles": [x.get("title") for x in nb[:5]],
         })
 
+    if m == "tsmc_monthly":
+        ga = _read_json(os.path.join(here, "global_ai_demand.json")) or {}
+        ts = (ga.get("tsmc") or {}).get("summary") or {}
+        return _sha256_short({
+            "latestYm": ts.get("latestYm") or "",
+            "revNtdB": ts.get("revNtdB"),
+        })
+
     if m == "customs_memory":
         cm = _read_json(os.path.join(here, "customs_memory_export.json")) or {}
         return _sha256_short({
@@ -628,6 +636,19 @@ def notify_update(mode="all", here=HERE, force=False):
                 f"• {r.get('shortKo')}: 실제 {act}{unit} (예상 {fc if fc is not None else '-'}{unit} · 이전 {prv if prv is not None else '-'}{unit}) — {lbl}"
             )
         lines.append(f"👉 {DASHBOARD_URL}")
+        text = "\n".join(lines)
+    elif m == "tsmc_monthly":
+        ga = _read_json(os.path.join(here, "global_ai_demand.json")) or {}
+        ts = (ga.get("tsmc") or {}).get("summary") or {}
+        cx = (ga.get("bigTechCapex") or {}).get("summary") or {}
+        ym = ts.get("latestYm") or "-"
+        lines = [
+            f"🇹🇼 [TSMC 월별 매출 발표 · {ym}]",
+            f"• 월매출: NT${ts.get('revNtdB') or '-'}B (YoY {_fmt_pct(ts.get('revYoY'))} · MoM {_fmt_pct(ts.get('revMoM'))})",
+            f"• 3개월 이동합 YoY: {_fmt_pct(ts.get('rev3mYoY'))} (관세청 확정보다 5일 선행)",
+            f"• 참고 빅테크 4사 CapEx({cx.get('latestQ') or '-'}): ${cx.get('totalB') or '-'}B (YoY {_fmt_pct(cx.get('yoy'))})",
+            f"👉 {DASHBOARD_URL}",
+        ]
         text = "\n".join(lines)
     elif m == "customs_memory":
         cm = _read_json(os.path.join(here, "customs_memory_export.json")) or {}
