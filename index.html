@@ -6514,6 +6514,7 @@
     </div>
 
     <div class="semicon-view" id="semiconView">
+      <div id="semiconUnifiedTabs"></div>
       <div class="controls-panel" style="margin-bottom:10px;">
         <div class="filter-left">
           <div class="flow-mode-group" id="semiRangeTabs">
@@ -9163,8 +9164,8 @@
         ? `<button class="tf-top-new-btn" id="enTopNewBtn" onclick="selectEnergySpreadView()" title="WTI·디젤 업데이트 (${escapeHtml(enInfo.shortDate)}): ${escapeHtml(enInfo.headline)}">⛽ WTI·디젤 NEW</button>`
         : '';
       const cmInfo = _getCustomsMemUpdateInfo();
-      const cmNewBtn = (cmInfo.hasNew && currentViewMode !== 'CUSTOMS_MEM')
-        ? `<button class="tf-top-new-btn" id="cmTopNewBtn" onclick="selectCustomsMemView()" title="관세청 메모리 수출 확정 (${escapeHtml(cmInfo.latestYm)}): ${escapeHtml(cmInfo.headline)}">🚢 메모리수출 NEW</button>`
+      const cmNewBtn = (cmInfo.hasNew && !(currentViewMode === 'CUSTOMS_MEM' && currentCustomsSubTab === 'CUSTOMS'))
+        ? `<button class="tf-top-new-btn" id="cmTopNewBtn" onclick="selectCustomsMemView('CUSTOMS')" title="관세청 메모리 수출 확정 (${escapeHtml(cmInfo.latestYm)}): ${escapeHtml(cmInfo.headline)}">🚢 메모리수출 NEW</button>`
         : '';
       const econInfo = _getEconNewsUpdateInfo();
       const econNewBtn = (econInfo.hasNew && !(currentViewMode === 'KR' && currentKrTab === 'ECONEWS'))
@@ -9289,18 +9290,15 @@
         <div class="nav-divider"></div>
         <div class="nav-section">
           <div class="nav-section-title">반도체 · 매크로 사이클</div>
-          <button class="nav-item ${currentViewMode === 'SEMICON' ? 'active' : ''}" onclick="selectSemiconView()">
-            <span class="nav-item-left"><span>🔄</span><span>반도체 재고순환</span></span>
-          </button>
-          <button class="nav-item ${currentViewMode === 'CUSTOMS_MEM' ? 'active' : ''}" onclick="selectCustomsMemView()">
-            <span class="nav-item-left"><span>🚢</span><span>메모리 수출단가</span></span>
+          <button class="nav-item ${(currentViewMode === 'SEMICON' || currentViewMode === 'CUSTOMS_MEM') ? 'active' : ''}" onclick="selectMemoryCycleView()">
+            <span class="nav-item-left"><span>🔄</span><span>메모리 사이클</span></span>
             ${(() => {
               const ci = _getCustomsMemUpdateInfo();
               if (ci.hasNew) return `<span class="nav-badge tf-new">NEW</span>`;
               if (ci.totalB !== null && ci.totalB !== undefined) {
                 return `<span class="nav-badge" style="background:#fef2f2;color:#dc2626;font-weight:800;font-size:10px;padding:1px 5px;">$${Number(ci.totalB).toFixed(1)}B</span>`;
               }
-              return `<span class="nav-badge">관세청</span>`;
+              return `<span class="nav-badge">통합</span>`;
             })()}
           </button>
           <button class="nav-item ${currentViewMode === 'ERA' ? 'active' : ''}" onclick="selectSp500EraView()">
@@ -19128,11 +19126,47 @@
     let currentLeadSupplyCode = '000660'; // '000660' | '005930'
     let currentLeadPeerDays = 120; // 60 | 120 | 250
 
+    let currentMemCycleLastView = 'SEMICON'; // 'SEMICON' | 'CUSTOMS_MEM'
+
+    function selectMemoryCycleView() {
+      if (currentMemCycleLastView === 'CUSTOMS_MEM') {
+        selectCustomsMemView(currentCustomsSubTab || 'CUSTOMS');
+      } else {
+        selectSemiconView();
+      }
+    }
+
+    function _buildMemoryCycleTabBar(activeKey) {
+      const cmNew = _getCustomsMemUpdateInfo().hasNew && activeKey !== 'CUSTOMS';
+      const rightCtrl = activeKey === 'CUSTOMS'
+        ? `<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+             <span style="font-size:11.5px; color:#64748b; font-weight:700;">시차 보정:</span>
+             <div class="flow-mode-group">
+               <button class="flow-mode-btn ${!currentCustomsShiftRelease ? 'active' : ''}" id="btnCmShiftOff" onclick="setCustomsShiftRelease(false)">📅 기준월</button>
+               <button class="flow-mode-btn ${currentCustomsShiftRelease ? 'active' : ''}" id="btnCmShiftOn" onclick="setCustomsShiftRelease(true)" title="관세청 확정치가 실제 공개되는 익월 15일 시점(+1개월)으로 이동하여 주가와 정직 비교">⏱️ 발표일 기준 (+1M)</button>
+             </div>
+           </div>`
+        : (activeKey === 'LEADING'
+          ? `<span style="font-size:11.5px; color:#64748b; font-weight:700;">매일 자동 갱신 · 시차 0~7일</span>`
+          : `<span style="font-size:11.5px; color:#64748b; font-weight:700;">통계청 KOSIS · 삼전·하이닉스 월봉</span>`);
+      return `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px; background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:8px 12px;">
+          <div class="flow-mode-group">
+            <button class="flow-mode-btn ${activeKey === 'CYCLE' ? 'active' : ''}" id="btnMcTabCycle" onclick="selectSemiconView()">🔄 반도체 재고순환</button>
+            <button class="flow-mode-btn ${activeKey === 'CUSTOMS' ? 'active' : ''}" id="btnCmTabCustoms" onclick="selectCustomsMemView('CUSTOMS')">🚢 메모리 수출·단가${cmNew ? ' <span style="display:inline-block;margin-left:3px;padding:0 5px;border-radius:999px;background:#fee2e2;color:#dc2626;font-size:10px;font-weight:900;">NEW</span>' : ''}</button>
+            <button class="flow-mode-btn ${activeKey === 'LEADING' ? 'active' : ''}" id="btnCmTabLeading" onclick="selectCustomsMemView('LEADING')">⚡ 시차 0일 선행 보드</button>
+          </div>
+          ${rightCtrl}
+        </div>
+      `;
+    }
+
     function selectCustomsMemView(subTab) {
       closeMobileNav();
       currentViewMode = 'CUSTOMS_MEM';
+      currentMemCycleLastView = 'CUSTOMS_MEM';
       if (subTab === 'LEADING' || subTab === 'CUSTOMS') currentCustomsSubTab = subTab;
-      _markCustomsMemSeen();
+      if (currentCustomsSubTab === 'CUSTOMS') _markCustomsMemSeen();
       setScreenerVisibility(false);
       renderDownloadButtons();
       renderSidebar();
@@ -20541,8 +20575,12 @@
       const sm = cm.summary || {};
       const latestYm = cm.latestYm || sm.latestYm || '-';
 
-      document.getElementById('pageTitle').textContent = '메모리 수출액·수출단가 (관세청)';
-      document.getElementById('pageSubtitle').textContent = '관세청 품목별 수출입실적 (HS 8542321010 DRAM · 8542321030 NAND) · HBM 포함 계약 ASP 프록시 · SK하이닉스 주가 비교';
+      document.getElementById('pageTitle').textContent = currentCustomsSubTab === 'LEADING'
+        ? '메모리 사이클 · 시차 0일 실시간 선행 보드'
+        : '메모리 사이클 · 관세청 수출·단가';
+      document.getElementById('pageSubtitle').textContent = currentCustomsSubTab === 'LEADING'
+        ? '외국인 20일 누적 수급 · 글로벌 메모리/장비 선행주(MU·ASML·LRCX·AMAT·TSMC) · 주간 현물가(Spot) · 12F 영업이익 리비전'
+        : '관세청 품목별 수출입실적 (HS 8542321010 DRAM · 8542321030 NAND) · HBM 포함 계약 ASP 프록시 · SK하이닉스 주가 비교';
 
       document.getElementById('metaBadges').innerHTML = `
         <span class="meta-pill">🏛️ 관세청 품목확정 (data.go.kr)</span>
@@ -20562,23 +20600,7 @@
         return;
       }
 
-      const tabBarHtml = `
-        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px; background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:8px 12px;">
-          <div class="flow-mode-group">
-            <button class="flow-mode-btn ${currentCustomsSubTab === 'CUSTOMS' ? 'active' : ''}" id="btnCmTabCustoms" onclick="setCustomsSubTab('CUSTOMS')">🚢 관세청 수출·단가 (월별 확정)</button>
-            <button class="flow-mode-btn ${currentCustomsSubTab === 'LEADING' ? 'active' : ''}" id="btnCmTabLeading" onclick="setCustomsSubTab('LEADING')">⚡ 시차 0일 실시간 선행 보드</button>
-          </div>
-          ${currentCustomsSubTab === 'CUSTOMS' ? `
-            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
-              <span style="font-size:11.5px; color:#64748b; font-weight:700;">시차 보정:</span>
-              <div class="flow-mode-group">
-                <button class="flow-mode-btn ${!currentCustomsShiftRelease ? 'active' : ''}" id="btnCmShiftOff" onclick="setCustomsShiftRelease(false)">📅 기준월</button>
-                <button class="flow-mode-btn ${currentCustomsShiftRelease ? 'active' : ''}" id="btnCmShiftOn" onclick="setCustomsShiftRelease(true)" title="관세청 확정치가 실제 공개되는 익월 15일 시점(+1개월)으로 이동하여 주가와 정직 비교">⏱️ 발표일 기준 (+1M)</button>
-              </div>
-            </div>
-          ` : `<span style="font-size:11.5px; color:#64748b; font-weight:700;">매일 자동 갱신 · 시차 0~7일</span>`}
-        </div>
-      `;
+      const tabBarHtml = _buildMemoryCycleTabBar(currentCustomsSubTab === 'LEADING' ? 'LEADING' : 'CUSTOMS');
 
       if (currentCustomsSubTab === 'LEADING') {
         _renderCustomsLeadingTab(wrap, tabBarHtml);
@@ -20841,6 +20863,7 @@
     function selectSemiconView() {
       closeMobileNav();
       currentViewMode = 'SEMICON';
+      currentMemCycleLastView = 'SEMICON';
       setScreenerVisibility(false);
       updateSemiconButtons();
       renderSidebar();
@@ -20889,6 +20912,8 @@
     }
 
     function renderSemiconView() {
+      const uTabs = document.getElementById('semiconUnifiedTabs');
+      if (uTabs) uTabs.innerHTML = _buildMemoryCycleTabBar('CYCLE');
       const wrap = document.getElementById('semiconBodyWrap');
       if (!wrap) return;
       if (!_LAZY_LOADED.has('semicon')) {
@@ -20900,7 +20925,7 @@
       const hasKosis = Boolean(sd.hasKosisData);
       const src = sd.source || {};
 
-      document.getElementById('pageTitle').textContent = '반도체 재고순환지표 · 삼전·하이닉스';
+      document.getElementById('pageTitle').textContent = '메모리 사이클 · 반도체 재고순환';
       document.getElementById('pageSubtitle').textContent = hasKosis
         ? `통계청(KOSIS) ${src.tblNm || '광업제조업동향조사'} · 반도체 출하증가율(YoY) − 재고증가율(YoY) · 삼성전자/SK하이닉스 주가 비교`
         : '통계청(KOSIS) 반도체 출하·재고 지수 연동 대기 · 삼성전자·SK하이닉스 월봉 주가 비교';
