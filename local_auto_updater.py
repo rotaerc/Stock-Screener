@@ -59,6 +59,7 @@ PUBLISH_FILES = [
     "kr_semco_ibiden.json",
     "kr_econ_news.json",
     "kr_private_trust.json",
+    "strategy_yearend.json",
     "investor_flow.json",
     "semicon_cycle.json",
     "trendforce_weekly.json",
@@ -943,6 +944,12 @@ def run_update(mode, force=False, dry_run=False):
                 _log("  -> [🇹🇼 TSMC 신규 월매출 발표 감지!] 텔레그램 알림 발송")
                 _run_cmd([py, "telegram_notify.py", "tsmc_monthly"], timeout=30)
                 updated_modes.append("tsmc_monthly")
+            _now_d = _now_kst()
+            if (_now_d.month == 12 and _now_d.day >= 28) or (_now_d.month == 1) or (_now_d.month == 2 and _now_d.day <= 5):
+                _log("  -> [전략 #1 연말 ±5% → 1월말 효과] strategy_yearend.py 갱신")
+                rsy = _run_cmd([py, "strategy_yearend.py"], timeout=180)
+                if rsy.returncode != 0:
+                    _log(f"  [경고] strategy_yearend.py 오류(계속 진행): {rsy.stderr.strip()[-180:]}")
             _log("  -> [트렌드포스 주간 리포트 · 08:10] trendforce_weekly.py 실행")
             rtf = _run_cmd([py, "trendforce_weekly.py", "--no-build" if _has_kosis_key() else "--no-push"], timeout=240)
             if rtf.returncode != 0:

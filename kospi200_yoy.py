@@ -3274,6 +3274,22 @@ def _load_kr_private_trust(here):
     return {"updatedAt": "", "latestDate": "", "prevDate": "", "capturedHm": "", "dates": [], "latest": {}, "byDate": {}}
 
 
+def _load_strategy_yearend(here):
+    json_path = os.path.join(here, "strategy_yearend.json")
+    if os.path.isfile(json_path):
+        try:
+            with open(json_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if isinstance(data, dict):
+                data.setdefault("summary", {})
+                data.setdefault("trades", {"drop": [], "rise": []})
+                data.setdefault("universeByYear", [])
+                return data
+        except Exception:
+            pass
+    return {"updatedAt": "", "summary": {}, "trades": {"drop": [], "rise": []}, "universeByYear": [], "liveWatchlist": None}
+
+
 def _load_kr_stock_valuations(here):
     json_path = os.path.join(here, "kr_stock_valuations.json")
     if os.path.isfile(json_path):
@@ -3666,6 +3682,11 @@ def build_web_dashboard(here):
     _pt_lt = kr_priv_trust_data.get("latest") or {}
     print(f"  - [사모→투신] 전일({_pt_lt.get('prevDate') or '-'}) 사모 TOP{_pt_lt.get('privatePoolCount') or 0} → 당일({_pt_lt.get('tradeDate') or '-'} {_pt_lt.get('capturedHm') or ''}) 투신 포착 {_pt_lt.get('matchedCount') or 0}종목")
 
+    strategy_yearend_data = _load_strategy_yearend(here)
+    _sy_dr = ((strategy_yearend_data.get("summary") or {}).get("drop") or {}).get("ALL", {}).get("stats") or {}
+    _sy_rs = ((strategy_yearend_data.get("summary") or {}).get("rise") or {}).get("ALL", {}).get("stats") or {}
+    print(f"  - [전략#1 연말±5%] {strategy_yearend_data.get('periodLabel') or '-'} · 급락 {_sy_dr.get('count', 0)}건(평균 {_sy_dr.get('avgRet')}%) · 급등 {_sy_rs.get('count', 0)}건(평균 {_sy_rs.get('avgRet')}%)")
+
     us_data = _load_us_market(here)
     print(f"  - [미국시장] 미국 거래대금·섹터 로드: {len(us_data.get('stocks', []))}종목 · 섹터ETF {len(us_data.get('sectorEtfs', []))}개 (거래일: {us_data.get('tradeDate') or '-'})")
 
@@ -3760,6 +3781,7 @@ def build_web_dashboard(here):
     semi_lead_payload = json.dumps(semi_lead_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     global_ai_payload = json.dumps(global_ai_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     kr_priv_trust_payload = json.dumps(kr_priv_trust_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    strategy_yearend_payload = json.dumps(strategy_yearend_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     us_payload = json.dumps(us_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     newhighs_payload = json.dumps(newhighs_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     kr_payload = json.dumps(kr_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
@@ -3977,6 +3999,13 @@ def build_web_dashboard(here):
             "capturedHm": kr_priv_trust_data.get("capturedHm") or "",
             "matchedCount": int((_pt_lt.get("matchedCount")) or 0),
         },
+        "strategyYearend": {
+            "periodLabel": strategy_yearend_data.get("periodLabel") or "10년",
+            "dropCount": int(_sy_dr.get("count") or 0),
+            "riseCount": int(_sy_rs.get("count") or 0),
+            "dropAvg": _sy_dr.get("avgRet"),
+            "riseAvg": _sy_rs.get("avgRet"),
+        },
         "econNews": _econ_meta,
     }
     lazy_meta_payload = json.dumps(lazy_meta, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
@@ -4001,6 +4030,7 @@ def build_web_dashboard(here):
         "semiLeadHash": _md5_short(semi_lead_payload),
         "globalAiHash": _md5_short(global_ai_payload),
         "privTrustHash": _md5_short(kr_priv_trust_payload),
+        "strategyYearendHash": _md5_short(strategy_yearend_payload),
         "valHash": _md5_short(val_payload),
         "krInvHistHash": _md5_short(kr_inv_hist_payload),
         "krAdrHash": _md5_short(kr_adr_payload),
@@ -10253,6 +10283,47 @@ def build_web_dashboard(here):
       .search-input {{ width: 150px; }}
       .reports-grid {{ grid-template-columns: minmax(0, 1fr); }}
     }}
+    /* ===== 투자 전략 탭 (STRATEGY) ===== */
+    .strat-vs-grid {{ display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:12px; margin-bottom:14px; }}
+    .strat-vs-card {{ background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:14px 16px; box-shadow:0 1px 3px rgba(15,23,42,.04); min-width:0; }}
+    .strat-vs-card.drop {{ border-top:4px solid #dc2626; }}
+    .strat-vs-card.rise {{ border-top:4px solid #2563eb; }}
+    .strat-vs-head {{ display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; flex-wrap:wrap; }}
+    .strat-vs-title {{ font-size:15px; font-weight:800; color:#0f172a; display:flex; align-items:center; gap:6px; }}
+    .strat-vs-sub {{ font-size:11.5px; color:#64748b; }}
+    .strat-kpi-grid {{ display:grid; grid-template-columns:repeat(3, minmax(0,1fr)); gap:8px; margin-bottom:10px; }}
+    .strat-kpi {{ background:#f8fafc; border:1px solid #e2e8f0; border-radius:8px; padding:8px 10px; }}
+    .strat-kpi-lbl {{ font-size:11px; color:#64748b; margin-bottom:2px; font-weight:600; }}
+    .strat-kpi-val {{ font-size:17px; font-weight:800; color:#0f172a; line-height:1.2; }}
+    .strat-kpi-sub {{ font-size:10.5px; color:#64748b; margin-top:2px; }}
+    .strat-insight-box {{ background:linear-gradient(135deg,#f8fafc 0%,#f1f5f9 100%); border:1px solid #cbd5e1; border-left:4px solid #6d28d9; border-radius:10px; padding:12px 14px; margin-bottom:14px; font-size:12.5px; line-height:1.65; color:#1e293b; }}
+    .strat-charts-grid {{ display:grid; grid-template-columns:minmax(0,1.45fr) minmax(0,1fr); gap:12px; margin-bottom:14px; }}
+    .strat-card {{ background:#fff; border:1px solid #e2e8f0; border-radius:12px; padding:14px 16px; margin-bottom:14px; box-shadow:0 1px 3px rgba(15,23,42,.04); min-width:0; }}
+    .strat-card-head {{ display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:10px; }}
+    .strat-card-title {{ font-size:14px; font-weight:800; color:#0f172a; }}
+    .strat-card-sub {{ font-size:11.5px; color:#64748b; }}
+    .strat-tbl-wrap {{ width:100%; overflow-x:auto; -webkit-overflow-scrolling:touch; border:1px solid #e2e8f0; border-radius:8px; }}
+    .strat-tbl {{ width:100%; border-collapse:collapse; font-size:12px; white-space:nowrap; }}
+    .strat-tbl th {{ background:#f8fafc; color:#475569; font-weight:700; padding:8px 9px; border-bottom:1px solid #e2e8f0; text-align:right; position:sticky; top:0; z-index:1; }}
+    .strat-tbl th:first-child, .strat-tbl td:first-child, .strat-tbl th.ta-l, .strat-tbl td.ta-l {{ text-align:left; }}
+    .strat-tbl td {{ padding:7px 9px; border-bottom:1px solid #f1f5f9; text-align:right; color:#1e293b; }}
+    .strat-tbl tbody tr:hover {{ background:#f8fafc; }}
+    .strat-tbl tbody tr.strat-yr-row {{ cursor:pointer; }}
+    .strat-tbl tbody tr.strat-yr-row.active {{ background:#eff6ff; }}
+    .strat-pill {{ display:inline-block; padding:2px 7px; border-radius:999px; font-size:10.5px; font-weight:700; }}
+    .strat-pill.k200 {{ background:#dbeafe; color:#1d4ed8; }}
+    .strat-pill.kq150 {{ background:#fce7f3; color:#be185d; }}
+    .strat-pill.drop {{ background:#fee2e2; color:#dc2626; }}
+    .strat-pill.rise {{ background:#dcfce7; color:#15803d; }}
+    .strat-tip {{ position:fixed; z-index:9999; pointer-events:none; display:none; background:rgba(15,23,42,.95); color:#f8fafc; padding:10px 12px; border-radius:8px; font-size:11.5px; line-height:1.55; max-width:300px; box-shadow:0 8px 24px rgba(15,23,42,.28); border:1px solid rgba(148,163,184,.25); }}
+    @media (max-width: 960px) {{
+      .strat-vs-grid, .strat-charts-grid {{ grid-template-columns:minmax(0,1fr); }}
+      .strat-kpi-grid {{ grid-template-columns:repeat(2, minmax(0,1fr)); }}
+      #strategyView, #strategyBodyWrap {{ max-width:100%; overflow-x:hidden; box-sizing:border-box; }}
+      #strategyBodyWrap .controls-panel, #strategyBodyWrap .filter-left, #strategyBodyWrap .flow-mode-group {{ max-width:100%; flex-wrap:wrap; }}
+      #strategyBodyWrap .flow-mode-btn {{ white-space:normal; word-break:keep-all; }}
+      .strat-card, .strat-vs-card {{ padding:11px 12px; max-width:100%; box-sizing:border-box; overflow:hidden; }}
+    }}
   </style>
 </head>
 <body>
@@ -10599,6 +10670,10 @@ def build_web_dashboard(here):
       <div class="semi-body-wrap" id="energySpreadBodyWrap"></div>
     </div>
 
+    <div class="semicon-view" id="strategyView">
+      <div class="semi-body-wrap" id="strategyBodyWrap"></div>
+    </div>
+
     <div class="semicon-view" id="radarView">
       <div class="semi-body-wrap" id="radarBodyWrap"></div>
     </div>
@@ -10744,6 +10819,14 @@ def build_web_dashboard(here):
     let GLOBAL_AI_DATA = {{}};
     let KR_PRIV_TRUST_DATA = {{}};
     let currentKrPrivTrustDate = '';
+    let STRATEGY_YEAREND_DATA = {{}};
+    let currentStrategySubTab = 'YEAREND'; // 'YEAREND' (향후 2, 3번째 전략 확장)
+    let currentStratMarket = 'ALL'; // 'ALL' | 'KOSPI200' | 'KOSDAQ150'
+    let currentStratTradeSide = 'DROP'; // 'DROP' | 'RISE' | 'ALL'
+    let currentStratTradeYear = 'ALL';
+    let currentStratTradeSort = 'YEAR_DESC';
+    let currentStratTradeQuery = '';
+    let currentStratLiveSide = 'DROP'; // 'DROP' | 'RISE'
     let GLOBAL_NH_DATA = {{}};
     let STOCK_VALUATIONS_DATA = {{}};
     let STOCK_VALUATIONS = {{}};
@@ -10785,6 +10868,7 @@ def build_web_dashboard(here):
       semilead:  {{ file: 'semicon_leading.json',      hashField: 'semiLeadHash',  label: '반도체 실시간 선행 보드' }},
       globalai:  {{ file: 'global_ai_demand.json',     hashField: 'globalAiHash',  label: '글로벌 AI 수요 (TSMC·빅테크)' }},
       privtrust: {{ file: 'kr_private_trust.json',     hashField: 'privTrustHash', label: '사모→투신 10시 교차수급' }},
+      strategyYearend: {{ file: 'strategy_yearend.json', hashField: 'strategyYearendHash', label: '전략 #1 연말 ±5% 1월 효과' }},
       usmacro:   {{ file: 'us_macro_indicators.json',  hashField: 'usMacroHash',   label: '미국 거시지표' }},
       re:        {{ file: 'macro_realestate.json',     hashField: 'reHash',        label: '금리·부동산' }},
       kbreg:     {{ file: 'kb_realestate_regions.json',hashField: 'kbRegHash',     label: 'KB 아파트 지역' }},
@@ -10851,6 +10935,8 @@ def build_web_dashboard(here):
         GLOBAL_AI_DATA = data;
       }} else if (key === 'privtrust') {{
         KR_PRIV_TRUST_DATA = data;
+      }} else if (key === 'strategyYearend') {{
+        STRATEGY_YEAREND_DATA = data;
       }} else if (key === 'usmacro') {{
         US_MACRO_DATA = data;
       }} else if (key === 're') {{
@@ -11243,6 +11329,7 @@ def build_web_dashboard(here):
       addTask('semilead', 'semiLeadHash', 'semicon_leading.json', '반도체 실시간 선행');
       addTask('globalai', 'globalAiHash', 'global_ai_demand.json', '글로벌 AI 수요');
       addTask('privtrust', 'privTrustHash', 'kr_private_trust.json', '사모→투신 교차수급');
+      addTask('strategyYearend', 'strategyYearendHash', 'strategy_yearend.json', '전략 #1 연말 ±5%');
       addTask('val', 'valHash', 'kr_stock_valuations.json', '종목 밸류에이션');
       addTask('krinvhist', 'krInvHistHash', 'kr_investor_history.json', '투자자 기간별 동향');
       addTask('kradr', 'krAdrHash', 'kr_adr.json', '국내 ADR');
@@ -11331,6 +11418,8 @@ def build_web_dashboard(here):
             GLOBAL_AI_DATA = data;
           }} else if (t.key === 'privtrust') {{
             KR_PRIV_TRUST_DATA = data;
+          }} else if (t.key === 'strategyYearend') {{
+            STRATEGY_YEAREND_DATA = data;
           }} else if (t.key === 'val') {{
             STOCK_VALUATIONS_DATA = data;
             STOCK_VALUATIONS = (data && data.stocks) ? data.stocks : {{}};
@@ -11383,6 +11472,7 @@ def build_web_dashboard(here):
             ((vm === 'US_MACRO' || vm === 'FEDWATCH') && updatedKeys.has('usmacro')) ||
             (vm === 'KB_COMPARE' && updatedKeys.has('kbreg')) ||
             (vm === 'ENERGY' && updatedKeys.has('energy')) ||
+            (vm === 'STRATEGY' && updatedKeys.has('strategyYearend')) ||
             (vm === 'CUSTOMS_MEM' && (updatedKeys.has('customsmem') || updatedKeys.has('semilead') || updatedKeys.has('globalai'))) ||
             (vm === 'REPORTS' && updatedKeys.has('rep')) ||
             (vm === 'IND_REPORTS' && updatedKeys.has('ind')) ||
@@ -11404,6 +11494,7 @@ def build_web_dashboard(here):
             else if (vm === 'FEDWATCH') renderFedWatchView();
             else if (vm === 'KB_COMPARE') renderKbCompareView();
             else if (vm === 'ENERGY') renderEnergySpreadView();
+            else if (vm === 'STRATEGY') renderStrategyView();
             else if (vm === 'CUSTOMS_MEM') renderCustomsMemView();
             else if (vm === 'REPORTS') {{
               if (typeof updateReportsHeaderAndBadges === 'function') updateReportsHeaderAndBadges();
@@ -11643,6 +11734,7 @@ def build_web_dashboard(here):
         krMmSize: currentKrMmSizeBy,
         krMmSec: currentKrMmSector,
         krNqMode: currentKrNqMode,
+        stratSubTab: currentStrategySubTab,
         search: document.getElementById('searchInput') ? document.getElementById('searchInput').value : '',
       }};
     }}
@@ -11742,6 +11834,8 @@ def build_web_dashboard(here):
           selectKbCompareView();
         }} else if (st.view === 'ENERGY') {{
           selectEnergySpreadView();
+        }} else if (st.view === 'STRATEGY') {{
+          selectStrategyView(st.stratSubTab || 'YEAREND');
         }} else if (st.view === 'RADAR') {{
           selectRadarView();
         }} else if (st.view === 'US') {{
@@ -13337,6 +13431,14 @@ def build_web_dashboard(here):
         </div>
         <div class="nav-divider"></div>
         <div class="nav-section">
+          <div class="nav-section-title">투자 전략</div>
+          <button class="nav-item ${{currentViewMode === 'STRATEGY' ? 'active' : ''}}" onclick="selectStrategyView(currentStrategySubTab || 'YEAREND')">
+            <span class="nav-item-left"><span>♟️</span><span>전략</span></span>
+            <span class="nav-badge" style="background:#ede9fe; color:#6d28d9; font-weight:800;">10년</span>
+          </button>
+        </div>
+        <div class="nav-divider"></div>
+        <div class="nav-section">
           <div class="nav-section-title">반도체 · 매크로 사이클</div>
           <button class="nav-item ${{(currentViewMode === 'SEMICON' || currentViewMode === 'CUSTOMS_MEM') ? 'active' : ''}}" onclick="selectMemoryCycleView()">
             <span class="nav-item-left"><span>🔄</span><span>메모리 사이클</span></span>
@@ -13461,6 +13563,7 @@ def build_web_dashboard(here):
       const showFw = (!showScreener && currentViewMode === 'FEDWATCH');
       const showKb = (!showScreener && currentViewMode === 'KB_COMPARE');
       const showEn = (!showScreener && currentViewMode === 'ENERGY');
+      const showStrat = (!showScreener && currentViewMode === 'STRATEGY');
       const showRadar = (!showScreener && currentViewMode === 'RADAR');
       const showUs = (!showScreener && currentViewMode === 'US');
       const showKr = (!showScreener && currentViewMode === 'KR');
@@ -13493,6 +13596,8 @@ def build_web_dashboard(here):
       if (kbv) kbv.classList.toggle('active', showKb);
       const env = document.getElementById('energySpreadView');
       if (env) env.classList.toggle('active', showEn);
+      const stv = document.getElementById('strategyView');
+      if (stv) stv.classList.toggle('active', showStrat);
       const rdv = document.getElementById('radarView');
       if (rdv) rdv.classList.toggle('active', showRadar);
       const uv = document.getElementById('usMarketView');
@@ -20997,6 +21102,666 @@ def build_web_dashboard(here):
 
     let currentEnRange = '1Y'; // '3M' | '1Y' | '3Y' | '5Y' | 'MAX'
     let currentEnSubTab = 'PRICE'; // 'PRICE' (디젤 vs WTI 절대값) | 'CRACKS' (디젤 vs 가솔린 vs 3-2-1)
+
+    // ================= 투자 전략 탭 (STRATEGY) =================
+    function selectStrategyView(subTab) {{
+      closeMobileNav();
+      currentViewMode = 'STRATEGY';
+      if (subTab) currentStrategySubTab = subTab;
+      setScreenerVisibility(false);
+      renderDownloadButtons();
+      renderSidebar();
+      renderStrategyView();
+      pushNavHistory();
+    }}
+    function setStrategySubTab(t) {{
+      currentStrategySubTab = t || 'YEAREND';
+      renderStrategyView();
+      pushNavHistory();
+    }}
+    function setStratMarket(m) {{
+      currentStratMarket = m || 'ALL';
+      renderStrategyView();
+    }}
+    function setStratTradeSide(s) {{
+      currentStratTradeSide = s || 'DROP';
+      renderStrategyView();
+    }}
+    function setStratTradeYear(y) {{
+      currentStratTradeYear = y || 'ALL';
+      renderStrategyView();
+    }}
+    function setStratTradeSort(s) {{
+      currentStratTradeSort = s || 'YEAR_DESC';
+      renderStrategyView();
+    }}
+    function setStratTradeQuery(q) {{
+      currentStratTradeQuery = q || '';
+      renderStrategyView();
+    }}
+    function setStratLiveSide(s) {{
+      currentStratLiveSide = (s === 'RISE') ? 'RISE' : 'DROP';
+      renderStrategyView();
+    }}
+    function toggleStratYearPick(yrStr) {{
+      currentStratTradeYear = (String(currentStratTradeYear) === String(yrStr)) ? 'ALL' : String(yrStr);
+      renderStrategyView();
+      const el = document.getElementById('stratTradesSection');
+      if (el) el.scrollIntoView({{ behavior: 'smooth', block: 'start' }});
+    }}
+
+    function _stratFmtPct(v, digits = 2) {{
+      if (v === null || v === undefined || isNaN(Number(v))) return '-';
+      const n = Number(v);
+      return (n > 0 ? '+' : '') + n.toFixed(digits) + '%';
+    }}
+    function _stratFmtPt(v, digits = 2) {{
+      if (v === null || v === undefined || isNaN(Number(v))) return '-';
+      const n = Number(v);
+      return (n > 0 ? '+' : '') + n.toFixed(digits) + '%p';
+    }}
+    function _stratColor(v) {{
+      if (v === null || v === undefined || isNaN(Number(v))) return '#64748b';
+      const n = Number(v);
+      if (n > 0) return '#dc2626';
+      if (n < 0) return '#2563eb';
+      return '#475569';
+    }}
+    function _ensureStratTip() {{
+      let el = document.getElementById('stratFloatTip');
+      if (!el) {{
+        el = document.createElement('div');
+        el.id = 'stratFloatTip';
+        el.className = 'strat-tip';
+        document.body.appendChild(el);
+      }}
+      return el;
+    }}
+    function _hideStratTip() {{
+      const el = document.getElementById('stratFloatTip');
+      if (el) el.style.display = 'none';
+    }}
+    function _showStratTip(e, html) {{
+      const el = _ensureStratTip();
+      el.innerHTML = html;
+      el.style.display = 'block';
+      const vw = window.innerWidth || 1200;
+      const vh = window.innerHeight || 800;
+      const rect = el.getBoundingClientRect();
+      let left = e.clientX + 14;
+      let top = e.clientY + 14;
+      if (left + rect.width > vw - 12) left = Math.max(8, e.clientX - rect.width - 14);
+      if (top + rect.height > vh - 12) top = Math.max(8, e.clientY - rect.height - 14);
+      el.style.left = left + 'px';
+      el.style.top = top + 'px';
+    }}
+
+    function _drawStrategyYearlyBarChart(container, dropYearly, riseYearly) {{
+      if (!container || !dropYearly.length) return;
+      const W = 680, H = 310;
+      const padL = 50, padR = 18, padT = 26, padB = 40;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const n = dropYearly.length;
+
+      const allVals = [0];
+      dropYearly.forEach((d, i) => {{
+        const r = riseYearly[i] || {{}};
+        if (d.avgRet !== null && d.avgRet !== undefined) allVals.push(Number(d.avgRet));
+        if (r.avgRet !== null && r.avgRet !== undefined) allVals.push(Number(r.avgRet));
+        if (d.benchRet !== null && d.benchRet !== undefined) allVals.push(Number(d.benchRet));
+      }});
+      let yMin = Math.min(...allVals);
+      let yMax = Math.max(...allVals);
+      // 2019 제낙스(+143%) 등 극단치 시에도 일반 연도가 잘 보이도록 합리적 클램프 + 배지 표기
+      const clampMax = Math.min(Math.max(yMax, 20), 85);
+      const clampMin = Math.max(Math.min(yMin, -15), -40);
+      const span = Math.max(20, clampMax - clampMin);
+      const lo = Math.floor((clampMin - span * 0.08) / 10) * 10;
+      const hi = Math.ceil((clampMax + span * 0.12) / 10) * 10;
+      const yOf = (v) => {{
+        const c = Math.max(lo, Math.min(hi, v));
+        return padT + (1 - (c - lo) / Math.max(1e-6, hi - lo)) * plotH;
+      }};
+      const y0 = yOf(0);
+      const step = plotW / n;
+      const bw = Math.min(20, Math.max(10, step * 0.30));
+
+      const gridLines = [];
+      const tickStep = (hi - lo) > 90 ? 20 : 10;
+      for (let gv = Math.ceil(lo / tickStep) * tickStep; gv <= hi; gv += tickStep) {{
+        const yy = yOf(gv);
+        gridLines.push(`<line x1="${{padL}}" y1="${{yy.toFixed(1)}}" x2="${{W - padR}}" y2="${{yy.toFixed(1)}}" stroke="${{gv === 0 ? '#64748b' : '#e2e8f0'}}" stroke-width="${{gv === 0 ? 1.4 : 1}}" stroke-dasharray="${{gv === 0 ? '' : '3,3'}}" />`);
+        gridLines.push(`<text x="${{padL - 6}}" y="${{(yy + 3.5).toFixed(1)}}" text-anchor="end" font-size="10.5" fill="#64748b">${{gv > 0 ? '+' + gv : gv}}%</text>`);
+      }}
+
+      const bars = [];
+      const benchPts = [];
+      const hitZones = [];
+      dropYearly.forEach((d, i) => {{
+        const r = riseYearly[i] || {{}};
+        const cx = padL + step * (i + 0.5);
+        if (d.avgRet !== null && d.avgRet !== undefined) {{
+          const v = Number(d.avgRet);
+          const yv = yOf(v);
+          const top = Math.min(y0, yv);
+          const bh = Math.max(2, Math.abs(y0 - yv));
+          bars.push(`<rect x="${{(cx - bw - 1.5).toFixed(1)}}" y="${{top.toFixed(1)}}" width="${{bw.toFixed(1)}}" height="${{bh.toFixed(1)}}" rx="3" fill="${{v >= 0 ? '#ef4444' : '#fca5a5'}}" />`);
+          if (v > hi) {{
+            bars.push(`<text x="${{(cx - bw / 2 - 1.5).toFixed(1)}}" y="${{(padT - 6).toFixed(1)}}" text-anchor="middle" font-size="9.5" font-weight="800" fill="#dc2626">▲+${{Math.round(v)}}%</text>`);
+          }}
+        }}
+        if (r.avgRet !== null && r.avgRet !== undefined) {{
+          const v = Number(r.avgRet);
+          const yv = yOf(v);
+          const top = Math.min(y0, yv);
+          const bh = Math.max(2, Math.abs(y0 - yv));
+          bars.push(`<rect x="${{(cx + 1.5).toFixed(1)}}" y="${{top.toFixed(1)}}" width="${{bw.toFixed(1)}}" height="${{bh.toFixed(1)}}" rx="3" fill="${{v >= 0 ? '#3b82f6' : '#93c5fd'}}" />`);
+        }}
+        if (d.benchRet !== null && d.benchRet !== undefined) {{
+          const by = yOf(Number(d.benchRet));
+          benchPts.push(`${{cx.toFixed(1)}},${{by.toFixed(1)}}`);
+        }}
+        bars.push(`<text x="${{cx.toFixed(1)}}" y="${{H - 22}}" text-anchor="middle" font-size="10.5" font-weight="700" fill="#334155">${{d.year}}</text>`);
+        bars.push(`<text x="${{cx.toFixed(1)}}" y="${{H - 9}}" text-anchor="middle" font-size="9" fill="#94a3b8">${{d.count}}/${{r.count || 0}}</text>`);
+        hitZones.push(`<rect class="strat-bar-hit" data-idx="${{i}}" x="${{(padL + step * i).toFixed(1)}}" y="${{padT}}" width="${{step.toFixed(1)}}" height="${{plotH}}" fill="transparent" style="cursor:pointer;" />`);
+      }});
+
+      const benchLine = benchPts.length > 1
+        ? `<polyline points="${{benchPts.join(' ')}}" fill="none" stroke="#10b981" stroke-width="2" stroke-dasharray="4,3" />` +
+          benchPts.map(pt => {{
+            const [bx, by] = pt.split(',');
+            return `<circle cx="${{bx}}" cy="${{by}}" r="3.2" fill="#10b981" stroke="#fff" stroke-width="1.2" />`;
+          }}).join('')
+        : '';
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${{W}} ${{H}}" style="width:100%; height:auto; display:block;">
+          ${{gridLines.join('')}}
+          ${{bars.join('')}}
+          ${{benchLine}}
+          ${{hitZones.join('')}}
+        </svg>
+        <div style="display:flex; flex-wrap:wrap; gap:12px; justify-content:center; font-size:11px; color:#475569; margin-top:4px;">
+          <span><b style="display:inline-block;width:10px;height:10px;background:#ef4444;border-radius:2px;vertical-align:-1px;margin-right:4px;"></b>연말 -5%↓ 급락 (1월말 평균)</span>
+          <span><b style="display:inline-block;width:10px;height:10px;background:#3b82f6;border-radius:2px;vertical-align:-1px;margin-right:4px;"></b>연말 +5%↑ 급등 (1월말 평균)</span>
+          <span><b style="display:inline-block;width:10px;height:2px;background:#10b981;vertical-align:3px;margin-right:4px;"></b>벤치마크 1월 수익률</span>
+          <span style="color:#94a3b8;">(하단 숫자: 급락/급등 종목수 · 클릭 시 연도 필터)</span>
+        </div>
+      `;
+
+      container.querySelectorAll('.strat-bar-hit').forEach(rect => {{
+        rect.addEventListener('mousemove', (e) => {{
+          const i = Number(rect.getAttribute('data-idx'));
+          const d = dropYearly[i] || {{}};
+          const r = riseYearly[i] || {{}};
+          const html = `
+            <div style="font-weight:800; font-size:12.5px; margin-bottom:4px; color:#fef08a;">${{d.year}}년말 → ${{d.year + 1}}년 1월말</div>
+            <div style="font-size:10.5px; color:#94a3b8; margin-bottom:6px;">${{d.decDate || ''}} → ${{d.janDate || ''}}</div>
+            <div>📉 <b>급락(-5%↓)</b> (${{d.count}}건): <b style="color:${{(d.avgRet || 0) >= 0 ? '#fca5a5' : '#93c5fd'}}">${{_stratFmtPct(d.avgRet)}}</b> · 중앙값 ${{_stratFmtPct(d.medianRet)}} · 승률 ${{d.winRate !== null ? d.winRate + '%' : '-'}}</div>
+            ${{d.topPick ? `<div style="font-size:10.5px;color:#cbd5e1;padding-left:14px;">최고: ${{escapeHtml(d.topPick)}} (${{_stratFmtPct(d.topRet)}})</div>` : ''}}
+            <div style="margin-top:4px;">📈 <b>급등(+5%↑)</b> (${{r.count || 0}}건): <b style="color:${{(r.avgRet || 0) >= 0 ? '#fca5a5' : '#93c5fd'}}">${{_stratFmtPct(r.avgRet)}}</b> · 중앙값 ${{_stratFmtPct(r.medianRet)}} · 승률 ${{r.winRate !== null && r.winRate !== undefined ? r.winRate + '%' : '-'}}</div>
+            ${{r.topPick ? `<div style="font-size:10.5px;color:#cbd5e1;padding-left:14px;">최고: ${{escapeHtml(r.topPick)}} (${{_stratFmtPct(r.topRet)}})</div>` : ''}}
+            <div style="margin-top:5px; padding-top:4px; border-top:1px solid rgba(148,163,184,.25); color:#6ee7b7;">📊 벤치마크 1월: <b>${{_stratFmtPct(d.benchRet)}}</b> (K200 ${{_stratFmtPct(d.benchK200)}} · KQ150 ${{_stratFmtPct(d.benchKq150)}})</div>
+          `;
+          _showStratTip(e, html);
+        }});
+        rect.addEventListener('mouseleave', _hideStratTip);
+        rect.addEventListener('click', () => {{
+          const i = Number(rect.getAttribute('data-idx'));
+          const d = dropYearly[i];
+          if (d) toggleStratYearPick(d.year);
+        }});
+      }});
+    }}
+
+    function _drawStrategyCumChart(container, dropYearly, riseYearly) {{
+      if (!container || !dropYearly.length) return;
+      const W = 460, H = 310;
+      const padL = 48, padR = 54, padT = 26, padB = 40;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+
+      let cDrop = 100, cRise = 100, cBench = 100;
+      const pts = [{{ label: '시작', drop: 100, rise: 100, bench: 100 }}];
+      dropYearly.forEach((d, i) => {{
+        const r = riseYearly[i] || {{}};
+        if (d.avgRet !== null && d.avgRet !== undefined) cDrop *= (1 + Number(d.avgRet) / 100);
+        if (r.avgRet !== null && r.avgRet !== undefined) cRise *= (1 + Number(r.avgRet) / 100);
+        if (d.benchRet !== null && d.benchRet !== undefined) cBench *= (1 + Number(d.benchRet) / 100);
+        pts.push({{
+          label: String(d.year).slice(2) + '→' + String(d.year + 1).slice(2),
+          year: d.year,
+          drop: Number(cDrop.toFixed(1)),
+          rise: Number(cRise.toFixed(1)),
+          bench: Number(cBench.toFixed(1)),
+        }});
+      }});
+
+      const allV = pts.flatMap(p => [p.drop, p.rise, p.bench]);
+      let lo = Math.floor(Math.min(...allV, 80) / 20) * 20;
+      let hi = Math.ceil(Math.max(...allV, 120) / 20) * 20;
+      const xOf = (i) => padL + (i / Math.max(1, pts.length - 1)) * plotW;
+      const yOf = (v) => padT + (1 - (v - lo) / Math.max(1e-6, hi - lo)) * plotH;
+
+      const grid = [];
+      const gStep = (hi - lo) > 220 ? 50 : ((hi - lo) > 100 ? 40 : 20);
+      for (let gv = Math.ceil(lo / gStep) * gStep; gv <= hi; gv += gStep) {{
+        const yy = yOf(gv);
+        grid.push(`<line x1="${{padL}}" y1="${{yy.toFixed(1)}}" x2="${{W - padR}}" y2="${{yy.toFixed(1)}}" stroke="${{gv === 100 ? '#94a3b8' : '#e2e8f0'}}" stroke-width="${{gv === 100 ? 1.3 : 1}}" stroke-dasharray="${{gv === 100 ? '4,3' : '2,3'}}" />`);
+        grid.push(`<text x="${{padL - 6}}" y="${{(yy + 3.5).toFixed(1)}}" text-anchor="end" font-size="10" fill="#64748b">${{gv}}</text>`);
+      }}
+
+      const poly = (key, color, dash) => {{
+        const ps = pts.map((p, i) => `${{xOf(i).toFixed(1)}},${{yOf(p[key]).toFixed(1)}}`).join(' ');
+        const circles = pts.map((p, i) => `<circle cx="${{xOf(i).toFixed(1)}}" cy="${{yOf(p[key]).toFixed(1)}}" r="2.8" fill="${{color}}" stroke="#fff" stroke-width="1" />`).join('');
+        const last = pts[pts.length - 1];
+        const endLbl = `<text x="${{(W - padR + 4).toFixed(1)}}" y="${{(yOf(last[key]) + 3.5).toFixed(1)}}" font-size="10.5" font-weight="800" fill="${{color}}">${{last[key].toFixed(0)}}</text>`;
+        return `<polyline points="${{ps}}" fill="none" stroke="${{color}}" stroke-width="2.4" ${{dash ? 'stroke-dasharray="' + dash + '"' : ''}} />` + circles + endLbl;
+      }};
+
+      const xLabels = pts.map((p, i) => {{
+        if (i === 0 || i % 2 === 0 || i === pts.length - 1) {{
+          return `<text x="${{xOf(i).toFixed(1)}}" y="${{H - 18}}" text-anchor="middle" font-size="9.5" fill="#64748b">${{p.label}}</text>`;
+        }}
+        return '';
+      }}).join('');
+
+      const hits = pts.map((p, i) => {{
+        const sw = plotW / Math.max(1, pts.length - 1);
+        return `<rect class="strat-cum-hit" data-idx="${{i}}" x="${{(xOf(i) - sw / 2).toFixed(1)}}" y="${{padT}}" width="${{sw.toFixed(1)}}" height="${{plotH}}" fill="transparent" />`;
+      }}).join('');
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${{W}} ${{H}}" style="width:100%; height:auto; display:block;">
+          ${{grid.join('')}}
+          ${{poly('bench', '#10b981', '4,3')}}
+          ${{poly('rise', '#3b82f6', '')}}
+          ${{poly('drop', '#ef4444', '')}}
+          ${{xLabels}}
+          ${{hits}}
+        </svg>
+        <div style="display:flex; flex-wrap:wrap; gap:10px; justify-content:center; font-size:11px; color:#475569; margin-top:4px;">
+          <span><b style="color:#ef4444;">●</b> 급락 반전 (${{pts[pts.length - 1].drop.toFixed(1)}})</span>
+          <span><b style="color:#3b82f6;">●</b> 급등 추세 (${{pts[pts.length - 1].rise.toFixed(1)}})</span>
+          <span><b style="color:#10b981;">●</b> 벤치마크 1월 (${{pts[pts.length - 1].bench.toFixed(1)}})</span>
+        </div>
+      `;
+
+      container.querySelectorAll('.strat-cum-hit').forEach(rect => {{
+        rect.addEventListener('mousemove', (e) => {{
+          const i = Number(rect.getAttribute('data-idx'));
+          const p = pts[i];
+          if (!p) return;
+          const html = `
+            <div style="font-weight:800; color:#fef08a; margin-bottom:4px;">${{p.year ? p.year + '년말→' + (p.year + 1) + '.01 누적' : '시작 시점 (100)'}}</div>
+            <div>📉 급락 반전: <b style="color:#fca5a5;">${{p.drop.toFixed(1)}}</b> (${{_stratFmtPct(p.drop - 100, 1)}})</div>
+            <div>📈 급등 추세: <b style="color:#93c5fd;">${{p.rise.toFixed(1)}}</b> (${{_stratFmtPct(p.rise - 100, 1)}})</div>
+            <div>📊 벤치마크(1월): <b style="color:#6ee7b7;">${{p.bench.toFixed(1)}}</b> (${{_stratFmtPct(p.bench - 100, 1)}})</div>
+          `;
+          _showStratTip(e, html);
+        }});
+        rect.addEventListener('mouseleave', _hideStratTip);
+      }});
+    }}
+
+    function renderStrategyView() {{
+      const wrap = document.getElementById('strategyBodyWrap');
+      if (!wrap) return;
+      if (!_LAZY_LOADED.has('strategyYearend')) {{
+        ensureLazy(['strategyYearend'], () => {{ if (currentViewMode === 'STRATEGY') renderStrategyView(); }}, {{ el: wrap, label: '전략 #1 연말 ±5% 1월 효과' }});
+        return;
+      }}
+      const sd = STRATEGY_YEAREND_DATA || {{}};
+      const summary = sd.summary || {{}};
+      const dropPack = (summary.drop && summary.drop[currentStratMarket]) || {{ stats: {{}}, yearly: [] }};
+      const risePack = (summary.rise && summary.rise[currentStratMarket]) || {{ stats: {{}}, yearly: [] }};
+      const ds = dropPack.stats || {{}};
+      const rs = risePack.stats || {{}};
+      const dYearly = dropPack.yearly || [];
+      const rYearly = risePack.yearly || [];
+      const ver = sd.verification || {{}};
+      const live = sd.liveWatchlist || null;
+
+      if (!dYearly.length && !rYearly.length) {{
+        wrap.innerHTML = `
+          <div class="strat-card" style="text-align:center; padding:36px 20px;">
+            <div style="font-size:28px; margin-bottom:8px;">♟️</div>
+            <div style="font-size:15px; font-weight:800; color:#0f172a; margin-bottom:6px;">전략 백테스트 데이터가 아직 없습니다</div>
+            <div style="font-size:12.5px; color:#64748b;"><code>python strategy_yearend.py</code>를 실행해 10년 데이터를 생성해 주세요.</div>
+          </div>
+        `;
+        return;
+      }}
+
+      const mktLabel = currentStratMarket === 'KOSPI200' ? 'KOSPI 200' : (currentStratMarket === 'KOSDAQ150' ? 'KOSDAQ 150' : 'KOSPI 200 + KOSDAQ 150 전체');
+
+      const tabBarHtml = `
+        <div class="controls-panel" style="margin-bottom:12px;">
+          <div class="filter-left" style="gap:8px; flex-wrap:wrap;">
+            <div class="flow-mode-group">
+              <button class="flow-mode-btn ${{currentStrategySubTab === 'YEAREND' ? 'active' : ''}}" onclick="setStrategySubTab('YEAREND')">♟️ 전략 #1 · 연말 ±5% → 1월말 효과</button>
+            </div>
+            <div class="flow-mode-group">
+              <button class="flow-mode-btn ${{currentStratMarket === 'ALL' ? 'active' : ''}}" onclick="setStratMarket('ALL')">전체 (K200+KQ150)</button>
+              <button class="flow-mode-btn ${{currentStratMarket === 'KOSPI200' ? 'active' : ''}}" onclick="setStratMarket('KOSPI200')">KOSPI 200</button>
+              <button class="flow-mode-btn ${{currentStratMarket === 'KOSDAQ150' ? 'active' : ''}}" onclick="setStratMarket('KOSDAQ150')">KOSDAQ 150</button>
+            </div>
+          </div>
+          <div style="font-size:11.5px; color:#64748b; display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+            <span>📅 ${{escapeHtml(sd.periodLabel || '10개년')}}</span>
+            <span>·</span>
+            <span>✅ KRX 시점별 편입종목 · 키움 API ${{ver.kiwoomVerified || 0}}/${{ver.totalTrades || 0}}건 검증</span>
+            <span>·</span>
+            <span>갱신 ${{escapeHtml(sd.updatedAt || '-')}}</span>
+          </div>
+        </div>
+      `;
+
+      const renderVsCard = (sideKey, title, icon, st) => {{
+        const isDrop = sideKey === 'drop';
+        const best = st.best;
+        const worst = st.worst;
+        return `
+          <div class="strat-vs-card ${{isDrop ? 'drop' : 'rise'}}">
+            <div class="strat-vs-head">
+              <div>
+                <div class="strat-vs-title"><span>${{icon}}</span><span>${{title}}</span></div>
+                <div class="strat-vs-sub">${{isDrop ? '연도 마지막 거래일 등락률 -5.0% 이하 → 익년 1월 마지막 거래일 종가' : '연도 마지막 거래일 등락률 +5.0% 이상 → 익년 1월 마지막 거래일 종가'}}</div>
+              </div>
+              <span class="strat-pill ${{isDrop ? 'drop' : 'rise'}}">${{st.count || 0}}종목 (${{st.activeYears || 0}}개년)</span>
+            </div>
+            <div class="strat-kpi-grid">
+              <div class="strat-kpi">
+                <div class="strat-kpi-lbl">1월말 평균 수익률</div>
+                <div class="strat-kpi-val" style="color:${{_stratColor(st.avgRet)}};">${{_stratFmtPct(st.avgRet)}}</div>
+                <div class="strat-kpi-sub">중앙값 <b style="color:${{_stratColor(st.medianRet)}};">${{_stratFmtPct(st.medianRet)}}</b></div>
+              </div>
+              <div class="strat-kpi">
+                <div class="strat-kpi-lbl">종목 승률</div>
+                <div class="strat-kpi-val" style="color:${{(st.winRate || 0) >= 55 ? '#dc2626' : '#334155'}};">${{st.winRate !== null && st.winRate !== undefined ? st.winRate.toFixed(1) + '%' : '-'}}</div>
+                <div class="strat-kpi-sub">${{st.winCount || 0}}승 / ${{(st.count || 0) - (st.winCount || 0)}}패</div>
+              </div>
+              <div class="strat-kpi">
+                <div class="strat-kpi-lbl">벤치마크 대비(α)</div>
+                <div class="strat-kpi-val" style="color:${{_stratColor(st.avgAlpha)}};">${{_stratFmtPt(st.avgAlpha)}}</div>
+                <div class="strat-kpi-sub">동일 시장 지수 대비</div>
+              </div>
+              <div class="strat-kpi">
+                <div class="strat-kpi-lbl">10년 누적 복리</div>
+                <div class="strat-kpi-val" style="color:${{_stratColor(st.cumCompoundRet)}};">${{_stratFmtPct(st.cumCompoundRet, 1)}}</div>
+                <div class="strat-kpi-sub">연도 동일비중 평균 ${{_stratFmtPct(st.yearAvgRet)}}</div>
+              </div>
+              <div class="strat-kpi">
+                <div class="strat-kpi-lbl">연도별 승률</div>
+                <div class="strat-kpi-val">${{st.yearWinRate !== null && st.yearWinRate !== undefined ? st.yearWinRate.toFixed(0) + '%' : '-'}}</div>
+                <div class="strat-kpi-sub">${{st.yearWinCount || 0}} / ${{st.activeYears || 0}}개년 플러스</div>
+              </div>
+              <div class="strat-kpi">
+                <div class="strat-kpi-lbl">1월 중 최고 / 최저</div>
+                <div class="strat-kpi-val" style="font-size:14px;"><span style="color:#dc2626;">${{_stratFmtPct(st.avgMaxHigh, 1)}}</span> <span style="color:#94a3b8;">/</span> <span style="color:#2563eb;">${{_stratFmtPct(st.avgMaxLow, 1)}}</span></div>
+                <div class="strat-kpi-sub">장중 평균 고점 · 저점</div>
+              </div>
+            </div>
+            <div style="display:flex; gap:10px; flex-wrap:wrap; font-size:11.5px; color:#475569; padding-top:6px; border-top:1px solid #f1f5f9;">
+              ${{best ? `<span>🏆 최고: <b>${{escapeHtml(best.name)}}</b>(${{best.year}}) <b style="color:#dc2626;">${{_stratFmtPct(best.janRetPct)}}</b></span>` : ''}}
+              ${{worst ? `<span>💧 최저: <b>${{escapeHtml(worst.name)}}</b>(${{worst.year}}) <b style="color:#2563eb;">${{_stratFmtPct(worst.janRetPct)}}</b></span>` : ''}}
+            </div>
+          </div>
+        `;
+      }};
+
+      const vsGridHtml = `
+        <div class="strat-vs-grid">
+          ${{renderVsCard('drop', '연말 -5% 이하 급락 반전', '📉', ds)}}
+          ${{renderVsCard('rise', '연말 +5% 이상 급등 추세', '📈', rs)}}
+        </div>
+      `;
+
+      // 다수 출현 연도(5종목 이상) vs 소수 출현 연도 통계 계산
+      const allDropTrades = ((sd.trades && sd.trades.drop) || []).filter(t => currentStratMarket === 'ALL' || t.market === currentStratMarket);
+      const allRiseTrades = ((sd.trades && sd.trades.rise) || []).filter(t => currentStratMarket === 'ALL' || t.market === currentStratMarket);
+      const multiYrSet = new Set(dYearly.filter(y => y.count >= 5).map(y => y.year));
+      const multiDrops = allDropTrades.filter(t => multiYrSet.has(t.year));
+      const multiWin = multiDrops.filter(t => t.janRetPct > 0).length;
+      const multiAvg = multiDrops.length ? (multiDrops.reduce((a, b) => a + b.janRetPct, 0) / multiDrops.length) : null;
+
+      const insightHtml = `
+        <div class="strat-insight-box">
+          <div style="font-weight:800; color:#5b21b6; margin-bottom:4px;">💡 10년 백테스트 핵심 인사이트 (${{mktLabel}})</div>
+          <div>• <b>급락 반전 vs 급등 추격 격차:</b> 연말 -5%↓ 급락 종목은 1월말 평균 <b style="color:${{_stratColor(ds.avgRet)}};">${{_stratFmtPct(ds.avgRet)}}</b> (중앙값 <b>${{_stratFmtPct(ds.medianRet)}}</b>, 승률 <b>${{ds.winRate || 0}}%</b>)로, 연말 +5%↑ 급등 종목(평균 <b style="color:${{_stratColor(rs.avgRet)}};">${{_stratFmtPct(rs.avgRet)}}</b>, 중앙값 <b>${{_stratFmtPct(rs.medianRet)}}</b>, 승률 <b>${{rs.winRate || 0}}%</b>)을 압도했습니다.</div>
+          ${{multiDrops.length >= 5 ? `<div>• <b>동반 급락 효과 (핵심 필터):</b> 연말 -5%↓ 급락 종목이 <b>5종목 이상 동반 출현한 해</b>(${{Array.from(multiYrSet).sort().join(', ')}}년 · ${{multiDrops.length}}건)에서는 승률 <b style="color:#dc2626;">${{(multiWin / multiDrops.length * 100).toFixed(1)}}%</b> (${{multiWin}}/${{multiDrops.length}}승), 평균 <b style="color:#dc2626;">${{_stratFmtPct(multiAvg)}}</b>를 기록했습니다. 반면 1~3종목만 소수 출현한 해는 개별 악재 비중이 높아 변동성이 컸습니다.</div>` : ''}}
+          <div>• <b>1월 중 고점 반납 패턴:</b> 연말 +5%↑ 급등주는 1월 장중 평균 최고점이 <b style="color:#dc2626;">${{_stratFmtPct(rs.avgMaxHigh, 1)}}</b>까지 오르지만 1월말 종가는 <b>${{_stratFmtPct(rs.avgRet)}}</b>로 대부분 반납하는 경향이 뚜렷합니다.</div>
+        </div>
+      `;
+
+      const chartsHtml = `
+        <div class="strat-charts-grid">
+          <div class="strat-card" style="margin-bottom:0;">
+            <div class="strat-card-head">
+              <div class="strat-card-title">📊 연도별 1월말 평균 수익률 비교 (10개년)</div>
+              <div class="strat-card-sub">막대 호버로 상세 · 클릭 시 연도 필터</div>
+            </div>
+            <div id="stratYearlyBarChart"></div>
+          </div>
+          <div class="strat-card" style="margin-bottom:0;">
+            <div class="strat-card-head">
+              <div class="strat-card-title">📈 10년 누적 복리 곡선 (기점 100)</div>
+              <div class="strat-card-sub">매년 12월말 매수 → 1월말 매도 동일비중</div>
+            </div>
+            <div id="stratCumLineChart"></div>
+          </div>
+        </div>
+      `;
+
+      // 최신 연말(2026-12-30) 실시간 관찰 리스트
+      let liveHtml = '';
+      if (live && ((live.drops && live.drops.length) || (live.rises && live.rises.length))) {{
+        const lDrops = (live.drops || []).filter(x => currentStratMarket === 'ALL' || x.market === currentStratMarket);
+        const lRises = (live.rises || []).filter(x => currentStratMarket === 'ALL' || x.market === currentStratMarket);
+        const lList = currentStratLiveSide === 'RISE' ? lRises : lDrops;
+        liveHtml = `
+          <div class="strat-card" style="border-left:4px solid #f59e0b;">
+            <div class="strat-card-head">
+              <div>
+                <div class="strat-card-title">🔥 ${{live.year}}년 마지막 거래일 (${{escapeHtml(live.decDate)}}) 실시간 시그널 종목 → ${{escapeHtml(live.targetMonth)}}말 추적 대상</div>
+                <div class="strat-card-sub">방금 마감된 ${{live.year}}년 폐장일 기준 KRX 공식 KOSPI 200 · KOSDAQ 150 ±5% 도달 종목 (호버: 실시간 시세·4주체 수급 / 클릭: 360° 카드)</div>
+              </div>
+              <div class="flow-mode-group">
+                <button class="flow-mode-btn ${{currentStratLiveSide === 'DROP' ? 'active' : ''}}" onclick="setStratLiveSide('DROP')">📉 -5% 이하 급락 (${{lDrops.length}})</button>
+                <button class="flow-mode-btn ${{currentStratLiveSide === 'RISE' ? 'active' : ''}}" onclick="setStratLiveSide('RISE')">📈 +5% 이상 급등 (${{lRises.length}})</button>
+              </div>
+            </div>
+            <div class="strat-tbl-wrap" style="max-height:280px; overflow-y:auto;">
+              <table class="strat-tbl">
+                <thead>
+                  <tr>
+                    <th class="ta-l">종목명</th>
+                    <th class="ta-l">시장</th>
+                    <th>${{escapeHtml(live.decDate)}} 등락률</th>
+                    <th>연말 종가</th>
+                    <th>시가총액</th>
+                    ${{live.inProgressDate ? `<th>현재가 (${{escapeHtml(live.inProgressDate)}})</th><th>연말 대비</th>` : ''}}
+                    <th>차트</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${{lList.length ? lList.map(x => `
+                    <tr>
+                      <td class="ta-l">
+                        <a href="javascript:void(0)" onclick="openStock360Modal('${{x.code}}','${{escapeHtml(x.name)}}')" data-live-code="${{x.code}}" data-live-name="${{escapeHtml(x.name)}}" style="font-weight:700; color:#0f172a; text-decoration:none;">${{escapeHtml(x.name)}}</a>
+                        <span style="font-size:10.5px; color:#94a3b8; margin-left:4px;">${{x.code}}</span>
+                      </td>
+                      <td class="ta-l"><span class="strat-pill ${{x.market === 'KOSPI200' ? 'k200' : 'kq150'}}">${{x.market === 'KOSPI200' ? 'K200' : 'KQ150'}}</span></td>
+                      <td style="font-weight:800; color:${{_stratColor(x.decRetPct)}};">${{_stratFmtPct(x.decRetPct)}}</td>
+                      <td>${{x.decClose ? Number(x.decClose).toLocaleString() + '원' : '-'}}</td>
+                      <td>${{x.mktCapEok ? Number(x.mktCapEok).toLocaleString() + '억' : '-'}}</td>
+                      ${{live.inProgressDate ? `<td>${{x.curClose ? Number(x.curClose).toLocaleString() + '원' : '-'}}</td><td style="font-weight:800; color:${{_stratColor(x.curRetPct)}};">${{_stratFmtPct(x.curRetPct)}}</td>` : ''}}
+                      <td><a href="https://finance.naver.com/item/main.naver?code=${{x.code}}" target="_blank" rel="noopener" style="color:#16a34a; font-weight:700; text-decoration:none;">네이버 ↗</a></td>
+                    </tr>
+                  `).join('') : `<tr><td colspan="7" style="text-align:center; padding:18px; color:#94a3b8;">해당 시장 조건에 충족하는 종목이 없습니다.</td></tr>`}}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+      }}
+
+      // 연도별 요약 테이블
+      const yearlyTblHtml = `
+        <div class="strat-card">
+          <div class="strat-card-head">
+            <div>
+              <div class="strat-card-title">📅 연도별 10개년 성적 요약 (${{mktLabel}})</div>
+              <div class="strat-card-sub">행 클릭 시 아래 종목별 상세 내역이 해당 연도로 필터링됩니다.</div>
+            </div>
+            ${{currentStratTradeYear !== 'ALL' ? `<button class="flow-mode-btn active" onclick="setStratTradeYear('ALL')">전체 연도 보기 ✕</button>` : ''}}
+          </div>
+          <div class="strat-tbl-wrap">
+            <table class="strat-tbl">
+              <thead>
+                <tr>
+                  <th class="ta-l">연도</th>
+                  <th class="ta-l">연말일 → 1월말일</th>
+                  <th>📉 급락 건수</th>
+                  <th>📉 급락 평균</th>
+                  <th>📉 급락 중앙값</th>
+                  <th>📉 급락 승률</th>
+                  <th class="ta-l">📉 최고 종목</th>
+                  <th>📈 급등 건수</th>
+                  <th>📈 급등 평균</th>
+                  <th>📈 급등 승률</th>
+                  <th>📊 벤치마크(1월)</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${{dYearly.slice().reverse().map(d => {{
+                  const r = rYearly.find(x => x.year === d.year) || {{}};
+                  const isSel = String(currentStratTradeYear) === String(d.year);
+                  return `
+                    <tr class="strat-yr-row ${{isSel ? 'active' : ''}}" onclick="toggleStratYearPick('${{d.year}}')">
+                      <td class="ta-l" style="font-weight:800;">${{d.year}} → ${{d.year + 1}}.01</td>
+                      <td class="ta-l" style="color:#64748b; font-size:11px;">${{d.decDate}} → ${{d.janDate}}</td>
+                      <td><b>${{d.count}}</b>건</td>
+                      <td style="font-weight:800; color:${{_stratColor(d.avgRet)}};">${{_stratFmtPct(d.avgRet)}}</td>
+                      <td style="color:${{_stratColor(d.medianRet)}};">${{_stratFmtPct(d.medianRet)}}</td>
+                      <td>${{d.count ? d.winRate.toFixed(0) + '% (' + d.winCount + '/' + d.count + ')' : '-'}}</td>
+                      <td class="ta-l" style="font-size:11.5px;">${{d.topPick ? escapeHtml(d.topPick) + ' <b style="color:' + _stratColor(d.topRet) + ';">' + _stratFmtPct(d.topRet, 1) + '</b>' : '-'}}</td>
+                      <td><b>${{r.count || 0}}</b>건</td>
+                      <td style="font-weight:800; color:${{_stratColor(r.avgRet)}};">${{_stratFmtPct(r.avgRet)}}</td>
+                      <td>${{r.count ? r.winRate.toFixed(0) + '% (' + r.winCount + '/' + r.count + ')' : '-'}}</td>
+                      <td style="font-weight:700; color:${{_stratColor(d.benchRet)}};">${{_stratFmtPct(d.benchRet)}}</td>
+                    </tr>
+                  `;
+                }}).join('')}}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      // 종목별 전체 상세 내역 테이블
+      let list = currentStratTradeSide === 'DROP'
+        ? allDropTrades.slice()
+        : (currentStratTradeSide === 'RISE' ? allRiseTrades.slice() : allDropTrades.concat(allRiseTrades));
+      if (currentStratTradeYear !== 'ALL') {{
+        list = list.filter(t => String(t.year) === String(currentStratTradeYear));
+      }}
+      const qLower = (currentStratTradeQuery || '').trim().toLowerCase();
+      if (qLower) {{
+        list = list.filter(t => (t.name || '').toLowerCase().includes(qLower) || (t.code || '').includes(qLower));
+      }}
+      if (currentStratTradeSort === 'JAN_DESC') {{
+        list.sort((a, b) => (b.janRetPct ?? -999) - (a.janRetPct ?? -999));
+      }} else if (currentStratTradeSort === 'JAN_ASC') {{
+        list.sort((a, b) => (a.janRetPct ?? 999) - (b.janRetPct ?? 999));
+      }} else if (currentStratTradeSort === 'ALPHA_DESC') {{
+        list.sort((a, b) => (b.alphaPct ?? -999) - (a.alphaPct ?? -999));
+      }} else if (currentStratTradeSort === 'DEC_ASC') {{
+        list.sort((a, b) => (a.decRetPct ?? 999) - (b.decRetPct ?? 999));
+      }} else if (currentStratTradeSort === 'DEC_DESC') {{
+        list.sort((a, b) => (b.decRetPct ?? -999) - (a.decRetPct ?? -999));
+      }} else {{
+        list.sort((a, b) => (b.year - a.year) || ((b.janRetPct ?? -999) - (a.janRetPct ?? -999)));
+      }}
+
+      const yearsOpt = dYearly.map(y => y.year).slice().reverse();
+      const tradesHtml = `
+        <div class="strat-card" id="stratTradesSection">
+          <div class="strat-card-head">
+            <div>
+              <div class="strat-card-title">📋 종목별 10년 백테스트 상세 내역 (${{list.length}}건)</div>
+              <div class="strat-card-sub">종목명 호버 시 실시간 시세·4주체 수급 확인 · 클릭 시 360° 통합 카드</div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap; align-items:center;">
+              <div class="flow-mode-group">
+                <button class="flow-mode-btn ${{currentStratTradeSide === 'DROP' ? 'active' : ''}}" onclick="setStratTradeSide('DROP')">📉 급락 (${{allDropTrades.length}})</button>
+                <button class="flow-mode-btn ${{currentStratTradeSide === 'RISE' ? 'active' : ''}}" onclick="setStratTradeSide('RISE')">📈 급등 (${{allRiseTrades.length}})</button>
+                <button class="flow-mode-btn ${{currentStratTradeSide === 'ALL' ? 'active' : ''}}" onclick="setStratTradeSide('ALL')">전체 (${{allDropTrades.length + allRiseTrades.length}})</button>
+              </div>
+              <select class="flow-select" onchange="setStratTradeYear(this.value)" style="padding:5px 8px; font-size:12px;">
+                <option value="ALL" ${{currentStratTradeYear === 'ALL' ? 'selected' : ''}}>전체 10개년</option>
+                ${{yearsOpt.map(y => `<option value="${{y}}" ${{String(currentStratTradeYear) === String(y) ? 'selected' : ''}}>${{y}}년말 → ${{y + 1}}.01</option>`).join('')}}
+              </select>
+              <select class="flow-select" onchange="setStratTradeSort(this.value)" style="padding:5px 8px; font-size:12px;">
+                <option value="YEAR_DESC" ${{currentStratTradeSort === 'YEAR_DESC' ? 'selected' : ''}}>최신 연도순</option>
+                <option value="JAN_DESC" ${{currentStratTradeSort === 'JAN_DESC' ? 'selected' : ''}}>1월 수익률 높은순</option>
+                <option value="JAN_ASC" ${{currentStratTradeSort === 'JAN_ASC' ? 'selected' : ''}}>1월 수익률 낮은순</option>
+                <option value="ALPHA_DESC" ${{currentStratTradeSort === 'ALPHA_DESC' ? 'selected' : ''}}>벤치마크 초과수익순</option>
+                <option value="DEC_ASC" ${{currentStratTradeSort === 'DEC_ASC' ? 'selected' : ''}}>연말 낙폭 큰순</option>
+                <option value="DEC_DESC" ${{currentStratTradeSort === 'DEC_DESC' ? 'selected' : ''}}>연말 상승폭 큰순</option>
+              </select>
+              <input type="text" class="search-input" value="${{escapeHtml(currentStratTradeQuery)}}" placeholder="종목명·코드 검색" oninput="setStratTradeQuery(this.value)" style="width:135px; padding:5px 8px; font-size:12px;" />
+            </div>
+          </div>
+          <div class="strat-tbl-wrap" style="max-height:560px; overflow-y:auto;">
+            <table class="strat-tbl">
+              <thead>
+                <tr>
+                  <th class="ta-l">연도</th>
+                  <th class="ta-l">구분</th>
+                  <th class="ta-l">종목명</th>
+                  <th class="ta-l">시장</th>
+                  <th>연말일 등락률</th>
+                  <th>연말 종가</th>
+                  <th>1월말 종가</th>
+                  <th>1월말 수익률</th>
+                  <th>벤치마크 대비(α)</th>
+                  <th>1월 최고 / 최저</th>
+                  <th>검증</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${{list.length ? list.map(t => `
+                  <tr>
+                    <td class="ta-l" style="font-weight:700;">${{t.year}}→${{String(t.year + 1).slice(2)}}.01</td>
+                    <td class="ta-l"><span class="strat-pill ${{t.side === 'DROP' ? 'drop' : 'rise'}}">${{t.side === 'DROP' ? '급락' : '급등'}}</span></td>
+                    <td class="ta-l">
+                      <a href="javascript:void(0)" onclick="openStock360Modal('${{t.code}}','${{escapeHtml(t.name)}}')" data-live-code="${{t.code}}" data-live-name="${{escapeHtml(t.name)}}" style="font-weight:700; color:#0f172a; text-decoration:none;">${{escapeHtml(t.name)}}</a>
+                      <span style="font-size:10.5px; color:#94a3b8; margin-left:4px;">${{t.code}}</span>
+                    </td>
+                    <td class="ta-l"><span class="strat-pill ${{t.market === 'KOSPI200' ? 'k200' : 'kq150'}}">${{t.market === 'KOSPI200' ? 'K200' : 'KQ150'}}</span></td>
+                    <td style="font-weight:700; color:${{_stratColor(t.decRetPct)}};">${{_stratFmtPct(t.decRetPct)}}</td>
+                    <td>${{t.decClose ? Number(t.decClose).toLocaleString() : '-'}}</td>
+                    <td>${{t.janClose ? Number(t.janClose).toLocaleString() : '-'}}</td>
+                    <td style="font-weight:900; font-size:12.5px; color:${{_stratColor(t.janRetPct)}};">${{_stratFmtPct(t.janRetPct)}}</td>
+                    <td style="font-weight:700; color:${{_stratColor(t.alphaPct)}};">${{_stratFmtPt(t.alphaPct)}}</td>
+                    <td style="font-size:11px;"><span style="color:#dc2626;">${{_stratFmtPct(t.janMaxHighPct, 1)}}</span> / <span style="color:#2563eb;">${{_stratFmtPct(t.janMaxLowPct, 1)}}</span></td>
+                    <td style="font-size:10.5px; color:#64748b;">${{escapeHtml(t.priceSource || '-')}}</td>
+                  </tr>
+                `).join('') : `<tr><td colspan="11" style="text-align:center; padding:24px; color:#94a3b8;">조건에 해당하는 종목이 없습니다.</td></tr>`}}
+              </tbody>
+            </table>
+          </div>
+          <div style="font-size:11px; color:#64748b; margin-top:8px; line-height:1.6;">
+            ※ <b>검증 기준:</b> ${{escapeHtml(sd.universeDesc || '')}}. 모든 수익률은 전년도 마지막 거래일 종가 대비 익년 1월 마지막 거래일 수정종가 기준이며, 키움 REST API(<code>ka10081</code>)와 네이버 수정주가·KRX 전종목 시세를 교차검증했습니다. (거래비용·세금 미반영, 과거 성과가 미래 수익을 보장하지 않습니다.)
+          </div>
+        </div>
+      `;
+
+      wrap.innerHTML = tabBarHtml + vsGridHtml + insightHtml + chartsHtml + liveHtml + yearlyTblHtml + tradesHtml;
+      _drawStrategyYearlyBarChart(document.getElementById('stratYearlyBarChart'), dYearly, rYearly);
+      _drawStrategyCumChart(document.getElementById('stratCumLineChart'), dYearly, rYearly);
+      if (typeof bindLiveQuotes === 'function') bindLiveQuotes();
+    }}
 
     function selectEnergySpreadView() {{
       closeMobileNav();
@@ -30437,6 +31202,8 @@ def build_web_dashboard(here):
       if (lqBox) lqBox.style.display = 'none';
       const eraTip = document.getElementById('sp500EraEventTip');
       if (eraTip) eraTip.style.display = 'none';
+      const stratTip = document.getElementById('stratFloatTip');
+      if (stratTip) stratTip.style.display = 'none';
       ['usmD60Cross', 'krmIntraCross'].forEach(cid => {{
         const c = document.getElementById(cid);
         if (c) c.style.display = 'none';
@@ -31105,6 +31872,7 @@ def auto_push_to_github(here, commit_msg=None):
             "semicon_leading.py",
             "global_ai_demand.py",
             "private_to_trust.py",
+            "strategy_yearend.py",
             "kr_stock_valuations.py",
             "kr_investor_history.py",
             "kr_adr.py",
@@ -31146,6 +31914,7 @@ def auto_push_to_github(here, commit_msg=None):
             "semicon_leading.json",
             "global_ai_demand.json",
             "kr_private_trust.json",
+            "strategy_yearend.json",
             "us_market.json",
             "us_market_map.json",
             "naver_us_codes.json",
