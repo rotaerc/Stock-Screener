@@ -21552,54 +21552,61 @@ def build_web_dashboard(here):
         </div>
       `;
 
-      // 최신 연말(2026-12-30) 실시간 관찰 리스트
+      // 최신 연말(2026-12-30) 실시간 관찰 리스트 — 맨 아래쪽에 하락·상승 2열 동시 배치
       let liveHtml = '';
       if (live && ((live.drops && live.drops.length) || (live.rises && live.rises.length))) {{
         const lDrops = (live.drops || []).filter(x => currentStratMarket === 'ALL' || x.market === currentStratMarket);
         const lRises = (live.rises || []).filter(x => currentStratMarket === 'ALL' || x.market === currentStratMarket);
-        const lList = currentStratLiveSide === 'RISE' ? lRises : lDrops;
-        liveHtml = `
-          <div class="strat-card" style="border-left:4px solid #f59e0b;">
-            <div class="strat-card-head">
-              <div>
-                <div class="strat-card-title">🔥 ${{live.year}}년 마지막 거래일 (${{escapeHtml(live.decDate)}}) 실시간 시그널 종목 → ${{escapeHtml(live.targetMonth)}}말 추적 대상</div>
-                <div class="strat-card-sub">방금 마감된 ${{live.year}}년 폐장일 기준 KRX 공식 KOSPI 200 · KOSDAQ 150 ±5% 도달 종목 (호버: 실시간 시세·4주체 수급 / 클릭: 360° 카드)</div>
-              </div>
-              <div class="flow-mode-group">
-                <button class="flow-mode-btn ${{currentStratLiveSide === 'DROP' ? 'active' : ''}}" onclick="setStratLiveSide('DROP')">📉 -5% 이하 급락 (${{lDrops.length}})</button>
-                <button class="flow-mode-btn ${{currentStratLiveSide === 'RISE' ? 'active' : ''}}" onclick="setStratLiveSide('RISE')">📈 +5% 이상 급등 (${{lRises.length}})</button>
-              </div>
+        const renderLiveSubTbl = (rows, sideCls, heading, emptyMsg) => `
+          <div class="strat-vs-card ${{sideCls}}" style="margin-bottom:0;">
+            <div class="strat-vs-head" style="margin-bottom:8px;">
+              <div class="strat-vs-title" style="font-size:14px;">${{heading}}</div>
+              <span class="strat-pill ${{sideCls}}">${{rows.length}}종목</span>
             </div>
-            <div class="strat-tbl-wrap" style="max-height:280px; overflow-y:auto;">
+            <div class="strat-tbl-wrap" style="max-height:460px; overflow-y:auto;">
               <table class="strat-tbl">
                 <thead>
                   <tr>
+                    <th class="ta-l">#</th>
                     <th class="ta-l">종목명</th>
                     <th class="ta-l">시장</th>
-                    <th>${{escapeHtml(live.decDate)}} 등락률</th>
+                    <th>${{escapeHtml(live.decDate)}}</th>
                     <th>연말 종가</th>
-                    <th>시가총액</th>
-                    ${{live.inProgressDate ? `<th>현재가 (${{escapeHtml(live.inProgressDate)}})</th><th>연말 대비</th>` : ''}}
-                    <th>차트</th>
+                    <th>시총</th>
+                    ${{live.inProgressDate ? `<th>현재가</th><th>연말대비</th>` : ''}}
                   </tr>
                 </thead>
                 <tbody>
-                  ${{lList.length ? lList.map(x => `
+                  ${{rows.length ? rows.map((x, idx) => `
                     <tr>
+                      <td class="ta-l" style="color:#94a3b8; font-size:11px;">${{idx + 1}}</td>
                       <td class="ta-l">
                         <a href="javascript:void(0)" onclick="openStock360Modal('${{x.code}}','${{escapeHtml(x.name)}}')" data-live-code="${{x.code}}" data-live-name="${{escapeHtml(x.name)}}" style="font-weight:700; color:#0f172a; text-decoration:none;">${{escapeHtml(x.name)}}</a>
-                        <span style="font-size:10.5px; color:#94a3b8; margin-left:4px;">${{x.code}}</span>
+                        <span style="font-size:10px; color:#94a3b8; margin-left:3px;">${{x.code}}</span>
                       </td>
                       <td class="ta-l"><span class="strat-pill ${{x.market === 'KOSPI200' ? 'k200' : 'kq150'}}">${{x.market === 'KOSPI200' ? 'K200' : 'KQ150'}}</span></td>
                       <td style="font-weight:800; color:${{_stratColor(x.decRetPct)}};">${{_stratFmtPct(x.decRetPct)}}</td>
-                      <td>${{x.decClose ? Number(x.decClose).toLocaleString() + '원' : '-'}}</td>
+                      <td>${{x.decClose ? Number(x.decClose).toLocaleString() : '-'}}</td>
                       <td>${{x.mktCapEok ? Number(x.mktCapEok).toLocaleString() + '억' : '-'}}</td>
-                      ${{live.inProgressDate ? `<td>${{x.curClose ? Number(x.curClose).toLocaleString() + '원' : '-'}}</td><td style="font-weight:800; color:${{_stratColor(x.curRetPct)}};">${{_stratFmtPct(x.curRetPct)}}</td>` : ''}}
-                      <td><a href="https://finance.naver.com/item/main.naver?code=${{x.code}}" target="_blank" rel="noopener" style="color:#16a34a; font-weight:700; text-decoration:none;">네이버 ↗</a></td>
+                      ${{live.inProgressDate ? `<td>${{x.curClose ? Number(x.curClose).toLocaleString() : '-'}}</td><td style="font-weight:800; color:${{_stratColor(x.curRetPct)}};">${{_stratFmtPct(x.curRetPct)}}</td>` : ''}}
                     </tr>
-                  `).join('') : `<tr><td colspan="7" style="text-align:center; padding:18px; color:#94a3b8;">해당 시장 조건에 충족하는 종목이 없습니다.</td></tr>`}}
+                  `).join('') : `<tr><td colspan="${{live.inProgressDate ? 8 : 6}}" style="text-align:center; padding:18px; color:#94a3b8;">${{emptyMsg}}</td></tr>`}}
                 </tbody>
               </table>
+            </div>
+          </div>
+        `;
+        liveHtml = `
+          <div class="strat-card" id="stratLiveSection" style="border-left:4px solid #f59e0b; background:#fffbeb;">
+            <div class="strat-card-head" style="margin-bottom:12px;">
+              <div>
+                <div class="strat-card-title">🔥 ${{live.year}}년 마지막 거래일 (${{escapeHtml(live.decDate)}}) ±5% 실시간 추출 종목 → ${{escapeHtml(live.targetMonth)}}말 검증 대상</div>
+                <div class="strat-card-sub">KRX 공식 KOSPI 200 · KOSDAQ 150 기준 · 하락 ${{lDrops.length}}종목 / 상승 ${{lRises.length}}종목 동시 비교 (종목 호버: 시세·4주체 수급 / 클릭: 360° 통합 카드)</div>
+              </div>
+            </div>
+            <div class="strat-vs-grid" style="margin-bottom:0;">
+              ${{renderLiveSubTbl(lDrops, 'drop', '📉 5% 이상 하락 종목 (≤ -5%)', '해당 시장 조건에 -5% 이하 하락 종목이 없습니다.')}}
+              ${{renderLiveSubTbl(lRises, 'rise', '📈 5% 이상 상승 종목 (≥ +5%)', '해당 시장 조건에 +5% 이상 상승 종목이 없습니다.')}}
             </div>
           </div>
         `;
@@ -21757,7 +21764,7 @@ def build_web_dashboard(here):
         </div>
       `;
 
-      wrap.innerHTML = tabBarHtml + vsGridHtml + insightHtml + chartsHtml + liveHtml + yearlyTblHtml + tradesHtml;
+      wrap.innerHTML = tabBarHtml + vsGridHtml + insightHtml + chartsHtml + yearlyTblHtml + tradesHtml + liveHtml;
       _drawStrategyYearlyBarChart(document.getElementById('stratYearlyBarChart'), dYearly, rYearly);
       _drawStrategyCumChart(document.getElementById('stratCumLineChart'), dYearly, rYearly);
       if (typeof bindLiveQuotes === 'function') bindLiveQuotes();
