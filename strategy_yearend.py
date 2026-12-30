@@ -154,6 +154,7 @@ def _get_trading_calendar_and_benchmarks():
 
         pairs.append({
             "year": yr,
+            "prevDecDate": prev_dec_days[-1] if prev_dec_days else None,
             "decDate": dec_last,
             "janDate": jan_last if jan_complete else None,
             "janInProgressDate": (jan_last if (jan_last and not jan_complete) else None),
@@ -247,13 +248,14 @@ class KiwoomDailyClient:
         except Exception as e:
             print(f"[INFO] 키움 API 비활성 (백업 소스 사용): {e}")
 
-    def fetch_window(self, code, jan_date, dec_date):
+    def fetch_window(self, code, jan_date, dec_date, start_date=None):
         """
         ka10081(upd_stkpc_tp='1')으로 jan_date 기준 과거 일봉을 가져와
-        dec_date ~ jan_date 구간 {YYYYMMDD: {o,h,l,c}} 반환.
+        start_date(또는 dec_date) ~ jan_date 구간 {YYYYMMDD: {o,h,l,c}} 반환.
         """
         if not self.enabled or not jan_date:
             return None
+        cut_date = start_date or dec_date
         try:
             self.calls += 1
             r = requests.post(
@@ -281,7 +283,7 @@ class KiwoomDailyClient:
                 dt = str(row.get("dt", "")).strip()
                 if not dt:
                     continue
-                if dt < dec_date:
+                if dt < cut_date:
                     break
                 if dt > jan_date:
                     continue
@@ -450,7 +452,7 @@ def run_backtest():
 
     naver_cache = {}
 
-    def get_naver_window(code, dec_dt, jan_dt):
+    def get_naver_window(code, start_dt, end_dt, req_dec=None, req_jan=None):
         if code not in naver_cache:
             try:
                 naver_cache[code] = _fetch_fchart_series(code, count=3500)
@@ -459,8 +461,10 @@ def run_backtest():
         s = naver_cache[code]
         if not s:
             return None
-        win = {d: v for d, v in s.items() if dec_dt <= d <= jan_dt}
-        if dec_dt in win and jan_dt in win:
+        win = {d: v for d, v in s.items() if start_dt <= d <= end_dt}
+        d0 = req_dec or start_dt
+        d1 = req_jan or end_dt
+        if d0 in win and d1 in win:
             return win
         return None
 
@@ -470,12 +474,14 @@ def run_backtest():
 
     for p in completed_pairs:
         yr = p["year"]
+        prev_dec_dt = p.get("prevDecDate")
         dec_dt = p["decDate"]
         jan_dt = p["janDate"]
 
         k200 = _fetch_krx_index_constituents("1", "028", dec_dt)
         k150 = _fetch_krx_index_constituents("2", "203", dec_dt)
         jan_all = _fetch_krx_all_stocks_on_date(jan_dt)
+        prev_dec_all = _fetch_krx_all_stocks_on_date(prev_dec_dt) if prev_dec_dt else {}
 
         # 중복 코드 방지 (KOSPI200 우선)
         seen = set()
@@ -518,22 +524,25 @@ def run_backtest():
             if jan_close_raw and jan_close_raw > 0:
                 krx_raw_ret = (jan_close_raw / dec_close_raw - 1.0) * 100.0
 
-            # 2) 키움 ka10081 수정주가 일봉 조회 (액면분할/권리락 보정 + 1월 최고/최저)
-            win = kiwoom.fetch_window(code, jan_dt, dec_dt)
+            # 2) 키움 ka10081 수정주가 일봉 조회 (액면분할/권리락 보정 + 1월 최고/최저 + 전년도 연간 상승률)
+            win = kiwoom.fetch_window(code, jan_dt, dec_dt, start_date=prev_dec_dt or dec_dt)
             price_src = "키움(수정주가)"
             if not win:
-                win = get_naver_window(code, dec_dt, jan_dt)
+                win = get_naver_window(code, prev_dec_dt or dec_dt, jan_dt, req_dec=dec_dt, req_jan=jan_dt)
                 price_src = "네이버(수정주가)" if win else "KRX(원시종가)"
 
             jan_ret = None
             jan_max_high = None
             jan_max_low = None
+            prev_yr_ret = None
             adj_corrected = False
 
             if win and dec_dt in win and jan_dt in win:
                 c0 = win[dec_dt]["c"]
                 c1 = win[jan_dt]["c"]
                 jan_ret = round((c1 / c0 - 1.0) * 100.0, 2)
+                if prev_dec_dt and prev_dec_dt in win and win[prev_dec_dt]["c"] > 0:
+                    prev_yr_ret = round((c0 / win[prev_dec_dt]["c"] - 1.0) * 100.0, 2)
                 jan_only = [v for d, v in win.items() if d > dec_dt]
                 if jan_only:
                     hi = max(v["h"] for v in jan_only)
@@ -548,6 +557,15 @@ def run_backtest():
                 # 1월 중 상장폐지/거래정지 등 예외
                 continue
 
+            if prev_yr_ret is None and prev_dec_dt:
+                nwin = get_naver_window(code, prev_dec_dt, dec_dt, req_dec=prev_dec_dt, req_jan=dec_dt)
+                if nwin and prev_dec_dt in nwin and dec_dt in nwin and nwin[prev_dec_dt]["c"] > 0:
+                    prev_yr_ret = round((nwin[dec_dt]["c"] / nwin[prev_dec_dt]["c"] - 1.0) * 100.0, 2)
+                elif code in prev_dec_all:
+                    pc_raw = _pnum(prev_dec_all[code].get("TDD_CLSPRC"))
+                    if pc_raw and pc_raw > 0:
+                        prev_yr_ret = round((dec_close_raw / pc_raw - 1.0) * 100.0, 2)
+
             bench_ret = p["bench"]["kospi200"] if mkt == "KOSPI200" else p["bench"]["kosdaq150"]
             alpha = round(jan_ret - bench_ret, 2) if (bench_ret is not None and jan_ret is not None) else None
 
@@ -559,6 +577,7 @@ def run_backtest():
                 "name": name,
                 "market": mkt,
                 "side": side,
+                "prevYearRetPct": prev_yr_ret,
                 "decClose": int(round(dec_close_raw)),
                 "decRetPct": round(dec_ret, 2),
                 "janClose": int(round(jan_close_raw)) if jan_close_raw else None,
@@ -600,11 +619,13 @@ def run_backtest():
     live_watchlist = None
     if live_latest:
         l_yr = live_latest["year"]
+        l_prev_dec = live_latest.get("prevDecDate")
         l_dec = live_latest["decDate"]
         l_jan_cur = live_latest.get("janInProgressDate")
         k200 = _fetch_krx_index_constituents("1", "028", l_dec)
         k150 = _fetch_krx_index_constituents("2", "203", l_dec)
         cur_all = _fetch_krx_all_stocks_on_date(l_jan_cur) if l_jan_cur else {}
+        l_prev_all = _fetch_krx_all_stocks_on_date(l_prev_dec) if l_prev_dec else {}
 
         seen = set()
         l_drops = []
@@ -626,6 +647,15 @@ def run_backtest():
                 cur_row = cur_all.get(code)
                 cur_close = _pnum(cur_row.get("TDD_CLSPRC")) if cur_row else None
                 cur_ret = round((cur_close / dec_close - 1.0) * 100.0, 2) if (cur_close and dec_close) else None
+                l_prev_yr_ret = None
+                if l_prev_dec:
+                    nwin = get_naver_window(code, l_prev_dec, l_dec, req_dec=l_prev_dec, req_jan=l_dec)
+                    if nwin and l_prev_dec in nwin and l_dec in nwin and nwin[l_prev_dec]["c"] > 0:
+                        l_prev_yr_ret = round((nwin[l_dec]["c"] / nwin[l_prev_dec]["c"] - 1.0) * 100.0, 2)
+                    elif code in l_prev_all:
+                        pc_raw = _pnum(l_prev_all[code].get("TDD_CLSPRC"))
+                        if pc_raw and pc_raw > 0:
+                            l_prev_yr_ret = round((dec_close / pc_raw - 1.0) * 100.0, 2)
                 item = {
                     "year": l_yr,
                     "decDate": _fmt_dt(l_dec),
@@ -633,6 +663,7 @@ def run_backtest():
                     "name": str(row.get("ISU_ABBRV", "")).strip(),
                     "market": mkt,
                     "side": side,
+                    "prevYearRetPct": l_prev_yr_ret,
                     "decClose": int(round(dec_close)),
                     "decRetPct": round(dec_ret, 2),
                     "mktCapEok": round(mktcap / 1e8) if mktcap else None,
