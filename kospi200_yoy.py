@@ -3258,6 +3258,22 @@ def _load_global_ai_demand(here):
     return {"updatedAt": "", "diagnosis": {}, "tsmc": {}, "bigTechCapex": {}}
 
 
+def _load_kr_private_trust(here):
+    json_path = os.path.join(here, "kr_private_trust.json")
+    if os.path.isfile(json_path):
+        try:
+            with open(json_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if isinstance(data, dict):
+                data.setdefault("latest", {})
+                data.setdefault("byDate", {})
+                data.setdefault("dates", [])
+                return data
+        except Exception:
+            pass
+    return {"updatedAt": "", "latestDate": "", "prevDate": "", "capturedHm": "", "dates": [], "latest": {}, "byDate": {}}
+
+
 def _load_kr_stock_valuations(here):
     json_path = os.path.join(here, "kr_stock_valuations.json")
     if os.path.isfile(json_path):
@@ -3646,6 +3662,10 @@ def build_web_dashboard(here):
     _ga_cx = (global_ai_data.get("bigTechCapex") or {}).get("summary") or {}
     print(f"  - [글로벌AI수요] TSMC({_ga_ts.get('latestYm') or '-'}) YoY {_ga_ts.get('revYoY')}% · 빅테크4사({_ga_cx.get('latestQ') or '-'}) ${_ga_cx.get('totalB') or '-'}B (YoY {_ga_cx.get('yoy')}%)")
 
+    kr_priv_trust_data = _load_kr_private_trust(here)
+    _pt_lt = kr_priv_trust_data.get("latest") or {}
+    print(f"  - [사모→투신] 전일({_pt_lt.get('prevDate') or '-'}) 사모 TOP{_pt_lt.get('privatePoolCount') or 0} → 당일({_pt_lt.get('tradeDate') or '-'} {_pt_lt.get('capturedHm') or ''}) 투신 포착 {_pt_lt.get('matchedCount') or 0}종목")
+
     us_data = _load_us_market(here)
     print(f"  - [미국시장] 미국 거래대금·섹터 로드: {len(us_data.get('stocks', []))}종목 · 섹터ETF {len(us_data.get('sectorEtfs', []))}개 (거래일: {us_data.get('tradeDate') or '-'})")
 
@@ -3739,6 +3759,7 @@ def build_web_dashboard(here):
     customs_mem_payload = json.dumps(customs_mem_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     semi_lead_payload = json.dumps(semi_lead_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     global_ai_payload = json.dumps(global_ai_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    kr_priv_trust_payload = json.dumps(kr_priv_trust_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     us_payload = json.dumps(us_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     newhighs_payload = json.dumps(newhighs_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     kr_payload = json.dumps(kr_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
@@ -3950,6 +3971,12 @@ def build_web_dashboard(here):
         "usMacro": _um_meta,
         "energy": _en_meta,
         "customsMem": _cm_meta,
+        "privTrust": {
+            "latestDate": kr_priv_trust_data.get("latestDate") or "",
+            "prevDate": kr_priv_trust_data.get("prevDate") or "",
+            "capturedHm": kr_priv_trust_data.get("capturedHm") or "",
+            "matchedCount": int((_pt_lt.get("matchedCount")) or 0),
+        },
         "econNews": _econ_meta,
     }
     lazy_meta_payload = json.dumps(lazy_meta, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
@@ -3973,6 +4000,7 @@ def build_web_dashboard(here):
         "customsMemHash": _md5_short(customs_mem_payload),
         "semiLeadHash": _md5_short(semi_lead_payload),
         "globalAiHash": _md5_short(global_ai_payload),
+        "privTrustHash": _md5_short(kr_priv_trust_payload),
         "valHash": _md5_short(val_payload),
         "krInvHistHash": _md5_short(kr_inv_hist_payload),
         "krAdrHash": _md5_short(kr_adr_payload),
@@ -5366,9 +5394,12 @@ def build_web_dashboard(here):
     .flow-ov-chip.sell:hover {{ background: #dbeafe; }}
     .flow-cols-grid {{
       display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 12px;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
       align-items: start;
+    }}
+    @media (max-width: 1380px) {{
+      .flow-cols-grid {{ grid-template-columns: repeat(2, minmax(0, 1fr)); }}
     }}
     .flow-card {{
       background: #fff;
@@ -10500,7 +10531,7 @@ def build_web_dashboard(here):
           </select>
         </div>
         <div class="group-right">
-          <span style="font-size:11px; color:#64748b; font-weight:600;">🏦 키움 REST API (외·연·사 · ETF/시총3천억↓ 제외 · 단위: 억원)</span>
+          <span style="font-size:11px; color:#64748b; font-weight:600;">🏦 키움 REST API (외·연·사·투신 · ETF/시총3천억↓ 제외 · 단위: 억원)</span>
         </div>
       </div>
       <div class="flow-body-wrap" id="flowBodyWrap">
@@ -10617,6 +10648,7 @@ def build_web_dashboard(here):
             <button class="flow-mode-btn" id="btnKrTabMarketMap" onclick="setKrTab('MARKETMAP')">🗺️ 마켓맵</button>
             <button class="flow-mode-btn" id="btnKrTabBriefing" onclick="setKrTab('BRIEFING')">🇰🇷 브리핑·섹터</button>
             <button class="flow-mode-btn" id="btnKrTabInvestor" onclick="setKrTab('INVESTOR')">📈 투자자 동향</button>
+            <button class="flow-mode-btn" id="btnKrTabPrivTrust" onclick="setKrTab('PRIV_TRUST')">💼→🏦 사모→투신</button>
             <button class="flow-mode-btn" id="btnKrTabNqKospi" onclick="setKrTab('NQKOSPI')">🌐 나스닥선물·코스피</button>
             <button class="flow-mode-btn" id="btnKrTabSemcoIbiden" onclick="setKrTab('SEMCO_IBIDEN')">🔌 삼성전기·이비덴</button>
             <button class="flow-mode-btn" id="btnKrTabAdr" onclick="setKrTab('ADR')">📊 ADR</button>
@@ -10710,6 +10742,8 @@ def build_web_dashboard(here):
     let CUSTOMS_MEM_DATA = {{}};
     let SEMI_LEAD_DATA = {{}};
     let GLOBAL_AI_DATA = {{}};
+    let KR_PRIV_TRUST_DATA = {{}};
+    let currentKrPrivTrustDate = '';
     let GLOBAL_NH_DATA = {{}};
     let STOCK_VALUATIONS_DATA = {{}};
     let STOCK_VALUATIONS = {{}};
@@ -10750,6 +10784,7 @@ def build_web_dashboard(here):
       customsmem:{{ file: 'customs_memory_export.json',hashField: 'customsMemHash',label: '관세청 메모리 수출·단가' }},
       semilead:  {{ file: 'semicon_leading.json',      hashField: 'semiLeadHash',  label: '반도체 실시간 선행 보드' }},
       globalai:  {{ file: 'global_ai_demand.json',     hashField: 'globalAiHash',  label: '글로벌 AI 수요 (TSMC·빅테크)' }},
+      privtrust: {{ file: 'kr_private_trust.json',     hashField: 'privTrustHash', label: '사모→투신 10시 교차수급' }},
       usmacro:   {{ file: 'us_macro_indicators.json',  hashField: 'usMacroHash',   label: '미국 거시지표' }},
       re:        {{ file: 'macro_realestate.json',     hashField: 'reHash',        label: '금리·부동산' }},
       kbreg:     {{ file: 'kb_realestate_regions.json',hashField: 'kbRegHash',     label: 'KB 아파트 지역' }},
@@ -10814,6 +10849,8 @@ def build_web_dashboard(here):
         SEMI_LEAD_DATA = data;
       }} else if (key === 'globalai') {{
         GLOBAL_AI_DATA = data;
+      }} else if (key === 'privtrust') {{
+        KR_PRIV_TRUST_DATA = data;
       }} else if (key === 'usmacro') {{
         US_MACRO_DATA = data;
       }} else if (key === 're') {{
@@ -11205,6 +11242,7 @@ def build_web_dashboard(here):
       addTask('customsmem', 'customsMemHash', 'customs_memory_export.json', '관세청 메모리 수출·단가');
       addTask('semilead', 'semiLeadHash', 'semicon_leading.json', '반도체 실시간 선행');
       addTask('globalai', 'globalAiHash', 'global_ai_demand.json', '글로벌 AI 수요');
+      addTask('privtrust', 'privTrustHash', 'kr_private_trust.json', '사모→투신 교차수급');
       addTask('val', 'valHash', 'kr_stock_valuations.json', '종목 밸류에이션');
       addTask('krinvhist', 'krInvHistHash', 'kr_investor_history.json', '투자자 기간별 동향');
       addTask('kradr', 'krAdrHash', 'kr_adr.json', '국내 ADR');
@@ -11291,6 +11329,8 @@ def build_web_dashboard(here):
             SEMI_LEAD_DATA = data;
           }} else if (t.key === 'globalai') {{
             GLOBAL_AI_DATA = data;
+          }} else if (t.key === 'privtrust') {{
+            KR_PRIV_TRUST_DATA = data;
           }} else if (t.key === 'val') {{
             STOCK_VALUATIONS_DATA = data;
             STOCK_VALUATIONS = (data && data.stocks) ? data.stocks : {{}};
@@ -11334,7 +11374,7 @@ def build_web_dashboard(here):
           const savedScrolls = _captureViewScrolls();
           const vm = currentViewMode;
           const shouldReRender =
-            (vm === 'KR' && (updatedKeys.has('kr') || updatedKeys.has('krinvhist') || updatedKeys.has('kradr') || updatedKeys.has('krnh') || updatedKeys.has('krsechist') || updatedKeys.has('semcoibiden') || updatedKeys.has('econnews'))) ||
+            (vm === 'KR' && (updatedKeys.has('kr') || updatedKeys.has('krinvhist') || updatedKeys.has('kradr') || updatedKeys.has('krnh') || updatedKeys.has('krsechist') || updatedKeys.has('semcoibiden') || updatedKeys.has('econnews') || updatedKeys.has('privtrust'))) ||
             (vm === 'US' && (updatedKeys.has('us') || updatedKeys.has('nh') || updatedKeys.has('usmm'))) ||
             (vm === 'FLOW' && updatedKeys.has('flow')) ||
             ((vm === 'SEMICON' || vm === 'ERA') && updatedKeys.has('semicon')) ||
@@ -11834,7 +11874,7 @@ def build_web_dashboard(here):
             qRows: [],
             // Flow (5D + Weekly)
             flow5dTotal: 0,
-            flow5dByInv: {{ foreign: 0, pension: 0, private: 0 }},
+            flow5dByInv: {{ foreign: 0, pension: 0, private: 0, trust: 0 }},
             flow5dDays: 0,
             flowDayLog: [],
             flowWeekTotal: 0,
@@ -11924,7 +11964,7 @@ def build_web_dashboard(here):
         const invs = dayObj && dayObj.investors;
         if (!invs) return;
         const perCodeDay = new Map();
-        ['foreign', 'pension', 'private'].forEach(invKey => {{
+        ['foreign', 'pension', 'private', 'trust'].forEach(invKey => {{
           const obj = invs[invKey];
           if (!obj) return;
           const scanList = (arr) => {{
@@ -11934,7 +11974,7 @@ def build_web_dashboard(here):
               const amt = Number(s.netAmt || 0);
               it.flow5dTotal += amt;
               it.flow5dByInv[invKey] += amt;
-              if (!perCodeDay.has(it.code)) perCodeDay.set(it.code, {{ dt, foreign: 0, pension: 0, private: 0, total: 0 }});
+              if (!perCodeDay.has(it.code)) perCodeDay.set(it.code, {{ dt, foreign: 0, pension: 0, private: 0, trust: 0, total: 0 }});
               const drec = perCodeDay.get(it.code);
               drec[invKey] += amt;
               drec.total += amt;
@@ -11962,7 +12002,7 @@ def build_web_dashboard(here):
       const latestWk = (FLOW_DATA && FLOW_DATA.weeks && FLOW_DATA.weeks[0]) || '';
       if (latestWk && FLOW_DATA.byWeek && FLOW_DATA.byWeek[latestWk] && FLOW_DATA.byWeek[latestWk].investors) {{
         const winvs = FLOW_DATA.byWeek[latestWk].investors;
-        ['foreign', 'pension', 'private'].forEach(invKey => {{
+        ['foreign', 'pension', 'private', 'trust'].forEach(invKey => {{
           const obj = winvs[invKey];
           if (!obj) return;
           (obj.buy || []).concat(obj.sell || []).forEach(s => {{
@@ -12535,7 +12575,7 @@ def build_web_dashboard(here):
         it = {{
           code: cd, name: fallbackName || cd, market: '', sector: '', price: null, chgPct: null,
           inScreener: false, passed: false, e2Rebound: false, seqGrowth: false, hasEstUp: false, estUpCnt: 0,
-          qRows: [], flow5dTotal: 0, flow5dByInv: {{ foreign: 0, pension: 0, private: 0 }}, flow5dDays: 0, flowDayLog: [], flowWeekTotal: 0,
+          qRows: [], flow5dTotal: 0, flow5dByInv: {{ foreign: 0, pension: 0, private: 0, trust: 0 }}, flow5dDays: 0, flowDayLog: [], flowWeekTotal: 0,
           repsAll: REPORTS_BY_CODE[cd] || [], repUpCnt: 0, repNewCnt: 0, latestTarget: null, targetGapPct: null,
           themes: [], val: (STOCK_VALUATIONS && STOCK_VALUATIONS[cd]) || null, isWl: isInWatchlist(cd), sigCount: 0,
         }};
@@ -15527,6 +15567,7 @@ def build_web_dashboard(here):
       const bT = document.getElementById('btnKrTabThemeMap');
       const bM = document.getElementById('btnKrTabMarketMap');
       const bI = document.getElementById('btnKrTabInvestor');
+      const bPT = document.getElementById('btnKrTabPrivTrust');
       const bN = document.getElementById('btnKrTabNqKospi');
       const bA = document.getElementById('btnKrTabAdr');
       const bH = document.getElementById('btnKrTabNewHigh');
@@ -15549,6 +15590,16 @@ def build_web_dashboard(here):
       if (bS) bS.classList.toggle('active', currentKrTab === 'SECPERF');
       if (bM) bM.classList.toggle('active', currentKrTab === 'MARKETMAP');
       if (bI) bI.classList.toggle('active', currentKrTab === 'INVESTOR');
+      if (bPT) {{
+        bPT.classList.toggle('active', currentKrTab === 'PRIV_TRUST');
+        const ptCnt = _LAZY_LOADED.has('privtrust')
+          ? Number(((KR_PRIV_TRUST_DATA && KR_PRIV_TRUST_DATA.latest) || {{}}).matchedCount || 0)
+          : Number(((LAZY_META && LAZY_META.privTrust) || {{}}).matchedCount || 0);
+        const ptTag = ptCnt > 0
+          ? ` <span style="display:inline-block;background:#7c3aed;color:#fff;font-size:10px;font-weight:900;padding:0 5px;border-radius:999px;margin-left:2px;">${{ptCnt}}</span>`
+          : '';
+        bPT.innerHTML = `💼→🏦 사모→투신${{ptTag}}`;
+      }}
       if (bN) bN.classList.toggle('active', currentKrTab === 'NQKOSPI');
       if (bSI) bSI.classList.toggle('active', currentKrTab === 'SEMCO_IBIDEN');
       if (bA) bA.classList.toggle('active', currentKrTab === 'ADR');
@@ -15558,7 +15609,7 @@ def build_web_dashboard(here):
       if (mK) mK.classList.toggle('active', currentKrMarketMode !== 'NXT');
       if (mN) mN.classList.toggle('active', currentKrMarketMode === 'NXT');
       if (mK && mK.parentElement) {{
-        mK.parentElement.style.display = (currentKrTab === 'ECONEWS' || currentKrTab === 'INVESTOR' || currentKrTab === 'NQKOSPI' || currentKrTab === 'SEMCO_IBIDEN' || currentKrTab === 'ADR' || currentKrTab === 'NEWHIGH' || currentKrTab === 'SECPERF') ? 'none' : '';
+        mK.parentElement.style.display = (currentKrTab === 'ECONEWS' || currentKrTab === 'INVESTOR' || currentKrTab === 'PRIV_TRUST' || currentKrTab === 'NQKOSPI' || currentKrTab === 'SEMCO_IBIDEN' || currentKrTab === 'ADR' || currentKrTab === 'NEWHIGH' || currentKrTab === 'SECPERF') ? 'none' : '';
       }}
     }}
 
@@ -20418,11 +20469,186 @@ def build_web_dashboard(here):
       }}
     }}
 
+    function setKrPrivTrustDate(dt) {{
+      currentKrPrivTrustDate = String(dt || '');
+      if (currentViewMode === 'KR' && currentKrTab === 'PRIV_TRUST') renderKrMarketView();
+    }}
+
+    function renderKrPrivTrustView(kd, wrap) {{
+      if (!wrap) return;
+      document.getElementById('pageTitle').textContent = '💼→🏦 사모 시총대비 → 아침 10시 투신 교차 매수';
+      document.getElementById('pageSubtitle').textContent = '전일 사모펀드 시총대비 순매수 TOP 50(시총 2,000억↑) 중 당일 아침 10:10 장중 투신 순매수 포착 종목 · 매일 10:10 자동 업데이트 & 텔레그램 알림';
+
+      if (!_LAZY_LOADED.has('privtrust')) {{
+        document.getElementById('metaBadges').innerHTML = `<span class="meta-pill">⏳ 사모→투신 교차 수급 불러오는 중...</span>`;
+        ensureLazy(['privtrust'], () => {{
+          if (currentViewMode === 'KR' && currentKrTab === 'PRIV_TRUST') renderKrMarketView();
+        }}, {{ el: wrap, label: '사모→투신 교차 수급' }});
+        return;
+      }}
+
+      const pt = KR_PRIV_TRUST_DATA || {{}};
+      const dates = Array.isArray(pt.dates) && pt.dates.length ? pt.dates : Object.keys(pt.byDate || {{}}).sort().reverse();
+      if (!currentKrPrivTrustDate || !(pt.byDate && pt.byDate[currentKrPrivTrustDate])) {{
+        currentKrPrivTrustDate = pt.latestDate || dates[0] || '';
+      }}
+      const snap = (pt.byDate && pt.byDate[currentKrPrivTrustDate]) || pt.latest || {{}};
+      const matched = Array.isArray(snap.matched) ? snap.matched : [];
+      const topAll = Array.isArray(snap.topTrustAll) ? snap.topTrustAll : [];
+
+      document.getElementById('metaBadges').innerHTML = `
+        <span class="meta-pill" style="background:#f5f3ff; color:#6d28d9; border-color:#ddd6fe; font-weight:800;">💼 전일 사모(${{escapeHtml(snap.prevDate || '-')}}) TOP ${{snap.privatePoolCount || 50}}</span>
+        <span class="meta-pill" style="background:#ecfdf5; color:#047857; border-color:#a7f3d0; font-weight:800;">🏦 당일 투신(${{escapeHtml(snap.tradeDate || '-')}} ${{escapeHtml(snap.capturedHm || '10:10')}}) 포착 ${{matched.length}}종목</span>
+        <span class="meta-pill">🕒 업데이트: ${{escapeHtml(snap.capturedAt || pt.updatedAt || '-')}}</span>
+      `;
+
+      const dateOpts = dates.map(d => `<option value="${{d}}" ${{d === currentKrPrivTrustDate ? 'selected' : ''}}>${{d}}</option>`).join('');
+      const top1 = matched[0] || null;
+      const fmtMcap = (mc) => {{
+        const v = Number(mc || 0);
+        if (!v) return '-';
+        if (v >= 10000) return `${{(v / 10000).toFixed(1)}}조`;
+        return `${{Math.round(v).toLocaleString('ko-KR')}}억`;
+      }};
+      const fmtChg = (v) => {{
+        if (v === null || v === undefined || isNaN(Number(v))) return '-';
+        const n = Number(v);
+        return `${{n > 0 ? '+' : ''}}${{n.toFixed(2)}}%`;
+      }};
+
+      const kpiHtml = `
+        <div class="semi-kpi-grid" style="margin-bottom:12px;">
+          <div class="semi-kpi-card">
+            <div class="semi-kpi-label"><span>🎯 사모→투신 교차 포착</span><span style="font-size:11px; color:#7c3aed; font-weight:800;">${{escapeHtml(snap.tradeDate || '-')}}</span></div>
+            <div class="semi-kpi-val" style="color:#6d28d9;">${{matched.length}}종목</div>
+            <div class="semi-kpi-sub">전일 사모 TOP ${{snap.privatePoolCount || 50}} 중 당일 투신 순매수</div>
+          </div>
+          <div class="semi-kpi-card">
+            <div class="semi-kpi-label"><span>🔥 투신 매수강도 1위</span></div>
+            <div class="semi-kpi-val up" style="font-size:18px;">${{top1 ? escapeHtml(top1.name) : '포착 없음'}}</div>
+            <div class="semi-kpi-sub">${{top1 ? `투신 +${{Number(top1.trustAmt || 0).toFixed(1)}}억 (시총비 ${{top1.trustMcapPct != null ? Number(top1.trustMcapPct).toFixed(2) + '%' : '-'}}) · 당일 ${{fmtChg(top1.chgPct)}}` : '당일 교집합 종목 없음'}}</div>
+          </div>
+          <div class="semi-kpi-card">
+            <div class="semi-kpi-label"><span>🏦 당일 장중 투신 순매수 풀</span></div>
+            <div class="semi-kpi-val" style="color:#047857;">${{snap.trustBuyPoolCount || 0}}종목</div>
+            <div class="semi-kpi-sub">키움 ka10063 + ka10065 (코스피·코스닥 통합)</div>
+          </div>
+          <div class="semi-kpi-card">
+            <div class="semi-kpi-label"><span>⏰ 자동 포착 기준 시각</span></div>
+            <div style="display:flex; align-items:center; gap:8px; margin-top:4px; flex-wrap:wrap;">
+              <b style="font-size:15px; color:#0f172a;">${{escapeHtml(snap.capturedHm || '10:10')}} KST</b>
+              ${{dates.length > 1 ? `<select class="select-box" style="font-size:11.5px; padding:3px 6px;" onchange="setKrPrivTrustDate(this.value)">${{dateOpts}}</select>` : ''}}
+            </div>
+            <div class="semi-kpi-sub">매일 10:10 자동 업데이트 · 텔레그램 즉시 알림</div>
+          </div>
+        </div>
+      `;
+
+      const rowsHtml = matched.map((r, idx) => {{
+        const cCls = r.chgPct != null ? (Number(r.chgPct) >= 0 ? 'pct-up' : 'pct-down') : '';
+        const mktBadge = r.market === 'KOSPI'
+          ? `<span style="font-size:10px; padding:1px 5px; border-radius:4px; background:#eff6ff; color:#1d4ed8; font-weight:800;">KOSPI</span>`
+          : `<span style="font-size:10px; padding:1px 5px; border-radius:4px; background:#ecfdf5; color:#047857; font-weight:800;">KOSDAQ</span>`;
+        return `<tr>
+          <td class="ctr" style="font-weight:800; color:#64748b;">${{idx + 1}}</td>
+          <td style="text-align:left; font-weight:800;">
+            <a href="https://finance.naver.com/item/main.naver?code=${{r.code}}" target="_blank" data-live-code="${{r.code}}" style="color:#0f172a; text-decoration:none;">${{escapeHtml(r.name)}}</a>
+            <span style="font-size:10.5px; color:#94a3b8; margin-left:3px;">${{r.code}}</span>
+          </td>
+          <td class="ctr">${{mktBadge}}</td>
+          <td style="font-weight:700;">${{r.price ? Number(r.price).toLocaleString('ko-KR') + '원' : '-'}}</td>
+          <td class="${{cCls}}" style="font-weight:800;">${{fmtChg(r.chgPct)}}</td>
+          <td style="color:#475569;">${{fmtMcap(r.mcap)}}</td>
+          <td class="ctr" style="font-weight:800; color:#7c3aed;">#${{r.prevRank}}</td>
+          <td style="color:#6d28d9; font-weight:700;">+${{Number(r.prevPrivateAmt || 0).toFixed(1)}}억 <span style="font-size:11px; color:#64748b;">(${{Number(r.prevMcapPct || 0).toFixed(2)}}%)</span></td>
+          <td style="color:#dc2626; font-weight:900;">+${{r.trustAmt != null ? Number(r.trustAmt).toFixed(1) : '-'}}억</td>
+          <td style="color:#b91c1c; font-weight:800;">${{r.trustMcapPct != null ? Number(r.trustMcapPct).toFixed(3) + '%' : '-'}}</td>
+        </tr>`;
+      }}).join('');
+
+      const mainTableCard = `
+        <div class="semi-chart-card" style="margin-bottom:12px;">
+          <div class="semi-chart-head">
+            <div class="semi-chart-title">💼→🏦 전일(${{escapeHtml(snap.prevDate || '-')}}) 사모 시총대비 TOP 50 중 당일(${{escapeHtml(snap.tradeDate || '-')}}) 투신 순매수 종목 (${{matched.length}}종목)</div>
+            <div style="font-size:11px; color:#64748b; font-weight:600;">정렬: 투신 시총대비 매수강도(%) 순 · 종목명 클릭 → 네이버 증권</div>
+          </div>
+          <div class="semi-tbl-wrap">
+            <table class="semi-tbl">
+              <thead>
+                <tr>
+                  <th class="ctr">#</th>
+                  <th style="text-align:left;">종목명</th>
+                  <th class="ctr">시장</th>
+                  <th>현재가</th>
+                  <th>당일 등락률</th>
+                  <th>시가총액</th>
+                  <th class="ctr">전일 사모순위</th>
+                  <th>전일 사모 순매수 (시총비)</th>
+                  <th>당일 투신 순매수</th>
+                  <th>투신 시총비(%)</th>
+                </tr>
+              </thead>
+              <tbody>${{rowsHtml || '<tr><td colspan="10" class="ctr" style="padding:20px; color:#94a3b8;">전일 사모 시총대비 TOP 50 중 당일 투신 순매수 포착 종목이 없습니다.</td></tr>'}}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      const topAllRows = topAll.map((r, idx) => {{
+        const cCls = r.chgPct != null ? (Number(r.chgPct) >= 0 ? 'pct-up' : 'pct-down') : '';
+        return `<tr>
+          <td class="ctr" style="color:#64748b; font-weight:700;">${{idx + 1}}</td>
+          <td style="text-align:left; font-weight:800;">
+            <a href="https://finance.naver.com/item/main.naver?code=${{r.code}}" target="_blank" data-live-code="${{r.code}}" style="color:#0f172a; text-decoration:none;">${{escapeHtml(r.name)}}</a>
+            ${{r.inPrevPrivate ? `<span style="display:inline-block; margin-left:4px; padding:1px 6px; border-radius:999px; background:#f3e8ff; color:#7c3aed; font-size:10px; font-weight:900;">💼 전일사모</span>` : ''}}
+          </td>
+          <td class="ctr" style="font-size:11px; color:#475569;">${{r.market}}</td>
+          <td>${{r.price ? Number(r.price).toLocaleString('ko-KR') + '원' : '-'}}</td>
+          <td class="${{cCls}}" style="font-weight:800;">${{fmtChg(r.chgPct)}}</td>
+          <td style="color:#dc2626; font-weight:900;">+${{Number(r.trustAmt || 0).toFixed(1)}}억</td>
+          <td style="color:#64748b;">${{r.trustMcapPct != null ? Number(r.trustMcapPct).toFixed(3) + '%' : '-'}}</td>
+        </tr>`;
+      }}).join('');
+
+      const refCard = `
+        <div class="semi-chart-card">
+          <div class="semi-chart-head">
+            <div class="semi-chart-title">🏦 [참고] 당일 장중 투신 순매수 전체 상위 TOP 12</div>
+            <div style="font-size:11px; color:#64748b; font-weight:600;">키움 장중 가집계 (ka10063 금액순) · 전일 사모 TOP50 포함 종목 강조</div>
+          </div>
+          <div class="semi-tbl-wrap">
+            <table class="semi-tbl">
+              <thead>
+                <tr>
+                  <th class="ctr">#</th>
+                  <th style="text-align:left;">종목명</th>
+                  <th class="ctr">시장</th>
+                  <th>현재가</th>
+                  <th>당일 등락률</th>
+                  <th>투신 순매수</th>
+                  <th>시총비(%)</th>
+                </tr>
+              </thead>
+              <tbody>${{topAllRows || '<tr><td colspan="7" class="ctr" style="padding:16px; color:#94a3b8;">장중 투신 데이터 대기 중</td></tr>'}}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      wrap.innerHTML = kpiHtml + mainTableCard + refCard;
+      bindLiveQuotes();
+      bindWatchlistStars();
+    }}
+
     function renderKrMarketView() {{
       const wrap = document.getElementById('krMarketBodyWrap');
       if (!wrap) return;
       const kd = KR_DATA || {{ indices: [], bullets: [], krxTopVal: [], krxTopUp: [], nxtTopVal: [], nxtTopUp: [], krxThemeFlow: [], nxtThemeFlow: [], intradaySnapshots: [], intradayInvestor: {{}}, nasdaqKospi: {{}}, marketMap: {{}}, sectorStrength: [], news: [] }};
       updateKrControlButtons();
+      if (currentKrTab === 'PRIV_TRUST') {{
+        renderKrPrivTrustView(kd, wrap);
+        return;
+      }}
       if (currentKrTab === 'ECONEWS') {{
         renderKrEconNewsView(kd, wrap);
         return;
@@ -27178,6 +27404,7 @@ def build_web_dashboard(here):
         {{ key: 'foreign', label: '외국인', short: '외인' }},
         {{ key: 'pension', label: '연기금', short: '연기금' }},
         {{ key: 'private', label: '사모펀드', short: '사모' }},
+        {{ key: 'trust',   label: '투신',     short: '투신' }},
       ];
       const fmtEok = (v) => `${{v > 0 ? '+' : ''}}${{Math.round(v).toLocaleString('ko-KR')}}억`;
       const jumpAttr = (cd) => `data-live-code="${{cd}}" onclick="window.open('https://finance.naver.com/item/main.naver?code=${{cd}}','_blank')"`;
@@ -27265,29 +27492,29 @@ def build_web_dashboard(here):
           return tags.length ? {{ ...x, tags }} : null;
         }}).filter(Boolean).sort((a, b) => (b.who.length - a.who.length) || (b.total - a.total)).slice(0, 3);
 
-        const nf = netByInv.foreign.net, np = netByInv.pension.net, npr = netByInv.private.net;
-        const posCnt = [nf > 0, np > 0, npr > 0].filter(Boolean).length;
+        const nf = netByInv.foreign.net, np = netByInv.pension.net, npr = netByInv.private.net, nt = (netByInv.trust || {{ net: 0 }}).net;
+        const posCnt = [nf > 0, np > 0, npr > 0, nt > 0].filter(Boolean).length;
         const mktNote = mkt === 'KOSPI' ? '대형주 중심' : '중소형·성장주 중심';
         let badge = '⚖️ 주체 차별화', bCls = 'mix', lead = '';
-        if (posCnt === 3) {{
-          badge = '🔥 3주체 동반 매수'; bCls = 'bull';
-          lead = `${{mkt}}(${{mktNote}})에서 외국인·연기금·사모펀드 모두 매수 우위입니다. 3주체 자금이 동시에 유입되는 강한 수급 국면으로 주도 섹터 추세 연장 가능성이 높습니다.`;
+        if (posCnt === 4) {{
+          badge = '🔥 4주체 동반 매수'; bCls = 'bull';
+          lead = `${{mkt}}(${{mktNote}})에서 외국인·연기금·사모펀드·투신 4주체 모두 매수 우위입니다. 전 주체 자금이 동시에 유입되는 강한 수급 국면으로 주도 섹터 추세 연장 가능성이 높습니다.`;
         }} else if (nf > 0 && np > 0) {{
           badge = '📈 외인·연기금 동반 유입'; bCls = 'bull';
-          lead = `${{mkt}}에서 외국인(${{fmtEok(nf)}})과 연기금(${{fmtEok(np)}})이 함께 순매수 중입니다. 중기 펀더멘털 중심의 안정적 상승 흐름이 유리합니다.`;
-        }} else if (nf < 0 && (np > 0 || npr > 0)) {{
-          const whoD = [np > 0 ? '연기금' : '', npr > 0 ? '사모펀드' : ''].filter(Boolean).join('·');
+          lead = `${{mkt}}에서 외국인(${{fmtEok(nf)}})과 연기금(${{fmtEok(np)}})이 함께 순매수 중입니다(투신 ${{fmtEok(nt)}}). 중기 펀더멘털 중심의 안정적 상승 흐름이 유리합니다.`;
+        }} else if (nf < 0 && (np > 0 || npr > 0 || nt > 0)) {{
+          const whoD = [np > 0 ? '연기금' : '', npr > 0 ? '사모펀드' : '', nt > 0 ? '투신' : ''].filter(Boolean).join('·');
           badge = '⚖️ 외인 매도 vs 기관 방어'; bCls = 'mix';
           lead = `${{mkt}}에서 외국인(${{fmtEok(nf)}}) 차익실현 물량을 ${{whoD}}이 받아내는 손바뀜 구간입니다. 기관 매집이 집중된 종목 중심의 선별 접근이 유리합니다.`;
-        }} else if (nf > 0 && np <= 0 && npr <= 0) {{
+        }} else if (nf > 0 && np <= 0 && npr <= 0 && nt <= 0) {{
           badge = '🌍 외국인 단독 주도'; bCls = 'mix';
           lead = `${{mkt}}에서 국내 기관은 차익실현 중이나 외국인(${{fmtEok(nf)}})이 단독으로 자금을 밀어 올리고 있습니다. 외인 집중 매수주 중심의 단기 탄력이 돋보입니다.`;
         }} else if (posCnt === 0) {{
-          badge = '❄️ 3주체 동반 매도'; bCls = 'bear';
-          lead = `${{mkt}}에서 3주체 모두 매도 우위입니다. 위험 회피·차익실현 구간이므로 연속 매집이나 실적 교집합 종목만 보수적으로 접근하는 편이 안전합니다.`;
+          badge = '❄️ 4주체 동반 매도'; bCls = 'bear';
+          lead = `${{mkt}}에서 4주체 모두 매도 우위입니다. 위험 회피·차익실현 구간이므로 연속 매집이나 실적 교집합 종목만 보수적으로 접근하는 편이 안전합니다.`;
         }} else {{
           badge = '⚖️ 종목별 차별화'; bCls = 'mix';
-          lead = `${{mkt}}(${{mktNote}})에서 3주체 방향이 엇갈리는 종목 장세입니다. 동시 매수와 연속 매집이 확인되는 핵심주 중심으로 압축 대응이 유효합니다.`;
+          lead = `${{mkt}}(${{mktNote}})에서 4주체 방향이 엇갈리는 종목 장세입니다. 동시 매수와 연속 매집이 확인되는 핵심주 중심으로 압축 대응이 유효합니다.`;
         }}
 
         return {{ mkt, netByInv, top15, coBuys, uniqStreaks, fundMatches, topSells, badge, bCls, lead }};
@@ -28009,6 +28236,7 @@ def build_web_dashboard(here):
         {{ key: 'foreign', label: '🌍 외국인', short: '외인' }},
         {{ key: 'pension', label: '🏛️ 연기금', short: '연기금' }},
         {{ key: 'private', label: '💼 사모펀드', short: '사모' }},
+        {{ key: 'trust',   label: '🏦 투신',     short: '투신' }},
       ];
 
       // 시가총액 3,000억원 이하 종목 제외
@@ -28091,36 +28319,36 @@ def build_web_dashboard(here):
           netByInv[im.key] = {{ buy: bSum, sell: sSum, net: bSum + sSum }};
         }});
 
-        const nf = netByInv.foreign.net, np = netByInv.pension.net, npr = netByInv.private.net;
-        const posCnt = [nf > 0, np > 0, npr > 0].filter(Boolean).length;
+        const nf = netByInv.foreign.net, np = netByInv.pension.net, npr = netByInv.private.net, nt = (netByInv.trust || {{ net: 0 }}).net;
+        const posCnt = [nf > 0, np > 0, npr > 0, nt > 0].filter(Boolean).length;
         let regimeBadge = '혼조 · 종목 장세';
         let regimeCls = 'mix';
         let regimeDesc = '';
-        if (posCnt === 3) {{
-          regimeBadge = '🔥 3주체 동반 매수 우위';
+        if (posCnt === 4) {{
+          regimeBadge = '🔥 4주체 동반 매수 우위';
           regimeCls = 'bull';
-          regimeDesc = `외국인(${{fmtEok(nf)}}), 연기금(${{fmtEok(np)}}), 사모펀드(${{fmtEok(npr)}})가 모두 매수 우위입니다. 글로벌 자금·장기 기관·단기 모멘텀 자금이 한 방향으로 쏠리는 강한 매수 국면으로, 주도주 추세 지속 가능성이 높습니다.`;
+          regimeDesc = `외국인(${{fmtEok(nf)}}), 연기금(${{fmtEok(np)}}), 사모펀드(${{fmtEok(npr)}}), 투신(${{fmtEok(nt)}}) 4주체가 모두 매수 우위입니다. 글로벌·기관·액티브 펀드 자금이 한 방향으로 쏠리는 강한 매수 국면입니다.`;
         }} else if (nf > 0 && np > 0) {{
           regimeBadge = '📈 외국인·연기금 동반 유입';
           regimeCls = 'bull';
-          regimeDesc = `대형 자금인 외국인(${{fmtEok(nf)}})과 중장기 펀더멘털 중심의 연기금(${{fmtEok(np)}})이 함께 매수 우위를 보입니다(사모펀드 ${{fmtEok(npr)}}). 변동성이 적은 추세적 상승에 유리한 조합입니다.`;
-        }} else if (nf < 0 && (np > 0 || npr > 0)) {{
-          const defWho = [np > 0 ? `연기금(${{fmtEok(np)}})` : '', npr > 0 ? `사모펀드(${{fmtEok(npr)}})` : ''].filter(Boolean).join('·');
+          regimeDesc = `대형 자금인 외국인(${{fmtEok(nf)}})과 중장기 펀더멘털 중심의 연기금(${{fmtEok(np)}})이 함께 매수 우위를 보입니다(사모 ${{fmtEok(npr)}} · 투신 ${{fmtEok(nt)}}). 변동성이 적은 추세적 상승에 유리한 조합입니다.`;
+        }} else if (nf < 0 && (np > 0 || npr > 0 || nt > 0)) {{
+          const defWho = [np > 0 ? `연기금(${{fmtEok(np)}})` : '', npr > 0 ? `사모(${{fmtEok(npr)}})` : '', nt > 0 ? `투신(${{fmtEok(nt)}})` : ''].filter(Boolean).join('·');
           regimeBadge = '⚖️ 외인 매도 vs 국내 기관 방어';
           regimeCls = 'mix';
           regimeDesc = `외국인(${{fmtEok(nf)}})이 대형주 차익실현·비중축소에 나서는 가운데 ${{defWho}}이 저가 매집으로 받아내는 손바뀜 구간입니다. 지수 추격보다 기관 매집이 집중된 개별 종목 선별이 유효합니다.`;
-        }} else if (nf > 0 && np <= 0 && npr <= 0) {{
+        }} else if (nf > 0 && np <= 0 && npr <= 0 && nt <= 0) {{
           regimeBadge = '🌍 외국인 단독 주도';
           regimeCls = 'mix';
-          regimeDesc = `연기금(${{fmtEok(np)}})·사모펀드(${{fmtEok(npr)}})는 차익실현 중이나 외국인(${{fmtEok(nf)}})이 단독으로 자금을 밀어 올리는 구간입니다. 외국인 순매수 금액 최상위 종목 중심의 탄력 장세가 나타날 수 있습니다.`;
+          regimeDesc = `연기금(${{fmtEok(np)}})·사모(${{fmtEok(npr)}})·투신(${{fmtEok(nt)}})은 차익실현 중이나 외국인(${{fmtEok(nf)}})이 단독으로 자금을 밀어 올리는 구간입니다.`;
         }} else if (posCnt === 0) {{
-          regimeBadge = '❄️ 3주체 동반 매도 우위';
+          regimeBadge = '❄️ 4주체 동반 매도 우위';
           regimeCls = 'bear';
-          regimeDesc = `외국인(${{fmtEok(nf)}}), 연기금(${{fmtEok(np)}}), 사모펀드(${{fmtEok(npr)}}) 모두 매도 우위입니다. 전반적인 위험 회피·차익실현 구간이므로 연속 순매수가 확인되는 소수 방어·주도주만 선별 접근하는 것이 안전합니다.`;
+          regimeDesc = `외국인(${{fmtEok(nf)}}), 연기금(${{fmtEok(np)}}), 사모펀드(${{fmtEok(npr)}}), 투신(${{fmtEok(nt)}}) 4주체 모두 매도 우위입니다. 연속 순매수가 확인되는 소수 주도주만 선별 접근하는 것이 안전합니다.`;
         }} else {{
           regimeBadge = '⚖️ 주체별 차별화 장세';
           regimeCls = 'mix';
-          regimeDesc = `외국인(${{fmtEok(nf)}}), 연기금(${{fmtEok(np)}}), 사모펀드(${{fmtEok(npr)}})의 자금 방향이 엇갈리는 종목 장세입니다. 금액이 집중되면서 2개 이상 주체가 겹치는 종목에 주목할 시점입니다.`;
+          regimeDesc = `외국인(${{fmtEok(nf)}}), 연기금(${{fmtEok(np)}}), 사모(${{fmtEok(npr)}}), 투신(${{fmtEok(nt)}})의 자금 방향이 엇갈리는 종목 장세입니다. 2개 이상 주체가 겹치는 종목에 주목할 시점입니다.`;
         }}
 
         // 2) 금액 + 동시매수 핵심 의미 분석
@@ -28909,7 +29137,7 @@ def build_web_dashboard(here):
             if (side === 'sell' && amt > 0) amt = -amt;
             else if (side === 'buy' && amt < 0) amt = Math.abs(amt);
             if (!byCode[cd]) {{
-              byCode[cd] = {{ total: 0, parts: {{ foreign: 0, pension: 0, private: 0 }}, has: {{ foreign: false, pension: false, private: false }} }};
+              byCode[cd] = {{ total: 0, parts: {{ foreign: 0, pension: 0, private: 0, trust: 0 }}, has: {{ foreign: false, pension: false, private: false, trust: false }} }};
             }}
             byCode[cd].parts[def.key] += amt;
             byCode[cd].has[def.key] = true;
@@ -30824,6 +31052,7 @@ def auto_push_to_github(here, commit_msg=None):
             "customs_memory_export.py",
             "semicon_leading.py",
             "global_ai_demand.py",
+            "private_to_trust.py",
             "kr_stock_valuations.py",
             "kr_investor_history.py",
             "kr_adr.py",
@@ -30864,6 +31093,7 @@ def auto_push_to_github(here, commit_msg=None):
             "customs_memory_export.json",
             "semicon_leading.json",
             "global_ai_demand.json",
+            "kr_private_trust.json",
             "us_market.json",
             "us_market_map.json",
             "naver_us_codes.json",

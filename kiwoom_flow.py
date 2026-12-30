@@ -33,6 +33,7 @@ INVESTORS = [
     ("foreign", "외국인", "9000"),
     ("pension", "연기금", "6000"),
     ("private", "사모펀드", "3100"),
+    ("trust", "투신", "3000"),
 ]
 
 MARKETS = [
@@ -340,7 +341,7 @@ def fetch_ka10058(token, start_dt, end_dt, invsr_tp, trde_tp, mrkt_tp, env_mode=
 
 
 def collect_period_snapshot(token, start_dt, end_dt, env_mode="prod", top_n=TOP_N_PER_SIDE):
-    """지정 기간(start_dt~end_dt, YYYYMMDD)에 대해 외국인·연기금·사모펀드의 KOSPI/KOSDAQ 순매수·순매도 수집"""
+    """지정 기간(start_dt~end_dt, YYYYMMDD)에 대해 외국인·연기금·사모펀드·투신의 KOSPI/KOSDAQ 순매수·순매도 수집"""
     s_fmt = f"{start_dt[:4]}-{start_dt[4:6]}-{start_dt[6:8]}"
     e_fmt = f"{end_dt[:4]}-{end_dt[4:6]}-{end_dt[6:8]}"
     investors_out = {}

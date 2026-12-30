@@ -58,6 +58,7 @@ PUBLISH_FILES = [
     "kr_sector_history.json",
     "kr_semco_ibiden.json",
     "kr_econ_news.json",
+    "kr_private_trust.json",
     "investor_flow.json",
     "semicon_cycle.json",
     "trendforce_weekly.json",
@@ -815,6 +816,27 @@ def run_update(mode, force=False, dry_run=False):
                         _log(f"  [경고] kr_investor_history.py 오류(계속 진행): {r_ih.stderr.strip()[-160:]}")
                 except Exception as _ihe:
                     _log(f"  [경고] kr_investor_history.py 예외(계속 진행): {_ihe}")
+            # 평일 아침 10:10경 (10:08~10:25) 전일 사모 시총대비 TOP50 → 당일 투신 순매수 교차 포착 (1일 1회 + 텔레그램 알림)
+            if now.weekday() < 5 and now.hour == 10 and 8 <= now.minute <= 25:
+                try:
+                    _pt_path = os.path.join(HERE, "kr_private_trust.json")
+                    _pt_done_today = False
+                    if os.path.isfile(_pt_path):
+                        with open(_pt_path, "r", encoding="utf-8") as _ptf:
+                            _pt_d = json.load(_ptf) or {}
+                        if str(_pt_d.get("latestDate") or "") == now.strftime("%Y-%m-%d"):
+                            _pt_done_today = True
+                    if not _pt_done_today:
+                        _log("  -> [💼→🏦 사모→투신 10:10 교차 포착] private_to_trust.py 실행 중...")
+                        _rpt = _run_cmd([py, "private_to_trust.py", "--no-build"], timeout=60)
+                        if _rpt.returncode == 0:
+                            _log("  -> [💼→🏦 사모→투신] 텔레그램 알림 발송 중...")
+                            _run_cmd([py, "telegram_notify.py", "private_trust"], timeout=30)
+                            updated_modes.append("private_trust")
+                        else:
+                            _log(f"  [경고] private_to_trust.py 오류(계속 진행): {_rpt.stderr.strip()[-180:]}")
+                except Exception as _pte:
+                    _log(f"  [경고] 사모→투신 10:10 체크 예외(계속 진행): {_pte}")
             _log("  -> [국내장] kr_market.py 실행 중...")
             # 장중 15분마다 중요 경제 속보 동시 체크 (신규 속보 발견 시 즉시 텔레그램 발송 + kr_econ_news.json 반영)
             try:

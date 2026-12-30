@@ -118,7 +118,7 @@ def _build_mode_fingerprint(mode, here=HERE):
         snap = by_dt.get(latest_dt) or {}
         invs = snap.get("investors") or snap
         summary = {}
-        for key in ("foreign", "pension", "private"):
+        for key in ("foreign", "pension", "private", "trust"):
             ent = invs.get(key) or {}
             summary[key] = {
                 "buy": [[b.get("name", ""), b.get("amount", b.get("net"))] for b in (ent.get("buy") or [])[:5]],
@@ -164,6 +164,15 @@ def _build_mode_fingerprint(mode, here=HERE):
         nb = en.get("latestNewBreaking") or []
         return _sha256_short({
             "titles": [x.get("title") for x in nb[:5]],
+        })
+
+    if m == "private_trust":
+        pt = _read_json(os.path.join(here, "kr_private_trust.json")) or {}
+        lt = pt.get("latest") or {}
+        return _sha256_short({
+            "tradeDate": lt.get("tradeDate") or pt.get("latestDate") or "",
+            "prevDate": lt.get("prevDate") or "",
+            "matched": [[x.get("code"), x.get("trustAmt")] for x in (lt.get("matched") or [])[:12]],
         })
 
     if m == "tsmc_monthly":
@@ -416,7 +425,7 @@ def _build_flow_text(here=HERE):
     snap = by_dt.get(latest_dt) or {}
     invs = snap.get("investors") or snap
     lines = [f"🏦 [키움 수급 업데이트 · {latest_dt}]"]
-    for key, label in (("foreign", "외국인"), ("pension", "연기금"), ("private", "사모펀드")):
+    for key, label in (("foreign", "외국인"), ("pension", "연기금"), ("private", "사모펀드"), ("trust", "투신")):
         buys = ((invs.get(key) or {}).get("buy") or [])[:3]
         if buys:
             names = ", ".join(b.get("name", "") for b in buys if b.get("name"))
@@ -635,6 +644,30 @@ def notify_update(mode="all", here=HERE, force=False):
             lines.append(
                 f"• {r.get('shortKo')}: 실제 {act}{unit} (예상 {fc if fc is not None else '-'}{unit} · 이전 {prv if prv is not None else '-'}{unit}) — {lbl}"
             )
+        lines.append(f"👉 {DASHBOARD_URL}")
+        text = "\n".join(lines)
+    elif m == "private_trust":
+        pt = _read_json(os.path.join(here, "kr_private_trust.json")) or {}
+        lt = pt.get("latest") or {}
+        td = lt.get("tradeDate") or pt.get("latestDate") or "-"
+        pd = lt.get("prevDate") or "-"
+        hm = lt.get("capturedHm") or pt.get("capturedHm") or "10:10"
+        matched = lt.get("matched") or []
+        lines = [
+            f"💼→🏦 [사모 시총대비 → {hm} 투신 교차 매수 · {td}]",
+            f"• 전일({pd}) 사모 시총대비 TOP{lt.get('privatePoolCount') or 50} 중 당일 투신 순매수: {len(matched)}종목",
+        ]
+        if matched:
+            for idx, r in enumerate(matched[:10], 1):
+                chg_s = _fmt_pct(r.get("chgPct"))
+                ta = f"+{float(r['trustAmt']):.1f}억" if r.get("trustAmt") is not None else "-"
+                tm = f", 시총비 {float(r['trustMcapPct']):.2f}%" if r.get("trustMcapPct") is not None else ""
+                pa = f"+{float(r['prevPrivateAmt']):.1f}억" if r.get("prevPrivateAmt") is not None else "-"
+                lines.append(f"{idx}. {r.get('name')}({chg_s}) | 사모#{r.get('prevRank')}({pa}) → 투신 {ta}{tm}")
+            if len(matched) > 10:
+                lines.append(f"  … 외 {len(matched) - 10}종목 (대시보드 국내 브리핑 → 사모→투신 탭 확인)")
+        else:
+            lines.append("• 금일 10:10 기준 전일 사모 시총대비 TOP50과 겹치는 투신 순매수 종목이 없습니다.")
         lines.append(f"👉 {DASHBOARD_URL}")
         text = "\n".join(lines)
     elif m == "tsmc_monthly":
