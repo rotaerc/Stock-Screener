@@ -1,6 +1,6 @@
 {
-  "latestDate": "2026-12-29",
-  "updatedAt": "2026-12-30 00:43",
+  "latestDate": "2026-12-30",
+  "updatedAt": "2026-12-30 09:12",
   "retentionDays": 30,
   "scheduleInfo": "매일 2회 자동 업데이트 (09:15 · 16:03 KST)",
   "sources": {
@@ -8,6 +8,7 @@
     "naver": "https://stock.naver.com/research/industry"
   },
   "dates": [
+    "2026-12-30",
     "2026-12-29",
     "2026-12-28",
     "2026-12-24",
@@ -31,6 +32,379 @@
     "2026-11-30"
   ],
   "byDate": {
+    "2026-12-30": [
+      {
+        "date": "2026-12-30",
+        "title": "그 게임, 쇼츠보다 재밌나요?",
+        "sector": "인터넷·SW·게임",
+        "naverCategory": "기타",
+        "analyst": "",
+        "broker": "대신증권",
+        "report_idx": "nv_ind_47701",
+        "pdf_url": "https://stock.pstatic.net/stock-research/industry/15/20261230_industry_829992000.pdf",
+        "naver_url": "https://stock.naver.com/research/industry/47701",
+        "readCount": 175,
+        "pageCount": 87,
+        "summary": [
+          "게임(디지털콘텐츠) 산업에 대한 투자의견 중립으로 커버리지 개시",
+          "2027년 하반기 국내 게임사의 실적 반등을 예상. 다만 업종 전반의 구조적 회복을 기대하기에는 이름. 여가가 개인화되면서 게임을 함께 시작할 기회가 줄고, 생성형 AI는 비슷한 게임을 더 빠르게 공급할 수 있게 되었음. 다만, 저품질의 신작 생성이 늘어나면서 기존 게임사는 이용자가 다시 찾을 이유를 만드는 능력이 중요"
+        ],
+        "topPicks": [
+          {
+            "name": "크래프톤",
+            "code": "259960",
+            "role": "Top Pick"
+          }
+        ],
+        "topPickNote": "◼ 턴어라운드 기업은 옥석 가리기 필요. Top Pick으로 크래프톤 제안 게임(디지털콘텐츠) 산업에 대한 투자의견 중립으로 커버리지 개시",
+        "mentionedStocks": [
+          {
+            "name": "컴투스",
+            "code": "078340"
+          },
+          {
+            "name": "더블유게임즈",
+            "code": "192080"
+          },
+          {
+            "name": "시프트업",
+            "code": "462870"
+          },
+          {
+            "name": "펄어비스",
+            "code": "263750"
+          },
+          {
+            "name": "넷마블",
+            "code": "251270"
+          }
+        ],
+        "source": "네이버",
+        "bothSources": false,
+        "importanceScore": 80,
+        "importanceGrade": "CORE",
+        "importanceReasons": [
+          "🎯 탑픽 1",
+          "심층 87p"
+        ],
+        "isRoutine": false
+      },
+      {
+        "date": "2026-12-30",
+        "title": "MLCC Tracker #6 협상력은 여전히 공급사에",
+        "sector": "반도체·AI",
+        "naverCategory": "전기전자",
+        "analyst": "",
+        "broker": "iM증권",
+        "report_idx": "nv_ind_47696",
+        "pdf_url": "https://stock.pstatic.net/stock-research/industry/61/20261230_industry_124322000.pdf",
+        "naver_url": "https://stock.naver.com/research/industry/47696",
+        "readCount": 445,
+        "pageCount": 9,
+        "summary": [
+          "① TTI 기준 MLCC 리드타임은 11월 말에서 12월 초 사이 더 길어짐. 이번에는 대형과 고전압이 확장됨. 고용량 대형은 30주에 근접했고, 고용량 전체로 보면 연초보다 9주 길어짐[그림2]. 그동안 움직임이 없던 범용 대형과 고전압 소형도 한 번에 수 주씩 확장되는 모습[그림1, 3]. 납기 연장의 중심이 대형, 고용량, 고전압으로 옮겨가고 있음",
+          "② Digi-Key 표본에서 품절 품목은 '사실상' 품절까지 포함해 지난달 9개에서 11개로 늘어남[표2]. 삼성전기 범용 표본은 극소량만 입고되어 품절이 이어졌고, 제조사 납기 일정마저 '미정'으로 바뀜. 당사가 파악하기로 주요 업체들은 생산 가능한 물량을 대부분 AI향으로 돌리고 있으며, IT향 생산을 늘릴 계획은 없음. Murata도 입고 예정일이 두달가량 밀리거나 재고가 바닥난...",
+          "③ Trendforce의 AI 서버 공급망 리드타임에서 MLCC는 40주에 머물며 균형 수준을 3배 상회. 동기간 DRAM 리드타임이 짧아진 것과 대조적[표3]. Trendforce는 고사양 MLCC 납기가 1년 이상으로 길어졌고, 장기공급계약을 맺은 주요 고객에 물량이 몰리고 있다고 언급. B2C 부진으로 ODM이 소비자용 재고를 줄이고 있지만 AI 서버 주문은 견조하고, 수출 심사와...",
+          "④ 한국 11월 Capacitor 수출액은 10월 사상 최대치에 이어 높은 수준을 유지했고, 수출 ASP는 '23년 초 이후 가장 높음[그림4]. 일본의 11월 수출액은 사상 최대였던 10월보다 소폭 줄었지만 +30% YoY 이상 늘었고, 물량이 줄어든 가운데 수출 ASP는 '23년 3월 이후 최고치를 기록[그림6]. 양국 모두 물량보다 가격이 수출액 성장을 이끌고 있는 것 일본의 대만..."
+        ],
+        "topPicks": [],
+        "topPickNote": "",
+        "mentionedStocks": [
+          {
+            "name": "삼성전기",
+            "code": "009150"
+          }
+        ],
+        "source": "네이버",
+        "bothSources": false,
+        "importanceScore": 71,
+        "importanceGrade": "NOTABLE",
+        "importanceReasons": [
+          "업황모멘텀"
+        ],
+        "isRoutine": false
+      },
+      {
+        "date": "2026-12-30",
+        "title": "중동에 이은 미국 걸프만 리스크",
+        "sector": "조선·해운",
+        "naverCategory": "해운",
+        "analyst": "",
+        "broker": "유진투자증권",
+        "report_idx": "nv_ind_47695",
+        "pdf_url": "https://stock.pstatic.net/stock-research/industry/63/20261230_industry_260608000.pdf",
+        "naver_url": "https://stock.naver.com/research/industry/47695",
+        "readCount": 381,
+        "pageCount": 6,
+        "summary": [
+          "\" 12/28 미국은 쿠바 아바나항의 군사시설과 해군 조선소를 공습. 미국 정부는 걸프만 상선·항로에 대한 위협을 공습 명분 중 하나로 제시. 쿠바 정부는 단교를 선언하고 추가 공격 시 대응을 경고했으나 군사적 보복은 없었음. 12/29 기준 걸프만 주요 항만은 정상 운영 중이며, 플로리다·유카탄 해협의 상선 통항도 유지. 인근 해역의 국내 선사 관련 선박 10척도 정상 운항.",
+          "\" 미국 걸프만을 드나드는 선박은 쿠바 연안의 플로리다 해협이나 유카탄 해협을 지나야 함. 호르무즈 해협 통항 차질로 에너지 수입국의 미국산 의존도가 높아진 가운데(한국의 미국산 원유 수입 비중 15% → 20%), 대체 공급 거점인 걸프만으로 지정학 리스크가 확대된 점에 주목. 호르무즈와 달리 출입 경로가 두 곳이고 해협 폭도 약 5배로 넓어 봉쇄 가능성은 제한적.",
+          "\" 선종별로는 장거리 수송 비중이 높아진 VLGC에 주목. '26년 중동 LPG 수출 급감(-53%yoy)으로 세계 LPG 해상 수출 중 미국 비중이 48%에서 59%로 확대되며 장거리 운송 수요 증가. 최근 중국 PDH 가동률 하락에 따른 미국-아시아 LPG 스프레드 축소로 VLGC 수익은 10월 고점(21만달러/일)에서 11만달러/일로 조정. 파나마운하는 12/27부터 흘수를 제한...",
+          "\" 탱커와 LNG선도 영향권. 미국 수출 중 걸프만 비중은 원유 96%, LNG 95%이며, 11월 미국 LNG 수출의 77%는 플로리다 해협을 지나는 유럽향. 탱커 중에서는 중남미산 원유를 걸프만으로 운송하는 카리브해 역내 Aframax가 쿠바 인근 해역을 통과. 벌크선은 곡물(걸프만 비중 51%) 선적 차질 여부, 컨테이너선·자동차선은 걸프만 항만 기항 지연 여부가 변수."
+        ],
+        "topPicks": [],
+        "topPickNote": "",
+        "mentionedStocks": [
+          {
+            "name": "팬오션",
+            "code": "028670"
+          },
+          {
+            "name": "HMM",
+            "code": "011200"
+          },
+          {
+            "name": "KSS해운",
+            "code": "044450"
+          },
+          {
+            "name": "현대글로비스",
+            "code": "086280"
+          },
+          {
+            "name": "대한해운",
+            "code": "005880"
+          }
+        ],
+        "source": "네이버",
+        "bothSources": false,
+        "importanceScore": 65,
+        "importanceGrade": "NOTABLE",
+        "importanceReasons": [],
+        "isRoutine": false
+      },
+      {
+        "date": "2026-12-30",
+        "title": "태양광 업종 주가 급등 코멘트",
+        "sector": "전력·원전·에너지",
+        "naverCategory": "기타",
+        "analyst": "",
+        "broker": "한화투자증권",
+        "report_idx": "nv_ind_47698",
+        "pdf_url": "https://stock.pstatic.net/stock-research/industry/16/20261230_industry_121389000.pdf",
+        "naver_url": "https://stock.naver.com/research/industry/47698",
+        "readCount": 273,
+        "pageCount": 3,
+        "summary": [
+          "중국 공급 조절 기대에 태양광주 동반 강세",
+          "12월 29일 주요 국내 태양광 업체들의 주가가 큰 폭으로 상승. HD현대에너지솔루션은 27.0%, 한화솔루션은 19.8%, OCI홀딩스는 17.8% 급등. 중국 태양광 구조조정에 따른 공급과잉 완화가 기대 요인으로 부각된 영향으로 판단"
+        ],
+        "topPicks": [],
+        "topPickNote": "",
+        "mentionedStocks": [
+          {
+            "name": "HD현대에너지솔루션",
+            "code": "322000"
+          },
+          {
+            "name": "한화솔루션",
+            "code": "009830"
+          },
+          {
+            "name": "OCI홀딩스",
+            "code": "010060"
+          },
+          {
+            "name": "HD현대",
+            "code": "267250"
+          },
+          {
+            "name": "OCI",
+            "code": "456040"
+          }
+        ],
+        "source": "네이버",
+        "bothSources": false,
+        "importanceScore": 63,
+        "importanceGrade": "NOTABLE",
+        "importanceReasons": [],
+        "isRoutine": false
+      },
+      {
+        "date": "2026-12-30",
+        "title": "해약환급금준비금, 시장이 원하는 방향으로 개선",
+        "sector": "금융·은행·보험",
+        "naverCategory": "보험",
+        "analyst": "",
+        "broker": "대신증권",
+        "report_idx": "nv_ind_47700",
+        "pdf_url": "https://stock.pstatic.net/stock-research/industry/15/20261230_industry_319118000.pdf",
+        "naver_url": "https://stock.naver.com/research/industry/47700",
+        "readCount": 150,
+        "pageCount": 8,
+        "summary": [
+          "드디어 해약환급금준비금(이하 해준금) 부담 완화",
+          "금융위원회는 28일 해준금 제도 정비방안을 발표. 주요 내용은 1) 음(-)의 보험 부채 효과 제거, 2) 변액보험 적립 대상 제외, 3) 기존 준비금 환입에 대한 경과 조치 부여, 4) 사업비 직접규제 강화 및 표준보험부채 도입 검토. 2026년 9월 말 기준 보험업권 해준금은 67.6조원에서 28.8조원으로 57.4% 감소할 전망. 2027년 1월 중 보험업감독규정 개정을 완료하여..."
+        ],
+        "topPicks": [
+          {
+            "name": "삼성화재",
+            "code": "000810",
+            "role": "추천주"
+          },
+          {
+            "name": "DB손해보험",
+            "code": "005830",
+            "role": "추천주"
+          },
+          {
+            "name": "현대해상",
+            "code": "001450",
+            "role": "추천주"
+          },
+          {
+            "name": "메리츠금융지주",
+            "code": "138040",
+            "role": "추천주"
+          },
+          {
+            "name": "삼성생명",
+            "code": "032830",
+            "role": "추천주"
+          }
+        ],
+        "topPickNote": "",
+        "mentionedStocks": [],
+        "source": "네이버",
+        "bothSources": false,
+        "importanceScore": 60,
+        "importanceGrade": "NOTABLE",
+        "importanceReasons": [
+          "🎯 탑픽 5"
+        ],
+        "isRoutine": false
+      },
+      {
+        "date": "2026-12-30",
+        "title": "11월 은행 금리: 하나는 좋아졌지만, 다른 하나는 아직…",
+        "sector": "금융·은행·보험",
+        "naverCategory": "은행",
+        "analyst": "",
+        "broker": "한화투자증권",
+        "report_idx": "nv_ind_47697",
+        "pdf_url": "https://stock.pstatic.net/stock-research/industry/16/20261230_industry_720140000.pdf",
+        "naver_url": "https://stock.naver.com/research/industry/47697",
+        "readCount": 233,
+        "pageCount": 5,
+        "summary": [
+          "예금은행 11월 잔액 NIS 2.21% (+1bp MoM, -2bp YTD)",
+          "은행업종 예대금리차(NIS)는 11월 말 2.21%로 전월 대비 1bp 상승"
+        ],
+        "topPicks": [],
+        "topPickNote": "",
+        "mentionedStocks": [],
+        "source": "네이버",
+        "bothSources": false,
+        "importanceScore": 56,
+        "importanceGrade": "NORMAL",
+        "importanceReasons": [],
+        "isRoutine": false
+      },
+      {
+        "date": "2026-12-30",
+        "title": "[ESG] 초저PBR주부터 시작될 증여 러시",
+        "sector": "거시·ESG·전략",
+        "naverCategory": "기타",
+        "analyst": "",
+        "broker": "한화투자증권",
+        "report_idx": "nv_ind_47699",
+        "pdf_url": "https://stock.pstatic.net/stock-research/industry/16/20261230_industry_402163000.pdf",
+        "naver_url": "https://stock.naver.com/research/industry/47699",
+        "readCount": 257,
+        "pageCount": 5,
+        "summary": [
+          "1. 2027 년까지만 주가로 평가받는 저PBR 최대주주 지분",
+          "2027년까지는 증여일 앞뒤 2개월의 주가로, 2028년부터는 이익과 순자산으로 증여세를 계산한다. 대상은 PBR 0.8배 미만인 회사의 최대주주 지분이다. 12월 8일 종가로 PBR 0.8배 미만이고 최대주주가 개인인 회사는 660개사다. 여섯 반기 중 세 반기 이상 업종 내 PBR이 상위 50%면 순위 예외를 받는다. 여섯 반기 모두 하위 25%를 피하고 환원 요건을 채우면 환원 예...",
+          "같은 지분을 2028년에 예외 없이 증여하면 세금이 2배가 될 수 있다[그림1]. 새 평가액은 순자산의 80%가 하한이어서 PBR이 낮을수록 세금이 많이 늘어난다. 660개사 중 계산할 수 있는 654개사의 절반은 세금이 지금의 약 1.9배 이상이다. PBR 0.2배 미만에서는 절반이 5.0배 이상이다[그림3]. 예외를 받기 어려운 집단일수록 배수가 높다[그림2]."
+        ],
+        "topPicks": [],
+        "topPickNote": "",
+        "mentionedStocks": [],
+        "source": "네이버",
+        "bothSources": false,
+        "importanceScore": 54,
+        "importanceGrade": "NORMAL",
+        "importanceReasons": [],
+        "isRoutine": false
+      },
+      {
+        "date": "2026-12-30",
+        "title": "[IBKS Daily] 인터넷/게임",
+        "sector": "인터넷·SW·게임",
+        "naverCategory": "인터넷포탈",
+        "analyst": "",
+        "broker": "IBK투자증권",
+        "report_idx": "nv_ind_47694",
+        "pdf_url": "https://stock.pstatic.net/stock-research/industry/40/20261230_industry_185492000.pdf",
+        "naver_url": "https://stock.naver.com/research/industry/47694",
+        "readCount": 383,
+        "pageCount": 0,
+        "summary": [
+          "카카오게임즈, 계열사 협력 강화… '오딘Q' 앞세워 글로벌 시장 공략",
+          "카카오게임즈가 개발 자회사 라이온하트 스튜디오, 최근 인수한 미투온, 자매회사 라인게임즈와의 협력을 확대하며 지식재산권(IP)을 활용한 사업 다각화에 속도를 낼 예정임",
+          "내년 1월 26일 한국·대만·일본에 신작 '오딘Q: 발키리스콜'을 동시 출시할 예정이며, 지난달 지분 39.56%를 확보한 미투온을 중심으로 사업 구조를 캐주얼·소셜카지노로 다변화할 계획임"
+        ],
+        "topPicks": [],
+        "topPickNote": "",
+        "mentionedStocks": [
+          {
+            "name": "카카오게임즈",
+            "code": "293490"
+          },
+          {
+            "name": "카카오",
+            "code": "035720"
+          },
+          {
+            "name": "미투온",
+            "code": "201490"
+          }
+        ],
+        "source": "네이버",
+        "bothSources": false,
+        "importanceScore": 36,
+        "importanceGrade": "NORMAL",
+        "importanceReasons": [],
+        "isRoutine": true
+      },
+      {
+        "date": "2026-12-30",
+        "title": "안녕하세요 데일리에요(로봇/방산/조선)",
+        "sector": "방산·우주항공",
+        "naverCategory": "기타",
+        "analyst": "",
+        "broker": "유진투자증권",
+        "report_idx": "nv_ind_47702",
+        "pdf_url": "https://stock.pstatic.net/stock-research/industry/63/20261230_industry_709001000.pdf",
+        "naver_url": "https://stock.naver.com/research/industry/47702",
+        "readCount": 183,
+        "pageCount": 0,
+        "summary": [
+          "로봇 주요 뉴스(12/29)",
+          "삼성SDS, CES서 이기종 로봇 관제 브랜드 공개",
+          "삼성전자, CES 개막 전 로봇 사업 브리핑 예정",
+          "레인보우, UAE서 RBQ-10 판매·대여"
+        ],
+        "topPicks": [],
+        "topPickNote": "",
+        "mentionedStocks": [
+          {
+            "name": "삼성전자",
+            "code": "005930"
+          },
+          {
+            "name": "씨메스로보틱스",
+            "code": "475400"
+          }
+        ],
+        "source": "네이버",
+        "bothSources": false,
+        "importanceScore": 34,
+        "importanceGrade": "NORMAL",
+        "importanceReasons": [],
+        "isRoutine": true
+      }
+    ],
     "2026-12-29": [
       {
         "date": "2026-12-29",
@@ -70,7 +444,7 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47685",
         "naverCategory": "전기전자",
-        "readCount": 1658,
+        "readCount": 2102,
         "importanceScore": 99,
         "importanceGrade": "CORE",
         "importanceReasons": [
@@ -172,12 +546,12 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47690",
         "naverCategory": "보험",
-        "readCount": 2171,
+        "readCount": 3087,
         "importanceScore": 78,
         "importanceGrade": "CORE",
         "importanceReasons": [
           "한경+네이버",
-          "조회 2,171"
+          "조회 3,087"
         ],
         "isRoutine": false
       },
@@ -191,7 +565,7 @@
         "report_idx": "nv_ind_47683",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/-/20261229_industry_706433000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47683",
-        "readCount": 1582,
+        "readCount": 2001,
         "pageCount": 8,
         "summary": [
           "이유 있는 상승, 여전한 저평가",
@@ -239,7 +613,7 @@
         "importanceReasons": [
           "🎯 탑픽 5",
           "업황모멘텀",
-          "조회 1,582"
+          "조회 2,001"
         ],
         "isRoutine": false
       },
@@ -253,7 +627,7 @@
         "report_idx": "nv_ind_47692",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261229_industry_573151000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47692",
-        "readCount": 1377,
+        "readCount": 1841,
         "pageCount": 5,
         "summary": [
           "12/28 해약환급금준비금 제도 개선안 발표",
@@ -279,10 +653,42 @@
         ],
         "source": "네이버",
         "bothSources": false,
-        "importanceScore": 68,
+        "importanceScore": 71,
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
-          "🎯 탑픽 1"
+          "🎯 탑픽 1",
+          "조회 1,841"
+        ],
+        "isRoutine": false
+      },
+      {
+        "date": "2026-12-29",
+        "title": "쿠바 아바나 타격, 지정학 리스크 재부각",
+        "sector": "방산·우주항공",
+        "naverCategory": "기타",
+        "analyst": "",
+        "broker": "신한투자증권",
+        "report_idx": "nv_ind_47687",
+        "pdf_url": "https://stock.pstatic.net/stock-research/industry/21/20261229_industry_346489000.pdf",
+        "naver_url": "https://stock.naver.com/research/industry/47687",
+        "readCount": 1684,
+        "pageCount": 2,
+        "summary": [
+          "미 당국 발표 기준, 드론·미사일 시설 겨냥",
+          "12월 28일(미국 현지) 트럼프 대통령은 미 남부사령부가 쿠바의 공격용 드론·미사일 프로그램 제거를 위해 정밀 타격을 실시했다고 발표함. 대상은 아바나 항구의 군사시설과 해군 조선소로 알려짐",
+          "CBS는 미 당국자를 인용해 밤사이 공습 사실을 확인했다고 보도함. 다만 피해 규모와 사상자는 미 당국 발표 외에 독립적으로 확인되지 않음",
+          "쿠바 정부는 이번 공격을 제한적이지만 완전히 부당한 공격이라고 규정함. 추가 공격이 있으면 단호히 대응하겠다고 밝혔으나, 확전을 원하지 않는다는 입장도 함께 전해짐"
+        ],
+        "topPicks": [],
+        "topPickNote": "",
+        "mentionedStocks": [],
+        "source": "네이버",
+        "bothSources": false,
+        "importanceScore": 70,
+        "importanceGrade": "NOTABLE",
+        "importanceReasons": [
+          "정책·실적",
+          "조회 1,684"
         ],
         "isRoutine": false
       },
@@ -296,7 +702,7 @@
         "report_idx": "nv_ind_47691",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/16/20261229_industry_159781000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47691",
-        "readCount": 3131,
+        "readCount": 4123,
         "pageCount": 3,
         "summary": [
           "미국, 쿠바 군사시설 정밀공습",
@@ -311,37 +717,7 @@
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
           "정책·실적",
-          "조회 3,131"
-        ],
-        "isRoutine": false
-      },
-      {
-        "date": "2026-12-29",
-        "title": "쿠바 아바나 타격, 지정학 리스크 재부각",
-        "sector": "방산·우주항공",
-        "naverCategory": "기타",
-        "analyst": "",
-        "broker": "신한투자증권",
-        "report_idx": "nv_ind_47687",
-        "pdf_url": "https://stock.pstatic.net/stock-research/industry/21/20261229_industry_346489000.pdf",
-        "naver_url": "https://stock.naver.com/research/industry/47687",
-        "readCount": 1288,
-        "pageCount": 2,
-        "summary": [
-          "미 당국 발표 기준, 드론·미사일 시설 겨냥",
-          "12월 28일(미국 현지) 트럼프 대통령은 미 남부사령부가 쿠바의 공격용 드론·미사일 프로그램 제거를 위해 정밀 타격을 실시했다고 발표함. 대상은 아바나 항구의 군사시설과 해군 조선소로 알려짐",
-          "CBS는 미 당국자를 인용해 밤사이 공습 사실을 확인했다고 보도함. 다만 피해 규모와 사상자는 미 당국 발표 외에 독립적으로 확인되지 않음",
-          "쿠바 정부는 이번 공격을 제한적이지만 완전히 부당한 공격이라고 규정함. 추가 공격이 있으면 단호히 대응하겠다고 밝혔으나, 확전을 원하지 않는다는 입장도 함께 전해짐"
-        ],
-        "topPicks": [],
-        "topPickNote": "",
-        "mentionedStocks": [],
-        "source": "네이버",
-        "bothSources": false,
-        "importanceScore": 67,
-        "importanceGrade": "NOTABLE",
-        "importanceReasons": [
-          "정책·실적"
+          "조회 4,123"
         ],
         "isRoutine": false
       },
@@ -355,7 +731,7 @@
         "report_idx": "nv_ind_47693",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/18/20261229_industry_722732000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47693",
-        "readCount": 2046,
+        "readCount": 2972,
         "pageCount": 0,
         "summary": [
           "[시장] 비트코인 $48.6K 로 하락, 쿠바 공습과 중국 칩 규제에 위험 회피",
@@ -370,7 +746,7 @@
         "importanceScore": 67,
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
-          "조회 2,046"
+          "조회 2,972"
         ],
         "isRoutine": false
       },
@@ -384,7 +760,7 @@
         "report_idx": "nv_ind_47689",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/-/20261229_industry_547445000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47689",
-        "readCount": 1207,
+        "readCount": 1589,
         "pageCount": 8,
         "summary": [
           "10월 1일부터 표류 중인 의무공개매수제도 입법",
@@ -404,9 +780,11 @@
         ],
         "source": "네이버",
         "bothSources": false,
-        "importanceScore": 56,
-        "importanceGrade": "NORMAL",
-        "importanceReasons": [],
+        "importanceScore": 59,
+        "importanceGrade": "NOTABLE",
+        "importanceReasons": [
+          "조회 1,589"
+        ],
         "isRoutine": false
       },
       {
@@ -452,12 +830,12 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47684",
         "naverCategory": "게임",
-        "readCount": 2241,
+        "readCount": 3108,
         "importanceScore": 47,
         "importanceGrade": "NORMAL",
         "importanceReasons": [
           "한경+네이버",
-          "조회 2,241"
+          "조회 3,108"
         ],
         "isRoutine": true
       },
@@ -471,7 +849,7 @@
         "report_idx": "nv_ind_47688",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/16/20261229_industry_980216000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47688",
-        "readCount": 2057,
+        "readCount": 2936,
         "pageCount": 0,
         "summary": [
           "[리뷰] KAU26 9.1% 급등해 올해 최고, EUA도 1.8% 상승",
@@ -485,7 +863,7 @@
         "importanceScore": 43,
         "importanceGrade": "NORMAL",
         "importanceReasons": [
-          "조회 2,057"
+          "조회 2,936"
         ],
         "isRoutine": true
       },
@@ -499,7 +877,7 @@
         "report_idx": "nv_ind_47686",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/63/20261229_industry_725045000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47686",
-        "readCount": 2399,
+        "readCount": 3316,
         "pageCount": 0,
         "summary": [
           "로봇 주요 뉴스(12/28)",
@@ -528,7 +906,7 @@
         "importanceScore": 42,
         "importanceGrade": "NORMAL",
         "importanceReasons": [
-          "조회 2,399"
+          "조회 3,316"
         ],
         "isRoutine": true
       },
@@ -629,7 +1007,7 @@
           "업황모멘텀"
         ],
         "isRoutine": false,
-        "readCount": 2857,
+        "readCount": 3022,
         "naver_url": "https://stock.naver.com/research/industry/47680",
         "naverCategory": "유틸리티"
       },
@@ -643,7 +1021,7 @@
         "report_idx": "nv_ind_47668",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261228_industry_746732000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47668",
-        "readCount": 1924,
+        "readCount": 2041,
         "pageCount": 30,
         "summary": [
           "Weekly Issue: 2027년 고무 부족 가능성에 대비",
@@ -710,7 +1088,7 @@
         "report_idx": "nv_ind_47667",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/61/20261228_industry_214447000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47667",
-        "readCount": 2185,
+        "readCount": 2302,
         "pageCount": 26,
         "summary": [
           "로봇 기대감에 급반등한 자동차 섹터, 그럼에도 현대모비스가 핵심일 것",
@@ -770,7 +1148,7 @@
         "importanceReasons": [
           "🎯 탑픽 4",
           "심층 26p",
-          "조회 2,185"
+          "조회 2,302"
         ],
         "isRoutine": false
       },
@@ -795,13 +1173,13 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47663",
         "naverCategory": "기타",
-        "readCount": 3379,
+        "readCount": 3445,
         "importanceScore": 89,
         "importanceGrade": "CORE",
         "importanceReasons": [
           "정책·실적",
           "한경+네이버",
-          "조회 3,379"
+          "조회 3,445"
         ],
         "isRoutine": false
       },
@@ -815,7 +1193,7 @@
         "report_idx": "nv_ind_47671",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261228_industry_88557000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47671",
-        "readCount": 2441,
+        "readCount": 2585,
         "pageCount": 30,
         "summary": [
           "데이터 포인트 및 주간 리뷰: 예상보다 강한 수출 데이터",
@@ -853,7 +1231,7 @@
         "importanceGrade": "CORE",
         "importanceReasons": [
           "심층 30p",
-          "조회 2,441"
+          "조회 2,585"
         ],
         "isRoutine": false
       },
@@ -939,7 +1317,7 @@
         "report_idx": "nv_ind_47659",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/64/20261228_industry_686346000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47659",
-        "readCount": 2084,
+        "readCount": 2162,
         "pageCount": 14,
         "summary": [
           "신조선가지수 187.95pt(+0.32pt), 중고선가지수 232.09pt(+0.60pt) 기록",
@@ -976,7 +1354,7 @@
         "importanceReasons": [
           "🎯 탑픽 1",
           "14p",
-          "조회 2,084"
+          "조회 2,162"
         ],
         "isRoutine": false
       },
@@ -990,7 +1368,7 @@
         "report_idx": "nv_ind_47664",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261228_industry_119849000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47664",
-        "readCount": 1784,
+        "readCount": 1876,
         "pageCount": 29,
         "summary": [
           "데이터 포인트 해석 및 투자 전략 : 대형주 매수",
@@ -1028,7 +1406,7 @@
         "importanceGrade": "CORE",
         "importanceReasons": [
           "심층 29p",
-          "조회 1,784"
+          "조회 1,876"
         ],
         "isRoutine": false
       },
@@ -1075,13 +1453,13 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47662",
         "naverCategory": "건설",
-        "readCount": 3103,
+        "readCount": 3164,
         "importanceScore": 81,
         "importanceGrade": "CORE",
         "importanceReasons": [
           "10p",
           "한경+네이버",
-          "조회 3,103"
+          "조회 3,164"
         ],
         "isRoutine": false
       },
@@ -1095,7 +1473,7 @@
         "report_idx": "nv_ind_47674",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/63/20261228_industry_663860000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47674",
-        "readCount": 4770,
+        "readCount": 5441,
         "pageCount": 32,
         "summary": [
           "거래 조건 변경 없이 일정만 9개월 순연",
@@ -1117,7 +1495,7 @@
         "importanceGrade": "CORE",
         "importanceReasons": [
           "심층 32p",
-          "조회 4,770"
+          "조회 5,441"
         ],
         "isRoutine": false
       },
@@ -1151,12 +1529,12 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47676",
         "naverCategory": "자동차",
-        "readCount": 4743,
+        "readCount": 5400,
         "importanceScore": 79,
         "importanceGrade": "CORE",
         "importanceReasons": [
           "한경+네이버",
-          "조회 4,743"
+          "조회 5,400"
         ],
         "isRoutine": false
       },
@@ -1182,12 +1560,12 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47677",
         "naverCategory": "기타",
-        "readCount": 4741,
+        "readCount": 5386,
         "importanceScore": 75,
         "importanceGrade": "CORE",
         "importanceReasons": [
           "한경+네이버",
-          "조회 4,741"
+          "조회 5,386"
         ],
         "isRoutine": false
       },
@@ -1201,7 +1579,7 @@
         "report_idx": "nv_ind_47669",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261228_industry_74885000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47669",
-        "readCount": 1806,
+        "readCount": 1911,
         "pageCount": 15,
         "summary": [
           "열연 유통가: 93만원(WoW, +1.1%), 열연 수입유통가: 85만원(WoW, 0.0%), 철근 유통가: 75.5만원(WoW, 0.0%), 후판 유통가: 100만원(WoW, 0.0%)",
@@ -1235,7 +1613,7 @@
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
           "15p",
-          "조회 1,806"
+          "조회 1,911"
         ],
         "isRoutine": false
       },
@@ -1249,7 +1627,7 @@
         "report_idx": "nv_ind_47658",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/40/20261228_industry_151741000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47658",
-        "readCount": 3147,
+        "readCount": 3196,
         "pageCount": 36,
         "summary": [
           "IT/반도체 삼성전자, SK하이닉스 IT/가전/전자부품 LG전자, KH바텍 AI/인터넷/게임 더블유게임즈, 카카오 화학/정유 S-Oil, HS효성첨단소재 유통/식자재 현대그린푸드, 서부T&D 유틸리티 효성중공업, LS에코에너지 방산 한화에어로스페이스, 한국항공우주 자동차 현대모비스, HL만도 2차전지 LG에너지솔루션, 포스코퓨처엠 건설/부동산 삼성E&A, GS건설 은행 우리금융지주, 하..."
@@ -1316,7 +1694,7 @@
         "importanceReasons": [
           "🎯 탑픽 6",
           "심층 36p",
-          "조회 3,147"
+          "조회 3,196"
         ],
         "isRoutine": true
       },
@@ -1358,12 +1736,12 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47675",
         "naverCategory": "기타",
-        "readCount": 4868,
+        "readCount": 5519,
         "importanceScore": 70,
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
           "한경+네이버",
-          "조회 4,868"
+          "조회 5,519"
         ],
         "isRoutine": false
       },
@@ -1377,7 +1755,7 @@
         "report_idx": "nv_ind_47681",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/15/20261228_industry_670158000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47681",
-        "readCount": 2316,
+        "readCount": 2473,
         "pageCount": 4,
         "summary": [
           "① 국내 주택: 역대 최대 도시정비사업 수주 실적",
@@ -1415,7 +1793,7 @@
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
           "업황모멘텀",
-          "조회 2,316"
+          "조회 2,473"
         ],
         "isRoutine": false
       },
@@ -1429,7 +1807,7 @@
         "report_idx": "nv_ind_47679",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/18/20261228_industry_59501000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47679",
-        "readCount": 4378,
+        "readCount": 5006,
         "pageCount": 0,
         "summary": [
           "[시장] 비트코인 연휴 지나며 $49K 회복, ETF 순유입 전환",
@@ -1444,7 +1822,7 @@
         "importanceScore": 67,
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
-          "조회 4,378"
+          "조회 5,006"
         ],
         "isRoutine": false
       },
@@ -1573,12 +1951,12 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47670",
         "naverCategory": "기타",
-        "readCount": 4420,
+        "readCount": 5017,
         "importanceScore": 55,
         "importanceGrade": "NORMAL",
         "importanceReasons": [
           "한경+네이버",
-          "조회 4,420"
+          "조회 5,017"
         ],
         "isRoutine": true
       },
@@ -1592,7 +1970,7 @@
         "report_idx": "nv_ind_47657",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/21/20261228_industry_418984000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47657",
-        "readCount": 1553,
+        "readCount": 1609,
         "pageCount": 5,
         "summary": [
           "중국 주요 철강제품 유통가격 추이 ◆ 스포듀민 연평균 가격 추이 및 전망",
@@ -1632,7 +2010,7 @@
         "importanceGrade": "NORMAL",
         "importanceReasons": [
           "🎯 탑픽 1",
-          "조회 1,553"
+          "조회 1,609"
         ],
         "isRoutine": true
       },
@@ -1646,7 +2024,7 @@
         "report_idx": "nv_ind_47666",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261228_industry_4652000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47666",
-        "readCount": 4320,
+        "readCount": 4884,
         "pageCount": 0,
         "summary": [
           "1. 화장품 4분기 실적 동향과 특징",
@@ -1684,7 +2062,7 @@
         "importanceGrade": "NORMAL",
         "importanceReasons": [
           "업황모멘텀",
-          "조회 4,320"
+          "조회 4,884"
         ],
         "isRoutine": true
       },
@@ -1698,7 +2076,7 @@
         "report_idx": "nv_ind_47665",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/21/20261228_industry_131135000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47665",
-        "readCount": 1856,
+        "readCount": 1959,
         "pageCount": 0,
         "summary": [
           "[유틸리티] PJM 용량경매, 가격 상승만으로는 부족하다",
@@ -1715,7 +2093,7 @@
         "importanceGrade": "NORMAL",
         "importanceReasons": [
           "업황모멘텀",
-          "조회 1,856"
+          "조회 1,959"
         ],
         "isRoutine": true
       },
@@ -1729,7 +2107,7 @@
         "report_idx": "nv_ind_47682",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/62/20261228_industry_958039000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47682",
-        "readCount": 2419,
+        "readCount": 2578,
         "pageCount": 0,
         "summary": [
           "테슬라의 미국 태양광 양산 시점이 당초 계획 대비 1년 이상 앞당겨질 것으로 기대. 12/24 일론 머스크 테슬라 CEO는 향후 12개월 내 태양광 양산 개시를 기대한다고 언급. 기존 텍사스주 투자 신청서상 상업가동 시점은 1Q29로, 4Q27 양산을 목표로 할 경우 내년 중 생산설비 반입 및 시운전이 본격화될 것으로 예상",
@@ -1744,7 +2122,7 @@
         "importanceScore": 49,
         "importanceGrade": "NORMAL",
         "importanceReasons": [
-          "조회 2,419"
+          "조회 2,578"
         ],
         "isRoutine": true
       },
@@ -1758,7 +2136,7 @@
         "report_idx": "nv_ind_47678",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/21/20261228_industry_36193000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47678",
-        "readCount": 2118,
+        "readCount": 2261,
         "pageCount": 0,
         "summary": [
           "Trend Comment: CJ대한통운 CID 후기, 물류 자동화의 경제성에 주목",
@@ -1779,7 +2157,7 @@
         "importanceScore": 48,
         "importanceGrade": "NORMAL",
         "importanceReasons": [
-          "조회 2,118"
+          "조회 2,261"
         ],
         "isRoutine": true
       },
@@ -1826,12 +2204,12 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47661",
         "naverCategory": "게임",
-        "readCount": 2852,
+        "readCount": 2903,
         "importanceScore": 47,
         "importanceGrade": "NORMAL",
         "importanceReasons": [
           "한경+네이버",
-          "조회 2,852"
+          "조회 2,903"
         ],
         "isRoutine": true
       },
@@ -1845,7 +2223,7 @@
         "report_idx": "nv_ind_47672",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/21/20261228_industry_993394000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47672",
-        "readCount": 1783,
+        "readCount": 1894,
         "pageCount": 0,
         "summary": [
           "엔터/미디어/레저 - 11월 누적 방한객 2,115만명, 27년 신규 IP 모멘텀 부활",
@@ -1860,7 +2238,7 @@
         "importanceScore": 47,
         "importanceGrade": "NORMAL",
         "importanceReasons": [
-          "조회 1,783"
+          "조회 1,894"
         ],
         "isRoutine": true
       },
@@ -1874,7 +2252,7 @@
         "report_idx": "nv_ind_47660",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/39/20261228_industry_521443000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47660",
-        "readCount": 3209,
+        "readCount": 3264,
         "pageCount": 0,
         "summary": [
           "이젠 중국서 불닭 11억 개 만든다…삼양식품, 첫 해외공장 준공",
@@ -1895,7 +2273,7 @@
         "importanceScore": 46,
         "importanceGrade": "NORMAL",
         "importanceReasons": [
-          "조회 3,209"
+          "조회 3,264"
         ],
         "isRoutine": true
       },
@@ -1909,7 +2287,7 @@
         "report_idx": "nv_ind_47673",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/16/20261228_industry_254616000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47673",
-        "readCount": 4034,
+        "readCount": 4636,
         "pageCount": 0,
         "summary": [
           "2. 주요 Issue | ① Kraken, 비상장기업 주식 기반 토큰(xPO) 첫 출시",
@@ -1925,7 +2303,7 @@
         "importanceScore": 44,
         "importanceGrade": "NORMAL",
         "importanceReasons": [
-          "조회 4,034"
+          "조회 4,636"
         ],
         "isRoutine": true
       },
