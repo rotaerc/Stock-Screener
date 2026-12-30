@@ -100,6 +100,7 @@ def _get_trading_calendar_and_benchmarks():
     연도별 12월 마지막 거래일과 익년 1월 마지막 거래일, 지수 벤치마크 수익률을 추출.
     """
     kpi200 = _fetch_fchart_series("KPI200", count=3500)
+    kospi = _fetch_fchart_series("KOSPI", count=3500)
     kosdaq = _fetch_fchart_series("KOSDAQ", count=3500)
     ksq150_etf = _fetch_fchart_series("229200", count=3500)
 
@@ -134,6 +135,12 @@ def _get_trading_calendar_and_benchmarks():
             else:
                 jan_last = jan_days[-1]
 
+        # 전년도(yr) 연간 코스피지수 상승률 (예: 2025→2026.01 행에는 2025년 코스피 연간 등락률)
+        prev_dec_days = [d for d in dates if d.startswith(f"{yr - 1}12")]
+        prev_yr_kospi_ret = None
+        if prev_dec_days and dec_last in kospi and prev_dec_days[-1] in kospi:
+            prev_yr_kospi_ret = round((kospi[dec_last]["c"] / kospi[prev_dec_days[-1]]["c"] - 1.0) * 100.0, 2)
+
         # 벤치마크 1월 수익률
         k200_ret = None
         kq150_ret = None
@@ -155,6 +162,7 @@ def _get_trading_calendar_and_benchmarks():
                 "kospi200": k200_ret,
                 "kosdaq150": kq150_ret if kq150_ret is not None else kq_ret,
                 "kosdaq": kq_ret,
+                "prevYearKospi": prev_yr_kospi_ret,
             },
         })
 
@@ -413,6 +421,7 @@ def _build_side_summary(trades, completed_pairs, market_filter="ALL"):
             "benchRet": bench_val,
             "benchK200": b_k200,
             "benchKq150": b_kq150,
+            "prevYearKospiRet": p["bench"].get("prevYearKospi"),
             "topPick": max(ys, key=lambda x: x["janRetPct"])["name"] if ys else None,
             "topRet": max(ys, key=lambda x: x["janRetPct"])["janRetPct"] if ys else None,
         })
@@ -582,6 +591,7 @@ def run_backtest():
             "riseCount": yr_rises,
             "benchK200": p["bench"]["kospi200"],
             "benchKq150": p["bench"]["kosdaq150"],
+            "prevYearKospiRet": p["bench"].get("prevYearKospi"),
         })
         print(f"  {yr} ({dec_dt}->{jan_dt}): 급락 {yr_drops}건 | 급등 {yr_rises}건")
         time.sleep(0.15)
@@ -642,6 +652,7 @@ def run_backtest():
             "decDate": _fmt_dt(l_dec),
             "targetMonth": f"{l_yr + 1}-01",
             "inProgressDate": _fmt_dt(l_jan_cur) if l_jan_cur else None,
+            "prevYearKospiRet": live_latest["bench"].get("prevYearKospi"),
             "dropCount": len(l_drops),
             "riseCount": len(l_rises),
             "drops": l_drops,

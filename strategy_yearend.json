@@ -24,7 +24,8 @@
       "dropCount": 4,
       "riseCount": 8,
       "benchK200": 3.11,
-      "benchKq150": -2.84
+      "benchKq150": -2.84,
+      "prevYearKospiRet": 3.32
     },
     {
       "year": 2017,
@@ -35,7 +36,8 @@
       "dropCount": 1,
       "riseCount": 16,
       "benchK200": 2.66,
-      "benchKq150": 17.93
+      "benchKq150": 17.93,
+      "prevYearKospiRet": 21.76
     },
     {
       "year": 2018,
@@ -46,7 +48,8 @@
       "dropCount": 5,
       "riseCount": 15,
       "benchK200": 9.13,
-      "benchKq150": 2.19
+      "benchKq150": 2.19,
+      "prevYearKospiRet": -17.28
     },
     {
       "year": 2019,
@@ -57,7 +60,8 @@
       "dropCount": 1,
       "riseCount": 8,
       "benchK200": -3.15,
-      "benchKq150": -6.9
+      "benchKq150": -6.9,
+      "prevYearKospiRet": 7.67
     },
     {
       "year": 2020,
@@ -68,7 +72,8 @@
       "dropCount": 2,
       "riseCount": 14,
       "benchK200": 3.92,
-      "benchKq150": -6.76
+      "benchKq150": -6.76,
+      "prevYearKospiRet": 30.75
     },
     {
       "year": 2021,
@@ -79,7 +84,8 @@
       "dropCount": 1,
       "riseCount": 3,
       "benchK200": -9.19,
-      "benchKq150": -18.15
+      "benchKq150": -18.15,
+      "prevYearKospiRet": 3.63
     },
     {
       "year": 2022,
@@ -90,7 +96,8 @@
       "dropCount": 24,
       "riseCount": 2,
       "benchK200": 8.99,
-      "benchKq150": 6.07
+      "benchKq150": 6.07,
+      "prevYearKospiRet": -24.89
     },
     {
       "year": 2023,
@@ -101,7 +108,8 @@
       "dropCount": 3,
       "riseCount": 17,
       "benchK200": -6.08,
-      "benchKq150": -10.81
+      "benchKq150": -10.81,
+      "prevYearKospiRet": 18.73
     },
     {
       "year": 2024,
@@ -112,7 +120,8 @@
       "dropCount": 1,
       "riseCount": 23,
       "benchK200": 4.89,
-      "benchKq150": 9.22
+      "benchKq150": 9.22,
+      "prevYearKospiRet": -9.63
     },
     {
       "year": 2025,
@@ -123,7 +132,8 @@
       "dropCount": 12,
       "riseCount": 8,
       "benchK200": 26.8,
-      "benchKq150": 32.86
+      "benchKq150": 32.86,
+      "prevYearKospiRet": 75.63
     }
   ],
   "summary": {
@@ -175,7 +185,8 @@
             "benchK200": 3.11,
             "benchKq150": -2.84,
             "topPick": "한미사이언스",
-            "topRet": -5.56
+            "topRet": -5.56,
+            "prevYearKospiRet": 3.32
           },
           {
             "year": 2017,
@@ -191,7 +202,8 @@
             "benchK200": 2.66,
             "benchKq150": 17.93,
             "topPick": "SKC코오롱PI",
-            "topRet": -7.2
+            "topRet": -7.2,
+            "prevYearKospiRet": 21.76
           },
           {
             "year": 2018,
@@ -207,7 +219,8 @@
             "benchK200": 9.13,
             "benchKq150": 2.19,
             "topPick": "효성",
-            "topRet": 40.0
+            "topRet": 40.0,
+            "prevYearKospiRet": -17.28
           },
           {
             "year": 2019,
@@ -223,7 +236,8 @@
             "benchK200": -3.15,
             "benchKq150": -6.9,
             "topPick": "제낙스",
-            "topRet": 143.17
+            "topRet": 143.17,
+            "prevYearKospiRet": 7.67
           },
           {
             "year": 2020,
@@ -239,7 +253,8 @@
             "benchK200": 3.92,
             "benchKq150": -6.76,
             "topPick": "씨아이에스",
-            "topRet": 74.97
+            "topRet": 74.97,
+            "prevYearKospiRet": 30.75
           },
           {
             "year": 2021,
@@ -255,7 +270,8 @@
             "benchK200": -9.19,
             "benchKq150": -18.15,
             "topPick": "셀리버리",
-            "topRet": -26.89
+            "topRet": -26.89,
+            "prevYearKospiRet": 3.63
           },
           {
             "year": 2022,
@@ -271,7 +287,8 @@
             "benchK200": 8.99,
             "benchKq150": 6.07,
             "topPick": "다우데이타",
-            "topRet": 59.94
+            "topRet": 59.94,
+            "prevYearKospiRet": -24.89
           },
           {
             "year": 2023,
@@ -287,7 +304,8 @@
             "benchK200": -6.08,
             "benchKq150": -10.81,
             "topPick": "HPSP",
-            "topRet": 2.51
+            "topRet": 2.51,
+            "prevYearKospiRet": 18.73
           },
           {
             "year": 2024,
@@ -303,7 +321,8 @@
             "benchK200": 4.89,
             "benchKq150": 9.22,
             "topPick": "이마트",
-            "topRet": 1.74
+            "topRet": 1.74,
+            "prevYearKospiRet": -9.63
           },
           {
             "year": 2025,
@@ -319,7 +338,8 @@
             "benchK200": 26.8,
             "benchKq150": 32.86,
             "topPick": "에스피지",
-            "topRet": 89.05
+            "topRet": 89.05,
+            "prevYearKospiRet": 75.63
           }
         ]
       },
@@ -370,7 +390,8 @@
             "benchK200": 3.11,
             "benchKq150": -2.84,
             "topPick": "한미사이언스",
-            "topRet": -5.56
+            "topRet": -5.56,
+            "prevYearKospiRet": 3.32
           },
           {
             "year": 2017,
@@ -386,7 +407,8 @@
             "benchK200": 2.66,
             "benchKq150": 17.93,
             "topPick": null,
-            "topRet": null
+            "topRet": null,
+            "prevYearKospiRet": 21.76
           },
           {
             "year": 2018,
@@ -402,7 +424,8 @@
             "benchK200": 9.13,
             "benchKq150": 2.19,
             "topPick": "효성",
-            "topRet": 40.0
+            "topRet": 40.0,
+            "prevYearKospiRet": -17.28
           },
           {
             "year": 2019,
@@ -418,7 +441,8 @@
             "benchK200": -3.15,
             "benchKq150": -6.9,
             "topPick": null,
-            "topRet": null
+            "topRet": null,
+            "prevYearKospiRet": 7.67
           },
           {
             "year": 2020,
@@ -434,7 +458,8 @@
             "benchK200": 3.92,
             "benchKq150": -6.76,
             "topPick": null,
-            "topRet": null
+            "topRet": null,
+            "prevYearKospiRet": 30.75
           },
           {
             "year": 2021,
@@ -450,7 +475,8 @@
             "benchK200": -9.19,
             "benchKq150": -18.15,
             "topPick": null,
-            "topRet": null
+            "topRet": null,
+            "prevYearKospiRet": 3.63
           },
           {
             "year": 2022,
@@ -466,7 +492,8 @@
             "benchK200": 8.99,
             "benchKq150": 6.07,
             "topPick": "금호석유",
-            "topRet": 16.98
+            "topRet": 16.98,
+            "prevYearKospiRet": -24.89
           },
           {
             "year": 2023,
@@ -482,7 +509,8 @@
             "benchK200": -6.08,
             "benchKq150": -10.81,
             "topPick": "금양",
-            "topRet": -28.48
+            "topRet": -28.48,
+            "prevYearKospiRet": 18.73
           },
           {
             "year": 2024,
@@ -498,7 +526,8 @@
             "benchK200": 4.89,
             "benchKq150": 9.22,
             "topPick": "이마트",
-            "topRet": 1.74
+            "topRet": 1.74,
+            "prevYearKospiRet": -9.63
           },
           {
             "year": 2025,
@@ -514,7 +543,8 @@
             "benchK200": 26.8,
             "benchKq150": 32.86,
             "topPick": "엘앤에프",
-            "topRet": 32.67
+            "topRet": 32.67,
+            "prevYearKospiRet": 75.63
           }
         ]
       },
@@ -565,7 +595,8 @@
             "benchK200": 3.11,
             "benchKq150": -2.84,
             "topPick": "셀루메드",
-            "topRet": -12.29
+            "topRet": -12.29,
+            "prevYearKospiRet": 3.32
           },
           {
             "year": 2017,
@@ -581,7 +612,8 @@
             "benchK200": 2.66,
             "benchKq150": 17.93,
             "topPick": "SKC코오롱PI",
-            "topRet": -7.2
+            "topRet": -7.2,
+            "prevYearKospiRet": 21.76
           },
           {
             "year": 2018,
@@ -597,7 +629,8 @@
             "benchK200": 9.13,
             "benchKq150": 2.19,
             "topPick": "아난티",
-            "topRet": 36.0
+            "topRet": 36.0,
+            "prevYearKospiRet": -17.28
           },
           {
             "year": 2019,
@@ -613,7 +646,8 @@
             "benchK200": -3.15,
             "benchKq150": -6.9,
             "topPick": "제낙스",
-            "topRet": 143.17
+            "topRet": 143.17,
+            "prevYearKospiRet": 7.67
           },
           {
             "year": 2020,
@@ -629,7 +663,8 @@
             "benchK200": 3.92,
             "benchKq150": -6.76,
             "topPick": "씨아이에스",
-            "topRet": 74.97
+            "topRet": 74.97,
+            "prevYearKospiRet": 30.75
           },
           {
             "year": 2021,
@@ -645,7 +680,8 @@
             "benchK200": -9.19,
             "benchKq150": -18.15,
             "topPick": "셀리버리",
-            "topRet": -26.89
+            "topRet": -26.89,
+            "prevYearKospiRet": 3.63
           },
           {
             "year": 2022,
@@ -661,7 +697,8 @@
             "benchK200": 8.99,
             "benchKq150": 6.07,
             "topPick": "다우데이타",
-            "topRet": 59.94
+            "topRet": 59.94,
+            "prevYearKospiRet": -24.89
           },
           {
             "year": 2023,
@@ -677,7 +714,8 @@
             "benchK200": -6.08,
             "benchKq150": -10.81,
             "topPick": "HPSP",
-            "topRet": 2.51
+            "topRet": 2.51,
+            "prevYearKospiRet": 18.73
           },
           {
             "year": 2024,
@@ -693,7 +731,8 @@
             "benchK200": 4.89,
             "benchKq150": 9.22,
             "topPick": null,
-            "topRet": null
+            "topRet": null,
+            "prevYearKospiRet": -9.63
           },
           {
             "year": 2025,
@@ -709,7 +748,8 @@
             "benchK200": 26.8,
             "benchKq150": 32.86,
             "topPick": "에스피지",
-            "topRet": 89.05
+            "topRet": 89.05,
+            "prevYearKospiRet": 75.63
           }
         ]
       }
@@ -762,7 +802,8 @@
             "benchK200": 3.11,
             "benchKq150": -2.84,
             "topPick": "현대엘리베이",
-            "topRet": 2.44
+            "topRet": 2.44,
+            "prevYearKospiRet": 3.32
           },
           {
             "year": 2017,
@@ -778,7 +819,8 @@
             "benchK200": 2.66,
             "benchKq150": 17.93,
             "topPick": "한올바이오파마",
-            "topRet": 63.73
+            "topRet": 63.73,
+            "prevYearKospiRet": 21.76
           },
           {
             "year": 2018,
@@ -794,7 +836,8 @@
             "benchK200": 9.13,
             "benchKq150": 2.19,
             "topPick": "위메이드",
-            "topRet": 46.63
+            "topRet": 46.63,
+            "prevYearKospiRet": -17.28
           },
           {
             "year": 2019,
@@ -810,7 +853,8 @@
             "benchK200": -3.15,
             "benchKq150": -6.9,
             "topPick": "알테오젠",
-            "topRet": -4.63
+            "topRet": -4.63,
+            "prevYearKospiRet": 7.67
           },
           {
             "year": 2020,
@@ -826,7 +870,8 @@
             "benchK200": 3.92,
             "benchKq150": -6.76,
             "topPick": "현대위아",
-            "topRet": 69.72
+            "topRet": 69.72,
+            "prevYearKospiRet": 30.75
           },
           {
             "year": 2021,
@@ -842,7 +887,8 @@
             "benchK200": -9.19,
             "benchKq150": -18.15,
             "topPick": "넷마블",
-            "topRet": -12.4
+            "topRet": -12.4,
+            "prevYearKospiRet": 3.63
           },
           {
             "year": 2022,
@@ -858,7 +904,8 @@
             "benchK200": 8.99,
             "benchKq150": 6.07,
             "topPick": "카카오게임즈",
-            "topRet": 3.7
+            "topRet": 3.7,
+            "prevYearKospiRet": -24.89
           },
           {
             "year": 2023,
@@ -874,7 +921,8 @@
             "benchK200": -6.08,
             "benchKq150": -10.81,
             "topPick": "메리츠금융지주",
-            "topRet": 15.91
+            "topRet": 15.91,
+            "prevYearKospiRet": 18.73
           },
           {
             "year": 2024,
@@ -890,7 +938,8 @@
             "benchK200": 4.89,
             "benchKq150": 9.22,
             "topPick": "레인보우로보틱스",
-            "topRet": 84.08
+            "topRet": 84.08,
+            "prevYearKospiRet": -9.63
           },
           {
             "year": 2025,
@@ -906,7 +955,8 @@
             "benchK200": 26.8,
             "benchKq150": 32.86,
             "topPick": "제주반도체",
-            "topRet": 64.33
+            "topRet": 64.33,
+            "prevYearKospiRet": 75.63
           }
         ]
       },
@@ -957,7 +1007,8 @@
             "benchK200": 3.11,
             "benchKq150": -2.84,
             "topPick": "현대엘리베이",
-            "topRet": 2.44
+            "topRet": 2.44,
+            "prevYearKospiRet": 3.32
           },
           {
             "year": 2017,
@@ -973,7 +1024,8 @@
             "benchK200": 2.66,
             "benchKq150": 17.93,
             "topPick": "한올바이오파마",
-            "topRet": 63.73
+            "topRet": 63.73,
+            "prevYearKospiRet": 21.76
           },
           {
             "year": 2018,
@@ -989,7 +1041,8 @@
             "benchK200": 9.13,
             "benchKq150": 2.19,
             "topPick": "코오롱인더",
-            "topRet": 3.49
+            "topRet": 3.49,
+            "prevYearKospiRet": -17.28
           },
           {
             "year": 2019,
@@ -1005,7 +1058,8 @@
             "benchK200": -3.15,
             "benchKq150": -6.9,
             "topPick": null,
-            "topRet": null
+            "topRet": null,
+            "prevYearKospiRet": 7.67
           },
           {
             "year": 2020,
@@ -1021,7 +1075,8 @@
             "benchK200": 3.92,
             "benchKq150": -6.76,
             "topPick": "현대위아",
-            "topRet": 69.72
+            "topRet": 69.72,
+            "prevYearKospiRet": 30.75
           },
           {
             "year": 2021,
@@ -1037,7 +1092,8 @@
             "benchK200": -9.19,
             "benchKq150": -18.15,
             "topPick": "넷마블",
-            "topRet": -12.4
+            "topRet": -12.4,
+            "prevYearKospiRet": 3.63
           },
           {
             "year": 2022,
@@ -1053,7 +1109,8 @@
             "benchK200": 8.99,
             "benchKq150": 6.07,
             "topPick": "넷마블",
-            "topRet": 0.99
+            "topRet": 0.99,
+            "prevYearKospiRet": -24.89
           },
           {
             "year": 2023,
@@ -1069,7 +1126,8 @@
             "benchK200": -6.08,
             "benchKq150": -10.81,
             "topPick": "메리츠금융지주",
-            "topRet": 15.91
+            "topRet": 15.91,
+            "prevYearKospiRet": 18.73
           },
           {
             "year": 2024,
@@ -1085,7 +1143,8 @@
             "benchK200": 4.89,
             "benchKq150": 9.22,
             "topPick": "유한양행",
-            "topRet": 8.45
+            "topRet": 8.45,
+            "prevYearKospiRet": -9.63
           },
           {
             "year": 2025,
@@ -1101,7 +1160,8 @@
             "benchK200": 26.8,
             "benchKq150": 32.86,
             "topPick": "SK스퀘어",
-            "topRet": 54.89
+            "topRet": 54.89,
+            "prevYearKospiRet": 75.63
           }
         ]
       },
@@ -1152,7 +1212,8 @@
             "benchK200": 3.11,
             "benchKq150": -2.84,
             "topPick": "조이시티",
-            "topRet": -3.66
+            "topRet": -3.66,
+            "prevYearKospiRet": 3.32
           },
           {
             "year": 2017,
@@ -1168,7 +1229,8 @@
             "benchK200": 2.66,
             "benchKq150": 17.93,
             "topPick": "네이처셀",
-            "topRet": 38.18
+            "topRet": 38.18,
+            "prevYearKospiRet": 21.76
           },
           {
             "year": 2018,
@@ -1184,7 +1246,8 @@
             "benchK200": 9.13,
             "benchKq150": 2.19,
             "topPick": "위메이드",
-            "topRet": 46.63
+            "topRet": 46.63,
+            "prevYearKospiRet": -17.28
           },
           {
             "year": 2019,
@@ -1200,7 +1263,8 @@
             "benchK200": -3.15,
             "benchKq150": -6.9,
             "topPick": "알테오젠",
-            "topRet": -4.63
+            "topRet": -4.63,
+            "prevYearKospiRet": 7.67
           },
           {
             "year": 2020,
@@ -1216,7 +1280,8 @@
             "benchK200": 3.92,
             "benchKq150": -6.76,
             "topPick": "녹십자랩셀",
-            "topRet": 39.2
+            "topRet": 39.2,
+            "prevYearKospiRet": 30.75
           },
           {
             "year": 2021,
@@ -1232,7 +1297,8 @@
             "benchK200": -9.19,
             "benchKq150": -18.15,
             "topPick": "안랩",
-            "topRet": -22.65
+            "topRet": -22.65,
+            "prevYearKospiRet": 3.63
           },
           {
             "year": 2022,
@@ -1248,7 +1314,8 @@
             "benchK200": 8.99,
             "benchKq150": 6.07,
             "topPick": "카카오게임즈",
-            "topRet": 3.7
+            "topRet": 3.7,
+            "prevYearKospiRet": -24.89
           },
           {
             "year": 2023,
@@ -1264,7 +1331,8 @@
             "benchK200": -6.08,
             "benchKq150": -10.81,
             "topPick": "셀트리온제약",
-            "topRet": 10.74
+            "topRet": 10.74,
+            "prevYearKospiRet": 18.73
           },
           {
             "year": 2024,
@@ -1280,7 +1348,8 @@
             "benchK200": 4.89,
             "benchKq150": 9.22,
             "topPick": "레인보우로보틱스",
-            "topRet": 84.08
+            "topRet": 84.08,
+            "prevYearKospiRet": -9.63
           },
           {
             "year": 2025,
@@ -1296,7 +1365,8 @@
             "benchK200": 26.8,
             "benchKq150": 32.86,
             "topPick": "제주반도체",
-            "topRet": 64.33
+            "topRet": 64.33,
+            "prevYearKospiRet": 75.63
           }
         ]
       }
@@ -5280,6 +5350,7 @@
         "curClose": null,
         "curRetPct": null
       }
-    ]
+    ],
+    "prevYearKospiRet": 22.87
   }
 }

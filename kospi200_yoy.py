@@ -21302,6 +21302,7 @@ def build_web_dashboard(here):
             <div style="margin-top:4px;">📈 <b>급등(+5%↑)</b> (${{r.count || 0}}건): <b style="color:${{(r.avgRet || 0) >= 0 ? '#fca5a5' : '#93c5fd'}}">${{_stratFmtPct(r.avgRet)}}</b> · 중앙값 ${{_stratFmtPct(r.medianRet)}} · 승률 ${{r.winRate !== null && r.winRate !== undefined ? r.winRate + '%' : '-'}}</div>
             ${{r.topPick ? `<div style="font-size:10.5px;color:#cbd5e1;padding-left:14px;">최고: ${{escapeHtml(r.topPick)}} (${{_stratFmtPct(r.topRet)}})</div>` : ''}}
             <div style="margin-top:5px; padding-top:4px; border-top:1px solid rgba(148,163,184,.25); color:#6ee7b7;">📊 벤치마크 1월: <b>${{_stratFmtPct(d.benchRet)}}</b> (K200 ${{_stratFmtPct(d.benchK200)}} · KQ150 ${{_stratFmtPct(d.benchKq150)}})</div>
+            ${{d.prevYearKospiRet !== null && d.prevYearKospiRet !== undefined ? `<div style="color:#e2e8f0; margin-top:2px;">🇰🇷 전년도(${{d.year}}년) 코스피 연간: <b style="color:${{d.prevYearKospiRet >= 0 ? '#fca5a5' : '#93c5fd'}};">${{_stratFmtPct(d.prevYearKospiRet)}}</b></div>` : ''}}
           `;
           _showStratTip(e, html);
         }});
@@ -21601,7 +21602,7 @@ def build_web_dashboard(here):
             <div class="strat-card-head" style="margin-bottom:12px;">
               <div>
                 <div class="strat-card-title">🔥 ${{live.year}}년 마지막 거래일 (${{escapeHtml(live.decDate)}}) ±5% 실시간 추출 종목 → ${{escapeHtml(live.targetMonth)}}말 검증 대상</div>
-                <div class="strat-card-sub">KRX 공식 KOSPI 200 · KOSDAQ 150 기준 · 하락 ${{lDrops.length}}종목 / 상승 ${{lRises.length}}종목 동시 비교 (종목 호버: 시세·4주체 수급 / 클릭: 360° 통합 카드)</div>
+                <div class="strat-card-sub">KRX 공식 KOSPI 200 · KOSDAQ 150 기준 · 하락 ${{lDrops.length}}종목 / 상승 ${{lRises.length}}종목 동시 비교${{live.prevYearKospiRet !== null && live.prevYearKospiRet !== undefined ? ` · ${{live.year}}년 코스피 연간 <b style="color:${{_stratColor(live.prevYearKospiRet)}};">${{_stratFmtPct(live.prevYearKospiRet)}}</b>` : ''}} (호버: 시세·4주체 수급 / 클릭: 360° 카드)</div>
               </div>
             </div>
             <div class="strat-vs-grid" style="margin-bottom:0;">
@@ -21628,6 +21629,7 @@ def build_web_dashboard(here):
                 <tr>
                   <th class="ta-l">연도</th>
                   <th class="ta-l">연말일 → 1월말일</th>
+                  <th title="해당 연도(전년도) 코스피지수 연간 상승률">전년도 코스피</th>
                   <th>📉 급락 건수</th>
                   <th>📉 급락 평균</th>
                   <th>📉 급락 중앙값</th>
@@ -21647,6 +21649,7 @@ def build_web_dashboard(here):
                     <tr class="strat-yr-row ${{isSel ? 'active' : ''}}" onclick="toggleStratYearPick('${{d.year}}')">
                       <td class="ta-l" style="font-weight:800;">${{d.year}} → ${{d.year + 1}}.01</td>
                       <td class="ta-l" style="color:#64748b; font-size:11px;">${{d.decDate}} → ${{d.janDate}}</td>
+                      <td style="font-weight:800; color:${{_stratColor(d.prevYearKospiRet)}};">${{_stratFmtPct(d.prevYearKospiRet)}}</td>
                       <td><b>${{d.count}}</b>건</td>
                       <td style="font-weight:800; color:${{_stratColor(d.avgRet)}};">${{_stratFmtPct(d.avgRet)}}</td>
                       <td style="color:${{_stratColor(d.medianRet)}};">${{_stratFmtPct(d.medianRet)}}</td>
