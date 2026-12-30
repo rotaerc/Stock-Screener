@@ -1392,7 +1392,8 @@
         "janMaxLowPct": -9.47,
         "mktCapEok": 18030,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 247.44
       },
       {
         "year": 2025,
@@ -1412,7 +1413,8 @@
         "janMaxLowPct": -4.19,
         "mktCapEok": 123285,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 60.97
       },
       {
         "year": 2025,
@@ -1432,7 +1434,8 @@
         "janMaxLowPct": -18.31,
         "mktCapEok": 13573,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 93.13
       },
       {
         "year": 2025,
@@ -1452,7 +1455,8 @@
         "janMaxLowPct": -5.05,
         "mktCapEok": 143377,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 33.39
       },
       {
         "year": 2025,
@@ -1472,7 +1476,8 @@
         "janMaxLowPct": -6.36,
         "mktCapEok": 6730,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 96.5
       },
       {
         "year": 2025,
@@ -1492,7 +1497,8 @@
         "janMaxLowPct": -6.1,
         "mktCapEok": 5325,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 100.62
       },
       {
         "year": 2025,
@@ -1512,7 +1518,8 @@
         "janMaxLowPct": -4.13,
         "mktCapEok": 13692,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -52.67
       },
       {
         "year": 2025,
@@ -1532,7 +1539,8 @@
         "janMaxLowPct": -3.2,
         "mktCapEok": 8240,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 3.4
       },
       {
         "year": 2025,
@@ -1552,7 +1560,8 @@
         "janMaxLowPct": -13.11,
         "mktCapEok": 18378,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 344.03
       },
       {
         "year": 2025,
@@ -1572,7 +1581,8 @@
         "janMaxLowPct": -2.84,
         "mktCapEok": 38279,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 17.53
       },
       {
         "year": 2025,
@@ -1592,7 +1602,8 @@
         "janMaxLowPct": -3.84,
         "mktCapEok": 36761,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -20.82
       },
       {
         "year": 2025,
@@ -1612,7 +1623,8 @@
         "janMaxLowPct": -16.01,
         "mktCapEok": 39966,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 654.81
       },
       {
         "year": 2024,
@@ -1632,7 +1644,8 @@
         "janMaxLowPct": -2.52,
         "mktCapEok": 17673,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -17.23
       },
       {
         "year": 2023,
@@ -1652,7 +1665,8 @@
         "janMaxLowPct": -9.58,
         "mktCapEok": 36327,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 227.85
       },
       {
         "year": 2023,
@@ -1672,7 +1686,8 @@
         "janMaxLowPct": -14.75,
         "mktCapEok": 7162,
         "priceSource": "네이버(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -0.52
       },
       {
         "year": 2023,
@@ -1692,7 +1707,8 @@
         "janMaxLowPct": -33.79,
         "mktCapEok": 63391,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 356.9
       },
       {
         "year": 2022,
@@ -1712,7 +1728,8 @@
         "janMaxLowPct": -1.13,
         "mktCapEok": 11854,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 104.97
       },
       {
         "year": 2022,
@@ -1732,7 +1749,8 @@
         "janMaxLowPct": -4.0,
         "mktCapEok": 4546,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -38.84
       },
       {
         "year": 2022,
@@ -1752,7 +1770,8 @@
         "janMaxLowPct": -5.56,
         "mktCapEok": 36936,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -24.1
       },
       {
         "year": 2022,
@@ -1772,7 +1791,8 @@
         "janMaxLowPct": -5.19,
         "mktCapEok": 2676,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -44.62
       },
       {
         "year": 2022,
@@ -1792,7 +1812,8 @@
         "janMaxLowPct": -6.36,
         "mktCapEok": 18173,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -35.08
       },
       {
         "year": 2022,
@@ -1812,7 +1833,8 @@
         "janMaxLowPct": -3.14,
         "mktCapEok": 12630,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -50.87
       },
       {
         "year": 2022,
@@ -1832,7 +1854,8 @@
         "janMaxLowPct": 0.33,
         "mktCapEok": 5566,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -37.5
       },
       {
         "year": 2022,
@@ -1852,7 +1875,8 @@
         "janMaxLowPct": -5.56,
         "mktCapEok": 3265,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -38.42
       },
       {
         "year": 2022,
@@ -1872,7 +1896,8 @@
         "janMaxLowPct": -3.18,
         "mktCapEok": 3104,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -47.23
       },
       {
         "year": 2022,
@@ -1892,7 +1917,8 @@
         "janMaxLowPct": -6.62,
         "mktCapEok": 6941,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -41.26
       },
       {
         "year": 2022,
@@ -1912,7 +1938,8 @@
         "janMaxLowPct": -11.26,
         "mktCapEok": 5554,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -66.13
       },
       {
         "year": 2022,
@@ -1932,7 +1959,8 @@
         "janMaxLowPct": -7.53,
         "mktCapEok": 9972,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 1.04
       },
       {
         "year": 2022,
@@ -1952,7 +1980,8 @@
         "janMaxLowPct": -4.18,
         "mktCapEok": 27318,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -35.1
       },
       {
         "year": 2022,
@@ -1972,7 +2001,8 @@
         "janMaxLowPct": -2.95,
         "mktCapEok": 3898,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -47.87
       },
       {
         "year": 2022,
@@ -1992,7 +2022,8 @@
         "janMaxLowPct": -3.05,
         "mktCapEok": 84507,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -21.81
       },
       {
         "year": 2022,
@@ -2012,7 +2043,8 @@
         "janMaxLowPct": 0.4,
         "mktCapEok": 5811,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 285.01
       },
       {
         "year": 2022,
@@ -2032,7 +2064,8 @@
         "janMaxLowPct": -8.1,
         "mktCapEok": 13159,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 28.36
       },
       {
         "year": 2022,
@@ -2052,7 +2085,8 @@
         "janMaxLowPct": -3.07,
         "mktCapEok": 5199,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -21.31
       },
       {
         "year": 2022,
@@ -2072,7 +2106,8 @@
         "janMaxLowPct": -1.32,
         "mktCapEok": 6098,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -34.34
       },
       {
         "year": 2022,
@@ -2092,7 +2127,8 @@
         "janMaxLowPct": -8.44,
         "mktCapEok": 7422,
         "priceSource": "네이버(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -41.33
       },
       {
         "year": 2022,
@@ -2112,7 +2148,8 @@
         "janMaxLowPct": -3.85,
         "mktCapEok": 3476,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -82.06
       },
       {
         "year": 2022,
@@ -2132,7 +2169,8 @@
         "janMaxLowPct": -10.31,
         "mktCapEok": 3006,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -55.7
       },
       {
         "year": 2022,
@@ -2152,7 +2190,8 @@
         "janMaxLowPct": -6.88,
         "mktCapEok": 1415,
         "priceSource": "네이버(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -86.1
       },
       {
         "year": 2022,
@@ -2172,7 +2211,8 @@
         "janMaxLowPct": -14.5,
         "mktCapEok": 33417,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -7.42
       },
       {
         "year": 2021,
@@ -2192,7 +2232,8 @@
         "janMaxLowPct": -34.1,
         "mktCapEok": 7575,
         "priceSource": "네이버(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -53.58
       },
       {
         "year": 2020,
@@ -2212,7 +2253,8 @@
         "janMaxLowPct": -1.8,
         "mktCapEok": 5421,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 259.24
       },
       {
         "year": 2020,
@@ -2232,7 +2274,8 @@
         "janMaxLowPct": -28.6,
         "mktCapEok": 7858,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -6.71
       },
       {
         "year": 2019,
@@ -2252,7 +2295,8 @@
         "janMaxLowPct": -100.0,
         "mktCapEok": 823,
         "priceSource": "네이버(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -70.48
       },
       {
         "year": 2018,
@@ -2272,7 +2316,8 @@
         "janMaxLowPct": -7.4,
         "mktCapEok": 6898,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -39.43
       },
       {
         "year": 2018,
@@ -2292,7 +2337,8 @@
         "janMaxLowPct": -1.07,
         "mktCapEok": 15435,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 226.09
       },
       {
         "year": 2018,
@@ -2312,7 +2358,8 @@
         "janMaxLowPct": -2.13,
         "mktCapEok": 2239,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -26.89
       },
       {
         "year": 2018,
@@ -2332,7 +2379,8 @@
         "janMaxLowPct": -4.03,
         "mktCapEok": 7921,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -37.6
       },
       {
         "year": 2018,
@@ -2352,7 +2400,8 @@
         "janMaxLowPct": -14.16,
         "mktCapEok": 6159,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 37.39
       },
       {
         "year": 2017,
@@ -2372,7 +2421,8 @@
         "janMaxLowPct": -11.96,
         "mktCapEok": 13876,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 237.5
       },
       {
         "year": 2016,
@@ -2392,7 +2442,8 @@
         "janMaxLowPct": -9.17,
         "mktCapEok": 35615,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -52.64
       },
       {
         "year": 2016,
@@ -2412,7 +2463,8 @@
         "janMaxLowPct": -7.86,
         "mktCapEok": 31879,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -58.04
       },
       {
         "year": 2016,
@@ -2432,7 +2484,8 @@
         "janMaxLowPct": -14.83,
         "mktCapEok": 6870,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 0.0
       },
       {
         "year": 2016,
@@ -2452,7 +2505,8 @@
         "janMaxLowPct": -14.62,
         "mktCapEok": 2732,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 90.02
       }
     ],
     "rise": [
@@ -2474,7 +2528,8 @@
         "janMaxLowPct": 1.33,
         "mktCapEok": 9076,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 195.4
       },
       {
         "year": 2025,
@@ -2494,7 +2549,8 @@
         "janMaxLowPct": -0.95,
         "mktCapEok": 486081,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 364.06
       },
       {
         "year": 2025,
@@ -2514,7 +2570,8 @@
         "janMaxLowPct": -4.2,
         "mktCapEok": 4808,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 25.4
       },
       {
         "year": 2025,
@@ -2534,7 +2591,8 @@
         "janMaxLowPct": -7.68,
         "mktCapEok": 91048,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 163.28
       },
       {
         "year": 2025,
@@ -2554,7 +2612,8 @@
         "janMaxLowPct": 0.52,
         "mktCapEok": 6973,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 76.34
       },
       {
         "year": 2025,
@@ -2574,7 +2633,8 @@
         "janMaxLowPct": -10.09,
         "mktCapEok": 12972,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 51.53
       },
       {
         "year": 2025,
@@ -2594,7 +2654,8 @@
         "janMaxLowPct": -6.32,
         "mktCapEok": 18582,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -11.42
       },
       {
         "year": 2025,
@@ -2614,7 +2675,8 @@
         "janMaxLowPct": -21.11,
         "mktCapEok": 30908,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 78.57
       },
       {
         "year": 2024,
@@ -2634,7 +2696,8 @@
         "janMaxLowPct": 25.69,
         "mktCapEok": 31564,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -7.56
       },
       {
         "year": 2024,
@@ -2654,7 +2717,8 @@
         "janMaxLowPct": 2.94,
         "mktCapEok": 2654,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -65.29
       },
       {
         "year": 2024,
@@ -2674,7 +2738,8 @@
         "janMaxLowPct": 6.84,
         "mktCapEok": 5190,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -35.0
       },
       {
         "year": 2024,
@@ -2694,7 +2759,8 @@
         "janMaxLowPct": -2.38,
         "mktCapEok": 3912,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -26.76
       },
       {
         "year": 2024,
@@ -2714,7 +2780,8 @@
         "janMaxLowPct": -3.38,
         "mktCapEok": 5919,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 11.45
       },
       {
         "year": 2024,
@@ -2734,7 +2801,8 @@
         "janMaxLowPct": -2.86,
         "mktCapEok": 3273,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -50.64
       },
       {
         "year": 2024,
@@ -2754,7 +2822,8 @@
         "janMaxLowPct": -1.67,
         "mktCapEok": 14436,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 21.54
       },
       {
         "year": 2024,
@@ -2774,7 +2843,8 @@
         "janMaxLowPct": -1.93,
         "mktCapEok": 39905,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 67.69
       },
       {
         "year": 2024,
@@ -2794,7 +2864,8 @@
         "janMaxLowPct": 0.09,
         "mktCapEok": 3133,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -40.97
       },
       {
         "year": 2024,
@@ -2814,7 +2885,8 @@
         "janMaxLowPct": -5.24,
         "mktCapEok": 3047,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -45.69
       },
       {
         "year": 2024,
@@ -2834,7 +2906,8 @@
         "janMaxLowPct": -2.8,
         "mktCapEok": 7969,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -73.44
       },
       {
         "year": 2024,
@@ -2854,7 +2927,8 @@
         "janMaxLowPct": -2.26,
         "mktCapEok": 95850,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 73.69
       },
       {
         "year": 2024,
@@ -2874,7 +2948,8 @@
         "janMaxLowPct": -2.95,
         "mktCapEok": 7840,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -6.52
       },
       {
         "year": 2024,
@@ -2894,7 +2969,8 @@
         "janMaxLowPct": -2.59,
         "mktCapEok": 20191,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -12.75
       },
       {
         "year": 2024,
@@ -2914,7 +2990,8 @@
         "janMaxLowPct": -5.67,
         "mktCapEok": 48510,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 68.97
       },
       {
         "year": 2024,
@@ -2934,7 +3011,8 @@
         "janMaxLowPct": -4.68,
         "mktCapEok": 87006,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 10.66
       },
       {
         "year": 2024,
@@ -2954,7 +3032,8 @@
         "janMaxLowPct": -2.86,
         "mktCapEok": 28055,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 67.17
       },
       {
         "year": 2024,
@@ -2974,7 +3053,8 @@
         "janMaxLowPct": -7.41,
         "mktCapEok": 12559,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 4.6
       },
       {
         "year": 2024,
@@ -2994,7 +3074,8 @@
         "janMaxLowPct": -6.42,
         "mktCapEok": 19906,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 324.12
       },
       {
         "year": 2024,
@@ -3014,7 +3095,8 @@
         "janMaxLowPct": -7.23,
         "mktCapEok": 6817,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -49.48
       },
       {
         "year": 2024,
@@ -3034,7 +3116,8 @@
         "janMaxLowPct": -18.36,
         "mktCapEok": 35354,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 87.75
       },
       {
         "year": 2024,
@@ -3054,7 +3137,8 @@
         "janMaxLowPct": -22.33,
         "mktCapEok": 13837,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 169.09
       },
       {
         "year": 2024,
@@ -3074,7 +3158,8 @@
         "janMaxLowPct": -24.07,
         "mktCapEok": 20977,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 43.03
       },
       {
         "year": 2023,
@@ -3094,7 +3179,8 @@
         "janMaxLowPct": -5.08,
         "mktCapEok": 120193,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 38.41
       },
       {
         "year": 2023,
@@ -3114,7 +3200,8 @@
         "janMaxLowPct": 0.33,
         "mktCapEok": 36521,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 44.53
       },
       {
         "year": 2023,
@@ -3134,7 +3221,8 @@
         "janMaxLowPct": -5.63,
         "mktCapEok": 48603,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 94.39
       },
       {
         "year": 2023,
@@ -3154,7 +3242,8 @@
         "janMaxLowPct": -1.57,
         "mktCapEok": 7545,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 22.65
       },
       {
         "year": 2023,
@@ -3174,7 +3263,8 @@
         "janMaxLowPct": -3.27,
         "mktCapEok": 4780,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -19.6
       },
       {
         "year": 2023,
@@ -3194,7 +3284,8 @@
         "janMaxLowPct": -9.63,
         "mktCapEok": 5410,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 71.73
       },
       {
         "year": 2023,
@@ -3214,7 +3305,8 @@
         "janMaxLowPct": -11.65,
         "mktCapEok": 12752,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -22.6
       },
       {
         "year": 2023,
@@ -3234,7 +3326,8 @@
         "janMaxLowPct": -13.8,
         "mktCapEok": 295002,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 25.55
       },
       {
         "year": 2023,
@@ -3254,7 +3347,8 @@
         "janMaxLowPct": -19.31,
         "mktCapEok": 84815,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 5.45
       },
       {
         "year": 2023,
@@ -3274,7 +3368,8 @@
         "janMaxLowPct": -20.23,
         "mktCapEok": 29604,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 2.03
       },
       {
         "year": 2023,
@@ -3294,7 +3389,8 @@
         "janMaxLowPct": -24.4,
         "mktCapEok": 130037,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": null
       },
       {
         "year": 2023,
@@ -3314,7 +3410,8 @@
         "janMaxLowPct": -25.62,
         "mktCapEok": 17838,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 51.69
       },
       {
         "year": 2023,
@@ -3334,7 +3431,8 @@
         "janMaxLowPct": -29.9,
         "mktCapEok": 73946,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 17.58
       },
       {
         "year": 2023,
@@ -3354,7 +3452,8 @@
         "janMaxLowPct": -32.92,
         "mktCapEok": 9016,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 154.5
       },
       {
         "year": 2023,
@@ -3374,7 +3473,8 @@
         "janMaxLowPct": -34.01,
         "mktCapEok": 2869,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -67.9
       },
       {
         "year": 2023,
@@ -3394,7 +3494,8 @@
         "janMaxLowPct": -46.97,
         "mktCapEok": 5498,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -17.21
       },
       {
         "year": 2023,
@@ -3414,7 +3515,8 @@
         "janMaxLowPct": -65.73,
         "mktCapEok": 2581,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -9.05
       },
       {
         "year": 2022,
@@ -3434,7 +3536,8 @@
         "janMaxLowPct": -4.26,
         "mktCapEok": 36739,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -50.93
       },
       {
         "year": 2022,
@@ -3454,7 +3557,8 @@
         "janMaxLowPct": -15.4,
         "mktCapEok": 51916,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -51.68
       },
       {
         "year": 2021,
@@ -3474,7 +3578,8 @@
         "janMaxLowPct": -16.0,
         "mktCapEok": 107442,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -4.94
       },
       {
         "year": 2021,
@@ -3494,7 +3599,8 @@
         "janMaxLowPct": -24.37,
         "mktCapEok": 9904,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 29.79
       },
       {
         "year": 2021,
@@ -3514,7 +3620,8 @@
         "janMaxLowPct": -28.92,
         "mktCapEok": 26221,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 39.73
       },
       {
         "year": 2020,
@@ -3534,7 +3641,8 @@
         "janMaxLowPct": 2.99,
         "mktCapEok": 14549,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 6.57
       },
       {
         "year": 2020,
@@ -3554,7 +3662,8 @@
         "janMaxLowPct": 1.09,
         "mktCapEok": 9720,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 143.01
       },
       {
         "year": 2020,
@@ -3574,7 +3683,8 @@
         "janMaxLowPct": 1.5,
         "mktCapEok": 20719,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 5.17
       },
       {
         "year": 2020,
@@ -3594,7 +3704,8 @@
         "janMaxLowPct": 1.33,
         "mktCapEok": 19517,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 86.52
       },
       {
         "year": 2020,
@@ -3614,7 +3725,8 @@
         "janMaxLowPct": -6.82,
         "mktCapEok": 43405,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 25.9
       },
       {
         "year": 2020,
@@ -3634,7 +3746,8 @@
         "janMaxLowPct": -2.12,
         "mktCapEok": 9800,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 76.72
       },
       {
         "year": 2020,
@@ -3654,7 +3767,8 @@
         "janMaxLowPct": -1.46,
         "mktCapEok": 30308,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 21.74
       },
       {
         "year": 2020,
@@ -3674,7 +3788,8 @@
         "janMaxLowPct": -8.14,
         "mktCapEok": 22195,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 85.38
       },
       {
         "year": 2020,
@@ -3694,7 +3809,8 @@
         "janMaxLowPct": -10.85,
         "mktCapEok": 6458,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 89.12
       },
       {
         "year": 2020,
@@ -3714,7 +3830,8 @@
         "janMaxLowPct": -8.7,
         "mktCapEok": 6653,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": null
       },
       {
         "year": 2020,
@@ -3734,7 +3851,8 @@
         "janMaxLowPct": -13.84,
         "mktCapEok": 30596,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 391.11
       },
       {
         "year": 2020,
@@ -3754,7 +3872,8 @@
         "janMaxLowPct": -18.49,
         "mktCapEok": 18766,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 117.91
       },
       {
         "year": 2020,
@@ -3774,7 +3893,8 @@
         "janMaxLowPct": -17.32,
         "mktCapEok": 7378,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 50.89
       },
       {
         "year": 2020,
@@ -3794,7 +3914,8 @@
         "janMaxLowPct": -24.32,
         "mktCapEok": 10487,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 107.82
       },
       {
         "year": 2019,
@@ -3814,7 +3935,8 @@
         "janMaxLowPct": -11.21,
         "mktCapEok": 9297,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 133.91
       },
       {
         "year": 2019,
@@ -3834,7 +3956,8 @@
         "janMaxLowPct": -15.0,
         "mktCapEok": 16654,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 107.94
       },
       {
         "year": 2019,
@@ -3854,7 +3977,8 @@
         "janMaxLowPct": -17.64,
         "mktCapEok": 14835,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 221.25
       },
       {
         "year": 2019,
@@ -3874,7 +3998,8 @@
         "janMaxLowPct": -19.32,
         "mktCapEok": 49107,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 43.81
       },
       {
         "year": 2019,
@@ -3894,7 +4019,8 @@
         "janMaxLowPct": -20.95,
         "mktCapEok": 7037,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 6.64
       },
       {
         "year": 2019,
@@ -3914,7 +4040,8 @@
         "janMaxLowPct": -22.38,
         "mktCapEok": 3711,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -39.32
       },
       {
         "year": 2019,
@@ -3934,7 +4061,8 @@
         "janMaxLowPct": -24.52,
         "mktCapEok": 4652,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -28.25
       },
       {
         "year": 2019,
@@ -3954,7 +4082,8 @@
         "janMaxLowPct": -27.33,
         "mktCapEok": 10941,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 20.75
       },
       {
         "year": 2018,
@@ -3974,7 +4103,8 @@
         "janMaxLowPct": 14.07,
         "mktCapEok": 4360,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -48.51
       },
       {
         "year": 2018,
@@ -3994,7 +4124,8 @@
         "janMaxLowPct": -11.27,
         "mktCapEok": 3409,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -42.28
       },
       {
         "year": 2018,
@@ -4014,7 +4145,8 @@
         "janMaxLowPct": -15.13,
         "mktCapEok": 6314,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -48.37
       },
       {
         "year": 2018,
@@ -4034,7 +4166,8 @@
         "janMaxLowPct": -21.22,
         "mktCapEok": 5932,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -55.69
       },
       {
         "year": 2018,
@@ -4054,7 +4187,8 @@
         "janMaxLowPct": 1.42,
         "mktCapEok": 5522,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 46.43
       },
       {
         "year": 2018,
@@ -4074,7 +4208,8 @@
         "janMaxLowPct": -14.91,
         "mktCapEok": 9750,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -29.74
       },
       {
         "year": 2018,
@@ -4094,7 +4229,8 @@
         "janMaxLowPct": -6.63,
         "mktCapEok": 15459,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -35.62
       },
       {
         "year": 2018,
@@ -4114,7 +4250,8 @@
         "janMaxLowPct": -5.04,
         "mktCapEok": 7940,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -26.35
       },
       {
         "year": 2018,
@@ -4134,7 +4271,8 @@
         "janMaxLowPct": 0.98,
         "mktCapEok": 3761,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -19.86
       },
       {
         "year": 2018,
@@ -4154,7 +4292,8 @@
         "janMaxLowPct": -10.3,
         "mktCapEok": 5986,
         "priceSource": "네이버(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 3.7
       },
       {
         "year": 2018,
@@ -4174,7 +4313,8 @@
         "janMaxLowPct": -1.89,
         "mktCapEok": 4150,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -3.92
       },
       {
         "year": 2018,
@@ -4194,7 +4334,8 @@
         "janMaxLowPct": -7.56,
         "mktCapEok": 8523,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 45.71
       },
       {
         "year": 2018,
@@ -4214,7 +4355,8 @@
         "janMaxLowPct": -12.91,
         "mktCapEok": 7521,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -45.45
       },
       {
         "year": 2018,
@@ -4234,7 +4376,8 @@
         "janMaxLowPct": -10.42,
         "mktCapEok": 47441,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 14.83
       },
       {
         "year": 2018,
@@ -4254,7 +4397,8 @@
         "janMaxLowPct": -9.2,
         "mktCapEok": 8129,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -38.21
       },
       {
         "year": 2017,
@@ -4274,7 +4418,8 @@
         "janMaxLowPct": -2.87,
         "mktCapEok": 12747,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 85.55
       },
       {
         "year": 2017,
@@ -4294,7 +4439,8 @@
         "janMaxLowPct": -11.06,
         "mktCapEok": 11929,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 395.14
       },
       {
         "year": 2017,
@@ -4314,7 +4460,8 @@
         "janMaxLowPct": 0.3,
         "mktCapEok": 4021,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 27.79
       },
       {
         "year": 2017,
@@ -4334,7 +4481,8 @@
         "janMaxLowPct": -0.74,
         "mktCapEok": 32435,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 72.81
       },
       {
         "year": 2017,
@@ -4354,7 +4502,8 @@
         "janMaxLowPct": 1.57,
         "mktCapEok": 62052,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": null
       },
       {
         "year": 2017,
@@ -4374,7 +4523,8 @@
         "janMaxLowPct": -3.85,
         "mktCapEok": 4243,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -22.57
       },
       {
         "year": 2017,
@@ -4394,7 +4544,8 @@
         "janMaxLowPct": -6.64,
         "mktCapEok": 5316,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 27.38
       },
       {
         "year": 2017,
@@ -4414,7 +4565,8 @@
         "janMaxLowPct": -8.34,
         "mktCapEok": 63581,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 605.7
       },
       {
         "year": 2017,
@@ -4434,7 +4586,8 @@
         "janMaxLowPct": 0.76,
         "mktCapEok": 3510,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -1.63
       },
       {
         "year": 2017,
@@ -4454,7 +4607,8 @@
         "janMaxLowPct": -8.44,
         "mktCapEok": 4091,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -31.61
       },
       {
         "year": 2017,
@@ -4474,7 +4628,8 @@
         "janMaxLowPct": -5.95,
         "mktCapEok": 9207,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 4.38
       },
       {
         "year": 2017,
@@ -4494,7 +4649,8 @@
         "janMaxLowPct": -7.87,
         "mktCapEok": 4920,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -63.81
       },
       {
         "year": 2017,
@@ -4514,7 +4670,8 @@
         "janMaxLowPct": -5.59,
         "mktCapEok": 2828,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -32.33
       },
       {
         "year": 2017,
@@ -4534,7 +4691,8 @@
         "janMaxLowPct": -10.26,
         "mktCapEok": 9194,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 115.47
       },
       {
         "year": 2017,
@@ -4554,7 +4712,8 @@
         "janMaxLowPct": -9.04,
         "mktCapEok": 17641,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 42.43
       },
       {
         "year": 2017,
@@ -4574,7 +4733,8 @@
         "janMaxLowPct": -9.91,
         "mktCapEok": 40659,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 22.01
       },
       {
         "year": 2016,
@@ -4594,7 +4754,8 @@
         "janMaxLowPct": -3.48,
         "mktCapEok": 14139,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -4.65
       },
       {
         "year": 2016,
@@ -4614,7 +4775,8 @@
         "janMaxLowPct": -3.66,
         "mktCapEok": 2416,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -30.03
       },
       {
         "year": 2016,
@@ -4634,7 +4796,8 @@
         "janMaxLowPct": -8.27,
         "mktCapEok": 30311,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 29.81
       },
       {
         "year": 2016,
@@ -4654,7 +4817,8 @@
         "janMaxLowPct": -8.49,
         "mktCapEok": 3457,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 59.58
       },
       {
         "year": 2016,
@@ -4674,7 +4838,8 @@
         "janMaxLowPct": -11.16,
         "mktCapEok": 9409,
         "priceSource": "네이버(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 34.14
       },
       {
         "year": 2016,
@@ -4694,7 +4859,8 @@
         "janMaxLowPct": -15.19,
         "mktCapEok": 3365,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": 26.4
       },
       {
         "year": 2016,
@@ -4714,7 +4880,8 @@
         "janMaxLowPct": -14.23,
         "mktCapEok": 10260,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -51.6
       },
       {
         "year": 2016,
@@ -4734,7 +4901,8 @@
         "janMaxLowPct": -14.67,
         "mktCapEok": 3113,
         "priceSource": "키움(수정주가)",
-        "adjCorrected": false
+        "adjCorrected": false,
+        "prevYearRetPct": -34.84
       }
     ]
   },
@@ -4758,7 +4926,8 @@
         "mktCapEok": 11709,
         "curDate": null,
         "curClose": null,
-        "curRetPct": null
+        "curRetPct": null,
+        "prevYearRetPct": 3.54
       },
       {
         "year": 2026,
@@ -4772,7 +4941,8 @@
         "mktCapEok": 58751,
         "curDate": null,
         "curClose": null,
-        "curRetPct": null
+        "curRetPct": null,
+        "prevYearRetPct": -22.63
       },
       {
         "year": 2026,
@@ -4786,7 +4956,8 @@
         "mktCapEok": 3288,
         "curDate": null,
         "curClose": null,
-        "curRetPct": null
+        "curRetPct": null,
+        "prevYearRetPct": -43.82
       }
     ],
     "rises": [
@@ -4802,7 +4973,8 @@
         "mktCapEok": 28219,
         "curDate": null,
         "curClose": null,
-        "curRetPct": null
+        "curRetPct": null,
+        "prevYearRetPct": -23.7
       },
       {
         "year": 2026,
@@ -4816,7 +4988,8 @@
         "mktCapEok": 10597,
         "curDate": null,
         "curClose": null,
-        "curRetPct": null
+        "curRetPct": null,
+        "prevYearRetPct": -53.46
       },
       {
         "year": 2026,
@@ -4830,7 +5003,8 @@
         "mktCapEok": 61224,
         "curDate": null,
         "curClose": null,
-        "curRetPct": null
+        "curRetPct": null,
+        "prevYearRetPct": 11.61
       },
       {
         "year": 2026,
@@ -4844,7 +5018,8 @@
         "mktCapEok": 14316,
         "curDate": null,
         "curClose": null,
-        "curRetPct": null
+        "curRetPct": null,
+        "prevYearRetPct": 115.66
       },
       {
         "year": 2026,
@@ -4858,7 +5033,8 @@
         "mktCapEok": 31379,
         "curDate": null,
         "curClose": null,
-        "curRetPct": null
+        "curRetPct": null,
+        "prevYearRetPct": 51.95
       },
       {
         "year": 2026,
@@ -4872,7 +5048,8 @@
         "mktCapEok": 123676,
         "curDate": null,
         "curClose": null,
-        "curRetPct": null
+        "curRetPct": null,
+        "prevYearRetPct": -20.92
       },
       {
         "year": 2026,
@@ -4886,7 +5063,8 @@
         "mktCapEok": 13451,
         "curDate": null,
         "curClose": null,
-        "curRetPct": null
+        "curRetPct": null,
+        "prevYearRetPct": -33.42
       },
       {
         "year": 2026,
@@ -4900,7 +5078,8 @@
         "mktCapEok": 18939,
         "curDate": null,
         "curClose": null,
-        "curRetPct": null
+        "curRetPct": null,
+        "prevYearRetPct": -27.13
       },
       {
         "year": 2026,
@@ -4914,7 +5093,8 @@
         "mktCapEok": 14081,
         "curDate": null,
         "curClose": null,
-        "curRetPct": null
+        "curRetPct": null,
+        "prevYearRetPct": -62.41
       },
       {
         "year": 2026,
@@ -4928,7 +5108,8 @@
         "mktCapEok": 3561,
         "curDate": null,
         "curClose": null,
-        "curRetPct": null
+        "curRetPct": null,
+        "prevYearRetPct": -52.82
       },
       {
         "year": 2026,
@@ -4942,7 +5123,8 @@
         "mktCapEok": 7271,
         "curDate": null,
         "curClose": null,
-        "curRetPct": null
+        "curRetPct": null,
+        "prevYearRetPct": 14.64
       },
       {
         "year": 2026,
@@ -4956,7 +5138,8 @@
         "mktCapEok": 82636,
         "curDate": null,
         "curClose": null,
-        "curRetPct": null
+        "curRetPct": null,
+        "prevYearRetPct": -42.42
       },
       {
         "year": 2026,
@@ -4970,7 +5153,8 @@
         "mktCapEok": 4442,
         "curDate": null,
         "curClose": null,
-        "curRetPct": null
+        "curRetPct": null,
+        "prevYearRetPct": -82.92
       },
       {
         "year": 2026,
@@ -4984,7 +5168,8 @@
         "mktCapEok": 772605,
         "curDate": null,
         "curClose": null,
-        "curRetPct": null
+        "curRetPct": null,
+        "prevYearRetPct": -5.53
       },
       {
         "year": 2026,
@@ -4998,7 +5183,8 @@
         "mktCapEok": 24183,
         "curDate": null,
         "curClose": null,
-        "curRetPct": null
+        "curRetPct": null,
+        "prevYearRetPct": 50.4
       },
       {
         "year": 2026,
@@ -5012,7 +5198,8 @@
         "mktCapEok": 121927,
         "curDate": null,
         "curClose": null,
-        "curRetPct": null
+        "curRetPct": null,
+        "prevYearRetPct": -33.92
       },
       {
         "year": 2026,
@@ -5026,7 +5213,8 @@
         "mktCapEok": 7151,
         "curDate": null,
         "curClose": null,
-        "curRetPct": null
+        "curRetPct": null,
+        "prevYearRetPct": 48.44
       },
       {
         "year": 2026,
@@ -5040,7 +5228,8 @@
         "mktCapEok": 107263,
         "curDate": null,
         "curClose": null,
-        "curRetPct": null
+        "curRetPct": null,
+        "prevYearRetPct": -13.44
       },
       {
         "year": 2026,
@@ -5054,7 +5243,8 @@
         "mktCapEok": 9269,
         "curDate": null,
         "curClose": null,
-        "curRetPct": null
+        "curRetPct": null,
+        "prevYearRetPct": 30.98
       },
       {
         "year": 2026,
@@ -5068,7 +5258,8 @@
         "mktCapEok": 14664,
         "curDate": null,
         "curClose": null,
-        "curRetPct": null
+        "curRetPct": null,
+        "prevYearRetPct": 4.13
       },
       {
         "year": 2026,
@@ -5082,7 +5273,8 @@
         "mktCapEok": 8739,
         "curDate": null,
         "curClose": null,
-        "curRetPct": null
+        "curRetPct": null,
+        "prevYearRetPct": -36.13
       },
       {
         "year": 2026,
@@ -5096,7 +5288,8 @@
         "mktCapEok": 9573,
         "curDate": null,
         "curClose": null,
-        "curRetPct": null
+        "curRetPct": null,
+        "prevYearRetPct": 166.39
       },
       {
         "year": 2026,
@@ -5110,7 +5303,8 @@
         "mktCapEok": 15849,
         "curDate": null,
         "curClose": null,
-        "curRetPct": null
+        "curRetPct": null,
+        "prevYearRetPct": 15.73
       },
       {
         "year": 2026,
@@ -5124,7 +5318,8 @@
         "mktCapEok": 9719,
         "curDate": null,
         "curClose": null,
-        "curRetPct": null
+        "curRetPct": null,
+        "prevYearRetPct": -25.5
       },
       {
         "year": 2026,
@@ -5138,7 +5333,8 @@
         "mktCapEok": 18773,
         "curDate": null,
         "curClose": null,
-        "curRetPct": null
+        "curRetPct": null,
+        "prevYearRetPct": -51.18
       },
       {
         "year": 2026,
@@ -5152,7 +5348,8 @@
         "mktCapEok": 5104,
         "curDate": null,
         "curClose": null,
-        "curRetPct": null
+        "curRetPct": null,
+        "prevYearRetPct": -46.51
       },
       {
         "year": 2026,
@@ -5166,7 +5363,8 @@
         "mktCapEok": 19457,
         "curDate": null,
         "curClose": null,
-        "curRetPct": null
+        "curRetPct": null,
+        "prevYearRetPct": -21.31
       },
       {
         "year": 2026,
@@ -5180,7 +5378,8 @@
         "mktCapEok": 11749,
         "curDate": null,
         "curClose": null,
-        "curRetPct": null
+        "curRetPct": null,
+        "prevYearRetPct": 92.79
       },
       {
         "year": 2026,
@@ -5194,7 +5393,8 @@
         "mktCapEok": 22208,
         "curDate": null,
         "curClose": null,
-        "curRetPct": null
+        "curRetPct": null,
+        "prevYearRetPct": -28.81
       },
       {
         "year": 2026,
@@ -5208,7 +5408,8 @@
         "mktCapEok": 7858,
         "curDate": null,
         "curClose": null,
-        "curRetPct": null
+        "curRetPct": null,
+        "prevYearRetPct": -18.63
       },
       {
         "year": 2026,
@@ -5222,7 +5423,8 @@
         "mktCapEok": 9610,
         "curDate": null,
         "curClose": null,
-        "curRetPct": null
+        "curRetPct": null,
+        "prevYearRetPct": 48.75
       },
       {
         "year": 2026,
@@ -5236,7 +5438,8 @@
         "mktCapEok": 9356,
         "curDate": null,
         "curClose": null,
-        "curRetPct": null
+        "curRetPct": null,
+        "prevYearRetPct": -44.11
       },
       {
         "year": 2026,
@@ -5250,7 +5453,8 @@
         "mktCapEok": 5451,
         "curDate": null,
         "curClose": null,
-        "curRetPct": null
+        "curRetPct": null,
+        "prevYearRetPct": -17.61
       },
       {
         "year": 2026,
@@ -5264,7 +5468,8 @@
         "mktCapEok": 3566,
         "curDate": null,
         "curClose": null,
-        "curRetPct": null
+        "curRetPct": null,
+        "prevYearRetPct": -40.79
       },
       {
         "year": 2026,
@@ -5278,7 +5483,8 @@
         "mktCapEok": 12154,
         "curDate": null,
         "curClose": null,
-        "curRetPct": null
+        "curRetPct": null,
+        "prevYearRetPct": 70.87
       },
       {
         "year": 2026,
@@ -5292,7 +5498,8 @@
         "mktCapEok": 102035,
         "curDate": null,
         "curClose": null,
-        "curRetPct": null
+        "curRetPct": null,
+        "prevYearRetPct": 16.94
       },
       {
         "year": 2026,
@@ -5306,7 +5513,8 @@
         "mktCapEok": 12032,
         "curDate": null,
         "curClose": null,
-        "curRetPct": null
+        "curRetPct": null,
+        "prevYearRetPct": -15.7
       },
       {
         "year": 2026,
@@ -5320,7 +5528,8 @@
         "mktCapEok": 31069,
         "curDate": null,
         "curClose": null,
-        "curRetPct": null
+        "curRetPct": null,
+        "prevYearRetPct": -17.95
       },
       {
         "year": 2026,
@@ -5334,7 +5543,8 @@
         "mktCapEok": 19033,
         "curDate": null,
         "curClose": null,
-        "curRetPct": null
+        "curRetPct": null,
+        "prevYearRetPct": 89.45
       },
       {
         "year": 2026,
@@ -5348,7 +5558,8 @@
         "mktCapEok": 12134,
         "curDate": null,
         "curClose": null,
-        "curRetPct": null
+        "curRetPct": null,
+        "prevYearRetPct": 60.93
       }
     ],
     "prevYearKospiRet": 22.87

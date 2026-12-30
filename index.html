@@ -17516,6 +17516,7 @@
                     <th class="ta-l">#</th>
                     <th class="ta-l">종목명</th>
                     <th class="ta-l">시장</th>
+                    <th title="${live.year}년 연간 주가 상승률">${live.year} 연간</th>
                     <th>${escapeHtml(live.decDate)}</th>
                     <th>연말 종가</th>
                     <th>시총</th>
@@ -17531,12 +17532,13 @@
                         <span style="font-size:10px; color:#94a3b8; margin-left:3px;">${x.code}</span>
                       </td>
                       <td class="ta-l"><span class="strat-pill ${x.market === 'KOSPI200' ? 'k200' : 'kq150'}">${x.market === 'KOSPI200' ? 'K200' : 'KQ150'}</span></td>
+                      <td style="font-weight:700; color:${_stratColor(x.prevYearRetPct)};">${x.prevYearRetPct !== null && x.prevYearRetPct !== undefined ? _stratFmtPct(x.prevYearRetPct, 1) : '<span style="color:#94a3b8;">신규</span>'}</td>
                       <td style="font-weight:800; color:${_stratColor(x.decRetPct)};">${_stratFmtPct(x.decRetPct)}</td>
                       <td>${x.decClose ? Number(x.decClose).toLocaleString() : '-'}</td>
                       <td>${x.mktCapEok ? Number(x.mktCapEok).toLocaleString() + '억' : '-'}</td>
                       ${live.inProgressDate ? `<td>${x.curClose ? Number(x.curClose).toLocaleString() : '-'}</td><td style="font-weight:800; color:${_stratColor(x.curRetPct)};">${_stratFmtPct(x.curRetPct)}</td>` : ''}
                     </tr>
-                  `).join('') : `<tr><td colspan="${live.inProgressDate ? 8 : 6}" style="text-align:center; padding:18px; color:#94a3b8;">${emptyMsg}</td></tr>`}
+                  `).join('') : `<tr><td colspan="${live.inProgressDate ? 9 : 7}" style="text-align:center; padding:18px; color:#94a3b8;">${emptyMsg}</td></tr>`}
                 </tbody>
               </table>
             </div>
@@ -17634,6 +17636,10 @@
         list.sort((a, b) => (a.decRetPct ?? 999) - (b.decRetPct ?? 999));
       } else if (currentStratTradeSort === 'DEC_DESC') {
         list.sort((a, b) => (b.decRetPct ?? -999) - (a.decRetPct ?? -999));
+      } else if (currentStratTradeSort === 'PREV_YR_DESC') {
+        list.sort((a, b) => (b.prevYearRetPct ?? -9999) - (a.prevYearRetPct ?? -9999));
+      } else if (currentStratTradeSort === 'PREV_YR_ASC') {
+        list.sort((a, b) => (a.prevYearRetPct ?? 9999) - (b.prevYearRetPct ?? 9999));
       } else {
         list.sort((a, b) => (b.year - a.year) || ((b.janRetPct ?? -999) - (a.janRetPct ?? -999)));
       }
@@ -17663,6 +17669,8 @@
                 <option value="ALPHA_DESC" ${currentStratTradeSort === 'ALPHA_DESC' ? 'selected' : ''}>벤치마크 초과수익순</option>
                 <option value="DEC_ASC" ${currentStratTradeSort === 'DEC_ASC' ? 'selected' : ''}>연말 낙폭 큰순</option>
                 <option value="DEC_DESC" ${currentStratTradeSort === 'DEC_DESC' ? 'selected' : ''}>연말 상승폭 큰순</option>
+                <option value="PREV_YR_DESC" ${currentStratTradeSort === 'PREV_YR_DESC' ? 'selected' : ''}>전년도 연간 상승률 높은순</option>
+                <option value="PREV_YR_ASC" ${currentStratTradeSort === 'PREV_YR_ASC' ? 'selected' : ''}>전년도 연간 상승률 낮은순</option>
               </select>
               <input type="text" class="search-input" value="${escapeHtml(currentStratTradeQuery)}" placeholder="종목명·코드 검색" oninput="setStratTradeQuery(this.value)" style="width:135px; padding:5px 8px; font-size:12px;" />
             </div>
@@ -17675,6 +17683,7 @@
                   <th class="ta-l">구분</th>
                   <th class="ta-l">종목명</th>
                   <th class="ta-l">시장</th>
+                  <th title="해당 연도(전년도) 1년 연간 주가 상승률 (수정주가 기준)">전년도 연간</th>
                   <th>연말일 등락률</th>
                   <th>연말 종가</th>
                   <th>1월말 종가</th>
@@ -17694,6 +17703,7 @@
                       <span style="font-size:10.5px; color:#94a3b8; margin-left:4px;">${t.code}</span>
                     </td>
                     <td class="ta-l"><span class="strat-pill ${t.market === 'KOSPI200' ? 'k200' : 'kq150'}">${t.market === 'KOSPI200' ? 'K200' : 'KQ150'}</span></td>
+                    <td style="font-weight:700; color:${_stratColor(t.prevYearRetPct)};">${t.prevYearRetPct !== null && t.prevYearRetPct !== undefined ? _stratFmtPct(t.prevYearRetPct, 1) : '<span style="color:#94a3b8;">신규</span>'}</td>
                     <td style="font-weight:700; color:${_stratColor(t.decRetPct)};">${_stratFmtPct(t.decRetPct)}</td>
                     <td>${t.decClose ? Number(t.decClose).toLocaleString() : '-'}</td>
                     <td>${t.janClose ? Number(t.janClose).toLocaleString() : '-'}</td>
@@ -17702,7 +17712,7 @@
                     <td style="font-size:11px;"><span style="color:#dc2626;">${_stratFmtPct(t.janMaxHighPct, 1)}</span> / <span style="color:#2563eb;">${_stratFmtPct(t.janMaxLowPct, 1)}</span></td>
                     <td style="font-size:10.5px; color:#64748b;">${escapeHtml(t.priceSource || '-')}</td>
                   </tr>
-                `).join('') : `<tr><td colspan="11" style="text-align:center; padding:24px; color:#94a3b8;">조건에 해당하는 종목이 없습니다.</td></tr>`}
+                `).join('') : `<tr><td colspan="12" style="text-align:center; padding:24px; color:#94a3b8;">조건에 해당하는 종목이 없습니다.</td></tr>`}
               </tbody>
             </table>
           </div>
