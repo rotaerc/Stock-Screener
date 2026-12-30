@@ -12016,6 +12016,7 @@ def build_web_dashboard(here):
         if (it.flow5dByInv.foreign > 0) cnt++;
         if (it.flow5dByInv.pension > 0) cnt++;
         if (it.flow5dByInv.private > 0) cnt++;
+        if (it.flow5dByInv.trust > 0) cnt++;
         it.flowBuyInvCount = cnt;
       }});
 
@@ -12142,6 +12143,7 @@ def build_web_dashboard(here):
         if (it.flow5dByInv.foreign > 0) tags.push('외');
         if (it.flow5dByInv.pension > 0) tags.push('연');
         if (it.flow5dByInv.private > 0) tags.push('사');
+        if (it.flow5dByInv.trust > 0) tags.push('투');
         chips.push(`<span class="radar-chip flow">🏦${{tags.join('·') || '수급'}} +${{Math.round(it.flow5dTotal).toLocaleString('ko-KR')}}억</span>`);
       }}
       if (it.repUpCnt > 0) chips.push(`<span class="radar-chip rep">📈목표가↑(${{it.repUpCnt}})</span>`);
@@ -12169,7 +12171,7 @@ def build_web_dashboard(here):
       const wrap = document.getElementById('radarBodyWrap');
       if (!wrap) return;
       document.getElementById('pageTitle').textContent = '🎯 교차 시그널 레이더 (실적 · 수급 · 리포트 · 시세 통합)';
-      document.getElementById('pageSubtitle').textContent = '실적 가속 스크리너 + 외인·연기금·사모 5일 수급 + 목표가 상향 리포트 + KRX/NXT 장중 시세를 교차 포착 (종목 클릭 → 360° 통합 카드)';
+      document.getElementById('pageSubtitle').textContent = '실적 가속 스크리너 + 외인·연기금·사모·투신 5일 수급 + 목표가 상향 리포트 + KRX/NXT 장중 시세를 교차 포착 (종목 클릭 → 360° 통합 카드)';
 
       if (!_LAZY_LOADED.has('screener') || !_LAZY_LOADED.has('flow') || !_LAZY_LOADED.has('rep')) {{
         ensureLazy(['screener', 'flow', 'rep', 'val'], () => {{
@@ -12643,20 +12645,22 @@ def build_web_dashboard(here):
             <span>🏦 최근 5영업일 · 주간 수급 (키움)</span>
             <span style="font-size:11px; font-weight:800;">5일 합계 ${{fmtAmt(it.flow5dTotal)}}</span>
           </div>
-          <div class="s360-kv-grid">
+          <div class="s360-kv-grid" style="grid-template-columns:repeat(4, minmax(0, 1fr));">
             <div class="s360-kv"><div class="s360-kv-l">외국인 (5일)</div><div class="s360-kv-v">${{fmtAmt(it.flow5dByInv.foreign)}}</div></div>
             <div class="s360-kv"><div class="s360-kv-l">연기금 (5일)</div><div class="s360-kv-v">${{fmtAmt(it.flow5dByInv.pension)}}</div></div>
             <div class="s360-kv"><div class="s360-kv-l">사모펀드 (5일)</div><div class="s360-kv-v">${{fmtAmt(it.flow5dByInv.private)}}</div></div>
+            <div class="s360-kv"><div class="s360-kv-l">투신 (5일)</div><div class="s360-kv-v">${{fmtAmt(it.flow5dByInv.trust)}}</div></div>
           </div>
           ${{it.flowDayLog && it.flowDayLog.length ? `
             <table class="s360-mini-tbl">
-              <thead><tr><th>일자</th><th>외국인</th><th>연기금</th><th>사모</th><th>합계</th></tr></thead>
+              <thead><tr><th>일자</th><th>외국인</th><th>연기금</th><th>사모</th><th>투신</th><th>합계</th></tr></thead>
               <tbody>
                 ${{it.flowDayLog.map(d => `<tr>
                   <td>${{escapeHtml(d.dt.slice(5))}}</td>
                   <td>${{fmtAmt(d.foreign)}}</td>
                   <td>${{fmtAmt(d.pension)}}</td>
                   <td>${{fmtAmt(d.private)}}</td>
+                  <td>${{fmtAmt(d.trust)}}</td>
                   <td><b>${{fmtAmt(d.total)}}</b></td>
                 </tr>`).join('')}}
               </tbody>
@@ -29125,6 +29129,7 @@ def build_web_dashboard(here):
         {{ key: 'foreign', tag: '외', full: '외국인' }},
         {{ key: 'pension', tag: '연', full: '연기금' }},
         {{ key: 'private', tag: '사', full: '사모펀드' }},
+        {{ key: 'trust',   tag: '투', full: '투신' }},
       ];
       const byCode = {{}};
       invDefs.forEach(def => {{
@@ -29324,6 +29329,7 @@ def build_web_dashboard(here):
                 {{ key: 'foreign', tag: '외', full: '외국인' }},
                 {{ key: 'pension', tag: '연', full: '연기금' }},
                 {{ key: 'private', tag: '사', full: '사모펀드' }},
+                {{ key: 'trust',   tag: '투', full: '투신' }},
               ].forEach(def => {{
                 if (wkFlow.has[def.key]) {{
                   const v = wkFlow.parts[def.key];
@@ -29336,7 +29342,7 @@ def build_web_dashboard(here):
               const tipMcap = (wkFlow.mcapPct !== null && !isNaN(wkFlow.mcapPct))
                 ? ` · 시총대비 ${{wkFlow.mcapPct >= 0 ? '+' : ''}}${{wkFlow.mcapPct.toFixed(2)}}%`
                 : '';
-              const tipTxt = `[주간 3주체 합산 · ${{wkFlowCtx.weekLabel}}] 합계 ${{fmtEokInt(wkFlow.total)}} (${{tipParts.join(' / ')}})${{tipMcap}}`;
+              const tipTxt = `[주간 4주체 합산 · ${{wkFlowCtx.weekLabel}}] 합계 ${{fmtEokInt(wkFlow.total)}} (${{tipParts.join(' / ')}})${{tipMcap}}`;
               flowHtml = `<div class="rep-flow-cell" title="${{escapeHtml(tipTxt)}}">
                 <div class="rep-flow-sum ${{sumCls}}">${{fmtEokInt(wkFlow.total)}}${{mcapTxt}}</div>
                 <div class="rep-flow-parts">${{pTags.join('')}}</div>
@@ -30137,6 +30143,48 @@ def build_web_dashboard(here):
       `;
     }}
 
+    function _renderLqFlow5dHtml(cd) {{
+      if (!cd || !FLOW_DATA || !FLOW_DATA.byDate || !Array.isArray(FLOW_DATA.dates) || !FLOW_DATA.dates.length) return '';
+      const fDates = FLOW_DATA.dates.slice(0, 5);
+      const sums = {{ foreign: 0, pension: 0, private: 0, trust: 0 }};
+      let hasAny = false;
+      fDates.forEach(dt => {{
+        const invs = FLOW_DATA.byDate[dt] && FLOW_DATA.byDate[dt].investors;
+        if (!invs) return;
+        ['foreign', 'pension', 'private', 'trust'].forEach(k => {{
+          const obj = invs[k];
+          if (!obj) return;
+          (obj.buy || []).concat(obj.sell || []).forEach(r => {{
+            if (String(r.code || '').trim().padStart(6, '0') === cd) {{
+              sums[k] += Number(r.netAmt || 0);
+              hasAny = true;
+            }}
+          }});
+        }});
+      }});
+      if (!hasAny) return '';
+      const cell = (lbl, v) => {{
+        const r = Math.round(v || 0);
+        const clr = r > 0 ? '#dc2626' : (r < 0 ? '#2563eb' : '#94a3b8');
+        const txt = r === 0 ? '-' : `${{r > 0 ? '+' : ''}}${{r.toLocaleString('ko-KR')}}억`;
+        return `<div style="background:#f8fafc; border:1px solid #e2e8f0; border-radius:5px; padding:3px 4px; text-align:center;"><div style="font-size:9.5px; color:#64748b; font-weight:700;">${{lbl}}</div><div style="font-size:10.5px; font-weight:800; color:${{clr}};">${{txt}}</div></div>`;
+      }};
+      return `
+        <div class="lq-flow5d-wrap" style="margin:6px 0 4px;">
+          <div style="font-size:10px; font-weight:800; color:#475569; margin-bottom:3px; display:flex; justify-content:space-between;">
+            <span>🏦 최근 5일 수급 (키움)</span>
+            <span style="color:#64748b; font-weight:700;">외·연·사·투신</span>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:4px;">
+            ${{cell('외인', sums.foreign)}}
+            ${{cell('연기금', sums.pension)}}
+            ${{cell('사모', sums.private)}}
+            ${{cell('투신', sums.trust)}}
+          </div>
+        </div>
+      `;
+    }}
+
     function _renderLqOpHistHtml(cd, showOpHist) {{
       if (!showOpHist) return '';
       const oh = OP_HIST_STOCKS[cd];
@@ -30266,10 +30314,14 @@ def build_web_dashboard(here):
     function renderLiveQuoteBox(cd, fallbackName, q) {{
       const box = document.getElementById('liveQuoteBox');
       if (!box || activeLiveCode !== cd) return;
+      if (!_LAZY_LOADED.has('flow')) {{
+        ensureLazy(['flow'], () => {{ if (activeLiveCode === cd) renderLiveQuoteBox(cd, fallbackName, q); }});
+      }}
+      const flow5dHtml = _renderLqFlow5dHtml(cd);
       const opHistHtml = _renderLqOpHistHtml(cd, activeLiveShowOpHist);
       if (!q) {{
         const info = STOCK_LOOKUP[cd];
-        const valHtml = _renderLqValHtml(cd, info && info.price ? info.price : 0);
+        const valHtml = _renderLqValHtml(cd, info && info.price ? info.price : 0) + flow5dHtml;
         let mainHtml = '';
         if (info && info.price) {{
           const rt = Number(info.rate);
@@ -30299,7 +30351,7 @@ def build_web_dashboard(here):
 
       if (useNxtMode) {{
         const n = q.nxt;
-        const valHtml = _renderLqValHtml(cd, n.nv || q.nv || 0);
+        const valHtml = _renderLqValHtml(cd, n.nv || q.nv || 0) + flow5dHtml;
         const cls = n.cr > 0 ? 'lq-up' : (n.cr < 0 ? 'lq-down' : 'lq-flat');
         const imgTone = n.cr > 0 ? 'up' : (n.cr < 0 ? 'down' : '');
         const arrow = n.rf === '1' ? '▲▲' : (n.rf === '2' ? '▲' : (n.rf === '4' ? '▼▼' : (n.rf === '5' ? '▼' : '-')));
@@ -30344,7 +30396,7 @@ def build_web_dashboard(here):
         return;
       }}
 
-      const valHtml = _renderLqValHtml(cd, q.nv || 0);
+      const valHtml = _renderLqValHtml(cd, q.nv || 0) + flow5dHtml;
       const cls = q.cr > 0 ? 'lq-up' : (q.cr < 0 ? 'lq-down' : 'lq-flat');
       const arrow = q.rf === '1' ? '▲▲' : (q.rf === '2' ? '▲' : (q.rf === '4' ? '▼▼' : (q.rf === '5' ? '▼' : '-')));
       const cvStr = `${{arrow}} ${{Math.abs(q.cv).toLocaleString('ko-KR')}}`;
