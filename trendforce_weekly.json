@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-30 08:11",
-  "latestDate": "2026-12-29",
+  "updatedAt": "2026-12-30 20:08",
+  "latestDate": "2026-12-30",
   "source": "TrendForce (Weekly Radar, Press Center & Weekly Memory Spot Price Update)",
   "weeklyRadar": [
     {
@@ -124,64 +124,64 @@
     }
   ],
   "spotPrices": {
-    "dramUpdatedAt": "2026-12-29 18:10 (GMT+8)",
+    "dramUpdatedAt": "2026-12-30 18:10 (GMT+8)",
     "nandUpdatedAt": "2026-12-21 14:40 (GMT+8)",
     "dram": [
       {
         "item": "DDR5 16Gb (2Gx8) 4800/5600",
         "high": 61.0,
         "low": 34.0,
-        "avg": 49.141,
-        "chgPct": -0.05,
-        "chgText": "▼ -0.05 %"
+        "avg": 48.398,
+        "chgPct": -1.51,
+        "chgText": "▼ -1.51 %"
       },
       {
         "item": "DDR5 16Gb (2Gx8) eTT",
         "high": 31.4,
-        "low": 28.4,
-        "avg": 29.65,
-        "chgPct": 0.0,
-        "chgText": "— 0.00 %"
+        "low": 28.0,
+        "avg": 29.6,
+        "chgPct": -0.17,
+        "chgText": "▼ -0.17 %"
       },
       {
         "item": "DDR4 16Gb (2Gx8) 3200",
-        "high": 92.0,
-        "low": 36.0,
-        "avg": 63.625,
-        "chgPct": -1.36,
-        "chgText": "▼ -1.36 %"
+        "high": 90.0,
+        "low": 35.0,
+        "avg": 61.75,
+        "chgPct": -2.95,
+        "chgText": "▼ -2.95 %"
       },
       {
         "item": "DDR4 16Gb (2Gx8) eTT",
         "high": 10.4,
         "low": 9.3,
-        "avg": 10.025,
-        "chgPct": -0.74,
-        "chgText": "▼ -0.74 %"
+        "avg": 9.925,
+        "chgPct": -1.0,
+        "chgText": "▼ -1.00 %"
       },
       {
         "item": "DDR4 8Gb (1Gx8) 3200",
-        "high": 59.0,
-        "low": 23.45,
-        "avg": 37.9,
-        "chgPct": -0.53,
-        "chgText": "▼ -0.53 %"
+        "high": 58.0,
+        "low": 23.4,
+        "avg": 37.6,
+        "chgPct": -0.79,
+        "chgText": "▼ -0.79 %"
       },
       {
         "item": "DDR4 8Gb (1Gx8) eTT",
-        "high": 4.4,
+        "high": 4.3,
         "low": 3.9,
-        "avg": 4.17,
-        "chgPct": -0.95,
-        "chgText": "▼ -0.95 %"
+        "avg": 4.13,
+        "chgPct": -0.96,
+        "chgText": "▼ -0.96 %"
       },
       {
         "item": "DDR3 4Gb 512Mx8 1600/1866",
-        "high": 23.4,
-        "low": 9.1,
-        "avg": 13.849,
-        "chgPct": 0.0,
-        "chgText": "— 0.00 %"
+        "high": 23.3,
+        "low": 9.05,
+        "avg": 13.837,
+        "chgPct": -0.09,
+        "chgText": "▼ -0.09 %"
       }
     ],
     "nand": [
@@ -288,6 +288,21 @@
     }
   ],
   "researchReports": [
+    {
+      "date": "2026-12-30",
+      "url": "https://www.trendforce.com/presscenter/news/20261230-13378.html",
+      "titleEn": "MLCC Contract Pricing Diverges in 1Q27 as Falling Consumer-Grade Spot Prices Signal Downside Risks",
+      "titleKo": "27년 1분기 MLCC 계약 가격 차이는 소비자 등급 현물 가격 하락으로 하방 위험 신호",
+      "category": "파운드리·패키징",
+      "companies": [],
+      "direction": "MIXED",
+      "summaryKo": "TrendForce의 최신 MLCC 산업 조사에 따르면 2026년 블랙 프라이데이 동안 미국 내 온라인 지출은 전년 대비 10% 이상 증가했지만 메모리 비용 상승으로 인해 판매 가격은 상승했지만 가전 제품 판매는 감소한 것으로 나타났습니다.",
+      "bulletsKo": [
+        "TrendForce의 최신 MLCC 산업 조사에 따르면 2026년 블랙 프라이데이 동안 미국 내 온라인 지출은 전년 대비 10% 이상 증가했지만 메모리 비용 상승으로 인해 판매 가격은 상승했지만 가전 제품 판매는 감소한 것으로 나타났습니다.",
+        "예상보다 약한 주문에 직면한 ODM은 연말 재고 평가를 앞두고 소비자급 MLCC에 대한 재고 관리를 강화했습니다. 일부 노트북 ODM의 조달량은 12월에 전년 대비 10~20% 감소했으며, 2027년 1월 수요는 일반적인 계절적 최저치 이하로 떨어질 가능성이 있습니다.",
+        "이와 대조적으로 일부 ODM은 AI 등급 MLCC의 평균 공급량이 2주 미만이므로 조달 팀이 매일 신속하게 배송하도록 유도합니다. 고급 포장 및 테스트 회사들도 2027년에 대한 추가 공급 할당을 요청했습니다."
+      ]
+    },
     {
       "date": "2026-12-29",
       "url": "https://www.trendforce.com/presscenter/news/20261229-13376.html",
@@ -438,21 +453,6 @@
         "TrendForce는 생성 AI 에이전트 서비스가 2026년 4분기에도 수요를 계속 유지하는 반면, 중국 시장의 수요는 크게 감소할 것으로 예상합니다. 이러한 침체는 중국의 GPU 공급 부족, 미국의 동남아 데이터센터 건설 규제 강화, 컴퓨팅 파워 임대에 대한 지역 제한 등에 따른 것이다. 결과적으로, 기업용 SSD 출하량 증가 모멘텀과 가격 추세가 제한되어 업계 매출 성장이 눈에 띄게 둔화될 것입니다.",
         "상위 5개 기업용 SSD 브랜드의 3분기 매출 실적을 조사한 결과, 삼성은 북미 지역의 지속적인 주문 증가와 이 지역으로의 출하량 확대로 이익을 얻었습니다. 이로 인해 기업용 SSD 매출은 전분기 대비 거의 34% 증가한 192억 1천만 달러를 기록했으며, 거의 32%의 시장 점유율로 선두를 유지했습니다.",
         "SK하이닉스 그룹(SK하이닉스, 솔리드다임 포함)은 솔리드다임의 비트 출하량과 ASP가 크게 증가했다. 북미 수요 증가로 인해 초고용량 QLC 기업용 SSD의 생산량이 지속적으로 증가했습니다. 그룹 전체 기업용 SSD 매출은 전분기 대비 56.1% 급증해 134억7천만 달러를 넘어섰고, 시장 점유율 22.4%로 2위를 차지했다."
-      ]
-    },
-    {
-      "date": "2026-12-04",
-      "url": "https://www.trendforce.com/presscenter/news/20261204-13338.html",
-      "titleEn": "Tighter US Chip Export Controls and Midterm Election Outcomes Introduce Uncertainties in Data Center Construction, Weighing on AI Supply Chain Growth",
-      "titleKo": "강화된 미국 칩 수출 통제와 중간 선거 결과로 인해 데이터 센터 건설에 불확실성이 생겨 AI 공급망 성장에 부담이 가중",
-      "category": "AI·데이터센터",
-      "companies": [],
-      "direction": "MIXED",
-      "summaryKo": "글로벌 시장 정보 회사인 TrendForce의 최신 AI 서버 산업 조사에 따르면 AI 공급망의 조달 속도는 미국의 고급 칩 수출 통제 강화, 향후 데이터 센터 건설에 영향을 미칠 수 있는 중간 선거 결과, CSP 간의 투자 모멘텀 변화 등으로 인해 영향을 받고 있습니다. 이러한 잠재적 위험을 고려하여 TrendForce는 AI 서버 및 GPU에 대한 출하 전망과 상위 9개 CSP에 대한 Capex 추정치를 수정했습니다. 특히 2027년 AI 서버 출하량의 전년 대비 성장률 전망은 36%에서 거의 30%로 낮아졌다.",
-      "bulletsKo": [
-        "글로벌 시장 정보 회사인 TrendForce의 최신 AI 서버 산업 조사에 따르면 AI 공급망의 조달 속도는 미국의 고급 칩 수출 통제 강화, 향후 데이터 센터 건설에 영향을 미칠 수 있는 중간 선거 결과, CSP 간의 투자 모멘텀 변화 등으로 인해 영향을 받고 있습니다. 이러한 잠재적 위험을 고려하여 TrendForce는 AI 서버 및 GPU에 대한 출하 전망과 상위 9개 CSP에 대한 Capex 추정치를 수정했습니다. 특히 2027년 AI 서버 출하량의 전년 대비 성장률 전망은 36%에서 거의 30%로 낮아졌다.",
-        "2027년 AI 서버 출하량 증가율은 거의 30%로 하향 조정되었으며, 2028년에는 10%로 더욱 완화됩니다.",
-        "TrendForce는 미국 산업안보국(BIS)이 최근 발표한 새로운 수출 통제 규정이 칩 및 서버 수출을 더욱 제한하는 동시에 제3국 환적 및 컴퓨팅 전력 임대를 차단할 것이라고 밝혔습니다. 이는 동아시아와 동남아시아의 네오클라우드 제공업체에 불균형적인 영향을 미칠 것입니다. 게다가 미국 중간선거 이후 공급망에서는 2028년부터 AI 데이터센터 구축이 지연될 위험이 대대적으로 예상되고 있다. 최종 고객이 좀 더 보수적인 투자 기조를 취한다면 이러한 지연은 이르면 2027년 하반기에 나타나 수요 측에 주요 변수가 될 수 있다."
       ]
     }
   ]
