@@ -28009,21 +28009,33 @@ def build_web_dashboard(here):
         }}
       }}
 
-      let barsHtml = '', impPath = '', impOpen = false, aspPath = '', aspOpen = false, cPath = '', cOpen = false;
+      let barsHtml = '', pendBandHtml = '', impPath = '', impOpen = false, aspPath = '', aspOpen = false, cPath = '', cOpen = false;
+      let lastClosePt = null;
       for (let i = 0; i < n; i++) {{
         const r = rows[i];
         const cx = xOf(i);
-        const eM = Math.max(0, Number(r.exp3mM != null ? r.exp3mM : (r.expM || 0)));
+        if (r.pendingCustoms) {{
+          pendBandHtml += `<rect x="${{(padL + i * slotW).toFixed(1)}}" y="${{padT}}" width="${{slotW.toFixed(1)}}" height="${{plotH}}" fill="rgba(148,163,184,0.12)"/>`;
+        }}
+        const eM = r.pendingCustoms ? 0 : Math.max(0, Number(r.exp3mM != null ? r.exp3mM : (r.expM || 0)));
         if (eM > 0) {{
           const yTop = yR(eM);
           barsHtml += `<rect x="${{(cx - barW / 2).toFixed(1)}}" y="${{yTop.toFixed(1)}}" width="${{barW.toFixed(1)}}" height="${{Math.max(0, yBase - yTop).toFixed(1)}}" rx="1.5" fill="#fecaca"/>`;
         }}
-        const iM = r.imp3mM != null ? Number(r.imp3mM) : Number(r.impM || 0);
+        const iM = r.pendingCustoms ? 0 : (r.imp3mM != null ? Number(r.imp3mM) : Number(r.impM || 0));
         if (iM > 0) {{ impPath += `${{impOpen ? 'L' : 'M'}}${{cx.toFixed(1)}},${{yR(iM).toFixed(1)}}`; impOpen = true; }} else {{ impOpen = false; }}
-        const asp = r.exp3mAspK != null ? Number(r.exp3mAspK) : (r.expAspK != null ? Number(r.expAspK) : null);
+        const asp = r.pendingCustoms ? null : (r.exp3mAspK != null ? Number(r.exp3mAspK) : (r.expAspK != null ? Number(r.expAspK) : null));
         if (asp != null && asp > 0) {{ aspPath += `${{aspOpen ? 'L' : 'M'}}${{cx.toFixed(1)}},${{yL(asp).toFixed(1)}}`; aspOpen = true; }} else {{ aspOpen = false; }}
-        if (hasClose && r.close) {{ cPath += `${{cOpen ? 'L' : 'M'}}${{cx.toFixed(1)}},${{yC(Number(r.close)).toFixed(1)}}`; cOpen = true; }} else {{ cOpen = false; }}
+        if (hasClose && r.close) {{
+          const cy = yC(Number(r.close));
+          cPath += `${{cOpen ? 'L' : 'M'}}${{cx.toFixed(1)}},${{cy.toFixed(1)}}`;
+          cOpen = true;
+          lastClosePt = {{ x: cx, y: cy, ym: r.ym, val: Number(r.close), pending: Boolean(r.pendingCustoms) }};
+        }} else {{ cOpen = false; }}
       }}
+      const lastCloseDotHtml = lastClosePt
+        ? `<circle cx="${{lastClosePt.x.toFixed(1)}}" cy="${{lastClosePt.y.toFixed(1)}}" r="4.2" fill="${{co.color || '#0f172a'}}" stroke="#ffffff" stroke-width="1.8"/>`
+        : '';
 
       let xLblHtml = '';
       for (let i = 0; i < n; i++) {{
@@ -28037,11 +28049,13 @@ def build_web_dashboard(here):
       container.innerHTML = `
         <svg viewBox="0 0 ${{W}} ${{H}}" style="width:100%; height:auto; display:block; overflow:visible;">
           <rect x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{plotH}}" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.8"/>
+          ${{pendBandHtml}}
           ${{gridHtml}}
           ${{barsHtml}}
           ${{impPath ? `<path d="${{impPath}}" fill="none" stroke="#3b82f6" stroke-width="1.8" stroke-dasharray="3,3" stroke-linejoin="round"/>` : ''}}
           ${{cPath ? `<path d="${{cPath}}" fill="none" stroke="${{co.color || '#0f172a'}}" stroke-width="2.3" stroke-dasharray="6,3" stroke-linejoin="round"/>` : ''}}
           ${{aspPath ? `<path d="${{aspPath}}" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linejoin="round"/>` : ''}}
+          ${{lastCloseDotHtml}}
           ${{xLblHtml}}
           <line id="subEqCoCross" x1="0" y1="${{padT}}" x2="0" y2="${{yBase}}" stroke="#475569" stroke-width="1" stroke-dasharray="3,3" style="display:none; pointer-events:none;"/>
           <rect id="subEqCoHover" x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{plotH}}" fill="transparent" style="cursor:crosshair;"/>
@@ -28067,26 +28081,37 @@ def build_web_dashboard(here):
         cross.setAttribute('x2', cx.toFixed(1));
         cross.style.display = '';
         const pctClr = (v) => (v == null ? '#cbd5e1' : (Number(v) >= 0 ? '#fca5a5' : '#93c5fd'));
-        tip.innerHTML = `
-          <div style="font-weight:800; font-size:13px; color:#ffffff; border-bottom:1px solid rgba(148,163,184,0.3); padding-bottom:4px; margin-bottom:6px; display:flex; justify-content:space-between; gap:10px;">
-            <span>📍 ${{r.ym}} ${{escapeHtml(co.name)}} 소재지</span>
-            <span style="color:#fde68a;">3M $${{Number(r.exp3mM != null ? r.exp3mM : (r.expM || 0)).toFixed(2)}}M</span>
-          </div>
-          <div style="display:flex; justify-content:space-between; gap:12px;">
-            <span><span style="color:#fca5a5;">■</span> 3M 수출액 (${{r.exp3mCnt || r.expCnt || 0}}건)</span>
-            <b>$${{Number(r.exp3mM != null ? r.exp3mM : (r.expM || 0)).toFixed(2)}}M <span style="color:${{pctClr(r.exp3mYoY)}};">(YoY ${{_cmFmtPct(r.exp3mYoY)}})</span></b>
-          </div>
-          <div style="display:flex; justify-content:space-between; gap:12px;">
-            <span><span style="color:#a78bfa;">━</span> 3M 건당 수출단가</span>
-            <b>$${{r.exp3mAspK != null ? Number(r.exp3mAspK).toFixed(1) : (r.expAspK != null ? Number(r.expAspK).toFixed(1) : '-')}}k/건</b>
-          </div>
-          <div style="display:flex; justify-content:space-between; gap:12px;">
-            <span><span style="color:#60a5fa;">┅</span> 3M 수입액</span>
-            <b>$${{Number(r.imp3mM != null ? r.imp3mM : (r.impM || 0)).toFixed(2)}}M <span style="color:${{pctClr(r.imp3mYoY)}};">(YoY ${{_cmFmtPct(r.imp3mYoY)}})</span></b>
-          </div>
-          ${{r.close ? `<div style="margin-top:5px; padding-top:5px; border-top:1px dashed rgba(196,181,253,0.4); display:flex; justify-content:space-between;"><span>${{escapeHtml(co.name)}} 종가</span><b style="color:#fde68a;">${{Number(r.close).toLocaleString('ko-KR')}}원</b></div>` : ''}}
-          <div style="margin-top:4px; font-size:11px; color:#cbd5e1;">당월 단독 수출: $${{Number(r.expM || 0).toFixed(2)}}M (${{r.expCnt || 0}}건) · 수입 $${{Number(r.impM || 0).toFixed(2)}}M</div>
-        `;
+        if (r.pendingCustoms) {{
+          tip.innerHTML = `
+            <div style="font-weight:800; font-size:13px; color:#ffffff; border-bottom:1px solid rgba(148,163,184,0.3); padding-bottom:4px; margin-bottom:6px; display:flex; justify-content:space-between; gap:10px;">
+              <span>📍 ${{r.ym}} ${{escapeHtml(co.name)}} (주가 선행)</span>
+              <span style="color:#fde68a; font-size:11px;">관세청 미발표</span>
+            </div>
+            ${{r.close ? `<div style="display:flex; justify-content:space-between; gap:12px;"><span>${{escapeHtml(co.name)}} ${{r.ym}} 종가</span><b style="color:#fde68a;">${{Number(r.close).toLocaleString('ko-KR')}}원</b></div>` : ''}}
+            <div style="margin-top:5px; font-size:11px; color:#cbd5e1;">관세청 ${{r.ym}} 수출입 확정치는 익월 15일경 공개 시 자동 반영됩니다.</div>
+          `;
+        }} else {{
+          tip.innerHTML = `
+            <div style="font-weight:800; font-size:13px; color:#ffffff; border-bottom:1px solid rgba(148,163,184,0.3); padding-bottom:4px; margin-bottom:6px; display:flex; justify-content:space-between; gap:10px;">
+              <span>📍 ${{r.ym}} ${{escapeHtml(co.name)}} 소재지</span>
+              <span style="color:#fde68a;">3M $${{Number(r.exp3mM != null ? r.exp3mM : (r.expM || 0)).toFixed(2)}}M</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; gap:12px;">
+              <span><span style="color:#fca5a5;">■</span> 3M 수출액 (${{r.exp3mCnt || r.expCnt || 0}}건)</span>
+              <b>$${{Number(r.exp3mM != null ? r.exp3mM : (r.expM || 0)).toFixed(2)}}M <span style="color:${{pctClr(r.exp3mYoY)}};">(YoY ${{_cmFmtPct(r.exp3mYoY)}})</span></b>
+            </div>
+            <div style="display:flex; justify-content:space-between; gap:12px;">
+              <span><span style="color:#a78bfa;">━</span> 3M 건당 수출단가</span>
+              <b>$${{r.exp3mAspK != null ? Number(r.exp3mAspK).toFixed(1) : (r.expAspK != null ? Number(r.expAspK).toFixed(1) : '-')}}k/건</b>
+            </div>
+            <div style="display:flex; justify-content:space-between; gap:12px;">
+              <span><span style="color:#60a5fa;">┅</span> 3M 수입액</span>
+              <b>$${{Number(r.imp3mM != null ? r.imp3mM : (r.impM || 0)).toFixed(2)}}M <span style="color:${{pctClr(r.imp3mYoY)}};">(YoY ${{_cmFmtPct(r.imp3mYoY)}})</span></b>
+            </div>
+            ${{r.close ? `<div style="margin-top:5px; padding-top:5px; border-top:1px dashed rgba(196,181,253,0.4); display:flex; justify-content:space-between;"><span>${{escapeHtml(co.name)}} 종가</span><b style="color:#fde68a;">${{Number(r.close).toLocaleString('ko-KR')}}원</b></div>` : ''}}
+            <div style="margin-top:4px; font-size:11px; color:#cbd5e1;">당월 단독 수출: $${{Number(r.expM || 0).toFixed(2)}}M (${{r.expCnt || 0}}건) · 수입 $${{Number(r.impM || 0).toFixed(2)}}M</div>
+          `;
+        }}
         tip.style.display = 'block';
         const pxX = (cx / W) * rect.width;
         const tipW = tip.offsetWidth || 265;

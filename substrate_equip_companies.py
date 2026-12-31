@@ -547,7 +547,7 @@ def collect_company_tracking(full_refresh=False):
         for ck, cobj in prev_companies.items():
             for row in (cobj.get("regionalSeries") or []):
                 ym = str(row.get("ym") or "")
-                if ym and row.get("expUsdK") is not None:
+                if ym and not row.get("pendingCustoms") and row.get("expUsdK") is not None:
                     cached_reg[(ck, ym)] = [
                         float(row.get("expUsdK") or 0),
                         int(row.get("expCnt") or 0),
@@ -660,10 +660,10 @@ def collect_company_tracking(full_refresh=False):
             row["imp3mYoY"] = _pct_chg(row["imp3mM"], yoy["imp3mM"] if yoy else None)
             row["exp3mAspYoY"] = _pct_chg(row["exp3mAspK"], yoy["exp3mAspK"] if yoy else None)
 
-        # 연간 합계 요약 (2024 / 2025 / 2026)
+        # 연간 합계 요약 (2024 / 2025 / 2026) — 관세청 확정월 기준
         yearly_reg = []
         for yr in (cur_year - 2, cur_year - 1, cur_year):
-            yr_rows = [r for r in reg_series if r["ym"].startswith(f"{yr}-")]
+            yr_rows = [r for r in reg_series if not r.get("pendingCustoms") and r["ym"].startswith(f"{yr}-")]
             if yr_rows:
                 e_k = sum(r["expUsdK"] for r in yr_rows)
                 e_c = sum(r["expCnt"] for r in yr_rows)
@@ -676,6 +676,32 @@ def collect_company_tracking(full_refresh=False):
                     "expAspK": round(e_k / e_c, 1) if e_c > 0 else None,
                     "impM": round(i_k / 1000.0, 2),
                 })
+
+        # 관세청 최신 확정월 이후의 진행/확정 월봉 주가(예: 2026-12)를 시계열 끝에 추가하여 차트 주가선 연장
+        lt_reg = reg_series[-1] if reg_series else {}
+        last_customs_ym = lt_reg.get("ym") or ""
+        extra_price_yms = sorted(ym for ym in pmap.keys() if last_customs_ym and ym > last_customs_ym and pmap.get(ym))
+        for eym in extra_price_yms:
+            reg_series.append({
+                "ym": eym,
+                "pendingCustoms": True,
+                "expUsdK": None,
+                "expM": None,
+                "expCnt": None,
+                "expAspK": None,
+                "impUsdK": None,
+                "impM": None,
+                "impCnt": None,
+                "impAspK": None,
+                "exp3mM": None,
+                "exp3mCnt": None,
+                "exp3mAspK": None,
+                "imp3mM": None,
+                "exp3mYoY": None,
+                "imp3mYoY": None,
+                "exp3mAspYoY": None,
+                "close": pmap.get(eym),
+            })
 
         # HS 코드별 연도별 세부 분해 (2025 / 2026) — 신규 조회된 연도는 갱신, 기존 캐시 보존
         prev_hs_map = {
@@ -791,7 +817,6 @@ def collect_company_tracking(full_refresh=False):
             except Exception as e:
                 print(f"    [경고] {c['name']} DART 수집 오류: {e}")
 
-        lt_reg = reg_series[-1] if reg_series else {}
         cur_p_ym = sorted(pmap.keys())[-1] if pmap else ""
         companies_out[ck] = {
             "code": c["code"],
