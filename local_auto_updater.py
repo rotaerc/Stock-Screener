@@ -69,6 +69,7 @@ PUBLISH_FILES = [
     "energy_spread.json",
     "customs_memory_export.json",
     "customs_substrate_export.json",
+    "customs_substrate_equip.json",
     "semicon_leading.json",
     "global_ai_demand.json",
     "us_market.json",
@@ -817,6 +818,8 @@ def run_update(mode, force=False, dry_run=False):
                     if _has_data_go_kr_key():
                         _log("  -> [기판 수출·단가·선행 보드] customs_substrate_export.py 갱신")
                         _run_cmd([py, "customs_substrate_export.py", "--no-build"], timeout=90)
+                        _log("  -> [기판 장비 사이클·선행 보드] customs_substrate_equip.py 갱신")
+                        _run_cmd([py, "customs_substrate_equip.py", "--no-build"], timeout=90)
                     if r_ih.returncode != 0:
                         _log(f"  [경고] kr_investor_history.py 오류(계속 진행): {r_ih.stderr.strip()[-160:]}")
                 except Exception as _ihe:
@@ -940,6 +943,10 @@ def run_update(mode, force=False, dry_run=False):
                 rcs = _run_cmd([py, "customs_substrate_export.py", "--no-build"], timeout=90)
                 if rcs.returncode != 0:
                     _log(f"  [경고] customs_substrate_export.py 오류(계속 진행): {rcs.stderr.strip()[-180:]}")
+                _log("  -> [관세청 기판 장비 사이클 · 08:10] customs_substrate_equip.py 실행")
+                rcse = _run_cmd([py, "customs_substrate_equip.py", "--no-build"], timeout=90)
+                if rcse.returncode != 0:
+                    _log(f"  [경고] customs_substrate_equip.py 오류(계속 진행): {rcse.stderr.strip()[-180:]}")
             _log("  -> [반도체 시차 0일 선행 보드 · 08:10] semicon_leading.py 실행")
             rsl = _run_cmd([py, "semicon_leading.py", "--no-build"], timeout=60)
             if rsl.returncode != 0:
@@ -1011,6 +1018,7 @@ def run_update(mode, force=False, dry_run=False):
             if _has_data_go_kr_key():
                 _run_cmd([py, "customs_memory_export.py", "--no-build"], timeout=90)
                 _run_cmd([py, "customs_substrate_export.py", "--no-build"], timeout=90)
+                _run_cmd([py, "customs_substrate_equip.py", "--no-build"], timeout=90)
             _run_cmd([py, "semicon_leading.py", "--no-build"], timeout=60)
             _run_cmd([py, "global_ai_demand.py", "--no-build"], timeout=90)
             if _has_kosis_key():
