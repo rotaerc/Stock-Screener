@@ -62,12 +62,12 @@ HEADERS = {
 }
 
 KR_EQUIP_STOCKS = [
-    {"code": "039030", "key": "eotechnics", "name": "이오테크닉스", "role": "레이저 드릴·마커", "yf": "039030.KQ", "color": "#7c3aed"},
-    {"code": "161580", "key": "philoptics", "name": "필옵틱스", "role": "유리기판 TGV 레이저", "yf": "161580.KQ", "color": "#dc2626"},
-    {"code": "420770", "key": "gigavis", "name": "기가비스", "role": "FC-BGA AOI·AOR", "yf": "420770.KQ", "color": "#2563eb"},
-    {"code": "323280", "key": "taesung", "name": "태성", "role": "PCB 습식·TGV 식각", "yf": "323280.KQ", "color": "#0d9488"},
-    {"code": "064290", "key": "intekplus", "name": "인텍플러스", "role": "FC-BGA 외관검사", "yf": "064290.KQ", "color": "#ea580c"},
-    {"code": "098460", "key": "kohyoung", "name": "고영", "role": "3D PCB·SMT 검사", "yf": "098460.KQ", "color": "#475569"},
+    {"code": "039030", "key": "eotechnics", "name": "이오테크닉스", "role": "레이저 드릴·마커", "hs": "8456111000", "yf": "039030.KQ", "color": "#7c3aed"},
+    {"code": "161580", "key": "philoptics", "name": "필옵틱스", "role": "유리기판 TGV 레이저", "hs": "845611 · 848630", "yf": "161580.KQ", "color": "#dc2626"},
+    {"code": "420770", "key": "gigavis", "name": "기가비스", "role": "FC-BGA AOI·AOR", "hs": "903149 · 845611", "yf": "420770.KQ", "color": "#2563eb"},
+    {"code": "323280", "key": "taesung", "name": "태성", "role": "PCB 습식·TGV 식각", "hs": "847989 · 854330", "yf": "323280.KQ", "color": "#0d9488"},
+    {"code": "064290", "key": "intekplus", "name": "인텍플러스", "role": "FC-BGA 외관검사", "hs": "903149 · 903141", "yf": "064290.KQ", "color": "#ea580c"},
+    {"code": "098460", "key": "kohyoung", "name": "고영", "role": "3D PCB·SMT 검사", "hs": "9031499000", "yf": "098460.KQ", "color": "#475569"},
 ]
 
 
@@ -575,6 +575,7 @@ def _build_consensus_section(supply_map):
             "code": code,
             "name": name,
             "role": role,
+            "hs": st.get("hs") or "",
             "mc": ve.get("mc") or "",
             "price": p,
             "targetPrice": tp,

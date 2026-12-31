@@ -27093,6 +27093,7 @@ def build_web_dashboard(here):
             <td style="text-align:left; font-weight:800;">
               <a href="https://finance.naver.com/item/main.naver?code=${{it.code}}" target="_blank" data-live-code="${{it.code}}" style="color:#0f172a; text-decoration:none;">${{escapeHtml(it.name)}}</a>
               <div style="font-size:10.5px; color:#64748b; font-weight:600;">${{escapeHtml(it.role || '')}}</div>
+              ${{it.hs ? `<div style="font-size:10px; color:#4f46e5; font-weight:800; margin-top:1px;">HS ${{escapeHtml(it.hs)}}</div>` : ''}}
             </td>
             <td style="font-weight:800;">${{it.price ? Number(it.price).toLocaleString('ko-KR') + '원' : '-'}}</td>
             <td>${{it.targetPrice ? Number(it.targetPrice).toLocaleString('ko-KR') + '원' : '-'}}<div class="${{upCls}}" style="font-size:10.5px; font-weight:700;">${{it.upsidePct != null ? _cmFmtPct(it.upsidePct) : '-'}}</div></td>
@@ -28126,6 +28127,7 @@ def build_web_dashboard(here):
               <span style="font-size:10px; padding:1px 6px; border-radius:999px; background:#f1f5f9; color:#475569; font-weight:800;">순도 ${{escapeHtml(c.purity || '-')}}</span>
             </div>
             <div style="font-size:10.5px; color:#64748b; margin-top:2px;">${{escapeHtml(c.hq || '')}}</div>
+            ${{c.hsSummary ? `<div style="margin-top:4px;"><span style="display:inline-block; padding:2px 7px; border-radius:6px; background:#eef2ff; border:1px solid #c7d2fe; color:#3730a3; font-size:10.5px; font-weight:800;">HS ${{escapeHtml(c.hsSummary)}}</span></div>` : ''}}
             <div style="margin-top:7px; padding-top:6px; border-top:1px dashed #e2e8f0; font-size:11.5px; line-height:1.55;">
               <div style="display:flex; justify-content:space-between;"><span>시군구 3M수출</span><b>$${{rl.exp3mM != null ? Number(rl.exp3mM).toFixed(1) : '-'}}M <span class="${{yc}}">(${{_cmFmtPct(rl.exp3mYoY)}})</span></b></div>
               <div style="display:flex; justify-content:space-between;"><span>건당 수출단가</span><b style="color:#6d28d9;">$${{rl.exp3mAspK != null ? Number(rl.exp3mAspK).toFixed(0) : '-'}}k/건</b></div>
@@ -28191,6 +28193,25 @@ def build_web_dashboard(here):
       const expBullets = (rep.exportDetail || []).map(s => `<span style="display:inline-block; padding:3px 8px; border-radius:6px; background:#f1f5f9; color:#334155; font-size:11.5px; font-weight:700;">${{escapeHtml(s)}}</span>`).join(' ');
       const aspBullets = (rep.aspNotes || []).map(s => `<div style="margin-top:4px; padding:6px 9px; border-radius:7px; background:#faf5ff; border:1px solid #ddd6fe; color:#5b21b6; font-size:11.5px; font-weight:800;">💎 공시 대당 단가: ${{escapeHtml(s)}}</div>`).join('');
 
+      const hsList = Array.isArray(co.hsBreakdown) ? co.hsBreakdown : [];
+      const hsPillsHtml = (Array.isArray(co.hsCodes) ? co.hsCodes : []).map(h =>
+        `<span style="display:inline-block; padding:2px 8px; border-radius:6px; background:#eef2ff; border:1px solid #c7d2fe; color:#3730a3; font-size:11px; font-weight:800;">HS ${{escapeHtml(h.hs6)}}${{h.hsk10 ? ` (대표 ${{escapeHtml(h.hsk10)}})` : ''}} · ${{escapeHtml(h.label || '')}}</span>`
+      ).join(' ');
+      const hsBreakRowsHtml = hsList.map(h => {{
+        const byY = h.byYear || {{}};
+        const y25 = byY[prevYr] || byY['2025'] || {{}};
+        const y26 = byY[curYr] || byY['2026'] || {{}};
+        return `
+          <tr>
+            <td class="ctr" style="font-weight:900; color:#3730a3; white-space:nowrap;">${{escapeHtml(h.hs6)}}<div style="font-size:10px; color:#64748b; font-weight:600;">${{escapeHtml(h.hsk10 || '')}}</div></td>
+            <td style="text-align:left; font-weight:700; color:#0f172a;">${{escapeHtml(h.label || '-')}}<div style="font-size:10px; color:#64748b;">${{escapeHtml(h.sgg || '')}}</div></td>
+            <td>$${{y25.expM != null ? Number(y25.expM).toFixed(2) : '-'}}M <span style="font-size:10.5px; color:#64748b;">(${{y25.expCnt || 0}}건 · $${{y25.expAspK != null ? Number(y25.expAspK).toFixed(0) : '-'}}k)</span></td>
+            <td style="font-weight:800; color:#dc2626;">$${{y26.expM != null ? Number(y26.expM).toFixed(2) : '-'}}M <span style="font-size:10.5px; color:#6d28d9;">(${{y26.expCnt || 0}}건 · $${{y26.expAspK != null ? Number(y26.expAspK).toFixed(0) : '-'}}k)</span></td>
+            <td style="color:#2563eb;">$${{y26.impM != null ? Number(y26.impM).toFixed(2) : '-'}}M</td>
+          </tr>
+        `;
+      }}).join('');
+
       return `
         <div class="semi-chart-card" style="border:1.5px solid #cbd5e1; background:linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);">
           <div class="semi-chart-head" style="align-items:flex-start; flex-wrap:wrap; gap:10px;">
@@ -28214,6 +28235,7 @@ def build_web_dashboard(here):
                 <div style="font-size:11.5px; color:#64748b; margin-top:3px;">
                   <b>관세청 추적 범위:</b> ${{escapeHtml(co.regionLabel || '')}} · <b>추정 순도:</b> ${{escapeHtml(co.purity || '')}} — ${{escapeHtml(co.purityNote || '')}}
                 </div>
+                ${{hsPillsHtml ? `<div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:6px;">${{hsPillsHtml}}</div>` : ''}}
               </div>
               <div style="display:flex; gap:6px; flex-wrap:wrap;">
                 <a href="https://finance.naver.com/item/main.naver?code=${{co.code}}" target="_blank" class="meta-pill" style="text-decoration:none; font-weight:800; color:#0f172a;">📈 네이버 금융 ↗</a>
@@ -28228,6 +28250,18 @@ def build_web_dashboard(here):
               <span><span class="semi-leg-dot" style="background:${{co.color || '#0f172a'}}; border-radius:3px;"></span>${{escapeHtml(co.name)}} 주가 (우2축 점선)</span>
             </div>
             <div class="semi-svg-wrap" id="subEqCoRegChartBox"></div>
+
+            ${{hsBreakRowsHtml ? `
+              <div style="margin-top:10px;">
+                <div style="font-size:12px; font-weight:800; color:#3730a3; margin-bottom:5px;">🏷️ ${{escapeHtml(co.name)}} 적용 HS Code별 세부 수출입·건당단가</div>
+                <div class="semi-tbl-wrap">
+                  <table class="semi-tbl">
+                    <thead><tr><th class="ctr">HS Code</th><th style="text-align:left;">품목 (소재지)</th><th>${{prevYr}}년 수출 (건수·단가)</th><th>${{curYr}}년 수출 (건수·단가)</th><th>${{curYr}}년 수입</th></tr></thead>
+                    <tbody>${{hsBreakRowsHtml}}</tbody>
+                  </table>
+                </div>
+              </div>
+            ` : ''}}
 
             <div style="margin-top:12px; padding:10px 12px; border-radius:9px; background:#f8fafc; border:1px solid #e2e8f0;">
               <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px;">
@@ -28448,6 +28482,7 @@ def build_web_dashboard(here):
             <td style="text-align:left; font-weight:800;">
               <a href="https://finance.naver.com/item/main.naver?code=${{it.code}}" target="_blank" data-live-code="${{it.code}}" style="color:#0f172a; text-decoration:none;">${{escapeHtml(it.name)}}</a>
               <div style="font-size:10.5px; color:#64748b; font-weight:600;">${{escapeHtml(it.role || '')}}</div>
+              ${{it.hs ? `<div style="font-size:10px; color:#4f46e5; font-weight:800; margin-top:1px;">HS ${{escapeHtml(it.hs)}}</div>` : ''}}
             </td>
             <td style="font-weight:800;">${{it.price ? Number(it.price).toLocaleString('ko-KR') + '원' : '-'}}</td>
             <td>${{it.targetPrice ? Number(it.targetPrice).toLocaleString('ko-KR') + '원' : '-'}}<div class="${{upCls}}" style="font-size:10.5px; font-weight:700;">${{it.upsidePct != null ? _cmFmtPct(it.upsidePct) : '-'}}</div></td>

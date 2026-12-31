@@ -63,11 +63,11 @@ HEADERS = {
 }
 
 KR_SUBSTRATE_STOCKS = [
-    {"code": "009150", "key": "semco", "name": "삼성전기", "role": "FC-BGA · MLCC", "yf": "009150.KS", "color": "#7c3aed"},
-    {"code": "007660", "key": "isupetasys", "name": "이수페타시스", "role": "AI 고다층 MLB", "yf": "007660.KS", "color": "#dc2626"},
-    {"code": "222800", "key": "simmtech", "name": "심텍", "role": "메모리 패키지기판", "yf": "222800.KQ", "color": "#0284c7"},
-    {"code": "353200", "key": "daeduck", "name": "대덕전자", "role": "FC-BGA · MLB", "yf": "353200.KS", "color": "#0d9488"},
-    {"code": "000150", "key": "doosan", "name": "두산", "role": "AI CCL (전자BG)", "yf": "000150.KS", "color": "#d97706"},
+    {"code": "009150", "key": "semco", "name": "삼성전기", "role": "FC-BGA · MLCC", "hs": "8534002000 · 853224", "yf": "009150.KS", "color": "#7c3aed"},
+    {"code": "007660", "key": "isupetasys", "name": "이수페타시스", "role": "AI 고다층 MLB", "hs": "8534009000", "yf": "007660.KS", "color": "#dc2626"},
+    {"code": "222800", "key": "simmtech", "name": "심텍", "role": "메모리 패키지기판", "hs": "8534002000", "yf": "222800.KQ", "color": "#0284c7"},
+    {"code": "353200", "key": "daeduck", "name": "대덕전자", "role": "FC-BGA · MLB", "hs": "8534002000 · 8534009000", "yf": "353200.KS", "color": "#0d9488"},
+    {"code": "000150", "key": "doosan", "name": "두산", "role": "AI CCL (전자BG)", "hs": "7410211000", "yf": "000150.KS", "color": "#d97706"},
 ]
 
 
@@ -567,6 +567,7 @@ def _build_consensus_section():
             "code": code,
             "name": name,
             "role": role,
+            "hs": st.get("hs") or "",
             "mc": ve.get("mc") or "",
             "price": p,
             "targetPrice": tp,

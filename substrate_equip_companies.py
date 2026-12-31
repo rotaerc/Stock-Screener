@@ -67,10 +67,11 @@ COMPANIES = [
         "hq": "경기도 오산시 (세교/가장산단)",
         "purity": "중~높음",
         "purityNote": "오산시 내 대형 레이저 장비 비중이 커 TGV·OLED 레이저 출하 추세 프록시로 유효",
-        "regionLabel": "경기 오산시 · 레이저(845611)+FPD/반도체(848630)",
+        "regionLabel": "경기 오산시 · HS 845611(레이저) + 848630(FPD/디스플레이)",
+        "hsSummary": "845611 · 848630",
         "customsSpecs": [
-            {"sido": "41", "sgg": "경기도 오산시", "hs6": "845611"},
-            {"sido": "41", "sgg": "경기도 오산시", "hs6": "848630"},
+            {"sido": "41", "sgg": "경기도 오산시", "hs6": "845611", "hsk10": "8456111000", "label": "레이저 가공기 (TGV·드릴)"},
+            {"sido": "41", "sgg": "경기도 오산시", "hs6": "848630", "hsk10": "8486309090", "label": "FPD·OLED 제조기"},
         ],
     },
     {
@@ -83,9 +84,11 @@ COMPANIES = [
         "hq": "경기도 화성시 (동탄산단)",
         "purity": "낮음~중간",
         "purityNote": "화성시는 삼성전자 협력 검사장비사가 밀집해 관세청은 지역 업황 참고용, DART 수주공시·잔고가 핵심",
-        "regionLabel": "경기 화성시 · 광학검사 AOI(903149)",
+        "regionLabel": "경기 화성시 · HS 903149(광학검사 AOI) + 845611(레이저 수리 AOR)",
+        "hsSummary": "903149 · 845611",
         "customsSpecs": [
-            {"sido": "41", "sgg": "경기도 화성시", "hs6": "903149"},
+            {"sido": "41", "sgg": "경기도 화성시", "hs6": "903149", "hsk10": "9031499000", "label": "광학식 검사기 (AOI)"},
+            {"sido": "41", "sgg": "경기도 화성시", "hs6": "845611", "hsk10": "8456111000", "label": "레이저 수리기 (AOR)"},
         ],
     },
     {
@@ -98,9 +101,11 @@ COMPANIES = [
         "hq": "충남 천안시 서북구 (신공장 이전)",
         "purity": "중간",
         "purityNote": "천안 신공장(과거 안산시) 기준 PCB·자동화 제조기 추세 반영 — DART 품목별 수출표 병행 권장",
-        "regionLabel": "충남 천안시 · PCB 제조기(847989)",
+        "regionLabel": "충남 천안시 · HS 847989(PCB 제조·습식) + 854330(전기도금·표면처리)",
+        "hsSummary": "847989 · 854330",
         "customsSpecs": [
-            {"sido": "44", "sgg": "충청남도 천안시", "hs6": "847989"},
+            {"sido": "44", "sgg": "충청남도 천안시", "hs6": "847989", "hsk10": "8479892010", "label": "PCB 전용 제조·습식설비"},
+            {"sido": "44", "sgg": "충청남도 천안시", "hs6": "854330", "hsk10": "8543300000", "label": "전기도금·표면처리 기기"},
         ],
     },
     {
@@ -113,10 +118,11 @@ COMPANIES = [
         "hq": "대전광역시 유성구 (대덕테크노밸리)",
         "purity": "높음",
         "purityNote": "대전 유성구는 반도체/기판 광학검사 장비사 밀집도가 낮아 프록시 순도가 높음 + DART 대당 단가 직접 공시",
-        "regionLabel": "대전 유성구 · 광학·반도체검사(903149+903141)",
+        "regionLabel": "대전 유성구 · HS 903149(광학 외관검사) + 903141(반도체·웨이퍼 검사)",
+        "hsSummary": "903149 · 903141",
         "customsSpecs": [
-            {"sido": "30", "sgg": "대전광역시 유성구", "hs6": "903149"},
-            {"sido": "30", "sgg": "대전광역시 유성구", "hs6": "903141"},
+            {"sido": "30", "sgg": "대전광역시 유성구", "hs6": "903149", "hsk10": "9031499000", "label": "광학식 외관검사기"},
+            {"sido": "30", "sgg": "대전광역시 유성구", "hs6": "903141", "hsk10": "9031419000", "label": "반도체·웨이퍼 광학검사기"},
         ],
     },
 ]
@@ -550,13 +556,18 @@ def collect_company_tracking(full_refresh=False):
                     ]
 
     min_refresh_year = cur_year - 1 if now_kst.month <= 3 else cur_year
+    # HS 코드 조합이 변경된 회사가 있으면 전 기간 재조회하여 hsBreakdown까지 일관성 확보
+    spec_changed = any(
+        [x.get("hs6") for x in (prev_companies.get(c["key"], {}).get("hsCodes") or [])] != [sp["hs6"] for sp in c["customsSpecs"]]
+        for c in COMPANIES
+    )
     years_to_fetch = []
     for y in range(START_YEAR, cur_year + 1):
         have_all = all(
             sum(1 for (ck, ym) in cached_reg if ck == c["key"] and ym.startswith(f"{y}-")) >= 10
             for c in COMPANIES
         )
-        if full_refresh or y >= min_refresh_year or not have_all:
+        if full_refresh or spec_changed or y >= min_refresh_year or not have_all:
             years_to_fetch.append(y)
 
     raw_sido_hs = {}  # (sido, hs6, year) -> {sgg: {ym: [...]}}
@@ -666,6 +677,37 @@ def collect_company_tracking(full_refresh=False):
                     "impM": round(i_k / 1000.0, 2),
                 })
 
+        # HS 코드별 연도별 세부 분해 (2025 / 2026) — 신규 조회된 연도는 갱신, 기존 캐시 보존
+        prev_hs_map = {
+            h["hs6"]: h for h in (prev_c.get("hsBreakdown") or []) if isinstance(h, dict) and h.get("hs6")
+        }
+        hs_breakdown = []
+        for sp in c["customsSpecs"]:
+            hs6 = sp["hs6"]
+            prev_hb = prev_hs_map.get(hs6) or {}
+            by_yr_hs = dict(prev_hb.get("byYear") or {})
+            for yr in years_to_fetch:
+                if yr < cur_year - 2:
+                    continue
+                sgg_dict = (raw_sido_hs.get((sp["sido"], hs6, yr)) or {}).get(sp["sgg"]) or {}
+                e_k = sum(v[0] for v in sgg_dict.values())
+                e_c = sum(v[1] for v in sgg_dict.values())
+                i_k = sum(v[2] for v in sgg_dict.values())
+                by_yr_hs[str(yr)] = {
+                    "months": len(sgg_dict),
+                    "expM": round(e_k / 1000.0, 2),
+                    "expCnt": int(e_c),
+                    "expAspK": round(e_k / e_c, 1) if e_c > 0 else None,
+                    "impM": round(i_k / 1000.0, 2),
+                }
+            hs_breakdown.append({
+                "hs6": hs6,
+                "hsk10": sp.get("hsk10") or "",
+                "label": sp.get("label") or "",
+                "sgg": sp["sgg"],
+                "byYear": by_yr_hs,
+            })
+
         # 3-2) OpenDART 수주공시 + 분기 실적 + 최신 보고서 수주잔고/수출/단가
         dart_out = {
             "orders": [],
@@ -762,6 +804,12 @@ def collect_company_tracking(full_refresh=False):
             "purity": c["purity"],
             "purityNote": c["purityNote"],
             "regionLabel": c["regionLabel"],
+            "hsSummary": c["hsSummary"],
+            "hsCodes": [
+                {"hs6": sp["hs6"], "hsk10": sp.get("hsk10") or "", "label": sp.get("label") or "", "sgg": sp["sgg"]}
+                for sp in c["customsSpecs"]
+            ],
+            "hsBreakdown": hs_breakdown,
             "currentYm": cur_p_ym,
             "currentPrice": pmap.get(cur_p_ym) if cur_p_ym else None,
             "regionalLatest": {
