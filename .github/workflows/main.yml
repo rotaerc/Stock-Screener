@@ -227,6 +227,8 @@ jobs:
                     echo "▶ [🚢 관세청 메모리 수출 신규 확정월 감지] 텔레그램 알림 발송"
                     python telegram_notify.py customs_memory || true
                   fi
+                  echo "▶ [관세청 기판 수출·단가·사이클 · 08:12 백업] 패키지기판·MLB·CCL 및 선행 보드 갱신"
+                  python customs_substrate_export.py --no-build || true
                 fi
                 echo "▶ [통계청 KOSIS · 08:12 백업] 반도체 재고순환지표 갱신"
                 python kosis_semicon.py --no-push || true
@@ -243,6 +245,9 @@ jobs:
               python global_newhighs.py --jp-only --no-build || true
               python kr_sector_history.py || true
               python semicon_leading.py --no-build || true
+              if [ -n "$DATA_GO_KR_API_KEY" ]; then
+                python customs_substrate_export.py --no-build || true
+              fi
             fi
             echo "▶ [국내 시장·NXT 전용] NXT 집중 매수 종목 및 국내 42개 섹터 강도 보드 갱신"
             BRK_OUT=$(python kr_econ_news.py --breaking-only || true)
@@ -264,6 +269,7 @@ jobs:
               if echo "$CM_OUT" | grep -q "CUSTOMS_MEM_NEW_MONTH=1"; then
                 python telegram_notify.py customs_memory || true
               fi
+              python customs_substrate_export.py --no-build || true
             fi
             if [ -n "$KOSIS_API_KEY" ] && { [ "$EVENT_NAME" = "workflow_dispatch" ] || [ "$SCHEDULE_CRON" = "18 7 * * *" ]; }; then
               echo "▶ [통계청 KOSIS] 반도체 재고순환지표 갱신"
@@ -278,6 +284,7 @@ jobs:
             python energy_spread.py --no-build || true
             if [ -n "$DATA_GO_KR_API_KEY" ]; then
               python customs_memory_export.py --no-build || true
+              python customs_substrate_export.py --no-build || true
             fi
             python semicon_leading.py --no-build || true
             python global_ai_demand.py --no-build || true
@@ -301,6 +308,7 @@ jobs:
             python energy_spread.py --no-build || true
             if [ -n "$DATA_GO_KR_API_KEY" ]; then
               python customs_memory_export.py --no-build || true
+              python customs_substrate_export.py --no-build || true
             fi
             python semicon_leading.py --no-build || true
             python global_ai_demand.py --no-build || true
@@ -335,7 +343,7 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add index.html version.json web_screener.json web_flow.json pc_sync_state.json telegram_notify_state.json hankyung_reports.json industry_reports.json op_estimate_history.json op_baseline.json quarterly_op_archive.json kr_stock_valuations.json kr_investor_history.json kr_adr.json kr_newhighs.json kr_sector_history.json kr_semco_ibiden.json kr_econ_news.json kr_private_trust.json strategy_yearend.json investor_flow.json semicon_cycle.json trendforce_weekly.json macro_realestate.json kb_realestate_regions.json us_macro_indicators.json energy_spread.json customs_memory_export.json semicon_leading.json global_ai_demand.json us_market.json us_market_map.json naver_us_codes.json global_newhighs.json kr_market.json kospi_top200_latest.xlsx kosdaq_top200_latest.xlsx
+          git add index.html version.json web_screener.json web_flow.json pc_sync_state.json telegram_notify_state.json hankyung_reports.json industry_reports.json op_estimate_history.json op_baseline.json quarterly_op_archive.json kr_stock_valuations.json kr_investor_history.json kr_adr.json kr_newhighs.json kr_sector_history.json kr_semco_ibiden.json kr_econ_news.json kr_private_trust.json strategy_yearend.json investor_flow.json semicon_cycle.json trendforce_weekly.json macro_realestate.json kb_realestate_regions.json us_macro_indicators.json energy_spread.json customs_memory_export.json customs_substrate_export.json semicon_leading.json global_ai_demand.json us_market.json us_market_map.json naver_us_codes.json global_newhighs.json kr_market.json kospi_top200_latest.xlsx kosdaq_top200_latest.xlsx
           if ! git diff --staged --quiet; then
             SEND_TG=1
             # NXT 프리마켓 10분 단위 자동 실행 시에는 08:02(개장)/08:32(중반)/08:51(마감) 핵심 시점에만 텔레그램 알림 발송
