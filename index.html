@@ -6763,6 +6763,7 @@
     let SEMI_LEAD_DATA = {};
     let GLOBAL_AI_DATA = {};
     let CUSTOMS_SUB_DATA = {};
+    let CUSTOMS_SUB_EQ_DATA = {};
     let KR_PRIV_TRUST_DATA = {};
     let currentKrPrivTrustDate = '';
     let STRATEGY_YEAREND_DATA = {};
@@ -6814,6 +6815,7 @@
       semilead:  { file: 'semicon_leading.json',      hashField: 'semiLeadHash',  label: '반도체 실시간 선행 보드' },
       globalai:  { file: 'global_ai_demand.json',     hashField: 'globalAiHash',  label: '글로벌 AI 수요 (TSMC·빅테크)' },
       customssub:{ file: 'customs_substrate_export.json', hashField: 'customsSubHash', label: '관세청 기판 수출·단가·사이클' },
+      customssubeq:{ file: 'customs_substrate_equip.json', hashField: 'customsSubEqHash', label: '관세청 기판 장비 사이클' },
       privtrust: { file: 'kr_private_trust.json',     hashField: 'privTrustHash', label: '사모→투신 10시 교차수급' },
       strategyYearend: { file: 'strategy_yearend.json', hashField: 'strategyYearendHash', label: '전략 #1 연말 ±5% 1월 효과' },
       usmacro:   { file: 'us_macro_indicators.json',  hashField: 'usMacroHash',   label: '미국 거시지표' },
@@ -6882,6 +6884,8 @@
         GLOBAL_AI_DATA = data;
       } else if (key === 'customssub') {
         CUSTOMS_SUB_DATA = data;
+      } else if (key === 'customssubeq') {
+        CUSTOMS_SUB_EQ_DATA = data;
       } else if (key === 'privtrust') {
         KR_PRIV_TRUST_DATA = data;
       } else if (key === 'strategyYearend') {
@@ -7278,6 +7282,7 @@
       addTask('semilead', 'semiLeadHash', 'semicon_leading.json', '반도체 실시간 선행');
       addTask('globalai', 'globalAiHash', 'global_ai_demand.json', '글로벌 AI 수요');
       addTask('customssub', 'customsSubHash', 'customs_substrate_export.json', '관세청 기판 수출·단가·사이클');
+      addTask('customssubeq', 'customsSubEqHash', 'customs_substrate_equip.json', '관세청 기판 장비 사이클');
       addTask('privtrust', 'privTrustHash', 'kr_private_trust.json', '사모→투신 교차수급');
       addTask('strategyYearend', 'strategyYearendHash', 'strategy_yearend.json', '전략 #1 연말 ±5%');
       addTask('val', 'valHash', 'kr_stock_valuations.json', '종목 밸류에이션');
@@ -7368,6 +7373,8 @@
             GLOBAL_AI_DATA = data;
           } else if (t.key === 'customssub') {
             CUSTOMS_SUB_DATA = data;
+          } else if (t.key === 'customssubeq') {
+            CUSTOMS_SUB_EQ_DATA = data;
           } else if (t.key === 'privtrust') {
             KR_PRIV_TRUST_DATA = data;
           } else if (t.key === 'strategyYearend') {
@@ -7425,7 +7432,7 @@
             (vm === 'KB_COMPARE' && updatedKeys.has('kbreg')) ||
             (vm === 'ENERGY' && updatedKeys.has('energy')) ||
             (vm === 'STRATEGY' && updatedKeys.has('strategyYearend')) ||
-            (vm === 'CUSTOMS_MEM' && (updatedKeys.has('customsmem') || updatedKeys.has('semilead') || updatedKeys.has('globalai') || updatedKeys.has('customssub'))) ||
+            (vm === 'CUSTOMS_MEM' && (updatedKeys.has('customsmem') || updatedKeys.has('semilead') || updatedKeys.has('globalai') || updatedKeys.has('customssub') || updatedKeys.has('customssubeq'))) ||
             (vm === 'REPORTS' && updatedKeys.has('rep')) ||
             (vm === 'IND_REPORTS' && updatedKeys.has('ind')) ||
             (vm === 'RADAR' && (updatedKeys.has('screener') || updatedKeys.has('flow') || updatedKeys.has('rep') || updatedKeys.has('val') || updatedKeys.has('kr'))) ||
@@ -20103,6 +20110,11 @@
     let currentSubPqItem = 'mlb'; // 'pkg' | 'mlb' | 'ccl' | 'pcb'
     let currentSubSupplyCode = '009150'; // '009150' | '007660' | '222800' | '353200' | '000150'
     let currentSubPeerDays = 120; // 60 | 120 | 250
+    let currentSubEqRange = '5Y'; // '3Y' | '5Y' | 'ALL'
+    let currentSubEqOverlay = 'eotechnics'; // 'eotechnics' | 'philoptics' | 'gigavis' | 'taesung' | 'intekplus' | 'kohyoung' | 'OFF'
+    let currentSubEqPqItem = 'laser'; // 'laser' | 'mfg' | 'aoi' | 'core'
+    let currentSubEqSupplyCode = '039030'; // '039030' | '161580' | '420770' | '323280' | '064290' | '098460'
+    let currentSubEqPeerDays = 120; // 60 | 120 | 250
     let currentMemCycleLastView = 'SEMICON'; // 'SEMICON' | 'CUSTOMS_MEM'
 
     function selectMemoryCycleView() {
@@ -20151,9 +20163,37 @@
       if (currentViewMode === 'CUSTOMS_MEM' && currentCustomsSubTab === 'SUBSTRATE') renderCustomsMemView();
     }
 
+    function setSubEqRange(rg) {
+      currentSubEqRange = (rg === '3Y' || rg === 'ALL') ? rg : '5Y';
+      if (currentViewMode === 'CUSTOMS_MEM' && currentCustomsSubTab === 'SUBSTRATE_EQ') renderCustomsMemView();
+    }
+
+    function setSubEqOverlay(ov) {
+      const allow = new Set(['eotechnics', 'philoptics', 'gigavis', 'taesung', 'intekplus', 'kohyoung', 'OFF']);
+      currentSubEqOverlay = allow.has(ov) ? ov : 'eotechnics';
+      if (currentViewMode === 'CUSTOMS_MEM' && currentCustomsSubTab === 'SUBSTRATE_EQ') renderCustomsMemView();
+    }
+
+    function setSubEqPqItem(it) {
+      const allow = new Set(['laser', 'mfg', 'aoi', 'core']);
+      currentSubEqPqItem = allow.has(it) ? it : 'laser';
+      if (currentViewMode === 'CUSTOMS_MEM' && currentCustomsSubTab === 'SUBSTRATE_EQ') renderCustomsMemView();
+    }
+
+    function setSubEqSupplyCode(code) {
+      const allow = new Set(['039030', '161580', '420770', '323280', '064290', '098460']);
+      currentSubEqSupplyCode = allow.has(code) ? code : '039030';
+      if (currentViewMode === 'CUSTOMS_MEM' && currentCustomsSubTab === 'SUBSTRATE_EQ') renderCustomsMemView();
+    }
+
+    function setSubEqPeerDays(d) {
+      currentSubEqPeerDays = Number(d) || 120;
+      if (currentViewMode === 'CUSTOMS_MEM' && currentCustomsSubTab === 'SUBSTRATE_EQ') renderCustomsMemView();
+    }
+
     function _buildMemoryCycleTabBar(activeKey) {
       const cmNew = _getCustomsMemUpdateInfo().hasNew && activeKey !== 'CUSTOMS';
-      const rightCtrl = (activeKey === 'CUSTOMS' || activeKey === 'SUBSTRATE')
+      const rightCtrl = (activeKey === 'CUSTOMS' || activeKey === 'SUBSTRATE' || activeKey === 'SUBSTRATE_EQ')
         ? `<div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
              <span style="font-size:11.5px; color:#64748b; font-weight:700;">시차 보정:</span>
              <div class="flow-mode-group">
@@ -20172,6 +20212,7 @@
             <button class="flow-mode-btn ${activeKey === 'CYCLE' ? 'active' : ''}" id="btnMcTabCycle" onclick="selectSemiconView()">🔄 반도체 재고순환</button>
             <button class="flow-mode-btn ${activeKey === 'CUSTOMS' ? 'active' : ''}" id="btnCmTabCustoms" onclick="selectCustomsMemView('CUSTOMS')">🚢 메모리 수출·단가${cmNew ? ' <span style="display:inline-block;margin-left:3px;padding:0 5px;border-radius:999px;background:#fee2e2;color:#dc2626;font-size:10px;font-weight:900;">NEW</span>' : ''}</button>
             <button class="flow-mode-btn ${activeKey === 'SUBSTRATE' ? 'active' : ''}" id="btnCmTabSubstrate" onclick="selectCustomsMemView('SUBSTRATE')">🧩 기판 수출·단가·사이클</button>
+            <button class="flow-mode-btn ${activeKey === 'SUBSTRATE_EQ' ? 'active' : ''}" id="btnCmTabSubstrateEq" onclick="selectCustomsMemView('SUBSTRATE_EQ')">🛠️ 기판 장비 사이클</button>
             <button class="flow-mode-btn ${activeKey === 'LEADING' ? 'active' : ''}" id="btnCmTabLeading" onclick="selectCustomsMemView('LEADING')">⚡ 시차 0일 선행 보드</button>
             <button class="flow-mode-btn ${activeKey === 'GLOBAL_AI' ? 'active' : ''}" id="btnCmTabGlobalAi" onclick="selectCustomsMemView('GLOBAL_AI')">🌐 글로벌 AI 수요 (TSMC·빅테크)</button>
           </div>
@@ -20184,7 +20225,7 @@
       closeMobileNav();
       currentViewMode = 'CUSTOMS_MEM';
       currentMemCycleLastView = 'CUSTOMS_MEM';
-      if (subTab === 'LEADING' || subTab === 'CUSTOMS' || subTab === 'GLOBAL_AI' || subTab === 'SUBSTRATE') currentCustomsSubTab = subTab;
+      if (subTab === 'LEADING' || subTab === 'CUSTOMS' || subTab === 'GLOBAL_AI' || subTab === 'SUBSTRATE' || subTab === 'SUBSTRATE_EQ') currentCustomsSubTab = subTab;
       if (currentCustomsSubTab === 'CUSTOMS') _markCustomsMemSeen();
       setScreenerVisibility(false);
       renderDownloadButtons();
@@ -20194,7 +20235,7 @@
     }
 
     function setCustomsSubTab(t) {
-      currentCustomsSubTab = (t === 'LEADING' || t === 'GLOBAL_AI' || t === 'SUBSTRATE') ? t : 'CUSTOMS';
+      currentCustomsSubTab = (t === 'LEADING' || t === 'GLOBAL_AI' || t === 'SUBSTRATE' || t === 'SUBSTRATE_EQ') ? t : 'CUSTOMS';
       if (currentViewMode === 'CUSTOMS_MEM') renderCustomsMemView();
     }
 
@@ -23136,6 +23177,1027 @@
       bindWatchlistStars();
     }
 
+    const _SUB_EQ_STOCK_META = {
+      eotechnics: { code: '039030', name: '이오테크닉스', role: '레이저 드릴·마커',    color: '#7c3aed' },
+      philoptics: { code: '161580', name: '필옵틱스',     role: '유리기판 TGV 레이저', color: '#dc2626' },
+      gigavis:    { code: '420770', name: '기가비스',     role: 'FC-BGA AOI·AOR',    color: '#2563eb' },
+      taesung:    { code: '323280', name: '태성',         role: 'PCB 습식·TGV 식각',  color: '#0d9488' },
+      intekplus:  { code: '064290', name: '인텍플러스',   role: 'FC-BGA 외관검사',     color: '#ea580c' },
+      kohyoung:   { code: '098460', name: '고영',         role: '3D PCB·SMT 검사',   color: '#475569' },
+    };
+
+    function _subEqApplyReleaseShift(allSeries, summary, shiftOn) {
+      if (!shiftOn) return allSeries;
+      const sc = (summary && summary.stocksCurrent) || {};
+      const stockMaps = {};
+      Object.keys(_SUB_EQ_STOCK_META).forEach(k => {
+        const mp = {};
+        allSeries.forEach(r => { if (r.ym && r[k]) mp[r.ym] = r[k]; });
+        if (sc[k] && sc[k].currentYm && sc[k].currentPrice) mp[sc[k].currentYm] = sc[k].currentPrice;
+        stockMaps[k] = mp;
+      });
+      return allSeries.map(r => {
+        const pubYm = _cmAddOneMonth(r.ym);
+        const nr = Object.assign({}, r, { origYm: r.ym, ym: pubYm });
+        Object.keys(_SUB_EQ_STOCK_META).forEach(k => {
+          nr[k] = stockMaps[k][pubYm] != null ? stockMaps[k][pubYm] : null;
+        });
+        return nr;
+      });
+    }
+
+    function _drawSubEqMainChart(container, rows, overlayKey) {
+      if (!container || !rows || !rows.length) return;
+      const stMeta = (overlayKey && overlayKey !== 'OFF') ? _SUB_EQ_STOCK_META[overlayKey] : null;
+      const stVals = stMeta ? rows.map(r => Number(r[overlayKey] || 0)).filter(v => v > 0) : [];
+      const hasStock = Boolean(stMeta && stVals.length >= 2);
+
+      const W = 1040, H = 380;
+      const padL = 62, padR = hasStock ? 128 : 62, padT = 24, padB = 38;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const n = rows.length;
+
+      // 좌축: 3개월 가중평균 수출단가 ($/kg)
+      const aspMaxRaw = Math.max(80, ...rows.map(r => Math.max(Number(r.laser3mAsp || r.laserAsp || 0), Number(r.mfg3mAsp || r.mfgAsp || 0))));
+      const lStep = aspMaxRaw > 250 ? 60 : (aspMaxRaw > 140 ? 40 : 25);
+      const lTicks = Math.max(4, Math.ceil((aspMaxRaw * 1.1) / lStep));
+      const lMax = lTicks * lStep;
+
+      // 우1축: 핵심 기판장비 3개월 이동합 수출액 ($M)
+      const expMaxRaw = Math.max(40, ...rows.map(r => Number(r.core3mM || r.coreM || 0)));
+      const rStep = expMaxRaw > 120 ? 40 : (expMaxRaw > 60 ? 20 : 10);
+      const rMax = Math.max(rStep * 2, Math.ceil((expMaxRaw * 1.1) / rStep) * rStep);
+
+      // 우2축: 선택 장비주 종가 (원)
+      const sMaxRaw = hasStock ? Math.max(...stVals) : 50000;
+      const sStep = sMaxRaw > 250000 ? 100000 : (sMaxRaw > 100000 ? 50000 : (sMaxRaw > 40000 ? 20000 : 10000));
+      const sMax = Math.max(sStep, Math.ceil((sMaxRaw * 1.08) / sStep) * sStep);
+
+      const slotW = plotW / Math.max(1, n);
+      const barW = Math.max(3, Math.min(18, slotW * 0.68));
+      const xOf = (i) => padL + (i + 0.5) * slotW;
+      const yL = (v) => padT + (1 - Math.max(0, v) / Math.max(1e-6, lMax)) * plotH;
+      const yR = (v) => padT + (1 - Math.max(0, v) / Math.max(1e-6, rMax)) * plotH;
+      const yS = (v) => padT + (1 - Math.max(0, v) / Math.max(1e-6, sMax)) * plotH;
+      const yBase = padT + plotH;
+
+      const fmtMan = (won) => {
+        const man = won / 10000;
+        if (man === 0) return '0원';
+        return Number.isInteger(man) ? `${man}만` : `${man.toFixed(1)}만`;
+      };
+
+      const gridCount = Math.min(6, lTicks);
+      let gridHtml = '';
+      if (hasStock) {
+        const axX = W - padR + 60;
+        gridHtml += `<line x1="${axX}" y1="${padT}" x2="${axX}" y2="${yBase}" stroke="#cbd5e1" stroke-width="1.2"/>`;
+        gridHtml += `<text x="${axX + 6}" y="${padT - 7}" text-anchor="start" font-size="10.5" font-weight="800" fill="${stMeta.color}">${stMeta.name}</text>`;
+      }
+      for (let t = 0; t <= gridCount; t++) {
+        const ratio = t / gridCount;
+        const y = padT + plotH * (1 - ratio);
+        const lv = Math.round(lMax * ratio);
+        const rv = Math.round(rMax * ratio);
+        gridHtml += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="${t === 0 ? '#cbd5e1' : '#e2e8f0'}" stroke-width="${t === 0 ? 1.2 : 1}"/>`;
+        gridHtml += `<text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" font-weight="600" fill="#64748b">$${lv}</text>`;
+        gridHtml += `<text x="${W - padR + 7}" y="${(y + 4).toFixed(1)}" text-anchor="start" font-size="11" font-weight="600" fill="#64748b">$${rv}M</text>`;
+        if (hasStock) {
+          const sv = Math.round((sMax * ratio) / 1000) * 1000;
+          gridHtml += `<text x="${W - padR + 66}" y="${(y + 4).toFixed(1)}" text-anchor="start" font-size="11" font-weight="700" fill="${stMeta.color}">${fmtMan(sv)}</text>`;
+        }
+      }
+
+      // 누적 막대: 하단 레이저 가공기(3M합, 연보라) + 상단 PCB 제조기(3M합, 연청록)
+      let barsHtml = '';
+      for (let i = 0; i < n; i++) {
+        const r = rows[i];
+        const cx = xOf(i);
+        const x = cx - barW / 2;
+        const lM = Math.max(0, Number(r.laser3mM != null ? r.laser3mM : (r.laserM || 0)));
+        const mM = Math.max(0, Number(r.mfg3mM != null ? r.mfg3mM : (r.mfgM || 0)));
+        const yLas = yR(lM);
+        const yTot = yR(lM + mM);
+        const hLas = Math.max(0, yBase - yLas);
+        const hMfg = Math.max(0, yLas - yTot);
+        if (hLas > 0) barsHtml += `<rect x="${x.toFixed(1)}" y="${yLas.toFixed(1)}" width="${barW.toFixed(1)}" height="${hLas.toFixed(1)}" rx="1" fill="#ddd6fe"/>`;
+        if (hMfg > 0) barsHtml += `<rect x="${x.toFixed(1)}" y="${yTot.toFixed(1)}" width="${barW.toFixed(1)}" height="${hMfg.toFixed(1)}" rx="1" fill="#99f6e4"/>`;
+      }
+
+      const buildLine = (key, fallbackKey, yFn) => {
+        let d = '', open = false;
+        for (let i = 0; i < n; i++) {
+          const v = rows[i][key] != null ? rows[i][key] : (fallbackKey ? rows[i][fallbackKey] : null);
+          if (v === null || v === undefined || isNaN(Number(v)) || Number(v) <= 0) { open = false; continue; }
+          d += `${open ? 'L' : 'M'}${xOf(i).toFixed(1)},${yFn(Number(v)).toFixed(1)}`;
+          open = true;
+        }
+        return d;
+      };
+      const lasPath = buildLine('laser3mAsp', 'laserAsp', yL);
+      const mfgPath = buildLine('mfg3mAsp', 'mfgAsp', yL);
+      const stPath = hasStock ? buildLine(overlayKey, null, yS) : '';
+
+      const xStep = n > 72 ? 12 : (n > 40 ? 6 : 4);
+      let xLblHtml = '';
+      for (let i = 0; i < n; i++) {
+        const r = rows[i];
+        const m = Number(String(r.ym || '').slice(5, 7));
+        const show = (n > 72) ? (m === 1 || i === 0 || i === n - 1) : (m === 6 || m === 12 || (i === 0 && n > 12));
+        if (!show) continue;
+        if (i !== n - 1 && (n - 1 - i) < Math.max(2, Math.floor(xStep / 2)) && n > 72) continue;
+        xLblHtml += `<text x="${xOf(i).toFixed(1)}" y="${H - 12}" text-anchor="middle" font-size="11" font-weight="600" fill="#64748b">${r.ym}</text>`;
+      }
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" style="width:100%; height:auto; display:block; overflow:visible;">
+          <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.8"/>
+          ${gridHtml}
+          ${barsHtml}
+          ${stPath ? `<path d="${stPath}" fill="none" stroke="${stMeta.color}" stroke-width="2.4" stroke-dasharray="6,3" stroke-linejoin="round" stroke-linecap="round"/>` : ''}
+          ${mfgPath ? `<path d="${mfgPath}" fill="none" stroke="#0d9488" stroke-width="2.3" stroke-linejoin="round" stroke-linecap="round"/>` : ''}
+          ${lasPath ? `<path d="${lasPath}" fill="none" stroke="#6d28d9" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>` : ''}
+          ${xLblHtml}
+          <line id="subEqMainCross" x1="0" y1="${padT}" x2="0" y2="${yBase}" stroke="#475569" stroke-width="1" stroke-dasharray="3,3" style="display:none; pointer-events:none;"/>
+          <circle id="subEqDotLas" cx="0" cy="0" r="4.5" fill="#6d28d9" stroke="#ffffff" stroke-width="1.8" style="display:none; pointer-events:none;"/>
+          <circle id="subEqDotMfg" cx="0" cy="0" r="4.4" fill="#0d9488" stroke="#ffffff" stroke-width="1.8" style="display:none; pointer-events:none;"/>
+          <circle id="subEqDotSt" cx="0" cy="0" r="4.5" fill="${stMeta ? stMeta.color : '#475569'}" stroke="#ffffff" stroke-width="1.8" style="display:none; pointer-events:none;"/>
+          <rect id="subEqMainHover" x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="transparent" style="cursor:crosshair;"/>
+        </svg>
+        <div id="subEqMainTip" style="display:none; position:absolute; z-index:30; pointer-events:none; background:rgba(15,23,42,0.95); color:#f8fafc; padding:10px 13px; border-radius:9px; font-size:12px; line-height:1.55; box-shadow:0 8px 22px rgba(15,23,42,0.28); min-width:270px; border:1px solid rgba(148,163,184,0.28);"></div>
+      `;
+
+      const area = container.querySelector('#subEqMainHover');
+      const cross = container.querySelector('#subEqMainCross');
+      const dotL = container.querySelector('#subEqDotLas');
+      const dotM = container.querySelector('#subEqDotMfg');
+      const dotS = container.querySelector('#subEqDotSt');
+      const tip = container.querySelector('#subEqMainTip');
+      const svg = container.querySelector('svg');
+      if (!area || !svg || !tip) return;
+      container.style.position = 'relative';
+
+      const onMove = (ev) => {
+        const rect = svg.getBoundingClientRect();
+        const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+        const relX = ((clientX - rect.left) / Math.max(1, rect.width)) * W;
+        const idx = Math.max(0, Math.min(n - 1, Math.floor((relX - padL) / slotW)));
+        const r = rows[idx];
+        const cx = xOf(idx);
+
+        cross.setAttribute('x1', cx.toFixed(1));
+        cross.setAttribute('x2', cx.toFixed(1));
+        cross.style.display = '';
+        const lAsp = r.laser3mAsp != null ? r.laser3mAsp : r.laserAsp;
+        const mAsp = r.mfg3mAsp != null ? r.mfg3mAsp : r.mfgAsp;
+        if (lAsp != null) { dotL.setAttribute('cx', cx.toFixed(1)); dotL.setAttribute('cy', yL(Number(lAsp)).toFixed(1)); dotL.style.display = ''; } else { dotL.style.display = 'none'; }
+        if (mAsp != null) { dotM.setAttribute('cx', cx.toFixed(1)); dotM.setAttribute('cy', yL(Number(mAsp)).toFixed(1)); dotM.style.display = ''; } else { dotM.style.display = 'none'; }
+        if (hasStock && r[overlayKey]) { dotS.setAttribute('cx', cx.toFixed(1)); dotS.setAttribute('cy', yS(Number(r[overlayKey])).toFixed(1)); dotS.style.display = ''; } else { dotS.style.display = 'none'; }
+
+        const pctClr = (v) => (v == null ? '#cbd5e1' : (Number(v) >= 0 ? '#fca5a5' : '#93c5fd'));
+        const stPrice = stMeta ? r[overlayKey] : null;
+        const stMoM = stMeta ? r[`${overlayKey}MoM`] : null;
+        tip.innerHTML = `
+          <div style="font-weight:800; font-size:13px; color:#ffffff; border-bottom:1px solid rgba(148,163,184,0.3); padding-bottom:4px; margin-bottom:6px; display:flex; justify-content:space-between; gap:10px;">
+            <span>🛠️ ${r.ym} 기판 핵심장비 (3M합)</span>
+            <span style="color:#fde68a;">$${Number(r.core3mM != null ? r.core3mM : (r.coreM || 0)).toFixed(1)}M</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; gap:12px;">
+            <span><span style="color:#c4b5fd;">■</span> 레이저 드릴·TGV (3M)</span>
+            <b>$${Number(r.laser3mM != null ? r.laser3mM : (r.laserM || 0)).toFixed(1)}M <span style="color:${pctClr(r.laser3mYoY)}; font-weight:600;">(YoY ${_cmFmtPct(r.laser3mYoY)})</span></b>
+          </div>
+          <div style="display:flex; justify-content:space-between; gap:12px;">
+            <span><span style="color:#5eead4;">■</span> PCB 제조기 (3M)</span>
+            <b>$${Number(r.mfg3mM != null ? r.mfg3mM : (r.mfgM || 0)).toFixed(1)}M <span style="color:${pctClr(r.mfg3mYoY)}; font-weight:600;">(YoY ${_cmFmtPct(r.mfg3mYoY)})</span></b>
+          </div>
+          <div style="margin-top:5px; padding-top:5px; border-top:1px dashed rgba(148,163,184,0.28);">
+            <div style="display:flex; justify-content:space-between; gap:12px;">
+              <span><span style="color:#a78bfa;">━</span> 레이저 3M 단가</span>
+              <b>$${lAsp != null ? Number(lAsp).toFixed(1) : '-'}/kg <span style="color:${pctClr(r.laser3mAspYoY)};">(YoY ${_cmFmtPct(r.laser3mAspYoY)})</span></b>
+            </div>
+            <div style="display:flex; justify-content:space-between; gap:12px;">
+              <span><span style="color:#2dd4bf;">━</span> PCB제조기 3M 단가</span>
+              <b>$${mAsp != null ? Number(mAsp).toFixed(1) : '-'}/kg <span style="color:${pctClr(r.mfg3mAspYoY)};">(YoY ${_cmFmtPct(r.mfg3mAspYoY)})</span></b>
+            </div>
+          </div>
+          ${stMeta && stPrice ? `<div style="margin-top:5px; padding-top:5px; border-top:1px dashed rgba(196,181,253,0.4); display:flex; justify-content:space-between; gap:12px;"><span><span style="color:${stMeta.color};">┅</span> ${stMeta.name}</span><b style="color:#fde68a;">${Number(stPrice).toLocaleString('ko-KR')}원 <span style="color:${pctClr(stMoM)};">(MoM ${_cmFmtPct(stMoM)})</span></b></div>` : ''}
+          <div style="margin-top:4px; font-size:11px; color:#cbd5e1; display:flex; justify-content:space-between;">
+            <span>당월 단독 수출 / 국내 3M 수입</span>
+            <span>$${Number(r.coreM || 0).toFixed(1)}M · 수입 $${Number(r.coreImp3mM || 0).toFixed(1)}M</span>
+          </div>
+        `;
+        tip.style.display = 'block';
+        const pxX = (cx / W) * rect.width;
+        const tipW = tip.offsetWidth || 275;
+        tip.style.left = `${(pxX + 16 + tipW > rect.width) ? Math.max(8, pxX - tipW - 16) : (pxX + 16)}px`;
+        tip.style.top = '18px';
+      };
+      area.addEventListener('mousemove', onMove);
+      area.addEventListener('touchstart', onMove, { passive: true });
+      area.addEventListener('touchmove', onMove, { passive: true });
+      area.addEventListener('mouseleave', () => { cross.style.display = 'none'; dotL.style.display = 'none'; dotM.style.display = 'none'; dotS.style.display = 'none'; tip.style.display = 'none'; });
+    }
+
+    function _drawSubEqCapexImportChart(container, rows) {
+      if (!container || !rows || !rows.length) return;
+      const W = 1040, H = 335;
+      const padL = 60, padR = 64, padT = 24, padB = 36;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const n = rows.length;
+
+      // 좌축: 국내 기판사 핵심장비 3M 수입액 YoY (%)
+      const yoyVals = rows.map(r => r.coreImp3mYoY).filter(v => v != null && !isNaN(Number(v))).map(Number);
+      const lMin = Math.min(-40, Math.floor((Math.min(-20, ...yoyVals) - 10) / 20) * 20);
+      const lMax = Math.max(80, Math.ceil((Math.max(40, ...yoyVals) * 1.1) / 20) * 20);
+
+      // 우축: 핵심장비 3M 수입액 ($M)
+      const impMaxRaw = Math.max(30, ...rows.map(r => Number(r.coreImp3mM || r.coreImpM || 0)));
+      const rStep = impMaxRaw > 80 ? 25 : (impMaxRaw > 40 ? 15 : 10);
+      const rMax = Math.ceil((impMaxRaw * 1.12) / rStep) * rStep;
+
+      const slotW = plotW / Math.max(1, n);
+      const barW = Math.max(3, Math.min(18, slotW * 0.66));
+      const xOf = (i) => padL + (i + 0.5) * slotW;
+      const yL = (v) => padT + (1 - (v - lMin) / Math.max(1e-6, lMax - lMin)) * plotH;
+      const yR = (v) => padT + (1 - Math.max(0, v) / Math.max(1e-6, rMax)) * plotH;
+      const yBase = padT + plotH;
+
+      const gridCount = 5;
+      let gridHtml = '';
+      for (let t = 0; t <= gridCount; t++) {
+        const rt = t / gridCount;
+        const y = padT + plotH * (1 - rt);
+        const lv = Math.round(lMin + (lMax - lMin) * rt);
+        const rv = Math.round(rMax * rt);
+        gridHtml += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="${t === 0 ? '#cbd5e1' : '#e2e8f0'}" stroke-width="${t === 0 ? 1.2 : 1}"/>`;
+        gridHtml += `<text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" font-weight="700" fill="#dc2626">${lv > 0 ? '+' : ''}${lv}%</text>`;
+        gridHtml += `<text x="${W - padR + 7}" y="${(y + 4).toFixed(1)}" text-anchor="start" font-size="11" font-weight="600" fill="#64748b">$${rv}M</text>`;
+      }
+      if (lMin < 0 && lMax > 0) {
+        const y0 = yL(0);
+        gridHtml += `<line x1="${padL}" y1="${y0.toFixed(1)}" x2="${W - padR}" y2="${y0.toFixed(1)}" stroke="#64748b" stroke-width="1.2" stroke-dasharray="4,3"/>`;
+      }
+
+      let barsHtml = '', yoyPath = '', yoyOpen = false;
+      for (let i = 0; i < n; i++) {
+        const r = rows[i];
+        const cx = xOf(i);
+        const m = Math.max(0, Number(r.coreImp3mM != null ? r.coreImp3mM : (r.coreImpM || 0)));
+        if (m > 0) {
+          const yTop = yR(m);
+          barsHtml += `<rect x="${(cx - barW / 2).toFixed(1)}" y="${yTop.toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(0, yBase - yTop).toFixed(1)}" rx="1.5" fill="#bfdbfe"/>`;
+        }
+        if (r.coreImp3mYoY != null && !isNaN(Number(r.coreImp3mYoY))) {
+          yoyPath += `${yoyOpen ? 'L' : 'M'}${cx.toFixed(1)},${yL(Number(r.coreImp3mYoY)).toFixed(1)}`;
+          yoyOpen = true;
+        } else { yoyOpen = false; }
+      }
+
+      const xStep = n > 72 ? 12 : (n > 40 ? 6 : 4);
+      let xLblHtml = '';
+      for (let i = 0; i < n; i++) {
+        const r = rows[i];
+        const m = Number(String(r.ym || '').slice(5, 7));
+        const show = (n > 72) ? (m === 1 || i === 0 || i === n - 1) : (m === 6 || m === 12 || (i === 0 && n > 12));
+        if (!show) continue;
+        if (i !== n - 1 && (n - 1 - i) < Math.max(2, Math.floor(xStep / 2)) && n > 72) continue;
+        xLblHtml += `<text x="${xOf(i).toFixed(1)}" y="${H - 12}" text-anchor="middle" font-size="11" font-weight="600" fill="#64748b">${r.ym}</text>`;
+      }
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" style="width:100%; height:auto; display:block; overflow:visible;">
+          <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.8"/>
+          ${gridHtml}
+          ${barsHtml}
+          ${yoyPath ? `<path d="${yoyPath}" fill="none" stroke="#dc2626" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>` : ''}
+          ${xLblHtml}
+          <line id="subEqCapCross" x1="0" y1="${padT}" x2="0" y2="${yBase}" stroke="#475569" stroke-width="1" stroke-dasharray="3,3" style="display:none; pointer-events:none;"/>
+          <circle id="subEqCapDot" cx="0" cy="0" r="4.6" fill="#dc2626" stroke="#ffffff" stroke-width="1.8" style="display:none; pointer-events:none;"/>
+          <rect id="subEqCapHover" x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="transparent" style="cursor:crosshair;"/>
+        </svg>
+        <div id="subEqCapTip" style="display:none; position:absolute; z-index:30; pointer-events:none; background:rgba(15,23,42,0.95); color:#f8fafc; padding:10px 13px; border-radius:9px; font-size:12px; line-height:1.55; box-shadow:0 8px 22px rgba(15,23,42,0.28); min-width:265px; border:1px solid rgba(148,163,184,0.28);"></div>
+      `;
+
+      const area = container.querySelector('#subEqCapHover');
+      const cross = container.querySelector('#subEqCapCross');
+      const dot = container.querySelector('#subEqCapDot');
+      const tip = container.querySelector('#subEqCapTip');
+      const svg = container.querySelector('svg');
+      if (!area || !svg || !tip) return;
+      container.style.position = 'relative';
+
+      const onMove = (ev) => {
+        const rect = svg.getBoundingClientRect();
+        const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+        const relX = ((clientX - rect.left) / Math.max(1, rect.width)) * W;
+        const idx = Math.max(0, Math.min(n - 1, Math.floor((relX - padL) / slotW)));
+        const r = rows[idx];
+        const cx = xOf(idx);
+        cross.setAttribute('x1', cx.toFixed(1));
+        cross.setAttribute('x2', cx.toFixed(1));
+        cross.style.display = '';
+        if (r.coreImp3mYoY != null) { dot.setAttribute('cx', cx.toFixed(1)); dot.setAttribute('cy', yL(Number(r.coreImp3mYoY)).toFixed(1)); dot.style.display = ''; } else { dot.style.display = 'none'; }
+        const pctClr = (v) => (v == null ? '#cbd5e1' : (Number(v) >= 0 ? '#fca5a5' : '#93c5fd'));
+        tip.innerHTML = `
+          <div style="font-weight:800; font-size:13px; color:#ffffff; border-bottom:1px solid rgba(148,163,184,0.3); padding-bottom:4px; margin-bottom:6px; display:flex; justify-content:space-between; gap:10px;">
+            <span>🏗️ ${r.ym} 국내 기판사 설비 수입</span>
+            <span style="color:#fde68a;">3M $${Number(r.coreImp3mM || 0).toFixed(1)}M</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; gap:12px;">
+            <span><span style="color:#ef4444;">━</span> 핵심장비 3M 수입 YoY</span>
+            <b style="color:${pctClr(r.coreImp3mYoY)};">${_cmFmtPct(r.coreImp3mYoY)}</b>
+          </div>
+          <div style="display:flex; justify-content:space-between; gap:12px; font-size:11.5px;">
+            <span>당월 레이저·PCB제조기 수입</span>
+            <b>레이저 $${Number(r.laserImpM || 0).toFixed(1)}M · 제조기 $${Number(r.mfgImpM || 0).toFixed(1)}M</b>
+          </div>
+          <div style="margin-top:5px; padding-top:5px; border-top:1px dashed rgba(148,163,184,0.28); font-size:11.5px; color:#cbd5e1;">
+            <div style="display:flex; justify-content:space-between;"><span>광학검사 AOI 3M 수출</span><b>$${Number(r.aoi3mM || 0).toFixed(1)}M (${_cmFmtPct(r.aoi3mYoY)})</b></div>
+            <div style="display:flex; justify-content:space-between;"><span>광학검사 AOI 3M 수입</span><b>$${Number(r.aoiImp3mM || 0).toFixed(1)}M (${_cmFmtPct(r.aoiImp3mYoY)})</b></div>
+          </div>
+        `;
+        tip.style.display = 'block';
+        const pxX = (cx / W) * rect.width;
+        const tipW = tip.offsetWidth || 270;
+        tip.style.left = `${(pxX + 16 + tipW > rect.width) ? Math.max(8, pxX - tipW - 16) : (pxX + 16)}px`;
+        tip.style.top = '18px';
+      };
+      area.addEventListener('mousemove', onMove);
+      area.addEventListener('touchstart', onMove, { passive: true });
+      area.addEventListener('touchmove', onMove, { passive: true });
+      area.addEventListener('mouseleave', () => { cross.style.display = 'none'; dot.style.display = 'none'; tip.style.display = 'none'; });
+    }
+
+    function _drawSubEqPQChart(container, rows, itemKey) {
+      if (!container || !rows || !rows.length) return;
+      const metaMap = {
+        laser: { label: '레이저 드릴·TGV (8456111000 · 3M)', qKey: 'laser3mWgtYoY', pKey: 'laser3mAspYoY', wKey: 'laser3mWgt', aspKey: 'laser3mAsp', pColor: '#7c3aed' },
+        mfg:   { label: 'PCB 전용 제조기 (8479892010 · 3M)', qKey: 'mfg3mWgtYoY',   pKey: 'mfg3mAspYoY',   wKey: 'mfg3mWgt',   aspKey: 'mfg3mAsp',   pColor: '#0d9488' },
+        aoi:   { label: '광학검사 AOI (9031499000 · 3M)',    qKey: 'aoi3mWgtYoY',   pKey: 'aoi3mAspYoY',   wKey: 'aoi3mWgt',   aspKey: 'aoi3mAsp',   pColor: '#2563eb' },
+        core:  { label: '기판 핵심장비 합계 (3M)',            qKey: 'core3mWgtYoY',  pKey: 'core3mAspYoY',  wKey: 'core3mWgt',  aspKey: 'core3mAsp',  pColor: '#dc2626' },
+      };
+      const mt = metaMap[itemKey] || metaMap.laser;
+      const qVals = rows.map(r => r[mt.qKey]).filter(v => v != null && !isNaN(Number(v))).map(Number);
+      const pVals = rows.map(r => r[mt.pKey]).filter(v => v != null && !isNaN(Number(v))).map(Number);
+      if (!qVals.length || !pVals.length) {
+        container.innerHTML = `<div style="padding:24px; text-align:center; color:#94a3b8; font-size:12px;">물량·단가 YoY 데이터가 부족합니다.</div>`;
+        return;
+      }
+
+      const W = 1040, H = 335;
+      const padL = 62, padR = 64, padT = 24, padB = 38;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const n = rows.length;
+
+      const cap = (v, lim) => Math.max(-lim, Math.min(lim, v));
+      const qMaxPos = Math.min(240, Math.max(40, Math.ceil((Math.max(0, ...qVals) * 1.1) / 20) * 20));
+      const qMaxNeg = Math.min(100, Math.max(20, Math.ceil((Math.abs(Math.min(0, ...qVals)) * 1.15) / 20) * 20));
+      const pMaxPos = Math.min(200, Math.max(40, Math.ceil((Math.max(0, ...pVals) * 1.1) / 20) * 20));
+      const pMaxNeg = Math.min(100, Math.max(20, Math.ceil((Math.abs(Math.min(0, ...pVals)) * 1.15) / 20) * 20));
+
+      const negRatio = Math.min(0.45, Math.max(qMaxNeg / (qMaxPos + qMaxNeg), pMaxNeg / (pMaxPos + pMaxNeg), 0.25));
+      const posRatio = 1 - negRatio;
+      const lMax = qMaxPos, lMin = -qMaxPos * (negRatio / posRatio);
+      const rMax = pMaxPos, rMin = -pMaxPos * (negRatio / posRatio);
+
+      const slotW = plotW / Math.max(1, n);
+      const barW = Math.max(3, Math.min(16, slotW * 0.62));
+      const xOf = (i) => padL + (i + 0.5) * slotW;
+      const yL = (v) => padT + (1 - (cap(v, lMax) - lMin) / Math.max(1e-6, lMax - lMin)) * plotH;
+      const yR = (v) => padT + (1 - (cap(v, rMax) - rMin) / Math.max(1e-6, rMax - rMin)) * plotH;
+      const yZero = yL(0), yBase = padT + plotH;
+
+      let bandHtml = '';
+      for (let i = 0; i < n; i++) {
+        const q = rows[i][mt.qKey], p = rows[i][mt.pKey];
+        if (q == null || p == null) continue;
+        if (q > 0 && p > 0) bandHtml += `<rect x="${(padL + i * slotW).toFixed(1)}" y="${padT}" width="${slotW.toFixed(1)}" height="${plotH}" fill="rgba(239,68,68,0.06)"/>`;
+        else if (q <= 0 && p > 0) bandHtml += `<rect x="${(padL + i * slotW).toFixed(1)}" y="${padT}" width="${slotW.toFixed(1)}" height="${plotH}" fill="rgba(251,191,36,0.16)"/>`;
+        else if (q > 0 && p <= 0) bandHtml += `<rect x="${(padL + i * slotW).toFixed(1)}" y="${padT}" width="${slotW.toFixed(1)}" height="${plotH}" fill="rgba(16,185,129,0.10)"/>`;
+      }
+
+      const tickRatios = [0, negRatio, negRatio + posRatio * 0.333, negRatio + posRatio * 0.667, 1];
+      let gridHtml = '';
+      tickRatios.forEach((rt, idx) => {
+        const y = padT + plotH * (1 - rt);
+        const lv = Math.round(lMin + (lMax - lMin) * rt);
+        const rv = Math.round(rMin + (rMax - rMin) * rt);
+        const isZ = (idx === 1);
+        gridHtml += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="${isZ ? '#475569' : '#e2e8f0'}" stroke-width="${isZ ? 1.3 : 1}" ${isZ ? 'stroke-dasharray="4,3"' : ''}/>`;
+        gridHtml += `<text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" font-weight="700" fill="#0d9488">${lv > 0 ? '+' : ''}${lv}%</text>`;
+        gridHtml += `<text x="${W - padR + 8}" y="${(y + 4).toFixed(1)}" text-anchor="start" font-size="11" font-weight="700" fill="${mt.pColor}">${rv > 0 ? '+' : ''}${rv}%</text>`;
+      });
+
+      let barsHtml = '', pPath = '', pOpen = false;
+      for (let i = 0; i < n; i++) {
+        const q = rows[i][mt.qKey], p = rows[i][mt.pKey];
+        const cx = xOf(i);
+        if (q != null && !isNaN(Number(q))) {
+          const num = Number(q), yv = yL(num);
+          barsHtml += `<rect x="${(cx - barW / 2).toFixed(1)}" y="${Math.min(yZero, yv).toFixed(1)}" width="${barW.toFixed(1)}" height="${Math.max(1.5, Math.abs(yv - yZero)).toFixed(1)}" rx="1.5" fill="${num >= 0 ? 'rgba(20,184,166,0.72)' : 'rgba(100,116,139,0.50)'}"/>`;
+        }
+        if (p != null && !isNaN(Number(p))) {
+          pPath += `${pOpen ? 'L' : 'M'}${cx.toFixed(1)},${yR(Number(p)).toFixed(1)}`;
+          pOpen = true;
+        } else { pOpen = false; }
+      }
+
+      const xStep = n > 72 ? 12 : (n > 40 ? 6 : 4);
+      let xLblHtml = '';
+      for (let i = 0; i < n; i++) {
+        const r = rows[i];
+        const m = Number(String(r.ym || '').slice(5, 7));
+        const show = (n > 72) ? (m === 1 || i === 0 || i === n - 1) : (m === 6 || m === 12 || (i === 0 && n > 12));
+        if (!show) continue;
+        if (i !== n - 1 && (n - 1 - i) < Math.max(2, Math.floor(xStep / 2)) && n > 72) continue;
+        xLblHtml += `<text x="${xOf(i).toFixed(1)}" y="${H - 12}" text-anchor="middle" font-size="11" font-weight="600" fill="#64748b">${r.ym}</text>`;
+      }
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" style="width:100%; height:auto; display:block; overflow:visible;">
+          <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.8"/>
+          ${bandHtml}
+          ${gridHtml}
+          ${barsHtml}
+          ${pPath ? `<path d="${pPath}" fill="none" stroke="${mt.pColor}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/>` : ''}
+          ${xLblHtml}
+          <line id="subEqPqCross" x1="0" y1="${padT}" x2="0" y2="${yBase}" stroke="#475569" stroke-width="1" stroke-dasharray="3,3" style="display:none; pointer-events:none;"/>
+          <circle id="subEqPqDotP" cx="0" cy="0" r="4.6" fill="${mt.pColor}" stroke="#ffffff" stroke-width="1.8" style="display:none; pointer-events:none;"/>
+          <circle id="subEqPqDotQ" cx="0" cy="0" r="4.2" fill="#0d9488" stroke="#ffffff" stroke-width="1.8" style="display:none; pointer-events:none;"/>
+          <rect id="subEqPqHover" x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="transparent" style="cursor:crosshair;"/>
+        </svg>
+        <div id="subEqPqTip" style="display:none; position:absolute; z-index:30; pointer-events:none; background:rgba(15,23,42,0.95); color:#f8fafc; padding:10px 13px; border-radius:9px; font-size:12px; line-height:1.55; box-shadow:0 8px 22px rgba(15,23,42,0.28); min-width:265px; border:1px solid rgba(148,163,184,0.28);"></div>
+      `;
+
+      const area = container.querySelector('#subEqPqHover');
+      const cross = container.querySelector('#subEqPqCross');
+      const dotP = container.querySelector('#subEqPqDotP');
+      const dotQ = container.querySelector('#subEqPqDotQ');
+      const tip = container.querySelector('#subEqPqTip');
+      const svg = container.querySelector('svg');
+      if (!area || !svg || !tip) return;
+      container.style.position = 'relative';
+
+      const onMove = (ev) => {
+        const rect = svg.getBoundingClientRect();
+        const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+        const relX = ((clientX - rect.left) / Math.max(1, rect.width)) * W;
+        const idx = Math.max(0, Math.min(n - 1, Math.floor((relX - padL) / slotW)));
+        const r = rows[idx];
+        const cx = xOf(idx);
+        const q = r[mt.qKey], p = r[mt.pKey];
+        const ph = _cmPQPhase(q, p);
+
+        cross.setAttribute('x1', cx.toFixed(1));
+        cross.setAttribute('x2', cx.toFixed(1));
+        cross.style.display = '';
+        if (p != null) { dotP.setAttribute('cx', cx.toFixed(1)); dotP.setAttribute('cy', yR(Number(p)).toFixed(1)); dotP.style.display = ''; } else { dotP.style.display = 'none'; }
+        if (q != null) { dotQ.setAttribute('cx', cx.toFixed(1)); dotQ.setAttribute('cy', yL(Number(q)).toFixed(1)); dotQ.style.display = ''; } else { dotQ.style.display = 'none'; }
+
+        const tonTxt = r[mt.wKey] ? `${(Number(r[mt.wKey]) / 1000).toFixed(1)}톤(3M)` : '-';
+        tip.innerHTML = `
+          <div style="font-weight:800; font-size:13px; color:#ffffff; border-bottom:1px solid rgba(148,163,184,0.3); padding-bottom:4px; margin-bottom:6px; display:flex; justify-content:space-between; gap:10px;">
+            <span>⚖️ ${r.ym} ${mt.label}</span>
+            <span style="font-size:11px; color:#fde68a;">${ph.label}</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; gap:12px;">
+            <span><span style="color:#2dd4bf;">■</span> 3M 물량(Q) YoY (${tonTxt})</span>
+            <b style="color:${q != null && Number(q) >= 0 ? '#5eead4' : '#fca5a5'};">${_cmFmtPct(q)}</b>
+          </div>
+          <div style="display:flex; justify-content:space-between; gap:12px;">
+            <span><span style="color:${mt.pColor};">━</span> 3M 단가(P) YoY ($${r[mt.aspKey] != null ? Number(r[mt.aspKey]).toFixed(1) : '-'}/kg)</span>
+            <b style="color:${p != null && Number(p) >= 0 ? '#fca5a5' : '#93c5fd'};">${_cmFmtPct(p)}</b>
+          </div>
+        `;
+        tip.style.display = 'block';
+        const pxX = (cx / W) * rect.width;
+        const tipW = tip.offsetWidth || 270;
+        tip.style.left = `${(pxX + 16 + tipW > rect.width) ? Math.max(8, pxX - tipW - 16) : (pxX + 16)}px`;
+        tip.style.top = '18px';
+      };
+      area.addEventListener('mousemove', onMove);
+      area.addEventListener('touchstart', onMove, { passive: true });
+      area.addEventListener('touchmove', onMove, { passive: true });
+      area.addEventListener('mouseleave', () => { cross.style.display = 'none'; dotP.style.display = 'none'; dotQ.style.display = 'none'; tip.style.display = 'none'; });
+    }
+
+    function _drawSubEqPeersChart(container, peers, lookbackDays) {
+      if (!container || !peers || !Array.isArray(peers.dates) || peers.dates.length < 5) {
+        if (container) container.innerHTML = `<div style="padding:24px; text-align:center; color:#94a3b8; font-size:12px;">글로벌 기판장비 피어 데이터가 부족합니다.</div>`;
+        return;
+      }
+      const allDates = peers.dates;
+      const start = Math.max(0, allDates.length - lookbackDays);
+      const dates = allDates.slice(start);
+      const n = dates.length;
+      const rawS = peers.series || {};
+
+      const lineDefs = [
+        { key: 'KR_SUB_EQ',  label: '국내 장비 6대장',   color: '#0f172a', w: 2.6, dash: '' },
+        { key: 'EOTECH',     label: '이오테크닉스',     color: '#7c3aed', w: 1.9, dash: '' },
+        { key: 'PHILOPTICS', label: '필옵틱스(TGV)',    color: '#dc2626', w: 1.9, dash: '' },
+        { key: 'MKSI',       label: 'MKS(Atotech·ESI)', color: '#0284c7', w: 2.2, dash: '' },
+        { key: 'KLAC',       label: 'KLA(Orbotech)',    color: '#4f46e5', w: 2.0, dash: '' },
+        { key: 'USHIO',      label: 'Ushio(노광기)',    color: '#ea580c', w: 2.2, dash: '' },
+        { key: 'LPKF',       label: 'LPKF(독일 TGV)',   color: '#b45309', w: 1.9, dash: '5,3' },
+        { key: 'TW_PCB_EQ',  label: '대만 장비 2사',    color: '#64748b', w: 1.8, dash: '4,4' },
+      ].filter(ld => Array.isArray(rawS[ld.key]) && rawS[ld.key].length >= allDates.length);
+
+      const norm = {};
+      let minV = 100, maxV = 100;
+      lineDefs.forEach(ld => {
+        const sl = rawS[ld.key].slice(start);
+        const base = Number(sl.find(v => v != null && Number(v) > 0) || 1);
+        norm[ld.key] = sl.map(v => {
+          if (v == null || Number(v) <= 0) return null;
+          const nv = (Number(v) / base) * 100.0;
+          if (nv < minV) minV = nv;
+          if (nv > maxV) maxV = nv;
+          return nv;
+        });
+      });
+      const span = Math.max(12, maxV - minV);
+      const yMin = Math.floor((minV - span * 0.08) / 5) * 5;
+      const yMax = Math.ceil((maxV + span * 0.1) / 5) * 5;
+
+      const W = 1040, H = 340;
+      const padL = 56, padR = 24, padT = 20, padB = 36;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const xOf = (i) => padL + (n <= 1 ? plotW / 2 : (i / (n - 1)) * plotW);
+      const yOf = (v) => padT + (1 - (v - yMin) / Math.max(1e-6, yMax - yMin)) * plotH;
+      const yBase = padT + plotH;
+
+      let gridHtml = '';
+      for (let t = 0; t <= 4; t++) {
+        const rt = t / 4;
+        const y = padT + plotH * (1 - rt);
+        const val = Math.round(yMin + (yMax - yMin) * rt);
+        gridHtml += `<line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}" stroke="#e2e8f0" stroke-width="1"/>`;
+        gridHtml += `<text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end" font-size="11" font-weight="600" fill="#64748b">${val}</text>`;
+      }
+      if (yMin < 100 && yMax > 100) {
+        const y100 = yOf(100);
+        gridHtml += `<line x1="${padL}" y1="${y100.toFixed(1)}" x2="${W - padR}" y2="${y100.toFixed(1)}" stroke="#475569" stroke-width="1.2" stroke-dasharray="4,3"/>`;
+      }
+
+      let pathsHtml = '';
+      lineDefs.forEach(ld => {
+        const arr = norm[ld.key] || [];
+        let d = '', open = false;
+        for (let i = 0; i < n; i++) {
+          if (arr[i] == null) { open = false; continue; }
+          d += `${open ? 'L' : 'M'}${xOf(i).toFixed(1)},${yOf(arr[i]).toFixed(1)}`;
+          open = true;
+        }
+        if (d) pathsHtml += `<path d="${d}" fill="none" stroke="${ld.color}" stroke-width="${ld.w}" ${ld.dash ? `stroke-dasharray="${ld.dash}"` : ''} stroke-linejoin="round" stroke-linecap="round"/>`;
+      });
+
+      let xLblHtml = '';
+      const step = Math.max(1, Math.floor(n / 6));
+      for (let i = 0; i < n; i += step) {
+        xLblHtml += `<text x="${xOf(i).toFixed(1)}" y="${H - 12}" text-anchor="middle" font-size="11" font-weight="600" fill="#64748b">${dates[i].slice(2)}</text>`;
+      }
+      if (n - 1 > 0 && ((n - 1) % step) > step * 0.45) {
+        xLblHtml += `<text x="${xOf(n - 1).toFixed(1)}" y="${H - 12}" text-anchor="middle" font-size="11" font-weight="600" fill="#64748b">${dates[n - 1].slice(2)}</text>`;
+      }
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${W} ${H}" style="width:100%; height:auto; display:block; overflow:visible;">
+          <rect x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.8"/>
+          ${gridHtml}
+          ${pathsHtml}
+          ${xLblHtml}
+          <line id="subEqPrCross" x1="0" y1="${padT}" x2="0" y2="${yBase}" stroke="#475569" stroke-width="1" stroke-dasharray="3,3" style="display:none; pointer-events:none;"/>
+          <rect id="subEqPrHover" x="${padL}" y="${padT}" width="${plotW}" height="${plotH}" fill="transparent" style="cursor:crosshair;"/>
+        </svg>
+        <div id="subEqPrTip" style="display:none; position:absolute; z-index:30; pointer-events:none; background:rgba(15,23,42,0.95); color:#f8fafc; padding:10px 13px; border-radius:9px; font-size:12px; line-height:1.55; box-shadow:0 8px 22px rgba(15,23,42,0.28); min-width:245px; border:1px solid rgba(148,163,184,0.28);"></div>
+      `;
+
+      const area = container.querySelector('#subEqPrHover');
+      const cross = container.querySelector('#subEqPrCross');
+      const tip = container.querySelector('#subEqPrTip');
+      const svg = container.querySelector('svg');
+      if (!area || !svg || !tip) return;
+      container.style.position = 'relative';
+
+      const onMove = (ev) => {
+        const rect = svg.getBoundingClientRect();
+        const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+        const relX = ((clientX - rect.left) / Math.max(1, rect.width)) * W;
+        const idx = Math.max(0, Math.min(n - 1, Math.round(((relX - padL) / Math.max(1, plotW)) * (n - 1))));
+        const cx = xOf(idx);
+        cross.setAttribute('x1', cx.toFixed(1));
+        cross.setAttribute('x2', cx.toFixed(1));
+        cross.style.display = '';
+        const rowsHtml = lineDefs.map(ld => {
+          const v = norm[ld.key][idx];
+          const pct = v != null ? (v - 100) : null;
+          const clr = pct == null ? '#cbd5e1' : (pct >= 0 ? '#fca5a5' : '#93c5fd');
+          return `<div style="display:flex; justify-content:space-between; gap:14px;"><span><span style="color:${ld.color};">━</span> ${ld.label}</span><b style="color:${clr};">${pct != null ? `${pct >= 0 ? '+' : ''}${pct.toFixed(1)}%` : '-'}</b></div>`;
+        }).join('');
+        tip.innerHTML = `<div style="font-weight:800; font-size:13px; color:#ffffff; border-bottom:1px solid rgba(148,163,184,0.3); padding-bottom:4px; margin-bottom:6px;">🌍 ${dates[idx]} 글로벌 기판장비 피어</div>${rowsHtml}`;
+        tip.style.display = 'block';
+        const pxX = (cx / W) * rect.width;
+        const tipW = tip.offsetWidth || 250;
+        tip.style.left = `${(pxX + 16 + tipW > rect.width) ? Math.max(8, pxX - tipW - 16) : (pxX + 16)}px`;
+        tip.style.top = '18px';
+      };
+      area.addEventListener('mousemove', onMove);
+      area.addEventListener('touchstart', onMove, { passive: true });
+      area.addEventListener('touchmove', onMove, { passive: true });
+      area.addEventListener('mouseleave', () => { cross.style.display = 'none'; tip.style.display = 'none'; });
+    }
+
+    function _renderSubstrateEquipTab(wrap, tabBarHtml) {
+      if (!_LAZY_LOADED.has('customssubeq')) {
+        ensureLazy(['customssubeq'], () => { if (currentViewMode === 'CUSTOMS_MEM') renderCustomsMemView(); }, { el: wrap, label: '관세청 기판 장비 사이클 데이터' });
+        return;
+      }
+      const eq = CUSTOMS_SUB_EQ_DATA || {};
+      const allSeries = Array.isArray(eq.series) ? eq.series : [];
+      const sm = eq.summary || {};
+      const ov = eq.overall || {};
+      const ld = eq.leading || {};
+      const latestYm = eq.latestYm || sm.latestYm || '-';
+
+      const scMap = sm.stocksCurrent || {};
+      const sEo = scMap.eotechnics || {};
+      const sPh = scMap.philoptics || {};
+      const sGi = scMap.gigavis || {};
+      document.getElementById('metaBadges').innerHTML = `
+        <span class="meta-pill">🏛️ 관세청 기판장비 (HS 845611 · 847989 · 903149)</span>
+        <span class="meta-pill" style="background:#fef2f2; color:#dc2626; border-color:#fecaca; font-weight:800;">📅 최신 확정월: ${escapeHtml(latestYm)}</span>
+        ${sEo.currentPrice ? `<a class="meta-pill" href="https://finance.naver.com/item/main.naver?code=039030" target="_blank" data-live-code="039030" style="background:#f5f3ff; color:#6d28d9; border-color:#ddd6fe; font-weight:800; text-decoration:none;">🟣 이오테크닉스: ${Number(sEo.currentPrice).toLocaleString('ko-KR')}원</a>` : ''}
+        ${sPh.currentPrice ? `<a class="meta-pill" href="https://finance.naver.com/item/main.naver?code=161580" target="_blank" data-live-code="161580" style="background:#fef2f2; color:#dc2626; border-color:#fecaca; font-weight:800; text-decoration:none;">🔴 필옵틱스: ${Number(sPh.currentPrice).toLocaleString('ko-KR')}원</a>` : ''}
+        ${sGi.currentPrice ? `<a class="meta-pill" href="https://finance.naver.com/item/main.naver?code=420770" target="_blank" data-live-code="420770" style="background:#eff6ff; color:#1d4ed8; border-color:#bfdbfe; font-weight:800; text-decoration:none;">🔵 기가비스: ${Number(sGi.currentPrice).toLocaleString('ko-KR')}원</a>` : ''}
+        <span class="meta-pill">🕒 업데이트: ${escapeHtml(eq.updatedAt || '-')}</span>
+      `;
+
+      if (!allSeries.length) {
+        wrap.innerHTML = `${tabBarHtml}<div class="flow-empty-guide" style="margin:0; max-width:none;"><h3>🛠️ 관세청 기판 장비 데이터 대기 중</h3><p><code>python customs_substrate_equip.py</code>를 실행하면 레이저 드릴/TGV·PCB 제조기·AOI 장비 수출입 및 글로벌 피어 보드가 표시됩니다.</p></div>`;
+        return;
+      }
+
+      const shiftedSeries = _subEqApplyReleaseShift(allSeries, sm, currentCustomsShiftRelease);
+      const lim = currentSubEqRange === '3Y' ? 36 : (currentSubEqRange === '5Y' ? 54 : 0);
+      const rows = (lim > 0 && shiftedSeries.length > lim) ? shiftedSeries.slice(shiftedSeries.length - lim) : shiftedSeries;
+
+      const shiftBannerHtml = currentCustomsShiftRelease ? `
+        <div style="margin-bottom:10px; padding:9px 12px; border-radius:9px; background:#eff6ff; border:1px solid #93c5fd; color:#1e40af; font-size:12px; font-weight:700; line-height:1.5;">
+          ⏱️ <b>발표일 기준 (+1개월 시프트) 적용 중:</b> 관세청 확정치가 실제 공개되는 <b>익월 15일</b> 시점으로 기판 장비 수출·수입·단가를 1개월 우측 이동해 <b>당월 실제 국내 기판장비주 종가</b>와 비교합니다.
+        </div>
+      ` : '';
+
+      const ovSt = _slToneStyle(ov.tone);
+      const pillarsHtml = (ov.pillars || []).map(p => {
+        const st = _slToneStyle(p.tone);
+        return `
+          <div class="semi-kpi-card" style="border-color:${st.bd}; background:${st.bg}33;">
+            <div class="semi-kpi-label"><span style="font-weight:800; color:#334155;">${escapeHtml(p.name)}</span></div>
+            <div style="font-size:12.5px; font-weight:900; color:${st.fg}; margin-top:4px; line-height:1.35;">${escapeHtml(p.signal)}</div>
+          </div>
+        `;
+      }).join('');
+
+      const phases = sm.phases || {};
+      const lasPh = phases.laser || {};
+      const mfgPh = phases.mfg || {};
+      const aoiPh = phases.aoi || {};
+
+      const kpiHtml = `
+        <div class="semi-kpi-grid">
+          <div class="semi-kpi-card">
+            <div class="semi-kpi-label">
+              <span>⚡ 레이저 드릴·TGV (3M 수출)</span>
+              <span style="font-size:10.5px; font-weight:800; color:${_slToneStyle(lasPh.tone).fg};">YoY ${_cmFmtPct(sm.laser3mYoY)}</span>
+            </div>
+            <div class="semi-kpi-val" style="color:#6d28d9;">$${sm.laser3mM != null ? Number(sm.laser3mM).toFixed(1) : '-'}M</div>
+            <div class="semi-kpi-sub">3M 단가 $${sm.laser3mAsp != null ? sm.laser3mAsp : '-'}/kg (YoY ${_cmFmtPct(sm.laser3mAspYoY)}) · Q ${_cmFmtPct(sm.laser3mWgtYoY)}</div>
+          </div>
+          <div class="semi-kpi-card">
+            <div class="semi-kpi-label">
+              <span>🏭 PCB 전용 제조기 (3M 수출)</span>
+              <span style="font-size:10.5px; font-weight:800; color:${_slToneStyle(mfgPh.tone).fg};">YoY ${_cmFmtPct(sm.mfg3mYoY)}</span>
+            </div>
+            <div class="semi-kpi-val" style="color:#0d9488;">$${sm.mfg3mM != null ? Number(sm.mfg3mM).toFixed(1) : '-'}M</div>
+            <div class="semi-kpi-sub">3M 단가 $${sm.mfg3mAsp != null ? sm.mfg3mAsp : '-'}/kg (YoY ${_cmFmtPct(sm.mfg3mAspYoY)}) · Q ${_cmFmtPct(sm.mfg3mWgtYoY)}</div>
+          </div>
+          <div class="semi-kpi-card">
+            <div class="semi-kpi-label">
+              <span>🏗️ 국내 기판사 CapEx (3M 수입)</span>
+              <span class="semi-phase-badge ${sm.coreImp3mYoY != null && sm.coreImp3mYoY >= 20 ? 'expand' : ''}" style="white-space:nowrap;">YoY ${_cmFmtPct(sm.coreImp3mYoY)}</span>
+            </div>
+            <div class="semi-kpi-val" style="color:#dc2626;">$${sm.coreImp3mM != null ? Number(sm.coreImp3mM).toFixed(1) : '-'}M</div>
+            <div class="semi-kpi-sub">레이저·PCB 제조기 국내 도입 · 증설 발주 선행지표</div>
+          </div>
+          <div class="semi-kpi-card">
+            <div class="semi-kpi-label">
+              <span>🔬 광학검사 AOI (3M 수출·수입)</span>
+              <span style="font-size:10.5px; font-weight:800; color:${_slToneStyle(aoiPh.tone).fg};">수출 ${_cmFmtPct(sm.aoi3mYoY)}</span>
+            </div>
+            <div class="semi-kpi-val" style="color:#2563eb;">$${sm.aoi3mM != null ? Number(sm.aoi3mM).toFixed(1) : '-'}M</div>
+            <div class="semi-kpi-sub">3M 수입 $${sm.aoiImp3mM != null ? Number(sm.aoiImp3mM).toFixed(1) : '-'}M (YoY ${_cmFmtPct(sm.aoiImp3mYoY)}) · 단가 $${sm.aoi3mAsp != null ? sm.aoi3mAsp : '-'}/kg</div>
+          </div>
+        </div>
+      `;
+
+      const quadDefs = [
+        { code: 'recover',  title: '1️⃣ 발주 회복 (Q↑ · P↓)',   bg: '#ecfdf5', bd: '#6ee7b7', fg: '#047857', hint: '출하 대수 먼저 반등 · 장비주 선행 강세' },
+        { code: 'expand',   title: '2️⃣ 증설 호황 (Q↑ · P↑)',   bg: '#fef2f2', bd: '#fca5a5', fg: '#dc2626', hint: '물량·고사양 단가 동반 상승 · CapEx 확장' },
+        { code: 'slowdown', title: '3️⃣ 피크 경계 (Q↓ · P↑)',   bg: '#fffbeb', bd: '#fcd34d', fg: '#b45309', hint: '단가 유지·출하 둔화 · 증설 후반 경계' },
+        { code: 'contract', title: '4️⃣ 투자 휴지기 (Q↓ · P↓)', bg: '#f0f9ff', bd: '#7dd3fc', fg: '#0369a1', hint: '물량·단가 동반 위축 · CapEx 공백기' },
+      ];
+      const itemBadges = [
+        { key: 'laser', name: '⚡ 레이저·TGV',  ph: lasPh, q: sm.laser3mWgtYoY, p: sm.laser3mAspYoY },
+        { key: 'mfg',   name: '🏭 PCB 제조기',  ph: mfgPh, q: sm.mfg3mWgtYoY,   p: sm.mfg3mAspYoY },
+        { key: 'aoi',   name: '🔬 광학검사 AOI', ph: aoiPh, q: sm.aoi3mWgtYoY,   p: sm.aoi3mAspYoY },
+      ];
+      const quadMatrixHtml = `
+        <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(210px, 1fr)); gap:8px; margin-bottom:10px;">
+          ${quadDefs.map(qd => {
+            const hereItems = itemBadges.filter(ib => ib.ph && ib.ph.code === qd.code);
+            return `
+              <div style="padding:10px 12px; border-radius:9px; background:${hereItems.length ? qd.bg : '#f8fafc'}; border:1.5px solid ${hereItems.length ? qd.bd : '#e2e8f0'};">
+                <div style="font-size:12px; font-weight:900; color:${hereItems.length ? qd.fg : '#64748b'};">${qd.title}</div>
+                <div style="font-size:11px; color:#64748b; margin-top:2px;">${qd.hint}</div>
+                <div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:7px;">
+                  ${hereItems.length
+                    ? hereItems.map(ib => `<button type="button" onclick="setSubEqPqItem('${ib.key}')" style="padding:3px 8px; border-radius:999px; font-size:11px; font-weight:800; border:1px solid ${qd.bd}; background:#ffffff; color:${qd.fg}; cursor:pointer;">${ib.name} (Q ${_cmFmtPct(ib.q)} · P ${_cmFmtPct(ib.p)})</button>`).join('')
+                    : `<span style="font-size:11px; color:#cbd5e1;">해당 공정 없음</span>`}
+                </div>
+              </div>
+            `;
+          }).join('')}
+        </div>
+      `;
+
+      const peers = ld.globalPeers || {};
+      const peerCardsHtml = (peers.cards || []).map(c => {
+        const c20 = c.ret20d != null ? (c.ret20d >= 0 ? 'pct-up' : 'pct-down') : '';
+        const c5 = c.ret5d != null ? (c.ret5d >= 0 ? 'pct-up' : 'pct-down') : '';
+        const pTxt = c.latest != null
+          ? (c.unit === '원' ? `${Number(c.latest).toLocaleString('ko-KR')}원`
+            : (c.unit === '¥' ? `¥${Number(c.latest).toLocaleString('ko-KR')}`
+              : (c.unit === '$' ? `$${Number(c.latest).toFixed(2)}`
+                : (c.unit === '€' ? `€${Number(c.latest).toFixed(2)}` : `${Number(c.latest).toFixed(1)}pt`))))
+          : '-';
+        return `
+          <div style="padding:9px 11px; border-radius:9px; border:1px solid #e2e8f0; background:#f8fafc;">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
+              <span style="font-size:12px; font-weight:900; color:${c.color || '#0f172a'};">${escapeHtml(c.label)}</span>
+              <span style="font-size:10px; color:#64748b;">${escapeHtml(c.role || '')}</span>
+            </div>
+            <div style="font-size:14px; font-weight:900; color:#0f172a; margin-top:3px;">${pTxt}</div>
+            <div style="font-size:11px; margin-top:3px; display:flex; justify-content:space-between; gap:6px;">
+              <span>5일 <b class="${c5}">${_cmFmtPct(c.ret5d)}</b></span>
+              <span>20일 <b class="${c20}">${_cmFmtPct(c.ret20d)}</b></span>
+            </div>
+            ${c.vsKr20d != null ? `<div style="font-size:10.5px; color:#64748b; margin-top:2px;">국내6대장 대비 ${c.vsKr20d >= 0 ? '+' : ''}${c.vsKr20d.toFixed(1)}%p</div>` : ''}
+          </div>
+        `;
+      }).join('');
+
+      const supMap = ld.supply || {};
+      const activeSup = supMap[currentSubEqSupplyCode] || supMap['039030'] || { summary: {}, daily: [] };
+      const supSm = activeSup.summary || {};
+      const fmtEok = (v) => {
+        if (v == null || isNaN(Number(v))) return '-';
+        const n = Number(v);
+        if (Math.abs(n) >= 10000) return `${n > 0 ? '+' : ''}${(n / 10000).toFixed(2)}조`;
+        return `${n > 0 ? '+' : ''}${Math.round(n).toLocaleString('ko-KR')}억`;
+      };
+
+      const cons = ld.consensus || {};
+      const consRowsHtml = (cons.items || []).map(it => {
+        const st = _slToneStyle(it.tone);
+        const pctCls = it.totalPct != null ? (it.totalPct >= 0 ? 'pct-up' : 'pct-down') : '';
+        const upCls = it.upsidePct != null ? (it.upsidePct >= 0 ? 'pct-up' : 'pct-down') : '';
+        const sObj = (supMap[it.code] || {}).summary || {};
+        const f20Cls = sObj.frg20d != null ? (sObj.frg20d >= 0 ? 'pct-up' : 'pct-down') : '';
+        return `
+          <tr>
+            <td style="text-align:left; font-weight:800;">
+              <a href="https://finance.naver.com/item/main.naver?code=${it.code}" target="_blank" data-live-code="${it.code}" style="color:#0f172a; text-decoration:none;">${escapeHtml(it.name)}</a>
+              <div style="font-size:10.5px; color:#64748b; font-weight:600;">${escapeHtml(it.role || '')}</div>
+            </td>
+            <td style="font-weight:800;">${it.price ? Number(it.price).toLocaleString('ko-KR') + '원' : '-'}</td>
+            <td>${it.targetPrice ? Number(it.targetPrice).toLocaleString('ko-KR') + '원' : '-'}<div class="${upCls}" style="font-size:10.5px; font-weight:700;">${it.upsidePct != null ? _cmFmtPct(it.upsidePct) : '-'}</div></td>
+            <td style="font-weight:800; color:#2563eb;">${it.f12Per != null ? Number(it.f12Per).toFixed(1) + 'x' : '-'}</td>
+            <td>${it.pbr != null ? Number(it.pbr).toFixed(2) + 'x' : '-'}</td>
+            <td class="${f20Cls}" style="font-weight:800;">${fmtEok(sObj.frg20d)}</td>
+            <td class="${pctCls}" style="font-weight:800;">${_cmFmtPct(it.totalPct)}<div style="font-size:10px; color:#64748b; font-weight:600;">↑${it.upCount} · ↓${it.downCount}</div></td>
+            <td class="ctr"><span style="padding:2px 7px; border-radius:999px; font-size:10.5px; font-weight:800; background:${st.bg}; color:${st.fg}; border:1px solid ${st.bd}; white-space:nowrap;">${escapeHtml(it.signal || '-')}</span></td>
+          </tr>
+        `;
+      }).join('');
+
+      const activeStMeta = (currentSubEqOverlay !== 'OFF' && _SUB_EQ_STOCK_META[currentSubEqOverlay]) ? _SUB_EQ_STOCK_META[currentSubEqOverlay] : _SUB_EQ_STOCK_META.eotechnics;
+      const tblRowsHtml = [...allSeries].reverse().slice(0, 24).map(r => {
+        const cc = r.core3mYoY != null ? (r.core3mYoY >= 0 ? 'pct-up' : 'pct-down') : '';
+        const lc = r.laser3mYoY != null ? (r.laser3mYoY >= 0 ? 'pct-up' : 'pct-down') : '';
+        const mc = r.mfg3mYoY != null ? (r.mfg3mYoY >= 0 ? 'pct-up' : 'pct-down') : '';
+        const ic = r.coreImp3mYoY != null ? (r.coreImp3mYoY >= 0 ? 'pct-up' : 'pct-down') : '';
+        const stV = r[currentSubEqOverlay !== 'OFF' ? currentSubEqOverlay : 'eotechnics'];
+        return `
+          <tr>
+            <td class="ctr" style="font-weight:800;">${r.ym}</td>
+            <td style="font-weight:800;">$${Number(r.core3mM != null ? r.core3mM : (r.coreM || 0)).toFixed(1)}M <span class="${cc}" style="font-size:11px;">(${_cmFmtPct(r.core3mYoY)})</span></td>
+            <td>$${Number(r.laser3mM != null ? r.laser3mM : (r.laserM || 0)).toFixed(1)}M · <b style="color:#6d28d9;">$${r.laser3mAsp != null ? Number(r.laser3mAsp).toFixed(0) : '-'}</b> <span class="${lc}" style="font-size:11px;">(${_cmFmtPct(r.laser3mYoY)})</span></td>
+            <td>$${Number(r.mfg3mM != null ? r.mfg3mM : (r.mfgM || 0)).toFixed(1)}M · <b style="color:#0d9488;">$${r.mfg3mAsp != null ? Number(r.mfg3mAsp).toFixed(0) : '-'}</b> <span class="${mc}" style="font-size:11px;">(${_cmFmtPct(r.mfg3mYoY)})</span></td>
+            <td><b style="color:#dc2626;">$${Number(r.coreImp3mM || 0).toFixed(1)}M</b> <span class="${ic}" style="font-size:11px;">(${_cmFmtPct(r.coreImp3mYoY)})</span></td>
+            <td style="color:#2563eb;">$${Number(r.aoi3mM || 0).toFixed(1)}M</td>
+            <td style="font-weight:800; color:${activeStMeta.color};">${stV ? Number(stV).toLocaleString('ko-KR') + '원' : '-'}</td>
+          </tr>
+        `;
+      }).join('');
+
+      wrap.innerHTML = `
+        ${tabBarHtml}
+        ${shiftBannerHtml}
+        <div class="semi-chart-card" style="background:linear-gradient(135deg, #ffffff 0%, #f8fafc 100%); border-color:${ovSt.bd};">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px;">
+            <div>
+              <div style="font-size:15px; font-weight:900; color:#0f172a;">🛠️ 기판 장비 사이클 종합 판정 (관세청 수출·수입 CapEx × P·Q × 글로벌 피어 × 수급)</div>
+              <div style="font-size:12px; color:#64748b; margin-top:2px;">레이저 드릴·유리기판 TGV(8456111000) · PCB 제조기(8479892010) · 광학검사 AOI(9031499000)의 3개월 이동합 추세와 글로벌 피어·국내 6대장을 통합 분석합니다</div>
+            </div>
+            <span style="padding:5px 12px; border-radius:999px; font-size:13px; font-weight:900; background:${ovSt.bg}; color:${ovSt.fg}; border:1px solid ${ovSt.bd};">${escapeHtml(ov.label || '-')}</span>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:8px;">${pillarsHtml}</div>
+        </div>
+
+        ${kpiHtml}
+
+        <div class="semi-chart-card">
+          <div class="semi-chart-head" style="align-items:flex-start; flex-wrap:wrap; gap:10px;">
+            <div>
+              <div class="semi-chart-title" style="font-size:15px;">
+                🚢 [관세청 ①] 기판 핵심장비 3M 이동합 수출액·단가 (레이저·TGV vs PCB 제조기) & 국내 장비주
+              </div>
+              <div style="font-size:12px; color:#64748b; margin-top:3px;">
+                장비 출하의 월별 편차 보정을 위해 <b>3개월 이동합 수출액($M, 막대)</b>과 <b>3M 가중단가($/kg, 실선)</b>로 추세를 포착합니다 · 최신 <b style="color:#0f172a;">${escapeHtml(latestYm)}</b>
+              </div>
+              <div class="semi-legend" style="margin-top:8px; gap:12px;">
+                <span><span class="semi-leg-dot" style="background:#6d28d9; border-radius:3px;"></span>레이저·TGV 단가(8456111000)</span>
+                <span><span class="semi-leg-dot" style="background:#0d9488; border-radius:3px;"></span>PCB제조기 단가(8479892010)</span>
+                <span><span class="semi-leg-dot" style="background:#ddd6fe; border:1px solid #c4b5fd; border-radius:3px;"></span>레이저 3M 수출</span>
+                <span><span class="semi-leg-dot" style="background:#99f6e4; border:1px solid #5eead4; border-radius:3px;"></span>PCB제조기 3M 수출</span>
+                ${currentSubEqOverlay !== 'OFF' && _SUB_EQ_STOCK_META[currentSubEqOverlay] ? `<span><span class="semi-leg-dot" style="background:${_SUB_EQ_STOCK_META[currentSubEqOverlay].color}; border-radius:3px;"></span>${_SUB_EQ_STOCK_META[currentSubEqOverlay].name} (점선)</span>` : ''}
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; max-width:100%;">
+              <div class="flow-mode-group">
+                <button class="flow-mode-btn ${currentSubEqOverlay === 'eotechnics' ? 'active' : ''}" onclick="setSubEqOverlay('eotechnics')">이오테크닉스</button>
+                <button class="flow-mode-btn ${currentSubEqOverlay === 'philoptics' ? 'active' : ''}" onclick="setSubEqOverlay('philoptics')">필옵틱스</button>
+                <button class="flow-mode-btn ${currentSubEqOverlay === 'gigavis' ? 'active' : ''}" onclick="setSubEqOverlay('gigavis')">기가비스</button>
+                <button class="flow-mode-btn ${currentSubEqOverlay === 'taesung' ? 'active' : ''}" onclick="setSubEqOverlay('taesung')">태성</button>
+                <button class="flow-mode-btn ${currentSubEqOverlay === 'intekplus' ? 'active' : ''}" onclick="setSubEqOverlay('intekplus')">인텍플러스</button>
+                <button class="flow-mode-btn ${currentSubEqOverlay === 'kohyoung' ? 'active' : ''}" onclick="setSubEqOverlay('kohyoung')">고영</button>
+                <button class="flow-mode-btn ${currentSubEqOverlay === 'OFF' ? 'active' : ''}" onclick="setSubEqOverlay('OFF')">OFF</button>
+              </div>
+              <div class="flow-mode-group">
+                <button class="flow-mode-btn ${currentSubEqRange === '3Y' ? 'active' : ''}" onclick="setSubEqRange('3Y')">3년</button>
+                <button class="flow-mode-btn ${currentSubEqRange === '5Y' ? 'active' : ''}" onclick="setSubEqRange('5Y')">5년</button>
+                <button class="flow-mode-btn ${currentSubEqRange === 'ALL' ? 'active' : ''}" onclick="setSubEqRange('ALL')">전체</button>
+              </div>
+            </div>
+          </div>
+          <div class="semi-svg-wrap" id="subEqMainChartBox" style="margin-top:6px;"></div>
+        </div>
+
+        <div class="semi-chart-card">
+          <div class="semi-chart-head" style="align-items:flex-start; flex-wrap:wrap; gap:10px;">
+            <div>
+              <div class="semi-chart-title" style="font-size:15px;">
+                🏗️ [증설 CapEx 선행 ②] 국내 기판사 핵심장비 3M 수입액 & YoY 추이
+              </div>
+              <div style="font-size:12px; color:#64748b; margin-top:3px;">
+                삼성전기·이수페타시스·대덕전자·심텍 등 국내 기판사가 증설을 개시할 때 해외 핵심 레이저·공정 장비 수입이 먼저 급증하며, 국내 장비사 발주로 이어집니다
+              </div>
+              <div class="semi-legend" style="margin-top:8px; gap:12px;">
+                <span><span class="semi-leg-dot" style="background:#dc2626; border-radius:3px;"></span>핵심장비 3M 수입 YoY (좌축, %)</span>
+                <span><span class="semi-leg-dot" style="background:#bfdbfe; border:1px solid #93c5fd; border-radius:3px;"></span>핵심장비 3M 수입액 (우축, $M)</span>
+              </div>
+            </div>
+            <span class="meta-pill" style="background:#fef2f2; color:#dc2626; border-color:#fecaca; font-weight:800;">
+              ${escapeHtml(sm.capexSignal || '-')}
+            </span>
+          </div>
+          <div class="semi-svg-wrap" id="subEqCapexChartBox" style="margin-top:6px;"></div>
+        </div>
+
+        <div class="semi-chart-card">
+          <div class="semi-chart-head" style="align-items:flex-start; flex-wrap:wrap; gap:10px;">
+            <div>
+              <div class="semi-chart-title" style="font-size:15px;">
+                ⚖️ [사이클 국면 ③] 기판장비 공정별 P × Q (3M 물량 YoY vs 3M 단가 YoY) 4사분면
+              </div>
+              <div style="font-size:12px; color:#64748b; margin-top:3px;">
+                레이저·TGV / PCB 제조기 / 광학검사 AOI 각 공정의 현재 설비투자 국면을 4사분면으로 진단합니다
+              </div>
+            </div>
+            <div class="flow-mode-group" style="flex-shrink:0;">
+              <button class="flow-mode-btn ${currentSubEqPqItem === 'laser' ? 'active' : ''}" onclick="setSubEqPqItem('laser')">⚡ 레이저·TGV</button>
+              <button class="flow-mode-btn ${currentSubEqPqItem === 'mfg' ? 'active' : ''}" onclick="setSubEqPqItem('mfg')">🏭 PCB 제조기</button>
+              <button class="flow-mode-btn ${currentSubEqPqItem === 'aoi' ? 'active' : ''}" onclick="setSubEqPqItem('aoi')">🔬 광학검사 AOI</button>
+              <button class="flow-mode-btn ${currentSubEqPqItem === 'core' ? 'active' : ''}" onclick="setSubEqPqItem('core')">📦 핵심장비 합계</button>
+            </div>
+          </div>
+          ${quadMatrixHtml}
+          <div class="semi-svg-wrap" id="subEqPqChartBox" style="margin-top:4px;"></div>
+        </div>
+
+        <div class="semi-chart-card">
+          <div class="semi-chart-head" style="align-items:flex-start; flex-wrap:wrap; gap:10px;">
+            <div>
+              <div class="semi-chart-title" style="font-size:15px;">
+                🌍 [시차 0일 ④] 글로벌 기판장비 선행 피어 상대강도 (시작=100 · MKS · KLA · Ushio · LPKF · 대만)
+              </div>
+              <div style="font-size:12px; color:#64748b; margin-top:3px;">
+                ${escapeHtml(peers.leadSignal || '')} · 기준일 ${escapeHtml(peers.latestDate || '-')}
+              </div>
+              <div class="semi-legend" style="margin-top:8px; gap:11px;">
+                <span><span class="semi-leg-dot" style="background:#0f172a; border-radius:3px;"></span>국내 장비 6대장</span>
+                <span><span class="semi-leg-dot" style="background:#7c3aed; border-radius:3px;"></span>이오테크닉스</span>
+                <span><span class="semi-leg-dot" style="background:#dc2626; border-radius:3px;"></span>필옵틱스</span>
+                <span><span class="semi-leg-dot" style="background:#0284c7; border-radius:3px;"></span>MKS(Atotech)</span>
+                <span><span class="semi-leg-dot" style="background:#4f46e5; border-radius:3px;"></span>KLA(Orbotech)</span>
+                <span><span class="semi-leg-dot" style="background:#ea580c; border-radius:3px;"></span>Ushio(일본)</span>
+                <span><span class="semi-leg-dot" style="background:#b45309; border-radius:3px;"></span>LPKF(TGV)</span>
+                <span><span class="semi-leg-dot" style="background:#64748b; border-radius:3px;"></span>대만 장비 2사</span>
+              </div>
+            </div>
+            <div class="flow-mode-group" style="flex-shrink:0;">
+              <button class="flow-mode-btn ${currentSubEqPeerDays === 60 ? 'active' : ''}" onclick="setSubEqPeerDays(60)">3개월</button>
+              <button class="flow-mode-btn ${currentSubEqPeerDays === 120 ? 'active' : ''}" onclick="setSubEqPeerDays(120)">6개월</button>
+              <button class="flow-mode-btn ${currentSubEqPeerDays === 250 ? 'active' : ''}" onclick="setSubEqPeerDays(250)">1년</button>
+            </div>
+          </div>
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:8px; margin:10px 0;">${peerCardsHtml}</div>
+          <div class="semi-svg-wrap" id="subEqPeersChartBox"></div>
+        </div>
+
+        <div class="semi-chart-card">
+          <div class="semi-chart-head" style="align-items:flex-start; flex-wrap:wrap; gap:10px;">
+            <div>
+              <div class="semi-chart-title" style="font-size:15px;">
+                🏦 [시차 0일 ⑤] 국내 기판장비 6대장 외국인 20일 누적 순매수 vs 주가
+              </div>
+              <div style="font-size:12px; color:#64748b; margin-top:3px;">
+                6대장 합산 20일 ${fmtEok(ld.frg20Total)} · 선택 종목(${escapeHtml(supSm.name || '-')}) 20일 ${fmtEok(supSm.frg20d)} · 외인지분율 ${supSm.holdPct != null ? supSm.holdPct + '%' : '-'} (20일 ${supSm.holdPct20dDiff != null ? (supSm.holdPct20dDiff >= 0 ? '+' : '') + supSm.holdPct20dDiff.toFixed(2) + '%p' : '-'})
+              </div>
+            </div>
+            <div class="flow-mode-group" style="flex-shrink:0;">
+              <button class="flow-mode-btn ${currentSubEqSupplyCode === '039030' ? 'active' : ''}" onclick="setSubEqSupplyCode('039030')">이오테크닉스</button>
+              <button class="flow-mode-btn ${currentSubEqSupplyCode === '161580' ? 'active' : ''}" onclick="setSubEqSupplyCode('161580')">필옵틱스</button>
+              <button class="flow-mode-btn ${currentSubEqSupplyCode === '420770' ? 'active' : ''}" onclick="setSubEqSupplyCode('420770')">기가비스</button>
+              <button class="flow-mode-btn ${currentSubEqSupplyCode === '323280' ? 'active' : ''}" onclick="setSubEqSupplyCode('323280')">태성</button>
+              <button class="flow-mode-btn ${currentSubEqSupplyCode === '064290' ? 'active' : ''}" onclick="setSubEqSupplyCode('064290')">인텍플러스</button>
+              <button class="flow-mode-btn ${currentSubEqSupplyCode === '098460' ? 'active' : ''}" onclick="setSubEqSupplyCode('098460')">고영</button>
+            </div>
+          </div>
+          <div class="semi-svg-wrap" id="subEqSupplyChartBox" style="margin-top:6px;"></div>
+        </div>
+
+        <div class="semi-chart-card">
+          <div class="semi-chart-head">
+            <div>
+              <div class="semi-chart-title" style="font-size:15px;">📊 [시차 0일 ⑥] 국내 기판장비 6대장 밸류에이션 · 수급 · OP 리비전</div>
+              <div style="font-size:11.5px; color:#64748b; margin-top:2px;">FnGuide 12F PER · PBR · 목표가 괴리율 · 외국인 20일 순매수 · 분기 영업이익 리비전 (${escapeHtml(cons.quarter || '')})</div>
+            </div>
+          </div>
+          <div class="semi-tbl-wrap">
+            <table class="semi-tbl">
+              <thead><tr><th style="text-align:left;">종목 (핵심 장비)</th><th>현재가</th><th>목표가(괴리)</th><th>12F PER</th><th>PBR</th><th>외인 20일</th><th>OP 리비전</th><th class="ctr">판정</th></tr></thead>
+              <tbody>${consRowsHtml}</tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="semi-chart-card">
+          <div class="semi-chart-head">
+            <div>
+              <div class="semi-chart-title" style="font-size:15px;">📋 최근 24개월 관세청 기판장비 3M 이동합 수출·수입 & 단가</div>
+              <div style="font-size:11.5px; color:#64748b; margin-top:2px;">HS 8456111000(레이저·TGV) · 8479892010(PCB 제조기) · 9031499000(광학검사 AOI)</div>
+            </div>
+          </div>
+          <div class="semi-tbl-wrap">
+            <table class="semi-tbl">
+              <thead><tr><th class="ctr">년월</th><th>핵심장비 3M (YoY)</th><th>레이저·TGV 3M · $/kg</th><th>PCB제조기 3M · $/kg</th><th>국내 3M 수입 (YoY)</th><th>AOI 3M 수출</th><th>${escapeHtml(activeStMeta.name)}</th></tr></thead>
+              <tbody>${tblRowsHtml}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      _drawSubEqMainChart(document.getElementById('subEqMainChartBox'), rows, currentSubEqOverlay);
+      _drawSubEqCapexImportChart(document.getElementById('subEqCapexChartBox'), rows);
+      _drawSubEqPQChart(document.getElementById('subEqPqChartBox'), rows, currentSubEqPqItem);
+      _drawSubEqPeersChart(document.getElementById('subEqPeersChartBox'), peers, currentSubEqPeerDays);
+      _drawLeadSupplyChart(document.getElementById('subEqSupplyChartBox'), activeSup.daily || [], supSm.name || '이오테크닉스');
+      bindLiveQuotes();
+      bindWatchlistStars();
+    }
+
     function renderCustomsMemView() {
       const wrap = document.getElementById('customsMemBodyWrap');
       if (!wrap) return;
@@ -23154,14 +24216,18 @@
           ? '메모리 사이클 · 글로벌 AI 수요 (TSMC·빅테크 CapEx)'
           : (currentCustomsSubTab === 'SUBSTRATE'
             ? '기판 사이클 · 관세청 수출·단가 & 선행 보드'
-            : '메모리 사이클 · 관세청 수출·단가'));
+            : (currentCustomsSubTab === 'SUBSTRATE_EQ'
+              ? '기판 장비 사이클 · 관세청 수출입·CapEx & 선행 보드'
+              : '메모리 사이클 · 관세청 수출·단가')));
       document.getElementById('pageSubtitle').textContent = currentCustomsSubTab === 'LEADING'
         ? '외국인 20일 누적 수급 · 글로벌 메모리/장비 선행주(MU·ASML·LRCX·AMAT·TSMC) · 주간 현물가(Spot) · 12F 영업이익 리비전'
         : (currentCustomsSubTab === 'GLOBAL_AI'
           ? 'TSMC 월별 매출 YoY(매월 10일 발표) · SOX/마이크론/SK하이닉스 비교 · 미국 빅테크 4사(MSFT·GOOGL·META·AMZN) SEC 공식 분기 CapEx'
           : (currentCustomsSubTab === 'SUBSTRATE'
             ? '관세청 HS 8534002000(패키지기판)·8534009000(고다층 MLB)·7410211000(CCL) 수출액·단가·P×Q 사이클 · 글로벌 피어(이비덴·대만ABF·TTM) · 국내 5대장 수급/리비전'
-            : '관세청 품목별 수출입실적 (HS 8542321010 DRAM · 8542321030 NAND) · HBM 포함 계약 ASP 프록시 · SK하이닉스 주가 비교'));
+            : (currentCustomsSubTab === 'SUBSTRATE_EQ'
+              ? '관세청 HS 8456111000(레이저·TGV)·8479892010(PCB 제조기)·9031499000(광학검사 AOI) 3M 수출입·CapEx · 글로벌 피어(MKS·KLA·Ushio·LPKF) · 국내 6대장'
+              : '관세청 품목별 수출입실적 (HS 8542321010 DRAM · 8542321030 NAND) · HBM 포함 계약 ASP 프록시 · SK하이닉스 주가 비교')));
 
       document.getElementById('metaBadges').innerHTML = `
         <span class="meta-pill">🏛️ 관세청 품목확정 (data.go.kr)</span>
@@ -23181,7 +24247,7 @@
         return;
       }
 
-      const tabKey = (currentCustomsSubTab === 'LEADING' || currentCustomsSubTab === 'GLOBAL_AI' || currentCustomsSubTab === 'SUBSTRATE') ? currentCustomsSubTab : 'CUSTOMS';
+      const tabKey = (currentCustomsSubTab === 'LEADING' || currentCustomsSubTab === 'GLOBAL_AI' || currentCustomsSubTab === 'SUBSTRATE' || currentCustomsSubTab === 'SUBSTRATE_EQ') ? currentCustomsSubTab : 'CUSTOMS';
       const tabBarHtml = _buildMemoryCycleTabBar(tabKey);
 
       if (currentCustomsSubTab === 'LEADING') {
@@ -23194,6 +24260,10 @@
       }
       if (currentCustomsSubTab === 'SUBSTRATE') {
         _renderSubstrateTab(wrap, tabBarHtml);
+        return;
+      }
+      if (currentCustomsSubTab === 'SUBSTRATE_EQ') {
+        _renderSubstrateEquipTab(wrap, tabBarHtml);
         return;
       }
 
