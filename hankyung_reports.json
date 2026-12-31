@@ -1,9 +1,10 @@
 {
-  "date": "2026-12-30",
-  "updatedAt": "2026-12-31 16:00",
+  "date": "2027-01-01",
+  "updatedAt": "2026-12-31 21:10",
   "retentionDays": 60,
   "sourceUrl": "https://consensus.hankyung.com/analysis/list?skinType=business",
   "dates": [
+    "2027-01-01",
     "2026-12-30",
     "2026-12-29",
     "2026-12-28",
@@ -16203,358 +16204,362 @@
         "source": "한경",
         "curated": false
       }
+    ],
+    "2027-01-01": [
+      {
+        "date": "2027-01-01",
+        "stock_name": "카카오페이",
+        "stock_code": "377300",
+        "title": "탄탄한 본업 위에 판은 더 커진다",
+        "target_price": "43,000",
+        "target_change": "신규",
+        "opinion": "Buy",
+        "analyst": "",
+        "broker": "현대차증권",
+        "report_idx": "naver_98989",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/38/20261231_company_679120000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98989",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "3Q26 누적 연결 영업수익은 9,374억원(+36.1% YoY), 영업이익은 1,233억원(+317.4% YoY), 지배순이익은 994억원(+141.4% YoY)을 기록",
+          "결제서비스 매출은 레비뉴 TPV 성장에 힘입어 15.3% 증가했고, 금융서비스 매출은 카카오페이증권 호조로 65.2% 늘며 외형 성장을 견인. 카카오페이증권 누적 순이익은 751억원으로 전년 동기의 3배를 넘어섰으며, 카카오페이손해보험도 적자 폭을 축소",
+          "4분기는 3분기와 유사한 수준의 이익을 예상. 결제는 연말 성수기와 해외 결제 증가로 성장세가 이어지겠으나, 증권은 거래대금 둔화로 실적 개선이 제한적일 전망. 2026E 연결 영업이익은 1,566억원, 지배순이익은 1,322억원으로 전년 대비 큰 폭의 증가를 예상"
+        ],
+        "after18": true,
+        "orig_date": "2026-12-31",
+        "current_price": 32600.0
+      },
+      {
+        "date": "2027-01-01",
+        "stock_name": "엘티씨",
+        "stock_code": "170920",
+        "title": "신규 Fab 투자와 NAND 고단화 수혜 본격화",
+        "target_price": "0",
+        "target_change": "없음",
+        "opinion": "없음",
+        "analyst": "",
+        "broker": "현대차증권",
+        "report_idx": "naver_98988",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/38/20261231_company_455591000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98988",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "엘티씨는 본사에서 디스플레이 소재를 생산하고, 자회사 엘에스이는 반도체 세정 장비를, 엘티씨에이엠은 반도체 소재를 담당. 국내 주요 메모리 고객사의 신규 Fab 투자와 NAND 고단화에 따른 수혜를 함께 받는 기업",
+          "1) 주요 메모리 고객사의 Y1 투자가 시작되며 엘에스이의 세정장비 공급이 큰 폭 확대될 전망이고, 2) 엘티씨에이엠은 국내 주요 메모리 고객사의 300단 이상 NAND 비중 확대에 따른 수혜 예상되며, 3) 엘티씨 본사는 HBM4向 신규 소재가 공급되며 실적 턴어라운드 가능할 것으로 기대"
+        ],
+        "after18": true,
+        "orig_date": "2026-12-31",
+        "current_price": 39850.0
+      },
+      {
+        "date": "2027-01-01",
+        "stock_name": "한국타이어앤테크놀로지",
+        "stock_code": "161390",
+        "title": "관세 확정, 이제 원가 하락이 보인다",
+        "target_price": "83,000",
+        "target_change": "상향",
+        "opinion": "Buy",
+        "analyst": "",
+        "broker": "현대차증권",
+        "report_idx": "naver_98987",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/38/20261231_company_755433000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98987",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "EU 상계관세 12/5 발효로 중국산 PCLT 관세율 23.94% 확정. 사전공개안(27.5%)보다 낮고 금호·넥센(28.72%) 대비 우위 유지해 관세 불확실성 해소. 유가 하락분은 투입 시차(3~4개월)를 거쳐 2Q27부터 반영돼 판가-원재료비 스프레드 확대 전망",
+          "투자의견 BUY 유지, 목표주가 83,000원으로 기존 80,000원 대비 3.8% 상향. 목표주가는 기존과 동일하게 원가하락국면인 2022~2023년 P/E 밴드(5.1~8.1배) 평균 6.7배에 12개월 선행 예상 EPS 12,322원(기존 11,413원) 적용"
+        ],
+        "after18": true,
+        "orig_date": "2026-12-31",
+        "prev_target_price": 79961,
+        "target_change_pct": 3.8,
+        "current_price": 64700.0
+      },
+      {
+        "date": "2027-01-01",
+        "stock_name": "HLB이노베이션",
+        "stock_code": "024850",
+        "title": "예상보다 더 좋았던 데이터",
+        "target_price": "25,000",
+        "target_change": "상향",
+        "opinion": "Buy",
+        "analyst": "",
+        "broker": "현대차증권",
+        "report_idx": "naver_98986",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/38/20261231_company_35929000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98986",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "ASH SynKIR-310 구두 발표: 강한 초기 유효성 신호와 차별화된 안전성 재차 확인",
+          "이번 ASH 구두발표에서는 초록에서 공개된 6명의 환자 데이터에 더해 2명의 환자에 대한 추가적인 데이터 공개. 유효성 평가가 가능한 환자 7명 중 6명에서 반응(ORR)이 확인되었으며, 반응이 확인된 환자 6명 중 5명에서 완전관해(CR) 확인",
+          "유효성 평가 제외된 1명 환자의 경우 SynKIR-310 투여 전 빠른 종양 진행으로 인한 가교요법(bridging therapy)을 받았고 관찰가능한 병변이 소실되어 유효성 평가에서 제외. 다만 310 투여 이전 미세잔존암(MRD) 존재했으나, 투여 이후 소실 확인 및 cut-off 시점까지 소실 지속",
+          "관찰기관은 길지 않으나 지속성에 대한 긍정적인 신호도 확인. 코호트 1에서의 첫번째 투여 환자의 경우 12.9개월 지난 시점에서도 완전관해 유지"
+        ],
+        "after18": true,
+        "orig_date": "2026-12-31",
+        "prev_target_price": 24300,
+        "target_change_pct": 2.9,
+        "current_price": 15390.0
+      },
+      {
+        "date": "2027-01-01",
+        "stock_name": "코오롱글로벌",
+        "stock_code": "003070",
+        "title": "실적전망과 성장성 모두 긍정적",
+        "target_price": "13,000",
+        "target_change": "신규",
+        "opinion": "Buy",
+        "analyst": "",
+        "broker": "현대차증권",
+        "report_idx": "naver_98985",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/38/20261231_company_22829000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98985",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "주택 Mix 개선 및 비주택 매출액 확대를 통해 주택/건축 원가율 개선 지속. 동시에 레저/AM 신규편입(25년 12월) 효과도 올해 온기로 나타나며 호실적 견인 중",
+          "25년 빅배스 이후 추가 비용 리스크는 제한적이며, 향후 보여줄 안정적인 본업 이익 개선세와 재생에너지(풍력) 사업기회 확대에 주목할 필요가 있음"
+        ],
+        "after18": true,
+        "orig_date": "2026-12-31",
+        "current_price": 7970.0
+      },
+      {
+        "date": "2027-01-01",
+        "stock_name": "하이트진로",
+        "stock_code": "000080",
+        "title": "주요이슈 및 실적전망",
+        "target_price": "22,000",
+        "target_change": "상향",
+        "opinion": "Buy",
+        "analyst": "",
+        "broker": "현대차증권",
+        "report_idx": "naver_98984",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/38/20261231_company_228752000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98984",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "1)3Q26 Review: 매출액6,324억원(-5.5%yoy), 영업이익578억원(+6.2%yoy, OPM 9.1%) 기록",
+          "3Q26 주류 시장 여전히 어려운 영업 환경 지속되는 가운데, 3분기는 소주/맥주 판매량 부진(맥주-14%yoy, 소주-7%yoy). 다만, 소주는 명절 시점 차이에 기인한 판매량 감소 영향이 주효. 수익성은 외형 감소 및 부재료 가격 상승에도 불구하고 마케팅비 축소 및 금 관련 비용 환입에 힘입어 수익성 개선. 또한, 지난해 4분기 반영되었던 희망퇴직 관련 비용 3분기 약 250억원반...",
+          "2)4Q26F Preview: 매출액5,715억원(+0.3%yoy), 영업이익120억원(흑전, OPM 2.1%) 전망",
+          "10~11월 맥주 판매 여전히 부진하나 3분기 대비 감소폭은 축소, 소주 판매는 양전. 4분기에도 마케팅비축소및희망퇴직관련비용부담완화, 금관련비용축소로수익성개선전망"
+        ],
+        "after18": true,
+        "orig_date": "2026-12-31",
+        "prev_target_price": 20000,
+        "target_change_pct": 10.0,
+        "current_price": 16330.0
+      },
+      {
+        "date": "2027-01-01",
+        "stock_name": "SK텔레콤",
+        "stock_code": "017670",
+        "title": "높아진 투자 매력",
+        "target_price": "122,000",
+        "target_change": "상향",
+        "opinion": "Buy",
+        "analyst": "",
+        "broker": "현대차증권",
+        "report_idx": "naver_98983",
+        "pdf_url": "https://stock.pstatic.net/stock-research/company/38/20261231_company_808737000.pdf",
+        "naver_url": "https://stock.naver.com/research/company/98983",
+        "source": "네이버",
+        "curated": false,
+        "summary": [
+          "앤트로픽 상장 이후 차익실현 매물 출회로 주가는 급락했으나, 펀더멘털상 유의미한 변화는 없음. 앤트로픽과 SK호라이즌 지분가치를 제외하면 현 주가에 반영된 통신 본업 가치는 '27년 EV/EBITDA 1.7배로 업종 적정배수의 절반 수준에 불과",
+          "이익 회복과 배당 확대가 주가 하방을 지지하는 가운데, 울산 AIDC 가동을 시작으로 데이터센터 사업의 실적 기여가 확대되며 주가 상승을 견인할 전망. 본업 가치 대비 과도한 주가 조정이 이루어진 현 구간은 비중 확대의 기회라고 판단"
+        ],
+        "after18": true,
+        "orig_date": "2026-12-31",
+        "prev_target_price": 120000,
+        "target_change_pct": 1.7,
+        "current_price": 72800.0
+      }
     ]
   },
   "reports": [
     {
-      "date": "2026-12-30",
-      "stock_name": "LG생활건강",
-      "stock_code": "051900",
-      "title": "닥터그루트로도 아직은 메우기 어려운 골",
-      "target_price": "250,000",
-      "target_change": "하향",
-      "opinion": "Buy",
-      "analyst": "",
-      "broker": "대신증권",
-      "report_idx": "naver_98982",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/15/20261230_company_114876000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98982",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "투자의견 매수, 목표주가 250,000원으로 하향",
-        "목표주가는 기존 Target PER 20.5배에 2027 EPS 12,329원 적용. Target PER은 글로벌 실적 개선 기대 반영됐던 2Q24 평균 배수 차용. 화장품 사업부는 미국 자회사 Avon 매각으로 분기 약 600억원 매출 공백에 더해 희망퇴직 비용과 마케팅비 증가로 4분기 실적 부담 존재. 생활용품 사업부는 홈플러스 매출 공백에 부진 예상, 음료 사업부는 판가 인상 반영..."
-      ],
-      "current_price": 237500.0
-    },
-    {
-      "date": "2026-12-30",
-      "stock_name": "금호타이어",
-      "stock_code": "073240",
-      "title": "선반영된 악재, 재반영될 호재",
-      "target_price": "8,000",
-      "target_change": "유지",
-      "opinion": "Buy",
-      "analyst": "",
-      "broker": "대신증권",
-      "report_idx": "naver_98974",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/15/20261230_company_263208000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98974",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "투자의견 매수, 목표주가 8,000원 유지",
-        "TP 8,000원은 2027년 EPS 1,112원에 Target PER 7.2배(글로벌 평균에 업황/점유율 차이 고려해 15% 할인) 적용해 산출. 6/29일 정부의 호남 반도체 산업단지 계획 발표로 급등했던 주가(고점 8,140원까지 +63%)는 모멘텀 약화되며 재차 하락. 1) 비용(원재료/운임) 상승, 2) 유럽의 중국산 타이어 관세 부과에 따른 실적 우려 확대됐기 때문",
-        "2027.01월 호남권 반도체 클러스터 입주 협약식에 따른 단기 반등 예상. 언론보도에 따르면, 1/7일 입주사-정부-지자체의 협약식 예정. 협약식 통해 입주/투자계획 및 인프라 지원책 구체화될 가능성 높음. 이에, 약화됐던 모멘텀이 단기 재차 발현될 가능성 높다는 판단. 동사 주가는 지속된 악재 반영으로 12MF PER 4.3배/PBR 0.5배까지 하락. 선반영된 악재보다 재발현될 호..."
-      ],
-      "target_change_pct": 0.0,
-      "current_price": 5400.0
-    },
-    {
-      "date": "2026-12-30",
-      "stock_name": "넷마블",
-      "stock_code": "251270",
-      "title": "조용히 글로벌 퍼블리셔가 되어 있었다",
-      "target_price": "35,000",
+      "date": "2027-01-01",
+      "stock_name": "카카오페이",
+      "stock_code": "377300",
+      "title": "탄탄한 본업 위에 판은 더 커진다",
+      "target_price": "43,000",
       "target_change": "신규",
-      "opinion": "MarketPerform",
+      "opinion": "Buy",
       "analyst": "",
-      "broker": "대신증권",
-      "report_idx": "naver_98973",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/15/20261230_company_22679000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98973",
+      "broker": "현대차증권",
+      "report_idx": "naver_98989",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/38/20261231_company_679120000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98989",
       "source": "네이버",
       "curated": false,
       "summary": [
-        "투자의견 Marketperform, 목표주가 35,000원으로 커버리지 개시",
-        "목표주가는 EV/EBITDA 방식으로 산출. 27년 예상 EBITDA 3,828억원에 EV/EBITDA 멀티플 9.0배 적용. 글로벌 퍼블리셔 기업의 평균 EV/EBITDA 멀티플 적용"
+        "3Q26 누적 연결 영업수익은 9,374억원(+36.1% YoY), 영업이익은 1,233억원(+317.4% YoY), 지배순이익은 994억원(+141.4% YoY)을 기록",
+        "결제서비스 매출은 레비뉴 TPV 성장에 힘입어 15.3% 증가했고, 금융서비스 매출은 카카오페이증권 호조로 65.2% 늘며 외형 성장을 견인. 카카오페이증권 누적 순이익은 751억원으로 전년 동기의 3배를 넘어섰으며, 카카오페이손해보험도 적자 폭을 축소",
+        "4분기는 3분기와 유사한 수준의 이익을 예상. 결제는 연말 성수기와 해외 결제 증가로 성장세가 이어지겠으나, 증권은 거래대금 둔화로 실적 개선이 제한적일 전망. 2026E 연결 영업이익은 1,566억원, 지배순이익은 1,322억원으로 전년 대비 큰 폭의 증가를 예상"
       ],
-      "current_price": 31750.0
+      "after18": true,
+      "orig_date": "2026-12-31",
+      "current_price": 32600.0
     },
     {
-      "date": "2026-12-30",
-      "stock_name": "유니켐",
-      "stock_code": "011330",
-      "title": "휴머노이드 피부, 촉각센서 양산 준비",
+      "date": "2027-01-01",
+      "stock_name": "엘티씨",
+      "stock_code": "170920",
+      "title": "신규 Fab 투자와 NAND 고단화 수혜 본격화",
       "target_price": "0",
       "target_change": "없음",
       "opinion": "없음",
       "analyst": "",
-      "broker": "DS투자증권",
-      "report_idx": "naver_98972",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/66/20261230_company_618607000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98972",
+      "broker": "현대차증권",
+      "report_idx": "naver_98988",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/38/20261231_company_455591000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98988",
       "source": "네이버",
       "curated": false,
       "summary": [
-        "동사는 현대차와 기아에 시트용 천연가죽을 공급하는 업력 50년의 피혁 업체다. 2026년 8월 미국 촉각센서 업체 루미아(Loomia Technologies) 지분 100%를 약 600만 달러(약 86억원)에 인수 타진하여 27년 1월 중 최종 인수 계약이 종결된다. 참고로 루미아는 Meta와 Amazon Robotics 등이 참여하는 미국 로봇 손 연구 컨소시엄(HAND ERC)의 멤...",
-        "1월 6일 개막하는 CES 2027에서 Osenze의 촉각센서가 로보틱스 혁신상을 받았고 중국 PaXini도 촉각센서 전시에 나서 시장의 관심은 상당히 높아질 전망이다."
+        "엘티씨는 본사에서 디스플레이 소재를 생산하고, 자회사 엘에스이는 반도체 세정 장비를, 엘티씨에이엠은 반도체 소재를 담당. 국내 주요 메모리 고객사의 신규 Fab 투자와 NAND 고단화에 따른 수혜를 함께 받는 기업",
+        "1) 주요 메모리 고객사의 Y1 투자가 시작되며 엘에스이의 세정장비 공급이 큰 폭 확대될 전망이고, 2) 엘티씨에이엠은 국내 주요 메모리 고객사의 300단 이상 NAND 비중 확대에 따른 수혜 예상되며, 3) 엘티씨 본사는 HBM4向 신규 소재가 공급되며 실적 턴어라운드 가능할 것으로 기대"
       ],
-      "current_price": 6570.0
+      "after18": true,
+      "orig_date": "2026-12-31",
+      "current_price": 39850.0
     },
     {
-      "date": "2026-12-30",
-      "stock_name": "바이오포트",
-      "stock_code": "188040",
-      "title": "[관심필요한소형주] 인수 & 영역 확대 & 신제품",
-      "target_price": "0",
-      "target_change": "없음",
-      "opinion": "없음",
-      "analyst": "",
-      "broker": "유안타증권",
-      "report_idx": "naver_98971",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/18/20261230_company_669196000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98971",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "2026년 전년대비 실적 개선 vs. 주가는 하락",
-        "바이오포트는 04.11월 설립, 25.5월 (스팩)상장한 기업이다. 스낵류, 액상차, 음료 등 식음료를 자체 브랜드 및 OEM 상품을 제조하여 국내외 코스트코, GS리테일 등 유통기업들로 판매하고 있다. 곰표 후라이드 오징어와 유자생강차 등이 동사의 대표 제품들이다. 주요 고객사인 코스트코는 05.11월 입점하여 10년 이상 제품을 판매하고 있다.",
-        "첫째. 3Q26(누적) 실적이 매출액 625.7억원, 영업이익 21.6억원으로 3Q25(551.6억원, 12.5억원) 대비 각각 13.4%, 72.5% 개선되고 있음에도 불구하고 YTD로 주가는 35.7% 하락하였다. 실적개선이 주가에 반영되지 않고 있다. 참고로 25년에는 미국 관세 불확실성으로 인한 발주 지연, 외부 협력 생산업체의 이슈 등으로 인해 역성장한바 있다."
-      ]
-    },
-    {
-      "date": "2026-12-30",
-      "stock_name": "플랜티넷",
-      "stock_code": "075130",
-      "title": "[관심필요한소형주] 모아진, 해외 확대, 정부과제",
-      "target_price": "0",
-      "target_change": "없음",
-      "opinion": "없음",
-      "analyst": "",
-      "broker": "유안타증권",
-      "report_idx": "naver_98970",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/18/20261230_company_747306000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98970",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "금융투자분석사의 확인 및 중요 공시는 Appendix 참조 NOT RATED (I) 목표주가 - 원 (I) 현재주가 (12/29) 2,045원 총발행주식수 16,122,320주 60일 평균 거래대금 1억원 60일 평균 거래량 40,403주 52주 고/저 2,750원 / 1,684원 주요주주 김태주 외 13 인 주가수익률 (%) 1개월 3개월 12개월 절대 16.9 (3.5) (18.2)...",
-        "주요사 업으로 유해 콘텐츠 차단, 미디어 콘텐츠 제공 및 유통 등의 사업을 영위하고 있다.",
-        "유해 콘 텐츠 차단과 관련하여 국내 최초 인터넷망을 통한 유해 사이트 필터링 서비스를 상용화한 기업으로, 해당서비스를 국내 통신 3사와 케이블 인터넷사업자 등에 공급하고 있다."
-      ],
-      "current_price": 2045.0
-    },
-    {
-      "date": "2026-12-30",
-      "stock_name": "아이컴포넌트",
-      "stock_code": "059100",
-      "title": "[관심필요한소형주] ESL에서 태양전지, 우주로",
-      "target_price": "0",
-      "target_change": "없음",
-      "opinion": "없음",
-      "analyst": "",
-      "broker": "유안타증권",
-      "report_idx": "naver_98969",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/18/20261230_company_559335000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98969",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "시가총액 350억원 VS. 3Q26 실적누적 영업이익 57.3억원",
-        "아이컴포넌트는 부품소재 기술을 보유, 코팅부문에서는 배리어코팅 필름제품, 압출부문에서는 광학필름을 생산하여 국내외 IT업체 납품하고 있다. 2000년 5월에 설립, 2008년 12월에 코스닥에 상장되었다.",
-        "3Q26(누적) 매출액과 영업이익은 291.6억원, 57.3억원으로 전년대비 각각 4.8%, 3.0% 증가했다. 현 주력제품은 COATED(PET)로 ESL 배리어 필름이다. 3Q26(누적) ESL 배리어 필름 매출액은 238.4억원으로 3Q25(187.8억원) 대비 26.9% 성장했다. 16년부터 제품 개발, 19년 이후 판매 중이다. 다색 ESL에 독점적인 지위(80%이상)가 유지되..."
-      ],
-      "current_price": 4950.0
-    },
-    {
-      "date": "2026-12-30",
-      "stock_name": "KX하이텍",
-      "stock_code": "052900",
-      "title": "[관심필요한소형주] 실적은 우상향 VS. 주가는 횡보",
-      "target_price": "0",
-      "target_change": "없음",
-      "opinion": "없음",
-      "analyst": "",
-      "broker": "유안타증권",
-      "report_idx": "naver_98968",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/18/20261230_company_562072000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98968",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "금융투자분석사의 확인 및 중요 공시는 Appendix 참조 NOT RATED (I) 목표주가 - 원 (I) 현재주가 (12/29) 964원 총발행주식수 76,668,090주 60일 평균 거래대금 7억원 60일 평균 거래량 650,471주 52주 고/저 2,060원 / 822원 주요주주 케이엑스이노베이션 외 1 인 주가수익률 (%) 1개월 3개월 12개월 절대 (3.8) (15.3) 6....",
-        "사업부는 반도체재료, SSD, 기타(셋톱박스 등) 으로 구분된다.",
-        "반도체재료 주요 제품은 IC Tray, Module Tray, Carrier Tape, Blank Mask Box, Wafer Ring Carrier 등이 있다."
-      ],
-      "current_price": 964.0
-    },
-    {
-      "date": "2026-12-30",
-      "stock_name": "제이에스링크",
-      "stock_code": "127120",
-      "title": "[다시봐] 영구자석 나야~나!",
-      "target_price": "0",
-      "target_change": "없음",
-      "opinion": "없음",
-      "analyst": "",
-      "broker": "유안타증권",
-      "report_idx": "naver_98967",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/18/20261230_company_273979000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98967",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "금융투자분석사의 확인 및 중요 공시는 Appendix 참조 NOT RATED (M) 목표주가 - 원 (M) 현재주가 (12/29) 25,500원 시가총액 9,557억원 총발행주식수 37,559,649주 60일 평균 거래대금 65억원 60일 평균 거래량 296,915주 52주 고/저 48,900원 / 14,190원 주요주주 주성씨앤에어 외 5 인 주가수익률 (%) 1개월 3개월 12개월...",
-        "영구자석은 모터 내 부에서 자기장을 형성하는 역할을 수행, 고성능 영구자석을 사용하게 되면 모터의 크기와 무게를 줄이면서 높은 토크와 출력밀도를 확보하기 유리하다.",
-        "전기차, 로봇 등에서는 높은 자력이 필요하다는 점에서 네오디뮴(NeFeB) 영구자석에 대한 수요가 크다."
-      ],
-      "current_price": 25500.0
-    },
-    {
-      "date": "2026-12-30",
-      "stock_name": "풍산",
-      "stock_code": "103140",
-      "title": "구리 가격과 환율이 동시에 부담인 4분기",
-      "target_price": "91,000",
-      "target_change": "하향",
-      "opinion": "매수",
-      "analyst": "",
-      "broker": "신한투자증권",
-      "report_idx": "naver_98966",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/21/20261230_company_476993000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98966",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "구리 가격과 환율이 동시에 부담인 4분기"
-      ],
-      "current_price": 56200.0
-    },
-    {
-      "date": "2026-12-30",
-      "stock_name": "삼성전자",
-      "stock_code": "005930",
-      "title": "약세 시나리오를 선반영한 주가",
-      "target_price": "320,000",
-      "target_change": "하향",
-      "opinion": "매수",
-      "analyst": "",
-      "broker": "신한투자증권",
-      "report_idx": "naver_98965",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/21/20261230_company_462889000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98965",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "중국 CSP, 컨슈머 주문 축소에도 견조한 실적 흐름 지속",
-        "최근 부각된 메모리 현물가격 하락은 1) 컨슈머향 수요 둔화, 2) 중국 CSP 물량 위축에 기인. 현물시장 노출도가 제한적이고 대형 고객사 가격 협상 및 물량 확정이 이미 마무리됐다는 점을 상기. 중국 고객사 재고 조정으로 4Q26 가이던스 대비 B/G는 DRAM, NAND 모두 하회할 것으로 예상되나 보수적으로 조정된 기대치에 부합하는 실적 충분히 달성 가능할 전망"
-      ],
-      "prev_target_price": 450704,
-      "target_change_pct": -29.0,
-      "current_price": 181100.0
-    },
-    {
-      "date": "2026-12-30",
-      "stock_name": "SK하이닉스",
-      "stock_code": "000660",
-      "title": "다시 한 번 언급될 Sold-out",
-      "target_price": "1,900,000",
-      "target_change": "하향",
-      "opinion": "매수",
-      "analyst": "",
-      "broker": "신한투자증권",
-      "report_idx": "naver_98964",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/21/20261230_company_560880000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98964",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "중국 CSP 재고 조정, B2C 둔화 → B/G 일부 하향 조정",
-        "중국 CSP들의 데이터센터 증설 차질 영향 불가피. B/G가 예상을 하회할 것으로 추정 → 출하 전망치 하향. 대규모 계약 기반 ASP 상승률 가정은 유지. 4Q26 이후 북미 고객 재고 확보 수요 → 이연 물량 흡수 예상"
-      ],
-      "prev_target_price": 3015873,
-      "target_change_pct": -37.0,
-      "current_price": 1157000.0
-    },
-    {
-      "date": "2026-12-30",
-      "stock_name": "에스티아이",
-      "stock_code": "039440",
-      "title": "수주잔고와 함께 높아지는 실적 가시성",
-      "target_price": "0",
-      "target_change": "없음",
-      "opinion": "없음",
-      "analyst": "",
-      "broker": "신한투자증권",
-      "report_idx": "naver_98963",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/21/20261230_company_552741000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98963",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "C.C.S.S 수주 본격화에 따른 실적 가시성 제고",
-        "반도체 인프라 장비인 C.C.S.S(화학약품 중앙공급장치)가 주력 매출. 후공정용 Reflow 장비, FC-BGA 현상기, 디스플레이 장비도 공급. 반도체 업종 내 선제적인 클린룸 확보 흐름으로 C.C.S.S 발주도 앞당겨지는 중. 국내 P5 및 Y1, 마이크론 일본 등 신규 Fab 증설이 동시에 실적에 기여하는 구간. 일각에서 우려하는 메모리 투자 속도 조절(쉘-퍼스트 전략)이 현실화..."
-      ],
-      "current_price": 20300.0
-    },
-    {
-      "date": "2026-12-30",
-      "stock_name": "이마트",
-      "stock_code": "139480",
-      "title": "반등의 실마리가 보인다",
-      "target_price": "96,000",
+      "date": "2027-01-01",
+      "stock_name": "한국타이어앤테크놀로지",
+      "stock_code": "161390",
+      "title": "관세 확정, 이제 원가 하락이 보인다",
+      "target_price": "83,000",
       "target_change": "상향",
       "opinion": "Buy",
       "analyst": "",
-      "broker": "키움증권",
-      "report_idx": "naver_98962",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/39/20261230_company_752000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98962",
+      "broker": "현대차증권",
+      "report_idx": "naver_98987",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/38/20261231_company_755433000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98987",
       "source": "네이버",
       "curated": false,
       "summary": [
-        "4분기 영업이익 전망치 564억원으로 상향",
-        "이마트의 4Q26 연결기준 영업이익 전망치를 564억원으로 상향 조정한다. 금값 안정화에 따른 장기종업원 급여 충당금 환입(별도법인)과 판촉비/인건비 등 비용 절감에 따른 SCK컴퍼니의 수익성 개선 효과 등에 힘입어, 당사 기존 전망치(405억원)를 상회할 것으로 전망된다.",
-        "4분기 별도기준 영업이익은 500억원으로 전망된다. 창립기념일 행사와 추석 시점 차이에도 불구하고, 홈플러스 구조조정에 따른 반사수혜 등에 힘입어, 할인점의 10~11월 기존점 매출 역신장(-3~-4%)이 크지 않았고, 트레이더스는 상대적으로 양호한 기존점 매출 성장세를 보여주고 있다. 작년 4분기에는 금값 상승으로 일회성 비용이 250억원 정도 반영되었으나, 올해는 금값 하락으로 일회..."
+        "EU 상계관세 12/5 발효로 중국산 PCLT 관세율 23.94% 확정. 사전공개안(27.5%)보다 낮고 금호·넥센(28.72%) 대비 우위 유지해 관세 불확실성 해소. 유가 하락분은 투입 시차(3~4개월)를 거쳐 2Q27부터 반영돼 판가-원재료비 스프레드 확대 전망",
+        "투자의견 BUY 유지, 목표주가 83,000원으로 기존 80,000원 대비 3.8% 상향. 목표주가는 기존과 동일하게 원가하락국면인 2022~2023년 P/E 밴드(5.1~8.1배) 평균 6.7배에 12개월 선행 예상 EPS 12,322원(기존 11,413원) 적용"
       ],
-      "current_price": 74100.0
+      "after18": true,
+      "orig_date": "2026-12-31",
+      "prev_target_price": 79961,
+      "target_change_pct": 3.8,
+      "current_price": 64700.0
     },
     {
-      "date": "2026-12-30",
-      "stock_name": "탑엔지니어링",
-      "stock_code": "065130",
-      "title": "사업 포트폴리오 재편과 밸류업 추진에 주목",
-      "target_price": "0",
-      "target_change": "없음",
-      "opinion": "없음",
-      "analyst": "",
-      "broker": "한국IR협의회",
-      "report_idx": "naver_98961",
-      "pdf_url": "https://stock.pstatic.net/stock-research/company/74/20261230_company_651850000.pdf",
-      "naver_url": "https://stock.naver.com/research/company/98961",
-      "source": "네이버",
-      "curated": false,
-      "summary": [
-        "투자포인트는 ①전장·신규 장비 확대를 통한 이익 기반 다변화, ②생산체계 재편을 통한 ROE 정상화 추진, ③배당·자사주·IR 정책의 구체화",
-        "2026년 매출액 9,436억원(YoY +18.2%), 영업이익 188억원(흑자전환), 지배주주순이익 45억원(흑자전환)을 전망",
-        "2026F P/B는 0.3배. 밸류에이션 재평가에는 지속 가능한 지배주주 이익 구조와 본사 현금 창출, 주주환원의 실제 집행이 요구될 전망"
-      ]
-    },
-    {
-      "date": "2026-12-30",
-      "stock_name": "티엘비",
-      "stock_code": "356860",
-      "title": "메모리 기판, 새로운 업사이클의 주인공",
-      "target_price": "0",
+      "date": "2027-01-01",
+      "stock_name": "HLB이노베이션",
+      "stock_code": "024850",
+      "title": "예상보다 더 좋았던 데이터",
+      "target_price": "25,000",
+      "target_change": "상향",
       "opinion": "Buy",
-      "analyst": "양승수",
-      "broker": "메리츠증권",
-      "report_idx": "655198",
-      "pdf_url": "https://consensus.hankyung.com/analysis/downpdf?report_idx=655198",
-      "current_price": 45300.0,
-      "upside_pct": 23.6,
-      "target_change": "없음",
+      "analyst": "",
+      "broker": "현대차증권",
+      "report_idx": "naver_98986",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/38/20261231_company_35929000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98986",
+      "source": "네이버",
+      "curated": false,
       "summary": [
-        "매출액과 영업이익 모두 기존 추정치 대비 각각 10.9%, 28.7% 상향 조정했으며, 영업이익 기준 시장 컨센서스(214억원)를 13.8% 상회할 전망이다.",
-        "SoCAMM 등 고부가 제품의 매출 비중 확대와 4분기부터 시작된 일부 메모리향 기판의 판가 인상이 외형 성장 및 수익성 개선을 견인할 것으로 예상 된다.",
-        "또한 최근 시장의 우려와 달리 주요 고객사의 eSSD향 기판 주문 역시 견조하 게 유지되고 있는 것으로 파악된다."
+        "ASH SynKIR-310 구두 발표: 강한 초기 유효성 신호와 차별화된 안전성 재차 확인",
+        "이번 ASH 구두발표에서는 초록에서 공개된 6명의 환자 데이터에 더해 2명의 환자에 대한 추가적인 데이터 공개. 유효성 평가가 가능한 환자 7명 중 6명에서 반응(ORR)이 확인되었으며, 반응이 확인된 환자 6명 중 5명에서 완전관해(CR) 확인",
+        "유효성 평가 제외된 1명 환자의 경우 SynKIR-310 투여 전 빠른 종양 진행으로 인한 가교요법(bridging therapy)을 받았고 관찰가능한 병변이 소실되어 유효성 평가에서 제외. 다만 310 투여 이전 미세잔존암(MRD) 존재했으나, 투여 이후 소실 확인 및 cut-off 시점까지 소실 지속",
+        "관찰기관은 길지 않으나 지속성에 대한 긍정적인 신호도 확인. 코호트 1에서의 첫번째 투여 환자의 경우 12.9개월 지난 시점에서도 완전관해 유지"
       ],
-      "source": "한경",
-      "curated": false
+      "after18": true,
+      "orig_date": "2026-12-31",
+      "prev_target_price": 24300,
+      "target_change_pct": 2.9,
+      "current_price": 15390.0
+    },
+    {
+      "date": "2027-01-01",
+      "stock_name": "코오롱글로벌",
+      "stock_code": "003070",
+      "title": "실적전망과 성장성 모두 긍정적",
+      "target_price": "13,000",
+      "target_change": "신규",
+      "opinion": "Buy",
+      "analyst": "",
+      "broker": "현대차증권",
+      "report_idx": "naver_98985",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/38/20261231_company_22829000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98985",
+      "source": "네이버",
+      "curated": false,
+      "summary": [
+        "주택 Mix 개선 및 비주택 매출액 확대를 통해 주택/건축 원가율 개선 지속. 동시에 레저/AM 신규편입(25년 12월) 효과도 올해 온기로 나타나며 호실적 견인 중",
+        "25년 빅배스 이후 추가 비용 리스크는 제한적이며, 향후 보여줄 안정적인 본업 이익 개선세와 재생에너지(풍력) 사업기회 확대에 주목할 필요가 있음"
+      ],
+      "after18": true,
+      "orig_date": "2026-12-31",
+      "current_price": 7970.0
+    },
+    {
+      "date": "2027-01-01",
+      "stock_name": "하이트진로",
+      "stock_code": "000080",
+      "title": "주요이슈 및 실적전망",
+      "target_price": "22,000",
+      "target_change": "상향",
+      "opinion": "Buy",
+      "analyst": "",
+      "broker": "현대차증권",
+      "report_idx": "naver_98984",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/38/20261231_company_228752000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98984",
+      "source": "네이버",
+      "curated": false,
+      "summary": [
+        "1)3Q26 Review: 매출액6,324억원(-5.5%yoy), 영업이익578억원(+6.2%yoy, OPM 9.1%) 기록",
+        "3Q26 주류 시장 여전히 어려운 영업 환경 지속되는 가운데, 3분기는 소주/맥주 판매량 부진(맥주-14%yoy, 소주-7%yoy). 다만, 소주는 명절 시점 차이에 기인한 판매량 감소 영향이 주효. 수익성은 외형 감소 및 부재료 가격 상승에도 불구하고 마케팅비 축소 및 금 관련 비용 환입에 힘입어 수익성 개선. 또한, 지난해 4분기 반영되었던 희망퇴직 관련 비용 3분기 약 250억원반...",
+        "2)4Q26F Preview: 매출액5,715억원(+0.3%yoy), 영업이익120억원(흑전, OPM 2.1%) 전망",
+        "10~11월 맥주 판매 여전히 부진하나 3분기 대비 감소폭은 축소, 소주 판매는 양전. 4분기에도 마케팅비축소및희망퇴직관련비용부담완화, 금관련비용축소로수익성개선전망"
+      ],
+      "after18": true,
+      "orig_date": "2026-12-31",
+      "prev_target_price": 20000,
+      "target_change_pct": 10.0,
+      "current_price": 16330.0
+    },
+    {
+      "date": "2027-01-01",
+      "stock_name": "SK텔레콤",
+      "stock_code": "017670",
+      "title": "높아진 투자 매력",
+      "target_price": "122,000",
+      "target_change": "상향",
+      "opinion": "Buy",
+      "analyst": "",
+      "broker": "현대차증권",
+      "report_idx": "naver_98983",
+      "pdf_url": "https://stock.pstatic.net/stock-research/company/38/20261231_company_808737000.pdf",
+      "naver_url": "https://stock.naver.com/research/company/98983",
+      "source": "네이버",
+      "curated": false,
+      "summary": [
+        "앤트로픽 상장 이후 차익실현 매물 출회로 주가는 급락했으나, 펀더멘털상 유의미한 변화는 없음. 앤트로픽과 SK호라이즌 지분가치를 제외하면 현 주가에 반영된 통신 본업 가치는 '27년 EV/EBITDA 1.7배로 업종 적정배수의 절반 수준에 불과",
+        "이익 회복과 배당 확대가 주가 하방을 지지하는 가운데, 울산 AIDC 가동을 시작으로 데이터센터 사업의 실적 기여가 확대되며 주가 상승을 견인할 전망. 본업 가치 대비 과도한 주가 조정이 이루어진 현 구간은 비중 확대의 기회라고 판단"
+      ],
+      "after18": true,
+      "orig_date": "2026-12-31",
+      "prev_target_price": 120000,
+      "target_change_pct": 1.7,
+      "current_price": 72800.0
     }
   ],
   "reportCounts3m": {
+    "000080": 1,
     "000100": 6,
     "000120": 10,
     "0001A0": 1,
@@ -16591,6 +16596,7 @@
     "002780": 1,
     "002880": 1,
     "002990": 1,
+    "003070": 1,
     "003220": 2,
     "003280": 1,
     "003490": 10,
@@ -16682,7 +16688,7 @@
     "0156T0": 1,
     "0158S0": 1,
     "016360": 4,
-    "017670": 21,
+    "017670": 22,
     "017800": 1,
     "017940": 1,
     "017960": 1,
@@ -16693,6 +16699,7 @@
     "0203K0": 1,
     "022100": 1,
     "023530": 14,
+    "024850": 1,
     "025540": 1,
     "025560": 2,
     "025860": 1,
@@ -16865,11 +16872,13 @@
     "142210": 1,
     "145720": 2,
     "159010": 2,
+    "161390": 8,
     "161890": 14,
     "162300": 1,
     "163560": 1,
     "170790": 1,
     "170900": 4,
+    "170920": 2,
     "171090": 5,
     "172670": 1,
     "175330": 5,
@@ -16988,7 +16997,7 @@
     "376270": 1,
     "376300": 8,
     "376900": 1,
-    "377300": 1,
+    "377300": 2,
     "377740": 1,
     "378340": 1,
     "380550": 1,
@@ -17068,6 +17077,13 @@
     "900340": 1
   },
   "reportHistory3m": {
+    "000080": [
+      [
+        "2026-12-31",
+        "현대차증권",
+        "주요이슈 및 실적전망"
+      ]
+    ],
     "000100": [
       [
         "2026-12-11",
@@ -17788,6 +17804,13 @@
         "2026-11-24",
         "교보증권",
         "3Q26 Review: 수익성 회복하며 컨센서스 부합"
+      ]
+    ],
+    "003070": [
+      [
+        "2026-12-31",
+        "현대차증권",
+        "실적전망과 성장성 모두 긍정적"
       ]
     ],
     "003220": [
@@ -19879,6 +19902,11 @@
     ],
     "017670": [
       [
+        "2026-12-31",
+        "현대차증권",
+        "높아진 투자 매력"
+      ],
+      [
         "2026-12-23",
         "대신증권",
         "AIDC를 위한 실탄은 충분"
@@ -20237,6 +20265,13 @@
         "2026-10-07",
         "한화투자증권",
         "3Q26 Preview : 방어력 높은 백화점과 강세를 보인 할인점"
+      ]
+    ],
+    "024850": [
+      [
+        "2026-12-31",
+        "현대차증권",
+        "예상보다 더 좋았던 데이터"
       ]
     ],
     "025540": [
@@ -24203,6 +24238,48 @@
         "반도체 증설 사이클 수혜 지속 전망"
       ]
     ],
+    "161390": [
+      [
+        "2026-12-31",
+        "현대차증권",
+        "관세 확정, 이제 원가 하락이 보인다"
+      ],
+      [
+        "2026-11-09",
+        "하나증권",
+        "기대 이상의 3분기, 관세는 다음 과제"
+      ],
+      [
+        "2026-11-09",
+        "대신증권",
+        "비용, 관세 가면 배당 온다"
+      ],
+      [
+        "2026-11-09",
+        "유진투자증권",
+        "3Q26 Review: 안정적인 실적, 대응 가능한 관세"
+      ],
+      [
+        "2026-11-09",
+        "신한투자증권",
+        "관세와 증설이 변수"
+      ],
+      [
+        "2026-10-26",
+        "유진투자증권",
+        "3Q26 Preview: 수익성 방어 능력 입증"
+      ],
+      [
+        "2026-10-20",
+        "한화투자증권",
+        "고원가 영향 본격화되나, 수익성 역량으로 방어"
+      ],
+      [
+        "2026-10-13",
+        "하나증권",
+        "3Q26 프리뷰: 시장 대비 선방하며 기대치 부합할 듯"
+      ]
+    ],
     "161890": [
       [
         "2026-12-01",
@@ -24316,6 +24393,18 @@
         "2026-10-19",
         "키움증권",
         "이어지는 비용 감소로 양호한 실적 전망"
+      ]
+    ],
+    "170920": [
+      [
+        "2026-12-31",
+        "현대차증권",
+        "신규 Fab 투자와 NAND 고단화 수혜 본격화"
+      ],
+      [
+        "2026-11-16",
+        "신한투자증권",
+        "장비와 소재, 두 개의 성장엔진 모두 가속"
       ]
     ],
     "171090": [
@@ -26825,6 +26914,11 @@
       ]
     ],
     "377300": [
+      [
+        "2026-12-31",
+        "현대차증권",
+        "탄탄한 본업 위에 판은 더 커진다"
+      ],
       [
         "2026-11-26",
         "신한투자증권",
