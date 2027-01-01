@@ -3307,6 +3307,23 @@ def _load_substrate_equip_companies(here):
     return {"updatedAt": "", "latestYm": "", "order": [], "companies": {}}
 
 
+def _load_customs_sector_trade(here):
+    json_path = os.path.join(here, "customs_sector_trade.json")
+    if os.path.isfile(json_path):
+        try:
+            with open(json_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if isinstance(data, dict):
+                data.setdefault("order", [])
+                data.setdefault("overview", [])
+                data.setdefault("sectors", {})
+                data.setdefault("semiconCapex", {})
+                return data
+        except Exception:
+            pass
+    return {"updatedAt": "", "latestYm": "", "order": [], "overview": [], "sectors": {}, "semiconCapex": {}}
+
+
 def _load_kr_private_trust(here):
     json_path = os.path.join(here, "kr_private_trust.json")
     if os.path.isfile(json_path):
@@ -3738,6 +3755,10 @@ def build_web_dashboard(here):
     sub_eq_co_data = _load_substrate_equip_companies(here)
     print(f"  - [기판장비4개사] {len(sub_eq_co_data.get('companies') or {})}개사 시군구 관세청·DART 로드 (최신월: {sub_eq_co_data.get('latestYm') or '-'})")
 
+    sector_trade_data = _load_customs_sector_trade(here)
+    _st_sc = (sector_trade_data.get("semiconCapex") or {}).get("summary") or {}
+    print(f"  - [업종별수출입] {len(sector_trade_data.get('sectors') or {})}개 섹터 로드 (최신월: {sector_trade_data.get('latestYm') or '-'}) · 반도체장비3M수입 ${_st_sc.get('eqImp3mB') or '-'}B")
+
     kr_priv_trust_data = _load_kr_private_trust(here)
     _pt_lt = kr_priv_trust_data.get("latest") or {}
     print(f"  - [사모→투신] 전일({_pt_lt.get('prevDate') or '-'}) 사모 TOP{_pt_lt.get('privatePoolCount') or 0} → 당일({_pt_lt.get('tradeDate') or '-'} {_pt_lt.get('capturedHm') or ''}) 투신 포착 {_pt_lt.get('matchedCount') or 0}종목")
@@ -3843,6 +3864,7 @@ def build_web_dashboard(here):
     customs_sub_payload = json.dumps(customs_sub_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     customs_sub_eq_payload = json.dumps(customs_sub_eq_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     sub_eq_co_payload = json.dumps(sub_eq_co_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    sector_trade_payload = json.dumps(sector_trade_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     kr_priv_trust_payload = json.dumps(kr_priv_trust_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     strategy_yearend_payload = json.dumps(strategy_yearend_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     us_payload = json.dumps(us_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
@@ -4095,6 +4117,7 @@ def build_web_dashboard(here):
         "customsSubHash": _md5_short(customs_sub_payload),
         "customsSubEqHash": _md5_short(customs_sub_eq_payload),
         "subEqCoHash": _md5_short(sub_eq_co_payload),
+        "sectorTradeHash": _md5_short(sector_trade_payload),
         "privTrustHash": _md5_short(kr_priv_trust_payload),
         "strategyYearendHash": _md5_short(strategy_yearend_payload),
         "valHash": _md5_short(val_payload),
@@ -10736,6 +10759,10 @@ def build_web_dashboard(here):
       <div class="semi-body-wrap" id="energySpreadBodyWrap"></div>
     </div>
 
+    <div class="semicon-view" id="sectorTradeView">
+      <div class="semi-body-wrap" id="sectorTradeBodyWrap"></div>
+    </div>
+
     <div class="semicon-view" id="strategyView">
       <div class="semi-body-wrap" id="strategyBodyWrap"></div>
     </div>
@@ -10886,6 +10913,7 @@ def build_web_dashboard(here):
     let CUSTOMS_SUB_DATA = {{}};
     let CUSTOMS_SUB_EQ_DATA = {{}};
     let SUB_EQ_CO_DATA = {{}};
+    let SECTOR_TRADE_DATA = {{}};
     let KR_PRIV_TRUST_DATA = {{}};
     let currentKrPrivTrustDate = '';
     let STRATEGY_YEAREND_DATA = {{}};
@@ -10939,6 +10967,7 @@ def build_web_dashboard(here):
       customssub:{{ file: 'customs_substrate_export.json', hashField: 'customsSubHash', label: '관세청 기판 수출·단가·사이클' }},
       customssubeq:{{ file: 'customs_substrate_equip.json', hashField: 'customsSubEqHash', label: '관세청 기판 장비 사이클' }},
       subeqco:   {{ file: 'substrate_equip_companies.json', hashField: 'subEqCoHash', label: '기판 장비 4개사 시군구·DART 추적' }},
+      sectortrade:{{ file: 'customs_sector_trade.json', hashField: 'sectorTradeHash', label: '업종별 수출입 사이클 (9섹터)' }},
       privtrust: {{ file: 'kr_private_trust.json',     hashField: 'privTrustHash', label: '사모→투신 10시 교차수급' }},
       strategyYearend: {{ file: 'strategy_yearend.json', hashField: 'strategyYearendHash', label: '전략 #1 연말 ±5% 1월 효과' }},
       usmacro:   {{ file: 'us_macro_indicators.json',  hashField: 'usMacroHash',   label: '미국 거시지표' }},
@@ -11011,6 +11040,8 @@ def build_web_dashboard(here):
         CUSTOMS_SUB_EQ_DATA = data;
       }} else if (key === 'subeqco') {{
         SUB_EQ_CO_DATA = data;
+      }} else if (key === 'sectortrade') {{
+        SECTOR_TRADE_DATA = data;
       }} else if (key === 'privtrust') {{
         KR_PRIV_TRUST_DATA = data;
       }} else if (key === 'strategyYearend') {{
@@ -11409,6 +11440,7 @@ def build_web_dashboard(here):
       addTask('customssub', 'customsSubHash', 'customs_substrate_export.json', '관세청 기판 수출·단가·사이클');
       addTask('customssubeq', 'customsSubEqHash', 'customs_substrate_equip.json', '관세청 기판 장비 사이클');
       addTask('subeqco', 'subEqCoHash', 'substrate_equip_companies.json', '기판 장비 4개사 추적');
+      addTask('sectortrade', 'sectorTradeHash', 'customs_sector_trade.json', '업종별 수출입 사이클');
       addTask('privtrust', 'privTrustHash', 'kr_private_trust.json', '사모→투신 교차수급');
       addTask('strategyYearend', 'strategyYearendHash', 'strategy_yearend.json', '전략 #1 연말 ±5%');
       addTask('val', 'valHash', 'kr_stock_valuations.json', '종목 밸류에이션');
@@ -11503,6 +11535,8 @@ def build_web_dashboard(here):
             CUSTOMS_SUB_EQ_DATA = data;
           }} else if (t.key === 'subeqco') {{
             SUB_EQ_CO_DATA = data;
+          }} else if (t.key === 'sectortrade') {{
+            SECTOR_TRADE_DATA = data;
           }} else if (t.key === 'privtrust') {{
             KR_PRIV_TRUST_DATA = data;
           }} else if (t.key === 'strategyYearend') {{
@@ -11560,7 +11594,8 @@ def build_web_dashboard(here):
             (vm === 'KB_COMPARE' && updatedKeys.has('kbreg')) ||
             (vm === 'ENERGY' && updatedKeys.has('energy')) ||
             (vm === 'STRATEGY' && updatedKeys.has('strategyYearend')) ||
-            (vm === 'CUSTOMS_MEM' && (updatedKeys.has('customsmem') || updatedKeys.has('semilead') || updatedKeys.has('globalai') || updatedKeys.has('customssub') || updatedKeys.has('customssubeq') || updatedKeys.has('subeqco'))) ||
+            (vm === 'CUSTOMS_MEM' && (updatedKeys.has('customsmem') || updatedKeys.has('semilead') || updatedKeys.has('globalai') || updatedKeys.has('customssub') || updatedKeys.has('customssubeq') || updatedKeys.has('subeqco') || updatedKeys.has('sectortrade'))) ||
+            (vm === 'SECTOR_TRADE' && updatedKeys.has('sectortrade')) ||
             (vm === 'REPORTS' && updatedKeys.has('rep')) ||
             (vm === 'IND_REPORTS' && updatedKeys.has('ind')) ||
             (vm === 'RADAR' && (updatedKeys.has('screener') || updatedKeys.has('flow') || updatedKeys.has('rep') || updatedKeys.has('val') || updatedKeys.has('kr'))) ||
@@ -11583,6 +11618,7 @@ def build_web_dashboard(here):
             else if (vm === 'ENERGY') renderEnergySpreadView();
             else if (vm === 'STRATEGY') renderStrategyView();
             else if (vm === 'CUSTOMS_MEM') renderCustomsMemView();
+            else if (vm === 'SECTOR_TRADE') renderSectorTradeView();
             else if (vm === 'REPORTS') {{
               if (typeof updateReportsHeaderAndBadges === 'function') updateReportsHeaderAndBadges();
               renderReportsGrid();
@@ -11907,6 +11943,8 @@ def build_web_dashboard(here):
           selectSemiconView();
         }} else if (st.view === 'CUSTOMS_MEM') {{
           selectCustomsMemView();
+        }} else if (st.view === 'SECTOR_TRADE') {{
+          selectSectorTradeView(st.secTradeKey || 'ALL');
         }} else if (st.view === 'ERA') {{
           selectSp500EraView();
         }} else if (st.view === 'TRENDFORCE') {{
@@ -13538,6 +13576,10 @@ def build_web_dashboard(here):
               return `<span class="nav-badge">통합</span>`;
             }})()}}
           </button>
+          <button class="nav-item ${{currentViewMode === 'SECTOR_TRADE' ? 'active' : ''}}" onclick="selectSectorTradeView()">
+            <span class="nav-item-left"><span>🚢</span><span>업종별 수출입 사이클</span></span>
+            <span class="nav-badge" style="background:#eff6ff; color:#1d4ed8; font-weight:800;">9섹터</span>
+          </button>
           <button class="nav-item ${{currentViewMode === 'ERA' ? 'active' : ''}}" onclick="selectSp500EraView()">
             <span class="nav-item-left"><span>📈</span><span>닷컴 vs AI (8년 비교)</span></span>
           </button>
@@ -13650,6 +13692,7 @@ def build_web_dashboard(here):
       const showFw = (!showScreener && currentViewMode === 'FEDWATCH');
       const showKb = (!showScreener && currentViewMode === 'KB_COMPARE');
       const showEn = (!showScreener && currentViewMode === 'ENERGY');
+      const showSecTr = (!showScreener && currentViewMode === 'SECTOR_TRADE');
       const showStrat = (!showScreener && currentViewMode === 'STRATEGY');
       const showRadar = (!showScreener && currentViewMode === 'RADAR');
       const showUs = (!showScreener && currentViewMode === 'US');
@@ -13683,6 +13726,8 @@ def build_web_dashboard(here):
       if (kbv) kbv.classList.toggle('active', showKb);
       const env = document.getElementById('energySpreadView');
       if (env) env.classList.toggle('active', showEn);
+      const sctv = document.getElementById('sectorTradeView');
+      if (sctv) sctv.classList.toggle('active', showSecTr);
       const stv = document.getElementById('strategyView');
       if (stv) stv.classList.toggle('active', showStrat);
       const rdv = document.getElementById('radarView');
@@ -29045,11 +29090,844 @@ def build_web_dashboard(here):
         </div>
       `;
 
-      wrap.innerHTML = tabBarHtml + shiftBannerHtml + kpiHtml + chartCard + peakOutCard + pqCard + dramMcpCard + tableCard;
+      wrap.innerHTML = tabBarHtml + shiftBannerHtml + kpiHtml + chartCard + peakOutCard + pqCard + dramMcpCard + _buildSemiCapexImportCardHtml() + tableCard;
       _drawCustomsMemChart(document.getElementById('customsMemChartBox'), rows, currentCustomsMemShowHynix);
       _drawCustomsPeakOutChart(document.getElementById('customsPeakOutChartBox'), rows, currentCustomsPeakMode);
       _drawCustomsPQChart(document.getElementById('customsPQChartBox'), rows);
       _drawCustomsDramMcpChart(document.getElementById('customsDramMcpChartBox'), rows);
+      if (_LAZY_LOADED.has('sectortrade')) {{
+        _drawSemiCapexImportChart(document.getElementById('semiCapexImportChartBox'), currentSemiCapexOverlay);
+      }} else {{
+        ensureLazy(['sectortrade'], () => {{
+          if (currentViewMode === 'CUSTOMS_MEM' && currentCustomsSubTab === 'CUSTOMS') renderCustomsMemView();
+        }});
+      }}
+      bindLiveQuotes();
+      bindWatchlistStars();
+    }}
+
+    // ================= 반도체 전공정 장비·소재 수입 & 9대 업종별 수출입 사이클 =================
+    let currentSemiCapexOverlay = 'hynix'; // 'hynix' | 'samsung' | 'hanmi' | 'hpsp' | 'OFF'
+    let currentSecTradeKey = 'ALL'; // 'ALL' | 'power' | 'cosmetics' | 'kfood' | 'battery' | 'bio' | 'aesthetic' | 'shipbuilding' | 'defense' | 'auto'
+    let currentSecTradeRange = '5Y'; // '3Y' | '5Y' | 'ALL'
+    let currentSecTradeSmooth = 'AUTO'; // 'AUTO' | 'M1' | 'M3'
+    let currentSecTradeOverlay = ''; // '' = first stock of sector, or 'OFF'
+
+    function setSemiCapexOverlay(ov) {{
+      currentSemiCapexOverlay = ov || 'hynix';
+      if (currentViewMode === 'CUSTOMS_MEM' && currentCustomsSubTab === 'CUSTOMS') renderCustomsMemView();
+    }}
+
+    function selectSectorTradeView(secKey) {{
+      closeMobileNav();
+      currentViewMode = 'SECTOR_TRADE';
+      if (secKey) {{
+        currentSecTradeKey = secKey;
+        currentSecTradeOverlay = '';
+        currentSecTradeSmooth = 'AUTO';
+      }}
+      setScreenerVisibility(false);
+      renderDownloadButtons();
+      renderSidebar();
+      renderSectorTradeView();
+      pushNavHistory();
+    }}
+
+    function setSecTradeKey(k) {{
+      currentSecTradeKey = k || 'ALL';
+      currentSecTradeOverlay = '';
+      currentSecTradeSmooth = 'AUTO';
+      if (currentViewMode === 'SECTOR_TRADE') renderSectorTradeView();
+    }}
+
+    function setSecTradeRange(rg) {{
+      currentSecTradeRange = (rg === '3Y' || rg === 'ALL') ? rg : '5Y';
+      if (currentViewMode === 'SECTOR_TRADE') renderSectorTradeView();
+    }}
+
+    function setSecTradeSmooth(sm) {{
+      currentSecTradeSmooth = (sm === 'M1' || sm === 'M3') ? sm : 'AUTO';
+      if (currentViewMode === 'SECTOR_TRADE') renderSectorTradeView();
+    }}
+
+    function setSecTradeOverlay(ov) {{
+      currentSecTradeOverlay = ov || 'OFF';
+      if (currentViewMode === 'SECTOR_TRADE') renderSectorTradeView();
+    }}
+
+    function _buildSemiCapexImportCardHtml() {{
+      const sc = (SECTOR_TRADE_DATA && SECTOR_TRADE_DATA.semiconCapex) || {{}};
+      const sm = sc.summary || {{}};
+      const has = Array.isArray(sc.series) && sc.series.length > 0;
+      const eqY = sm.eqImp3mYoY != null ? (sm.eqImp3mYoY >= 0 ? 'pct-up' : 'pct-down') : '';
+      const matY = sm.matImp3mYoY != null ? (sm.matImp3mYoY >= 0 ? 'pct-up' : 'pct-down') : '';
+      return `
+        <div class="semi-chart-card" style="border-color:#c7d2fe;">
+          <div class="semi-chart-head" style="align-items:flex-start; flex-wrap:wrap; gap:10px;">
+            <div>
+              <div class="semi-chart-title" style="font-size:15px;">
+                🔬 [반도체 매크로 보강] 반도체 전공정 장비(848620)·소재(웨이퍼·PR) 수입 추이
+              </div>
+              <div style="font-size:12px; color:#64748b; margin-top:3px;">
+                국내 팹(삼성전자·SK하이닉스) 증설 CapEx 선행지표 = <b>전공정 장비 3M 수입($B)</b> · 가동률 지표 = <b>실리콘웨이퍼(381800)+포토레지스트(370790) 3M 수입($M)</b>
+              </div>
+              <div class="semi-legend" style="margin-top:8px; gap:12px;">
+                <span><span class="semi-leg-dot" style="background:#bfdbfe; border:1px solid #93c5fd; border-radius:3px;"></span>전공정장비 3M 수입 ($B, 우1축)</span>
+                <span><span class="semi-leg-dot" style="background:#2563eb; border-radius:3px;"></span>장비 3M 수입 YoY (%, 좌축)</span>
+                <span><span class="semi-leg-dot" style="background:#0d9488; border-radius:3px;"></span>소재(웨이퍼+PR) 3M 수입 YoY (%, 좌축 점선)</span>
+                ${{currentSemiCapexOverlay !== 'OFF' ? `<span><span class="semi-leg-dot" style="background:#7c3aed; border-radius:3px;"></span>선택 종목 주가 (우2축 점선)</span>` : ''}}
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              ${{has ? `<span class="meta-pill" style="background:#eff6ff; color:#1d4ed8; border-color:#bfdbfe; font-weight:800;">장비 3M $${{sm.eqImp3mB != null ? Number(sm.eqImp3mB).toFixed(2) : '-'}}B (<span class="${{eqY}}">${{_cmFmtPct(sm.eqImp3mYoY)}}</span>) · 소재 <span class="${{matY}}">${{_cmFmtPct(sm.matImp3mYoY)}}</span></span>` : ''}}
+              <div class="flow-mode-group">
+                <button class="flow-mode-btn ${{currentSemiCapexOverlay === 'hynix' ? 'active' : ''}}" onclick="setSemiCapexOverlay('hynix')">하이닉스</button>
+                <button class="flow-mode-btn ${{currentSemiCapexOverlay === 'samsung' ? 'active' : ''}}" onclick="setSemiCapexOverlay('samsung')">삼성전자</button>
+                <button class="flow-mode-btn ${{currentSemiCapexOverlay === 'hanmi' ? 'active' : ''}}" onclick="setSemiCapexOverlay('hanmi')">한미반도체</button>
+                <button class="flow-mode-btn ${{currentSemiCapexOverlay === 'hpsp' ? 'active' : ''}}" onclick="setSemiCapexOverlay('hpsp')">HPSP</button>
+                <button class="flow-mode-btn ${{currentSemiCapexOverlay === 'OFF' ? 'active' : ''}}" onclick="setSemiCapexOverlay('OFF')">OFF</button>
+              </div>
+            </div>
+          </div>
+          <div class="semi-svg-wrap" id="semiCapexImportChartBox" style="margin-top:6px;">
+            ${{has ? '' : '<div style="padding:20px; text-align:center; color:#94a3b8; font-size:12px;">반도체 장비·소재 수입 데이터 로딩 중...</div>'}}
+          </div>
+        </div>
+      `;
+    }}
+
+    function _drawSemiCapexImportChart(container, overlayKey) {{
+      const sc = (SECTOR_TRADE_DATA && SECTOR_TRADE_DATA.semiconCapex) || {{}};
+      const allRows = Array.isArray(sc.series) ? sc.series : [];
+      if (!container || !allRows.length) return;
+      const rows = allRows.slice(-54);
+      const n = rows.length;
+      const metaMap = {{
+        hynix:   {{ name: 'SK하이닉스', color: '#7c3aed' }},
+        samsung: {{ name: '삼성전자',   color: '#1d4ed8' }},
+        hanmi:   {{ name: '한미반도체', color: '#dc2626' }},
+        hpsp:    {{ name: 'HPSP',       color: '#0d9488' }},
+      }};
+      const stMeta = (overlayKey && overlayKey !== 'OFF') ? metaMap[overlayKey] : null;
+      const stVals = stMeta ? rows.map(r => Number(r[overlayKey] || 0)).filter(v => v > 0) : [];
+      const hasSt = Boolean(stMeta && stVals.length >= 2);
+
+      const W = 1040, H = 340;
+      const padL = 60, padR = hasSt ? 124 : 62, padT = 24, padB = 36;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+
+      const yVals = rows.flatMap(r => [r.eqImp3mYoY, r.matImp3mYoY]).filter(v => v != null && !isNaN(Number(v))).map(Number);
+      const lMin = Math.min(-40, Math.floor((Math.min(-20, ...yVals) - 10) / 20) * 20);
+      const lMax = Math.max(80, Math.ceil((Math.max(40, ...yVals) * 1.1) / 20) * 20);
+      const rMaxRaw = Math.max(3, ...rows.map(r => Number(r.eqImp3mB || 0)));
+      const rStep = rMaxRaw > 8 ? 2 : 1;
+      const rMax = Math.ceil((rMaxRaw * 1.12) / rStep) * rStep;
+      const sMaxRaw = hasSt ? Math.max(...stVals) : 100000;
+      const sStep = sMaxRaw > 500000 ? 200000 : (sMaxRaw > 150000 ? 50000 : 20000);
+      const sMax = Math.max(sStep, Math.ceil((sMaxRaw * 1.08) / sStep) * sStep);
+
+      const slotW = plotW / Math.max(1, n);
+      const barW = Math.max(3, Math.min(16, slotW * 0.62));
+      const xOf = (i) => padL + (i + 0.5) * slotW;
+      const yL = (v) => padT + (1 - (v - lMin) / Math.max(1e-6, lMax - lMin)) * plotH;
+      const yR = (v) => padT + (1 - Math.max(0, v) / Math.max(1e-6, rMax)) * plotH;
+      const yS = (v) => padT + (1 - Math.max(0, v) / Math.max(1e-6, sMax)) * plotH;
+      const yBase = padT + plotH;
+      const fmtMan = (w) => {{ const m = w / 10000; return m === 0 ? '0원' : (Number.isInteger(m) ? `${{m}}만` : `${{m.toFixed(1)}}만`); }};
+
+      let gridHtml = '';
+      if (hasSt) {{
+        const axX = W - padR + 58;
+        gridHtml += `<line x1="${{axX}}" y1="${{padT}}" x2="${{axX}}" y2="${{yBase}}" stroke="#cbd5e1" stroke-width="1.2"/>`;
+        gridHtml += `<text x="${{axX + 6}}" y="${{padT - 7}}" text-anchor="start" font-size="10.5" font-weight="800" fill="${{stMeta.color}}">${{stMeta.name}}</text>`;
+      }}
+      for (let t = 0; t <= 5; t++) {{
+        const rt = t / 5;
+        const y = padT + plotH * (1 - rt);
+        const lv = Math.round(lMin + (lMax - lMin) * rt);
+        const rv = rMax * rt;
+        gridHtml += `<line x1="${{padL}}" y1="${{y.toFixed(1)}}" x2="${{W - padR}}" y2="${{y.toFixed(1)}}" stroke="${{t === 0 ? '#cbd5e1' : '#e2e8f0'}}" stroke-width="${{t === 0 ? 1.2 : 1}}"/>`;
+        gridHtml += `<text x="${{padL - 8}}" y="${{(y + 4).toFixed(1)}}" text-anchor="end" font-size="11" font-weight="700" fill="#2563eb">${{lv > 0 ? '+' : ''}}${{lv}}%</text>`;
+        gridHtml += `<text x="${{W - padR + 7}}" y="${{(y + 4).toFixed(1)}}" text-anchor="start" font-size="11" font-weight="600" fill="#64748b">$${{rv.toFixed(1)}}B</text>`;
+        if (hasSt) {{
+          const sv = Math.round((sMax * rt) / 1000) * 1000;
+          gridHtml += `<text x="${{W - padR + 64}}" y="${{(y + 4).toFixed(1)}}" text-anchor="start" font-size="11" font-weight="700" fill="${{stMeta.color}}">${{fmtMan(sv)}}</text>`;
+        }}
+      }}
+      if (lMin < 0 && lMax > 0) {{
+        const y0 = yL(0);
+        gridHtml += `<line x1="${{padL}}" y1="${{y0.toFixed(1)}}" x2="${{W - padR}}" y2="${{y0.toFixed(1)}}" stroke="#64748b" stroke-width="1.2" stroke-dasharray="4,3"/>`;
+      }}
+
+      let barsHtml = '', pendHtml = '', eqPath = '', eqO = false, matPath = '', matO = false, stPath = '', stO = false;
+      for (let i = 0; i < n; i++) {{
+        const r = rows[i];
+        const cx = xOf(i);
+        if (r.pendingCustoms) pendHtml += `<rect x="${{(padL + i * slotW).toFixed(1)}}" y="${{padT}}" width="${{slotW.toFixed(1)}}" height="${{plotH}}" fill="rgba(148,163,184,0.12)"/>`;
+        if (!r.pendingCustoms && r.eqImp3mB) {{
+          const yt = yR(Number(r.eqImp3mB));
+          barsHtml += `<rect x="${{(cx - barW / 2).toFixed(1)}}" y="${{yt.toFixed(1)}}" width="${{barW.toFixed(1)}}" height="${{Math.max(0, yBase - yt).toFixed(1)}}" rx="1.5" fill="#bfdbfe"/>`;
+        }}
+        if (!r.pendingCustoms && r.eqImp3mYoY != null) {{ eqPath += `${{eqO ? 'L' : 'M'}}${{cx.toFixed(1)}},${{yL(Number(r.eqImp3mYoY)).toFixed(1)}}`; eqO = true; }} else {{ eqO = false; }}
+        if (!r.pendingCustoms && r.matImp3mYoY != null) {{ matPath += `${{matO ? 'L' : 'M'}}${{cx.toFixed(1)}},${{yL(Number(r.matImp3mYoY)).toFixed(1)}}`; matO = true; }} else {{ matO = false; }}
+        if (hasSt && r[overlayKey]) {{ stPath += `${{stO ? 'L' : 'M'}}${{cx.toFixed(1)}},${{yS(Number(r[overlayKey])).toFixed(1)}}`; stO = true; }} else {{ stO = false; }}
+      }}
+
+      let xLblHtml = '';
+      for (let i = 0; i < n; i++) {{
+        const m = Number(String(rows[i].ym || '').slice(5, 7));
+        if (m === 6 || m === 12 || i === 0 || i === n - 1) {{
+          if (i !== n - 1 && (n - 1 - i) <= 2) continue;
+          xLblHtml += `<text x="${{xOf(i).toFixed(1)}}" y="${{H - 12}}" text-anchor="middle" font-size="11" font-weight="600" fill="#64748b">${{rows[i].ym}}</text>`;
+        }}
+      }}
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${{W}} ${{H}}" style="width:100%; height:auto; display:block; overflow:visible;">
+          <rect x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{plotH}}" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.8"/>
+          ${{pendHtml}}
+          ${{gridHtml}}
+          ${{barsHtml}}
+          ${{matPath ? `<path d="${{matPath}}" fill="none" stroke="#0d9488" stroke-width="2.0" stroke-dasharray="4,3" stroke-linejoin="round"/>` : ''}}
+          ${{stPath ? `<path d="${{stPath}}" fill="none" stroke="${{stMeta.color}}" stroke-width="2.3" stroke-dasharray="6,3" stroke-linejoin="round"/>` : ''}}
+          ${{eqPath ? `<path d="${{eqPath}}" fill="none" stroke="#2563eb" stroke-width="2.5" stroke-linejoin="round"/>` : ''}}
+          ${{xLblHtml}}
+          <line id="scCapCross" x1="0" y1="${{padT}}" x2="0" y2="${{yBase}}" stroke="#475569" stroke-width="1" stroke-dasharray="3,3" style="display:none; pointer-events:none;"/>
+          <rect id="scCapHover" x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{plotH}}" fill="transparent" style="cursor:crosshair;"/>
+        </svg>
+        <div id="scCapTip" style="display:none; position:absolute; z-index:30; pointer-events:none; background:rgba(15,23,42,0.95); color:#f8fafc; padding:10px 13px; border-radius:9px; font-size:12px; line-height:1.55; box-shadow:0 8px 22px rgba(15,23,42,0.28); min-width:265px; border:1px solid rgba(148,163,184,0.28);"></div>
+      `;
+
+      const area = container.querySelector('#scCapHover');
+      const cross = container.querySelector('#scCapCross');
+      const tip = container.querySelector('#scCapTip');
+      const svg = container.querySelector('svg');
+      if (!area || !svg || !tip) return;
+      container.style.position = 'relative';
+
+      const onMove = (ev) => {{
+        const rect = svg.getBoundingClientRect();
+        const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+        const relX = ((clientX - rect.left) / Math.max(1, rect.width)) * W;
+        const idx = Math.max(0, Math.min(n - 1, Math.floor((relX - padL) / slotW)));
+        const r = rows[idx];
+        const cx = xOf(idx);
+        cross.setAttribute('x1', cx.toFixed(1));
+        cross.setAttribute('x2', cx.toFixed(1));
+        cross.style.display = '';
+        if (r.pendingCustoms) {{
+          tip.innerHTML = `<div style="font-weight:800; color:#ffffff; margin-bottom:5px;">🔬 ${{r.ym}} (관세청 미발표)</div>${{stMeta && r[overlayKey] ? `<div>${{stMeta.name}} 종가: <b style="color:#fde68a;">${{Number(r[overlayKey]).toLocaleString('ko-KR')}}원</b></div>` : ''}}`;
+        }} else {{
+          const pctClr = (v) => (v == null ? '#cbd5e1' : (Number(v) >= 0 ? '#fca5a5' : '#93c5fd'));
+          tip.innerHTML = `
+            <div style="font-weight:800; font-size:13px; color:#ffffff; border-bottom:1px solid rgba(148,163,184,0.3); padding-bottom:4px; margin-bottom:6px; display:flex; justify-content:space-between; gap:10px;">
+              <span>🔬 ${{r.ym}} 반도체 장비·소재 수입</span>
+              <span style="color:#fde68a;">3M $${{r.eqImp3mB != null ? Number(r.eqImp3mB).toFixed(2) : '-'}}B</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; gap:12px;"><span><span style="color:#60a5fa;">━</span> 전공정장비 3M 수입 YoY</span><b style="color:${{pctClr(r.eqImp3mYoY)}};">${{_cmFmtPct(r.eqImp3mYoY)}}</b></div>
+            <div style="display:flex; justify-content:space-between; gap:12px;"><span><span style="color:#2dd4bf;">┅</span> 웨이퍼+PR 3M 수입 ($${{r.matImp3mM != null ? r.matImp3mM : '-'}}M)</span><b style="color:${{pctClr(r.matImp3mYoY)}};">${{_cmFmtPct(r.matImp3mYoY)}}</b></div>
+            <div style="display:flex; justify-content:space-between; gap:12px; font-size:11px; color:#cbd5e1;"><span>당월 장비 수입 / 수출</span><span>수입 $${{Number(r.eqImpB || 0).toFixed(2)}}B · 수출 $${{Number(r.eqExpB || 0).toFixed(2)}}B</span></div>
+            ${{stMeta && r[overlayKey] ? `<div style="margin-top:5px; padding-top:5px; border-top:1px dashed rgba(196,181,253,0.4); display:flex; justify-content:space-between;"><span>${{stMeta.name}}</span><b style="color:#fde68a;">${{Number(r[overlayKey]).toLocaleString('ko-KR')}}원</b></div>` : ''}}
+          `;
+        }}
+        tip.style.display = 'block';
+        const pxX = (cx / W) * rect.width;
+        const tipW = tip.offsetWidth || 270;
+        tip.style.left = `${{(pxX + 16 + tipW > rect.width) ? Math.max(8, pxX - tipW - 16) : (pxX + 16)}}px`;
+        tip.style.top = '18px';
+      }};
+      area.addEventListener('mousemove', onMove);
+      area.addEventListener('touchstart', onMove, {{ passive: true }});
+      area.addEventListener('touchmove', onMove, {{ passive: true }});
+      area.addEventListener('mouseleave', () => {{ cross.style.display = 'none'; tip.style.display = 'none'; }});
+    }}
+
+    function _drawSectorTradeMainChart(container, sec, rows, overlayKey, use3m) {{
+      if (!container || !rows || !rows.length) return;
+      const stMeta = (overlayKey && overlayKey !== 'OFF') ? (sec.stocks || []).find(s => s.key === overlayKey) : null;
+      const stVals = stMeta ? rows.map(r => Number(r[overlayKey] || 0)).filter(v => v > 0) : [];
+      const hasStock = Boolean(stMeta && stVals.length >= 2);
+
+      const W = 1040, H = 375;
+      const padL = 64, padR = hasStock ? 128 : 64, padT = 24, padB = 38;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const n = rows.length;
+
+      const aspKey = use3m ? 'p3mAsp' : 'pAsp';
+      const pKey = use3m ? 'p3mM' : 'pExpM';
+      const sKey = use3m ? 's3mM' : 'sExpM';
+      const totKey = use3m ? 'tot3mM' : 'totExpM';
+
+      const aspVals = rows.filter(r => !r.pendingCustoms).map(r => Number(r[aspKey] || r.pAsp || 0)).filter(v => v > 0);
+      const aspMaxRaw = aspVals.length ? Math.max(...aspVals) : 100;
+      const lStep = aspMaxRaw > 1000 ? 400 : (aspMaxRaw > 300 ? 100 : (aspMaxRaw > 80 ? 25 : (aspMaxRaw > 20 ? 10 : (aspMaxRaw > 8 ? 3 : 1))));
+      const lMax = Math.max(lStep * 3, Math.ceil((aspMaxRaw * 1.1) / lStep) * lStep);
+
+      const expVals = rows.filter(r => !r.pendingCustoms).map(r => Number(r[totKey] || r.totExpM || 0)).filter(v => v > 0);
+      const expMaxRaw = expVals.length ? Math.max(...expVals) : 100;
+      const rStep = expMaxRaw > 5000 ? 2000 : (expMaxRaw > 2000 ? 500 : (expMaxRaw > 600 ? 200 : (expMaxRaw > 200 ? 80 : 30)));
+      const rMax = Math.max(rStep * 2, Math.ceil((expMaxRaw * 1.1) / rStep) * rStep);
+
+      const sMaxRaw = hasStock ? Math.max(...stVals) : 100000;
+      const sStep = sMaxRaw > 1000000 ? 400000 : (sMaxRaw > 400000 ? 150000 : (sMaxRaw > 150000 ? 50000 : (sMaxRaw > 50000 ? 20000 : 10000)));
+      const sMax = Math.max(sStep, Math.ceil((sMaxRaw * 1.08) / sStep) * sStep);
+
+      const slotW = plotW / Math.max(1, n);
+      const barW = Math.max(3, Math.min(18, slotW * 0.66));
+      const xOf = (i) => padL + (i + 0.5) * slotW;
+      const yL = (v) => padT + (1 - Math.max(0, v) / Math.max(1e-6, lMax)) * plotH;
+      const yR = (v) => padT + (1 - Math.max(0, v) / Math.max(1e-6, rMax)) * plotH;
+      const yS = (v) => padT + (1 - Math.max(0, v) / Math.max(1e-6, sMax)) * plotH;
+      const yBase = padT + plotH;
+
+      const fmtMan = (won) => {{ const m = won / 10000; return m === 0 ? '0원' : (Number.isInteger(m) ? `${{m}}만` : `${{m.toFixed(1)}}만`); }};
+      const fmtExpAxis = (v) => (v >= 1000 ? `$${{(v / 1000).toFixed(1)}}B` : `$${{Math.round(v)}}M`);
+      const fmtAspAxis = (v) => (v >= 10 ? `$${{Math.round(v)}}` : `$${{v.toFixed(1)}}`);
+
+      let gridHtml = '';
+      if (hasStock) {{
+        const axX = W - padR + 60;
+        gridHtml += `<line x1="${{axX}}" y1="${{padT}}" x2="${{axX}}" y2="${{yBase}}" stroke="#cbd5e1" stroke-width="1.2"/>`;
+        gridHtml += `<text x="${{axX + 6}}" y="${{padT - 7}}" text-anchor="start" font-size="10.5" font-weight="800" fill="${{stMeta.color}}">${{escapeHtml(stMeta.name)}}</text>`;
+      }}
+      for (let t = 0; t <= 5; t++) {{
+        const rt = t / 5;
+        const y = padT + plotH * (1 - rt);
+        gridHtml += `<line x1="${{padL}}" y1="${{y.toFixed(1)}}" x2="${{W - padR}}" y2="${{y.toFixed(1)}}" stroke="${{t === 0 ? '#cbd5e1' : '#e2e8f0'}}" stroke-width="${{t === 0 ? 1.2 : 1}}"/>`;
+        gridHtml += `<text x="${{padL - 8}}" y="${{(y + 4).toFixed(1)}}" text-anchor="end" font-size="11" font-weight="700" fill="${{sec.color || '#dc2626'}}">${{fmtAspAxis(lMax * rt)}}</text>`;
+        gridHtml += `<text x="${{W - padR + 7}}" y="${{(y + 4).toFixed(1)}}" text-anchor="start" font-size="11" font-weight="600" fill="#64748b">${{fmtExpAxis(rMax * rt)}}</text>`;
+        if (hasStock) {{
+          const sv = Math.round((sMax * rt) / 1000) * 1000;
+          gridHtml += `<text x="${{W - padR + 66}}" y="${{(y + 4).toFixed(1)}}" text-anchor="start" font-size="11" font-weight="700" fill="${{stMeta.color}}">${{fmtMan(sv)}}</text>`;
+        }}
+      }}
+
+      let barsHtml = '', pendHtml = '', aspPath = '', aspO = false, stPath = '', stO = false, lastStPt = null;
+      for (let i = 0; i < n; i++) {{
+        const r = rows[i];
+        const cx = xOf(i);
+        const x = cx - barW / 2;
+        if (r.pendingCustoms) {{
+          pendHtml += `<rect x="${{(padL + i * slotW).toFixed(1)}}" y="${{padT}}" width="${{slotW.toFixed(1)}}" height="${{plotH}}" fill="rgba(148,163,184,0.12)"/>`;
+        }} else {{
+          const pv = Math.max(0, Number(r[pKey] != null ? r[pKey] : (r.pExpM || 0)));
+          const sv = Math.max(0, Number(r[sKey] != null ? r[sKey] : (r.sExpM || 0)));
+          const yP = yR(pv), yT = yR(pv + sv);
+          if (yBase - yP > 0) barsHtml += `<rect x="${{x.toFixed(1)}}" y="${{yP.toFixed(1)}}" width="${{barW.toFixed(1)}}" height="${{Math.max(0, yBase - yP).toFixed(1)}}" rx="1" fill="#fecaca"/>`;
+          if (yP - yT > 0) barsHtml += `<rect x="${{x.toFixed(1)}}" y="${{yT.toFixed(1)}}" width="${{barW.toFixed(1)}}" height="${{Math.max(0, yP - yT).toFixed(1)}}" rx="1" fill="#cbd5e1"/>`;
+          const av = r[aspKey] != null ? Number(r[aspKey]) : (r.pAsp != null ? Number(r.pAsp) : null);
+          if (av != null && av > 0) {{ aspPath += `${{aspO ? 'L' : 'M'}}${{cx.toFixed(1)}},${{yL(av).toFixed(1)}}`; aspO = true; }} else {{ aspO = false; }}
+        }}
+        if (hasStock && r[overlayKey]) {{
+          const sy = yS(Number(r[overlayKey]));
+          stPath += `${{stO ? 'L' : 'M'}}${{cx.toFixed(1)}},${{sy.toFixed(1)}}`;
+          stO = true;
+          lastStPt = {{ x: cx, y: sy }};
+        }} else {{ stO = false; }}
+      }}
+
+      let xLblHtml = '';
+      for (let i = 0; i < n; i++) {{
+        const m = Number(String(rows[i].ym || '').slice(5, 7));
+        if (m === 6 || m === 12 || i === 0 || i === n - 1) {{
+          if (i !== n - 1 && (n - 1 - i) <= 2) continue;
+          xLblHtml += `<text x="${{xOf(i).toFixed(1)}}" y="${{H - 12}}" text-anchor="middle" font-size="11" font-weight="600" fill="#64748b">${{rows[i].ym}}</text>`;
+        }}
+      }}
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${{W}} ${{H}}" style="width:100%; height:auto; display:block; overflow:visible;">
+          <rect x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{plotH}}" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.8"/>
+          ${{pendHtml}}
+          ${{gridHtml}}
+          ${{barsHtml}}
+          ${{stPath ? `<path d="${{stPath}}" fill="none" stroke="${{stMeta.color}}" stroke-width="2.4" stroke-dasharray="6,3" stroke-linejoin="round"/>` : ''}}
+          ${{aspPath ? `<path d="${{aspPath}}" fill="none" stroke="${{sec.color || '#dc2626'}}" stroke-width="2.5" stroke-linejoin="round"/>` : ''}}
+          ${{lastStPt ? `<circle cx="${{lastStPt.x.toFixed(1)}}" cy="${{lastStPt.y.toFixed(1)}}" r="4.2" fill="${{stMeta.color}}" stroke="#ffffff" stroke-width="1.8"/>` : ''}}
+          ${{xLblHtml}}
+          <line id="stMainCross" x1="0" y1="${{padT}}" x2="0" y2="${{yBase}}" stroke="#475569" stroke-width="1" stroke-dasharray="3,3" style="display:none; pointer-events:none;"/>
+          <rect id="stMainHover" x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{plotH}}" fill="transparent" style="cursor:crosshair;"/>
+        </svg>
+        <div id="stMainTip" style="display:none; position:absolute; z-index:30; pointer-events:none; background:rgba(15,23,42,0.95); color:#f8fafc; padding:10px 13px; border-radius:9px; font-size:12px; line-height:1.55; box-shadow:0 8px 22px rgba(15,23,42,0.28); min-width:265px; border:1px solid rgba(148,163,184,0.28);"></div>
+      `;
+
+      const area = container.querySelector('#stMainHover');
+      const cross = container.querySelector('#stMainCross');
+      const tip = container.querySelector('#stMainTip');
+      const svg = container.querySelector('svg');
+      if (!area || !svg || !tip) return;
+      container.style.position = 'relative';
+
+      const onMove = (ev) => {{
+        const rect = svg.getBoundingClientRect();
+        const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+        const relX = ((clientX - rect.left) / Math.max(1, rect.width)) * W;
+        const idx = Math.max(0, Math.min(n - 1, Math.floor((relX - padL) / slotW)));
+        const r = rows[idx];
+        const cx = xOf(idx);
+        cross.setAttribute('x1', cx.toFixed(1));
+        cross.setAttribute('x2', cx.toFixed(1));
+        cross.style.display = '';
+        if (r.pendingCustoms) {{
+          tip.innerHTML = `<div style="font-weight:800; color:#ffffff; margin-bottom:5px;">${{sec.icon}} ${{r.ym}} (주가 선행 · 관세청 미발표)</div>${{stMeta && r[overlayKey] ? `<div>${{escapeHtml(stMeta.name)}} 종가: <b style="color:#fde68a;">${{Number(r[overlayKey]).toLocaleString('ko-KR')}}원</b></div>` : ''}}<div style="font-size:11px; color:#cbd5e1; margin-top:4px;">익월 15일경 관세청 확정치 공개 시 자동 반영</div>`;
+        }} else {{
+          const pctClr = (v) => (v == null ? '#cbd5e1' : (Number(v) >= 0 ? '#fca5a5' : '#93c5fd'));
+          const av = r[aspKey] != null ? r[aspKey] : r.pAsp;
+          const pv = r[pKey] != null ? r[pKey] : r.pExpM;
+          const sv = r[sKey] != null ? r[sKey] : r.sExpM;
+          const tv = r[totKey] != null ? r[totKey] : r.totExpM;
+          const ty = use3m ? r.tot3mYoY : r.totYoY;
+          tip.innerHTML = `
+            <div style="font-weight:800; font-size:13px; color:#ffffff; border-bottom:1px solid rgba(148,163,184,0.3); padding-bottom:4px; margin-bottom:6px; display:flex; justify-content:space-between; gap:10px;">
+              <span>${{sec.icon}} ${{r.ym}} (${{use3m ? '3M 이동합' : '월간'}})</span>
+              <span style="color:#fde68a;">$${{Number(tv || 0).toFixed(1)}}M</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; gap:12px;"><span><span style="color:#fca5a5;">■</span> ${{escapeHtml(sec.primaryLabel)}}</span><b>$${{Number(pv || 0).toFixed(1)}}M</b></div>
+            <div style="display:flex; justify-content:space-between; gap:12px;"><span><span style="color:#cbd5e1;">■</span> ${{escapeHtml(sec.secondaryLabel)}}</span><b>$${{Number(sv || 0).toFixed(1)}}M</b></div>
+            <div style="display:flex; justify-content:space-between; gap:12px;"><span>합산 YoY</span><b style="color:${{pctClr(ty)}};">${{_cmFmtPct(ty)}}</b></div>
+            <div style="margin-top:4px; padding-top:4px; border-top:1px dashed rgba(148,163,184,0.28); display:flex; justify-content:space-between; gap:12px;">
+              <span><span style="color:${{sec.color}};">━</span> 주력 수출단가</span>
+              <b>$${{av != null ? Number(av).toFixed(2) : '-'}}/kg <span style="color:${{pctClr(r.p3mAspYoY)}};">(3M YoY ${{_cmFmtPct(r.p3mAspYoY)}})</span></b>
+            </div>
+            ${{r.hevSharePct != null ? `<div style="display:flex; justify-content:space-between; font-size:11.5px; color:#93c5fd;"><span>하이브리드 비중 (vs EV)</span><b>${{r.hevSharePct}}%</b></div>` : ''}}
+            ${{stMeta && r[overlayKey] ? `<div style="margin-top:5px; padding-top:5px; border-top:1px dashed rgba(196,181,253,0.4); display:flex; justify-content:space-between;"><span>${{escapeHtml(stMeta.name)}}</span><b style="color:#fde68a;">${{Number(r[overlayKey]).toLocaleString('ko-KR')}}원</b></div>` : ''}}
+          `;
+        }}
+        tip.style.display = 'block';
+        const pxX = (cx / W) * rect.width;
+        const tipW = tip.offsetWidth || 270;
+        tip.style.left = `${{(pxX + 16 + tipW > rect.width) ? Math.max(8, pxX - tipW - 16) : (pxX + 16)}}px`;
+        tip.style.top = '18px';
+      }};
+      area.addEventListener('mousemove', onMove);
+      area.addEventListener('touchstart', onMove, {{ passive: true }});
+      area.addEventListener('touchmove', onMove, {{ passive: true }});
+      area.addEventListener('mouseleave', () => {{ cross.style.display = 'none'; tip.style.display = 'none'; }});
+    }}
+
+    function _drawSectorTradePQChart(container, sec, rows) {{
+      const cleanRows = (rows || []).filter(r => !r.pendingCustoms);
+      if (!container || !cleanRows.length) return;
+      const qVals = cleanRows.map(r => r.p3mWgtYoY).filter(v => v != null && !isNaN(Number(v))).map(Number);
+      const pVals = cleanRows.map(r => r.p3mAspYoY).filter(v => v != null && !isNaN(Number(v))).map(Number);
+      if (!qVals.length || !pVals.length) {{
+        container.innerHTML = `<div style="padding:24px; text-align:center; color:#94a3b8; font-size:12px;">P×Q 데이터가 부족합니다.</div>`;
+        return;
+      }}
+      const W = 1040, H = 315;
+      const padL = 62, padR = 64, padT = 22, padB = 36;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const n = cleanRows.length;
+      const cap = (v, lim) => Math.max(-lim, Math.min(lim, v));
+      const qMaxPos = Math.min(200, Math.max(30, Math.ceil((Math.max(0, ...qVals) * 1.1) / 20) * 20));
+      const qMaxNeg = Math.min(100, Math.max(20, Math.ceil((Math.abs(Math.min(0, ...qVals)) * 1.15) / 20) * 20));
+      const pMaxPos = Math.min(160, Math.max(30, Math.ceil((Math.max(0, ...pVals) * 1.1) / 20) * 20));
+      const pMaxNeg = Math.min(100, Math.max(20, Math.ceil((Math.abs(Math.min(0, ...pVals)) * 1.15) / 20) * 20));
+      const negRatio = Math.min(0.45, Math.max(qMaxNeg / (qMaxPos + qMaxNeg), pMaxNeg / (pMaxPos + pMaxNeg), 0.25));
+      const posRatio = 1 - negRatio;
+      const lMax = qMaxPos, lMin = -qMaxPos * (negRatio / posRatio);
+      const rMax = pMaxPos, rMin = -pMaxPos * (negRatio / posRatio);
+
+      const slotW = plotW / Math.max(1, n);
+      const barW = Math.max(3, Math.min(16, slotW * 0.62));
+      const xOf = (i) => padL + (i + 0.5) * slotW;
+      const yL = (v) => padT + (1 - (cap(v, lMax) - lMin) / Math.max(1e-6, lMax - lMin)) * plotH;
+      const yR = (v) => padT + (1 - (cap(v, rMax) - rMin) / Math.max(1e-6, rMax - rMin)) * plotH;
+      const yZero = yL(0), yBase = padT + plotH;
+
+      let bandHtml = '', barsHtml = '', pPath = '', pO = false;
+      for (let i = 0; i < n; i++) {{
+        const q = cleanRows[i].p3mWgtYoY, p = cleanRows[i].p3mAspYoY;
+        const cx = xOf(i);
+        if (q != null && p != null) {{
+          if (q > 0 && p > 0) bandHtml += `<rect x="${{(padL + i * slotW).toFixed(1)}}" y="${{padT}}" width="${{slotW.toFixed(1)}}" height="${{plotH}}" fill="rgba(239,68,68,0.06)"/>`;
+          else if (q <= 0 && p > 0) bandHtml += `<rect x="${{(padL + i * slotW).toFixed(1)}}" y="${{padT}}" width="${{slotW.toFixed(1)}}" height="${{plotH}}" fill="rgba(251,191,36,0.16)"/>`;
+          else if (q > 0 && p <= 0) bandHtml += `<rect x="${{(padL + i * slotW).toFixed(1)}}" y="${{padT}}" width="${{slotW.toFixed(1)}}" height="${{plotH}}" fill="rgba(16,185,129,0.10)"/>`;
+        }}
+        if (q != null) {{
+          const yv = yL(Number(q));
+          barsHtml += `<rect x="${{(cx - barW / 2).toFixed(1)}}" y="${{Math.min(yZero, yv).toFixed(1)}}" width="${{barW.toFixed(1)}}" height="${{Math.max(1.5, Math.abs(yv - yZero)).toFixed(1)}}" rx="1.5" fill="${{Number(q) >= 0 ? 'rgba(20,184,166,0.72)' : 'rgba(100,116,139,0.50)'}}"/>`;
+        }}
+        if (p != null) {{ pPath += `${{pO ? 'L' : 'M'}}${{cx.toFixed(1)}},${{yR(Number(p)).toFixed(1)}}`; pO = true; }} else {{ pO = false; }}
+      }}
+
+      const tickRatios = [0, negRatio, negRatio + posRatio * 0.333, negRatio + posRatio * 0.667, 1];
+      let gridHtml = '';
+      tickRatios.forEach((rt, idx) => {{
+        const y = padT + plotH * (1 - rt);
+        const lv = Math.round(lMin + (lMax - lMin) * rt);
+        const rv = Math.round(rMin + (rMax - rMin) * rt);
+        const isZ = (idx === 1);
+        gridHtml += `<line x1="${{padL}}" y1="${{y.toFixed(1)}}" x2="${{W - padR}}" y2="${{y.toFixed(1)}}" stroke="${{isZ ? '#475569' : '#e2e8f0'}}" stroke-width="${{isZ ? 1.3 : 1}}" ${{isZ ? 'stroke-dasharray="4,3"' : ''}}/>`;
+        gridHtml += `<text x="${{padL - 8}}" y="${{(y + 4).toFixed(1)}}" text-anchor="end" font-size="11" font-weight="700" fill="#0d9488">${{lv > 0 ? '+' : ''}}${{lv}}%</text>`;
+        gridHtml += `<text x="${{W - padR + 8}}" y="${{(y + 4).toFixed(1)}}" text-anchor="start" font-size="11" font-weight="700" fill="${{sec.color || '#dc2626'}}">${{rv > 0 ? '+' : ''}}${{rv}}%</text>`;
+      }});
+
+      let xLblHtml = '';
+      for (let i = 0; i < n; i++) {{
+        const m = Number(String(cleanRows[i].ym || '').slice(5, 7));
+        if (m === 6 || m === 12 || i === 0 || i === n - 1) {{
+          if (i !== n - 1 && (n - 1 - i) <= 2) continue;
+          xLblHtml += `<text x="${{xOf(i).toFixed(1)}}" y="${{H - 12}}" text-anchor="middle" font-size="11" font-weight="600" fill="#64748b">${{cleanRows[i].ym}}</text>`;
+        }}
+      }}
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${{W}} ${{H}}" style="width:100%; height:auto; display:block; overflow:visible;">
+          <rect x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{plotH}}" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.8"/>
+          ${{bandHtml}}
+          ${{gridHtml}}
+          ${{barsHtml}}
+          ${{pPath ? `<path d="${{pPath}}" fill="none" stroke="${{sec.color || '#dc2626'}}" stroke-width="2.5" stroke-linejoin="round"/>` : ''}}
+          ${{xLblHtml}}
+          <line id="stPqCross" x1="0" y1="${{padT}}" x2="0" y2="${{yBase}}" stroke="#475569" stroke-width="1" stroke-dasharray="3,3" style="display:none; pointer-events:none;"/>
+          <rect id="stPqHover" x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{plotH}}" fill="transparent" style="cursor:crosshair;"/>
+        </svg>
+        <div id="stPqTip" style="display:none; position:absolute; z-index:30; pointer-events:none; background:rgba(15,23,42,0.95); color:#f8fafc; padding:10px 13px; border-radius:9px; font-size:12px; line-height:1.55; box-shadow:0 8px 22px rgba(15,23,42,0.28); min-width:255px; border:1px solid rgba(148,163,184,0.28);"></div>
+      `;
+
+      const area = container.querySelector('#stPqHover');
+      const cross = container.querySelector('#stPqCross');
+      const tip = container.querySelector('#stPqTip');
+      const svg = container.querySelector('svg');
+      if (!area || !svg || !tip) return;
+      container.style.position = 'relative';
+
+      const onMove = (ev) => {{
+        const rect = svg.getBoundingClientRect();
+        const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+        const relX = ((clientX - rect.left) / Math.max(1, rect.width)) * W;
+        const idx = Math.max(0, Math.min(n - 1, Math.floor((relX - padL) / slotW)));
+        const r = cleanRows[idx];
+        const cx = xOf(idx);
+        const ph = _cmPQPhase(r.p3mWgtYoY, r.p3mAspYoY);
+        cross.setAttribute('x1', cx.toFixed(1));
+        cross.setAttribute('x2', cx.toFixed(1));
+        cross.style.display = '';
+        tip.innerHTML = `
+          <div style="font-weight:800; font-size:13px; color:#ffffff; border-bottom:1px solid rgba(148,163,184,0.3); padding-bottom:4px; margin-bottom:6px; display:flex; justify-content:space-between; gap:10px;">
+            <span>⚖️ ${{r.ym}} P×Q 분해 (3M)</span>
+            <span style="font-size:11px; color:#fde68a;">${{ph.label}}</span>
+          </div>
+          <div style="display:flex; justify-content:space-between;"><span><span style="color:#2dd4bf;">■</span> 3M 물량(Q) YoY</span><b>${{_cmFmtPct(r.p3mWgtYoY)}}</b></div>
+          <div style="display:flex; justify-content:space-between;"><span><span style="color:${{sec.color}};">━</span> 3M 단가(P) YoY ($${{r.p3mAsp != null ? r.p3mAsp : '-'}}/kg)</span><b>${{_cmFmtPct(r.p3mAspYoY)}}</b></div>
+        `;
+        tip.style.display = 'block';
+        const pxX = (cx / W) * rect.width;
+        const tipW = tip.offsetWidth || 260;
+        tip.style.left = `${{(pxX + 16 + tipW > rect.width) ? Math.max(8, pxX - tipW - 16) : (pxX + 16)}}px`;
+        tip.style.top = '18px';
+      }};
+      area.addEventListener('mousemove', onMove);
+      area.addEventListener('touchstart', onMove, {{ passive: true }});
+      area.addEventListener('touchmove', onMove, {{ passive: true }});
+      area.addEventListener('mouseleave', () => {{ cross.style.display = 'none'; tip.style.display = 'none'; }});
+    }}
+
+    function renderSectorTradeView() {{
+      const wrap = document.getElementById('sectorTradeBodyWrap');
+      if (!wrap) return;
+      if (!_LAZY_LOADED.has('sectortrade')) {{
+        ensureLazy(['sectortrade'], () => {{ if (currentViewMode === 'SECTOR_TRADE') renderSectorTradeView(); }}, {{ el: wrap, label: '업종별 수출입 사이클 (9대 섹터)' }});
+        return;
+      }}
+      const st = SECTOR_TRADE_DATA || {{}};
+      const order = Array.isArray(st.order) ? st.order : [];
+      const sectors = st.sectors || {{}};
+      const overview = Array.isArray(st.overview) ? st.overview : [];
+      const latestYm = st.latestYm || '-';
+
+      const activeSec = (currentSecTradeKey !== 'ALL' && sectors[currentSecTradeKey]) ? sectors[currentSecTradeKey] : null;
+      document.getElementById('pageTitle').textContent = activeSec
+        ? `업종별 수출입 사이클 · ${{activeSec.icon}} ${{activeSec.name}}`
+        : '업종별 수출입 사이클 · 9대 핵심 수출 섹터 통합 보드';
+      document.getElementById('pageSubtitle').textContent = activeSec
+        ? `${{activeSec.desc}} (HS: ${{activeSec.hsNote}})`
+        : '관세청 품목별 수출액·kg당 수출단가·물량(Q) 4사분면 사이클 — 전력기기 · 화장품 · K-푸드 · 2차전지 · 바이오 · 미용의료기기 · 조선 · 방산 · 자동차';
+
+      document.getElementById('metaBadges').innerHTML = `
+        <span class="meta-pill">🏛️ 관세청 품목확정 (data.go.kr)</span>
+        <span class="meta-pill" style="background:#fef2f2; color:#dc2626; border-color:#fecaca; font-weight:800;">📅 최신 확정월: ${{escapeHtml(latestYm)}}</span>
+        <span class="meta-pill" style="background:#eff6ff; color:#1d4ed8; border-color:#bfdbfe; font-weight:800;">🧭 9대 주도 섹터 · 바이오/미용기기 분리</span>
+        <span class="meta-pill">🕒 업데이트: ${{escapeHtml(st.updatedAt || '-')}}</span>
+      `;
+
+      const tabBtns = `
+        <button class="flow-mode-btn ${{currentSecTradeKey === 'ALL' ? 'active' : ''}}" onclick="setSecTradeKey('ALL')">🧭 전체 9섹터 요약</button>
+        ${{order.map(k => {{
+          const s = sectors[k];
+          if (!s) return '';
+          return `<button class="flow-mode-btn ${{currentSecTradeKey === k ? 'active' : ''}}" onclick="setSecTradeKey('${{k}}')">${{s.icon}} ${{escapeHtml(s.short)}}</button>`;
+        }}).join('')}}
+      `;
+      const tabBarHtml = `
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px; background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:8px 12px;">
+          <div class="flow-mode-group" style="flex-wrap:wrap;">${{tabBtns}}</div>
+        </div>
+      `;
+
+      if (!activeSec) {{
+        // 전체 9섹터 요약: 4사분면 매트릭스 + 비교 대시보드 표
+        const quadDefs = [
+          {{ code: 'recover',  title: '1️⃣ 바닥 선행 (Q↑ · P↓)',   bg: '#ecfdf5', bd: '#6ee7b7', fg: '#047857', hint: '단가 바닥 속 수출물량 먼저 반등 — 주가 선행 강세' }},
+          {{ code: 'expand',   title: '2️⃣ 슈퍼사이클 (Q↑ · P↑)',  bg: '#fef2f2', bd: '#fca5a5', fg: '#dc2626', hint: '물량·kg당 단가 동반 상승 — 실적 폭발 주도 섹터' }},
+          {{ code: 'slowdown', title: '3️⃣ 고점 경계 (Q↓ · P↑)',   bg: '#fffbeb', bd: '#fcd34d', fg: '#b45309', hint: '단가 유지·물량 둔화 — 피크아웃 경계 구간' }},
+          {{ code: 'contract', title: '4️⃣ 침체·조정 (Q↓ · P↓)',   bg: '#f0f9ff', bd: '#7dd3fc', fg: '#0369a1', hint: '물량·단가 동반 위축 구간' }},
+        ];
+        const quadHtml = `
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(230px, 1fr)); gap:9px; margin-bottom:12px;">
+            ${{quadDefs.map(qd => {{
+              const hit = overview.filter(r => r.phase && r.phase.code === qd.code);
+              return `
+                <div style="padding:11px 13px; border-radius:10px; background:${{hit.length ? qd.bg : '#f8fafc'}}; border:1.5px solid ${{hit.length ? qd.bd : '#e2e8f0'}};">
+                  <div style="font-size:12.5px; font-weight:900; color:${{hit.length ? qd.fg : '#64748b'}};">${{qd.title}} (${{hit.length}})</div>
+                  <div style="font-size:11px; color:#64748b; margin-top:2px;">${{qd.hint}}</div>
+                  <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:8px;">
+                    ${{hit.length
+                      ? hit.map(r => `<button type="button" onclick="setSecTradeKey('${{r.key}}')" style="padding:4px 9px; border-radius:999px; font-size:11.5px; font-weight:800; border:1px solid ${{qd.bd}}; background:#ffffff; color:${{qd.fg}}; cursor:pointer;">${{r.icon}} ${{escapeHtml(r.short)}} (${{_cmFmtPct(r.tot3mYoY)}})</button>`).join('')
+                      : `<span style="font-size:11px; color:#cbd5e1;">해당 업종 없음</span>`}}
+                  </div>
+                </div>
+              `;
+            }}).join('')}}
+          </div>
+        `;
+
+        const ovRowsHtml = overview.map(r => {{
+          const stP = _slToneStyle(r.phase && r.phase.tone);
+          const yc = r.tot3mYoY != null ? (r.tot3mYoY >= 0 ? 'pct-up' : 'pct-down') : '';
+          const qc = r.p3mWgtYoY != null ? (r.p3mWgtYoY >= 0 ? 'pct-up' : 'pct-down') : '';
+          const pc = r.p3mAspYoY != null ? (r.p3mAspYoY >= 0 ? 'pct-up' : 'pct-down') : '';
+          const fmtM = (v) => (v == null ? '-' : (v >= 1000 ? `$${{(v / 1000).toFixed(2)}}B` : `$${{Number(v).toFixed(1)}}M`));
+          return `
+            <tr onclick="setSecTradeKey('${{r.key}}')" style="cursor:pointer;">
+              <td style="text-align:left; font-weight:900; color:${{r.color || '#0f172a'}};">${{r.icon}} ${{escapeHtml(r.name)}}<div style="font-size:10px; color:#64748b; font-weight:600;">HS ${{escapeHtml(r.hsNote || '')}}</div></td>
+              <td style="font-weight:800;">${{fmtM(r.tot3mM)}}</td>
+              <td class="${{yc}}" style="font-weight:900;">${{_cmFmtPct(r.tot3mYoY)}}</td>
+              <td style="color:#475569; font-weight:700;">${{fmtM(r.tot12mM)}}</td>
+              <td style="font-weight:800;">$${{r.p3mAsp != null ? Number(r.p3mAsp).toFixed(1) : '-'}}/kg</td>
+              <td class="${{qc}}" style="font-weight:800;">${{_cmFmtPct(r.p3mWgtYoY)}}</td>
+              <td class="${{pc}}" style="font-weight:800;">${{_cmFmtPct(r.p3mAspYoY)}}</td>
+              <td class="ctr"><span style="padding:2px 8px; border-radius:999px; font-size:10.5px; font-weight:800; background:${{stP.bg}}; color:${{stP.fg}}; border:1px solid ${{stP.bd}}; white-space:nowrap;">${{escapeHtml((r.phase || {{}}).label || '-')}}</span></td>
+              <td style="font-weight:700; color:#334155;">${{escapeHtml(r.topStock || '-')}}</td>
+            </tr>
+          `;
+        }}).join('');
+
+        wrap.innerHTML = `
+          ${{tabBarHtml}}
+          <div class="semi-chart-card">
+            <div class="semi-chart-head">
+              <div>
+                <div class="semi-chart-title" style="font-size:15.5px;">🧭 9대 핵심 수출 섹터 P × Q 4사분면 사이클 현황 (${{escapeHtml(latestYm)}} 확정 기준)</div>
+                <div style="font-size:12px; color:#64748b; margin-top:2px;">업종 버튼이나 표의 행을 클릭하면 해당 섹터의 수출액·단가 vs 대표주 주가 차트, P×Q 분해, 밸류에이션, DART 수주공시로 바로 이동합니다</div>
+              </div>
+            </div>
+            ${{quadHtml}}
+            <div class="semi-tbl-wrap">
+              <table class="semi-tbl">
+                <thead><tr><th style="text-align:left;">업종 (핵심 HS Code)</th><th>3M 수출합</th><th>3M YoY</th><th>12M 누적</th><th>3M 단가</th><th>물량(Q) YoY</th><th>단가(P) YoY</th><th class="ctr">P×Q 국면</th><th>대표주</th></tr></thead>
+                <tbody>${{ovRowsHtml}}</tbody>
+              </table>
+            </div>
+          </div>
+        `;
+        return;
+      }}
+
+      // 개별 섹터 상세 뷰
+      const sm = activeSec.summary || {{}};
+      const ph = sm.phase || {{}};
+      const phSt = _slToneStyle(ph.tone);
+      const allRows = Array.isArray(activeSec.series) ? activeSec.series : [];
+      const lim = currentSecTradeRange === '3Y' ? 37 : (currentSecTradeRange === '5Y' ? 55 : 0);
+      const rows = (lim > 0 && allRows.length > lim) ? allRows.slice(allRows.length - lim) : allRows;
+      const use3m = currentSecTradeSmooth === 'M3' ? true : (currentSecTradeSmooth === 'M1' ? false : Boolean(activeSec.useSmooth3m));
+      const defStockKey = (activeSec.stocks && activeSec.stocks[0]) ? activeSec.stocks[0].key : 'OFF';
+      const ovKey = currentSecTradeOverlay || defStockKey;
+      const fmtM = (v) => (v == null ? '-' : (v >= 1000 ? `$${{(v / 1000).toFixed(2)}}B` : `$${{Number(v).toFixed(1)}}M`));
+
+      const kpiHtml = `
+        <div class="semi-kpi-grid">
+          <div class="semi-kpi-card">
+            <div class="semi-kpi-label"><span>📦 3개월 이동합 수출 (${{escapeHtml(sm.latestYm || '-')}})</span><span style="font-size:11px; font-weight:800; color:${{sm.tot3mYoY >= 0 ? '#dc2626' : '#2563eb'}};">YoY ${{_cmFmtPct(sm.tot3mYoY)}}</span></div>
+            <div class="semi-kpi-val" style="color:${{activeSec.color}};">${{fmtM(sm.tot3mM)}}</div>
+            <div class="semi-kpi-sub">당월 단독 ${{fmtM(sm.totExpM)}} (YoY ${{_cmFmtPct(sm.totYoY)}}) · 수입 ${{fmtM(sm.totImpM)}}</div>
+          </div>
+          <div class="semi-kpi-card">
+            <div class="semi-kpi-label"><span>📅 최근 12개월 누적 (TTM)</span><span style="font-size:11px; font-weight:800; color:${{sm.tot12mYoY >= 0 ? '#dc2626' : '#2563eb'}};">YoY ${{_cmFmtPct(sm.tot12mYoY)}}</span></div>
+            <div class="semi-kpi-val" style="color:#0f172a;">${{fmtM(sm.tot12mM)}}</div>
+            <div class="semi-kpi-sub">HS ${{escapeHtml(activeSec.hsNote || '')}}</div>
+          </div>
+          <div class="semi-kpi-card">
+            <div class="semi-kpi-label"><span>💎 주력 3M 수출단가 ($/kg)</span><span style="font-size:11px; font-weight:800; color:${{sm.p3mAspYoY >= 0 ? '#dc2626' : '#2563eb'}};">P ${{_cmFmtPct(sm.p3mAspYoY)}}</span></div>
+            <div class="semi-kpi-val" style="color:#6d28d9;">$${{sm.p3mAsp != null ? Number(sm.p3mAsp).toFixed(2) : '-'}}/kg</div>
+            <div class="semi-kpi-sub">물량(Q) 3M YoY ${{_cmFmtPct(sm.p3mWgtYoY)}}${{sm.hevSharePct != null ? ` · HEV 비중 ${{sm.hevSharePct}}%` : ''}}</div>
+          </div>
+          <div class="semi-kpi-card" style="border-color:${{phSt.bd}}; background:${{phSt.bg}}33;">
+            <div class="semi-kpi-label"><span>⚖️ P × Q 사이클 국면</span></div>
+            <div style="font-size:14px; font-weight:900; color:${{phSt.fg}}; margin-top:4px;">${{escapeHtml(ph.label || '-')}}</div>
+            <div class="semi-kpi-sub">${{escapeHtml(ph.desc || '')}}</div>
+          </div>
+        </div>
+      `;
+
+      const stockBtns = (activeSec.stocks || []).map(s =>
+        `<button class="flow-mode-btn ${{ovKey === s.key ? 'active' : ''}}" onclick="setSecTradeOverlay('${{s.key}}')">${{escapeHtml(s.name)}}</button>`
+      ).join('') + `<button class="flow-mode-btn ${{ovKey === 'OFF' ? 'active' : ''}}" onclick="setSecTradeOverlay('OFF')">OFF</button>`;
+
+      const stRowsHtml = (activeSec.stocks || []).map(s => {{
+        const upC = s.upsidePct != null ? (s.upsidePct >= 0 ? 'pct-up' : 'pct-down') : '';
+        const opC = s.opPct != null ? (s.opPct >= 0 ? 'pct-up' : 'pct-down') : '';
+        return `
+          <tr>
+            <td style="text-align:left; font-weight:800;">
+              <a href="https://finance.naver.com/item/main.naver?code=${{s.code}}" target="_blank" data-live-code="${{s.code}}" style="color:#0f172a; text-decoration:none;">${{escapeHtml(s.name)}}</a>
+              <div style="font-size:10.5px; color:#64748b; font-weight:600;">${{escapeHtml(s.role || '')}}</div>
+              <div style="font-size:10px; color:#4f46e5; font-weight:800; margin-top:1px;">HS ${{escapeHtml(s.hs || '')}}</div>
+            </td>
+            <td style="font-weight:800;">${{s.price ? Number(s.price).toLocaleString('ko-KR') + '원' : '-'}}</td>
+            <td>${{s.targetPrice ? Number(s.targetPrice).toLocaleString('ko-KR') + '원' : '-'}}<div class="${{upC}}" style="font-size:10.5px; font-weight:700;">${{s.upsidePct != null ? _cmFmtPct(s.upsidePct) : '-'}}</div></td>
+            <td style="font-weight:800; color:#2563eb;">${{s.f12Per != null ? Number(s.f12Per).toFixed(1) + 'x' : '-'}}</td>
+            <td>${{s.pbr != null ? Number(s.pbr).toFixed(2) + 'x' : '-'}}</td>
+            <td class="${{opC}}" style="font-weight:800;">${{s.opPct != null ? _cmFmtPct(s.opPct) : '-'}}<div style="font-size:10px; color:#64748b;">↑${{s.upCount}} · ↓${{s.downCount}}</div></td>
+          </tr>
+        `;
+      }}).join('');
+
+      const dOrd = activeSec.dartOrders || {{}};
+      const orders = Array.isArray(dOrd.orders) ? dOrd.orders : [];
+      const ordByY = dOrd.byYear || {{}};
+      const dartOrdCardHtml = orders.length ? `
+        <div class="semi-chart-card">
+          <div class="semi-chart-head" style="align-items:flex-start; flex-wrap:wrap; gap:8px;">
+            <div>
+              <div class="semi-chart-title" style="font-size:15px;">🔔 OpenDART 실시간 대형 수주공시 (단일판매·공급계약체결)</div>
+              <div style="font-size:11.5px; color:#64748b; margin-top:2px;">관세청 인도(수출) 데이터보다 1~2년 선행하는 실제 수주 공시 내역</div>
+            </div>
+            <div style="display:flex; gap:6px; flex-wrap:wrap;">
+              ${{Object.keys(ordByY).sort().map(yr => `<span class="meta-pill" style="background:#fef2f2; color:#b91c1c; border-color:#fecaca; font-weight:800;">${{yr}}년: ${{ordByY[yr].count || 0}}건 · ${{Number(ordByY[yr].amountEok || 0).toLocaleString('ko-KR')}}억</span>`).join('')}}
+            </div>
+          </div>
+          <div class="semi-tbl-wrap">
+            <table class="semi-tbl">
+              <thead><tr><th class="ctr">공시일</th><th>기업</th><th style="text-align:left;">계약 내용 (클릭→DART)</th><th>계약금액</th><th>매출대비</th><th style="text-align:left;">상대방</th><th class="ctr">납기</th></tr></thead>
+              <tbody>
+                ${{orders.slice(0, 14).map(o => `
+                  <tr>
+                    <td class="ctr" style="font-weight:800; white-space:nowrap;">${{escapeHtml(o.date || '')}}</td>
+                    <td style="font-weight:800; white-space:nowrap;">${{escapeHtml(o.stockName || '')}}</td>
+                    <td style="text-align:left; font-weight:700;"><a href="${{escapeHtml(o.url || '#')}}" target="_blank" style="color:#0f172a; text-decoration:none;">${{o.isAmend ? '<span style="color:#b45309; font-size:10px;">[정정]</span> ' : ''}}${{escapeHtml(o.contractName || o.title || '-')}}</a></td>
+                    <td style="font-weight:900; color:#dc2626; white-space:nowrap;">${{o.amountEok != null ? Number(o.amountEok).toLocaleString('ko-KR') + '억' : '-'}}</td>
+                    <td style="font-weight:700; color:#2563eb;">${{o.salesRatioPct != null ? o.salesRatioPct.toFixed(1) + '%' : '-'}}</td>
+                    <td style="text-align:left; color:#334155;">${{escapeHtml(o.counterparty || '-')}}</td>
+                    <td class="ctr" style="font-size:11px; color:#64748b; white-space:nowrap;">${{o.endDate ? `~${{o.endDate}}` : '-'}}</td>
+                  </tr>
+                `).join('')}}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      ` : '';
+
+      const actStObj = (activeSec.stocks || []).find(s => s.key === ovKey) || (activeSec.stocks || [])[0] || {{}};
+      const tblRowsHtml = [...allRows].filter(r => !r.pendingCustoms).reverse().slice(0, 24).map(r => {{
+        const yc = r.totYoY != null ? (r.totYoY >= 0 ? 'pct-up' : 'pct-down') : '';
+        const y3c = r.tot3mYoY != null ? (r.tot3mYoY >= 0 ? 'pct-up' : 'pct-down') : '';
+        const ac = r.p3mAspYoY != null ? (r.p3mAspYoY >= 0 ? 'pct-up' : 'pct-down') : '';
+        return `
+          <tr>
+            <td class="ctr" style="font-weight:800;">${{r.ym}}</td>
+            <td style="font-weight:800;">${{fmtM(r.totExpM)}} <span class="${{yc}}" style="font-size:11px;">(${{_cmFmtPct(r.totYoY)}})</span></td>
+            <td>${{fmtM(r.pExpM)}}</td>
+            <td>${{fmtM(r.sExpM)}}</td>
+            <td style="font-weight:800;">${{fmtM(r.tot3mM)}} <span class="${{y3c}}" style="font-size:11px;">(${{_cmFmtPct(r.tot3mYoY)}})</span></td>
+            <td style="font-weight:800; color:#6d28d9;">$${{r.p3mAsp != null ? Number(r.p3mAsp).toFixed(2) : '-'}} <span class="${{ac}}" style="font-size:11px;">(${{_cmFmtPct(r.p3mAspYoY)}})</span></td>
+            <td style="font-weight:800; color:${{actStObj.color || '#0f172a'}};">${{r[actStObj.key] ? Number(r[actStObj.key]).toLocaleString('ko-KR') + '원' : '-'}}</td>
+          </tr>
+        `;
+      }}).join('');
+
+      wrap.innerHTML = `
+        ${{tabBarHtml}}
+        ${{kpiHtml}}
+        <div class="semi-chart-card">
+          <div class="semi-chart-head" style="align-items:flex-start; flex-wrap:wrap; gap:10px;">
+            <div>
+              <div class="semi-chart-title" style="font-size:15px;">
+                ${{activeSec.icon}} ${{escapeHtml(activeSec.name)}} 관세청 수출액·수출단가 vs 대표주 주가 (${{use3m ? '3M 이동합' : '월간'}})
+              </div>
+              <div style="font-size:12px; color:#64748b; margin-top:3px;">
+                막대=수출액(우1축) · 실선=주력 수출단가($/kg, 좌축) · 점선=대표주 주가(우2축, 관세청 미발표 최신월 주가 선행 연장)
+              </div>
+              <div class="semi-legend" style="margin-top:8px; gap:12px;">
+                <span><span class="semi-leg-dot" style="background:${{activeSec.color}}; border-radius:3px;"></span>주력 수출단가 ($/kg)</span>
+                <span><span class="semi-leg-dot" style="background:#fecaca; border:1px solid #fca5a5; border-radius:3px;"></span>${{escapeHtml(activeSec.primaryLabel)}}</span>
+                <span><span class="semi-leg-dot" style="background:#cbd5e1; border-radius:3px;"></span>${{escapeHtml(activeSec.secondaryLabel)}}</span>
+                ${{ovKey !== 'OFF' && actStObj.name ? `<span><span class="semi-leg-dot" style="background:${{actStObj.color}}; border-radius:3px;"></span>${{escapeHtml(actStObj.name)}} (점선)</span>` : ''}}
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; max-width:100%;">
+              <div class="flow-mode-group">${{stockBtns}}</div>
+              <div class="flow-mode-group">
+                <button class="flow-mode-btn ${{!use3m ? 'active' : ''}}" onclick="setSecTradeSmooth('M1')">월간</button>
+                <button class="flow-mode-btn ${{use3m ? 'active' : ''}}" onclick="setSecTradeSmooth('M3')">3M 이동합</button>
+              </div>
+              <div class="flow-mode-group">
+                <button class="flow-mode-btn ${{currentSecTradeRange === '3Y' ? 'active' : ''}}" onclick="setSecTradeRange('3Y')">3년</button>
+                <button class="flow-mode-btn ${{currentSecTradeRange === '5Y' ? 'active' : ''}}" onclick="setSecTradeRange('5Y')">5년</button>
+                <button class="flow-mode-btn ${{currentSecTradeRange === 'ALL' ? 'active' : ''}}" onclick="setSecTradeRange('ALL')">전체</button>
+              </div>
+            </div>
+          </div>
+          <div class="semi-svg-wrap" id="secTradeMainChartBox" style="margin-top:6px;"></div>
+        </div>
+
+        <div class="semi-chart-card">
+          <div class="semi-chart-head">
+            <div>
+              <div class="semi-chart-title" style="font-size:15px;">⚖️ ${{escapeHtml(activeSec.short)}} P × Q 분해 (3M 물량 YoY 막대 vs 3M 단가 YoY 실선)</div>
+              <div style="font-size:12px; color:#64748b; margin-top:2px;">민트=바닥 선행(Q↑P↓) · 연레드=슈퍼사이클(Q↑P↑) · 노랑=고점 경계(Q↓P↑)</div>
+            </div>
+          </div>
+          <div class="semi-svg-wrap" id="secTradePqChartBox" style="margin-top:6px;"></div>
+        </div>
+
+        ${{dartOrdCardHtml}}
+
+        <div class="semi-chart-card">
+          <div class="semi-chart-head">
+            <div>
+              <div class="semi-chart-title" style="font-size:15px;">📊 ${{escapeHtml(activeSec.short)}} 대표 수혜주 밸류에이션 · OP 리비전 · HS Code</div>
+              <div style="font-size:11.5px; color:#64748b; margin-top:2px;">FnGuide 12F PER · PBR · 목표가 괴리율 · 분기 OP 리비전 (${{escapeHtml(activeSec.opQuarter || '')}})</div>
+            </div>
+          </div>
+          <div class="semi-tbl-wrap">
+            <table class="semi-tbl">
+              <thead><tr><th style="text-align:left;">종목 (역할 · HS Code)</th><th>현재가</th><th>목표가(괴리)</th><th>12F PER</th><th>PBR</th><th>OP 리비전</th></tr></thead>
+              <tbody>${{stRowsHtml}}</tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="semi-chart-card">
+          <div class="semi-chart-head">
+            <div>
+              <div class="semi-chart-title" style="font-size:15px;">📋 최근 24개월 관세청 ${{escapeHtml(activeSec.short)}} 확정 수출·단가</div>
+              <div style="font-size:11.5px; color:#64748b; margin-top:2px;">HS ${{escapeHtml(activeSec.hsNote || '')}}</div>
+            </div>
+          </div>
+          <div class="semi-tbl-wrap">
+            <table class="semi-tbl">
+              <thead><tr><th class="ctr">년월</th><th>합산 수출 (YoY)</th><th>주력 품목</th><th>보조 품목</th><th>3M 합계 (YoY)</th><th>3M 단가 ($/kg)</th><th>${{escapeHtml(actStObj.name || '대표주')}}</th></tr></thead>
+              <tbody>${{tblRowsHtml}}</tbody>
+            </table>
+          </div>
+        </div>
+      `;
+
+      _drawSectorTradeMainChart(document.getElementById('secTradeMainChartBox'), activeSec, rows, ovKey, use3m);
+      _drawSectorTradePQChart(document.getElementById('secTradePqChartBox'), activeSec, rows);
       bindLiveQuotes();
       bindWatchlistStars();
     }}
@@ -34530,6 +35408,7 @@ def auto_push_to_github(here, commit_msg=None):
             "customs_substrate_export.py",
             "customs_substrate_equip.py",
             "substrate_equip_companies.py",
+            "customs_sector_trade.py",
             "semicon_leading.py",
             "global_ai_demand.py",
             "private_to_trust.py",
@@ -34575,6 +35454,7 @@ def auto_push_to_github(here, commit_msg=None):
             "customs_substrate_export.json",
             "customs_substrate_equip.json",
             "substrate_equip_companies.json",
+            "customs_sector_trade.json",
             "semicon_leading.json",
             "global_ai_demand.json",
             "kr_private_trust.json",
