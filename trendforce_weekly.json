@@ -1,6 +1,6 @@
 {
-  "updatedAt": "2026-12-31 08:11",
-  "latestDate": "2026-12-30",
+  "updatedAt": "2027-01-01 08:11",
+  "latestDate": "2026-12-31",
   "source": "TrendForce (Weekly Radar, Press Center & Weekly Memory Spot Price Update)",
   "weeklyRadar": [
     {
@@ -124,64 +124,64 @@
     }
   ],
   "spotPrices": {
-    "dramUpdatedAt": "2026-12-30 18:10 (GMT+8)",
+    "dramUpdatedAt": "2026-12-31 18:10 (GMT+8)",
     "nandUpdatedAt": "2026-12-21 14:40 (GMT+8)",
     "dram": [
       {
         "item": "DDR5 16Gb (2Gx8) 4800/5600",
-        "high": 61.0,
-        "low": 34.0,
-        "avg": 48.398,
-        "chgPct": -1.51,
-        "chgText": "▼ -1.51 %"
+        "high": 60.0,
+        "low": 33.5,
+        "avg": 47.729,
+        "chgPct": -1.38,
+        "chgText": "▼ -1.38 %"
       },
       {
         "item": "DDR5 16Gb (2Gx8) eTT",
         "high": 31.4,
         "low": 28.0,
         "avg": 29.6,
-        "chgPct": -0.17,
-        "chgText": "▼ -0.17 %"
+        "chgPct": 0.0,
+        "chgText": "— 0.00 %"
       },
       {
         "item": "DDR4 16Gb (2Gx8) 3200",
         "high": 90.0,
         "low": 35.0,
-        "avg": 61.75,
-        "chgPct": -2.95,
-        "chgText": "▼ -2.95 %"
+        "avg": 60.625,
+        "chgPct": -1.82,
+        "chgText": "▼ -1.82 %"
       },
       {
         "item": "DDR4 16Gb (2Gx8) eTT",
-        "high": 10.4,
+        "high": 10.2,
         "low": 9.3,
-        "avg": 9.925,
-        "chgPct": -1.0,
-        "chgText": "▼ -1.00 %"
+        "avg": 9.838,
+        "chgPct": -0.88,
+        "chgText": "▼ -0.88 %"
       },
       {
         "item": "DDR4 8Gb (1Gx8) 3200",
         "high": 58.0,
         "low": 23.4,
-        "avg": 37.6,
-        "chgPct": -0.79,
-        "chgText": "▼ -0.79 %"
+        "avg": 37.4,
+        "chgPct": -0.53,
+        "chgText": "▼ -0.53 %"
       },
       {
         "item": "DDR4 8Gb (1Gx8) eTT",
         "high": 4.3,
         "low": 3.9,
-        "avg": 4.13,
-        "chgPct": -0.96,
-        "chgText": "▼ -0.96 %"
+        "avg": 4.1,
+        "chgPct": -0.73,
+        "chgText": "▼ -0.73 %"
       },
       {
         "item": "DDR3 4Gb 512Mx8 1600/1866",
         "high": 23.3,
         "low": 9.05,
         "avg": 13.837,
-        "chgPct": -0.09,
-        "chgText": "▼ -0.09 %"
+        "chgPct": 0.0,
+        "chgText": "— 0.00 %"
       }
     ],
     "nand": [
@@ -288,6 +288,21 @@
     }
   ],
   "researchReports": [
+    {
+      "date": "2026-12-31",
+      "url": "https://www.trendforce.com/presscenter/news/20261231-13382.html",
+      "titleEn": "Widespread Optical Communication Component Shortages Drive Up 1.6T Optical Transceiver Costs, Setting Stage for Price Hikes on Next-Generation Products",
+      "titleKo": "광범위한 광통신 부품 부족으로 인해 1.6T 광트랜시버 비용이 상승하여 차세대 제품 가격 인상의 무대가 마련되었습니다.",
+      "category": "AI·데이터센터",
+      "companies": [],
+      "direction": "UP",
+      "summaryKo": "광통신 산업에 대한 TrendForce의 최신 연구에 따르면 인화인듐(InP) 기판과 레이저, DSP 칩, 고속 광 트랜시버용 mSAP PCB 등 주요 업스트림 구성 요소 전반의 공급 부족으로 인해 AI 광 인터커넥트에 사용되는 1.6T 광 트랜시버의 비용이 상승하고 있는 것으로 나타났습니다.",
+      "bulletsKo": [
+        "광통신 산업에 대한 TrendForce의 최신 연구에 따르면 인화인듐(InP) 기판과 레이저, DSP 칩, 고속 광 트랜시버용 mSAP PCB 등 주요 업스트림 구성 요소 전반의 공급 부족으로 인해 AI 광 인터커넥트에 사용되는 1.6T 광 트랜시버의 비용이 상승하고 있는 것으로 나타났습니다.",
+        "그러나 주요 고객인 CSP의 상당한 구매량과 일부 고객과의 장기 계약(LTA)을 고려할 때 광트랜시버 계약 제조업체는 현재 계약 가격을 크게 인상할 여지가 제한되어 있습니다. 대신 NPO(Near-Packaged Optics), XPO(eXtra-dense Pluggable Optics), USFP(Ultra-Dense Small Form Factor Pluggable) 모듈과 같은 차세대 제품과 관련된 신규 주문의 경우 가격 인상이 도입될 수 있습니다.",
+        "2026년 말 중국의 긴급 광트랜시버 주문에 대한 현물 견적이 상승했다는 보고서가 나왔습니다. 800G 및 1.6T 제품 가격은 각각 10% 및 25~30% 증가했습니다. TrendForce는 광트랜시버 제조업체가 주요 고객의 주문 이행을 우선시하여 현물 시장 채널을 통해 즉시 배송할 수 있는 제품의 가용성을 줄이고 있다고 지적합니다. 이는 최근 현물 가격 인상의 주요 동인이었으며, 이는 주로 조달 물량이 적은 고객에게 영향을 미치는 것으로 여겨집니다."
+      ]
+    },
     {
       "date": "2026-12-30",
       "url": "https://www.trendforce.com/presscenter/news/20261230-13378.html",
@@ -434,25 +449,6 @@
         "글로벌 시장 조사 회사인 TrendForce는 2027년에 더 광범위한 기술 부문을 형성할 10가지 핵심 기술 동향을 아래와 같이 식별했습니다.",
         "AI 칩 수랭식 냉각 침투율 60% 초과로 GPU-ASIC 경쟁 심화",
         "2026년 말 상당한 시장 소음에도 불구하고 글로벌 AI 칩 출하량은 2027년에도 두 자릿수 성장을 유지할 것으로 예상됩니다. 이러한 확장은 에이전트 AI, LLM 교육 및 AI 추론에 종사하는 CSP 및 기타 기업의 탄력적인 수요에 의해 뒷받침될 것입니다. 특히, 하이퍼스케일 CSP는 사내 ASIC의 개발 및 배포를 가속화하고 있습니다. 북미에서는 Google과 AWS가 내부 워크로드용 독점 칩을 배포하는 동시에 외부 판매 기회를 적극적으로 추구하면서 이러한 노력을 주도하고 있습니다. 한편, 최근 미국 칩 수출 제한 등 다양한 위험 요인으로 인해 ByteDance, Alibaba, Tencent, Baidu 등 중국 CSP는 전략을 전환하고 있습니다. 이들 기업은 화웨이, 캠브리콘 등 공급업체로부터 국내 AI 솔루션 조달을 확대하는 동시에 자체 ASIC 개발도 강화해 현지 수요가 크게 급증할 것으로 예상된다."
-      ]
-    },
-    {
-      "date": "2026-12-07",
-      "url": "https://www.trendforce.com/presscenter/news/20261207-13341.html",
-      "titleEn": "Bolstered by North American Orders, the Combined Revenue of the Global Top Five Enterprise SSD Brands Grew by 48.2% QoQ in 3Q26",
-      "titleKo": "북미 주문에 힘입어 글로벌 상위 5대 기업용 SSD 브랜드의 합산 매출은 26년 3분기 전분기 대비 48.2% 증가했습니다.",
-      "category": "NAND·SSD",
-      "companies": [
-        "삼성전자",
-        "SK하이닉스"
-      ],
-      "direction": "UP",
-      "summaryKo": "TrendForce의 최신 메모리 업계 조사에 따르면, 2026년 3분기 북미 지역에서 AI 에이전트 서비스가 지속적으로 확대되면서 기업용 SSD 수요가 동시에 급증했습니다. 당시 중국 시장의 공격적인 재입고 활동과 전분기 대비 약 20%에 가까운 계약 가격 인상에 힘입어 글로벌 상위 5대 기업용 SSD 브랜드(공급업체)의 총 매출은 전분기 대비 48.2% 증가한 556억 9천만 달러를 기록했습니다.",
-      "bulletsKo": [
-        "TrendForce의 최신 메모리 업계 조사에 따르면, 2026년 3분기 북미 지역에서 AI 에이전트 서비스가 지속적으로 확대되면서 기업용 SSD 수요가 동시에 급증했습니다. 당시 중국 시장의 공격적인 재입고 활동과 전분기 대비 약 20%에 가까운 계약 가격 인상에 힘입어 글로벌 상위 5대 기업용 SSD 브랜드(공급업체)의 총 매출은 전분기 대비 48.2% 증가한 556억 9천만 달러를 기록했습니다.",
-        "TrendForce는 생성 AI 에이전트 서비스가 2026년 4분기에도 수요를 계속 유지하는 반면, 중국 시장의 수요는 크게 감소할 것으로 예상합니다. 이러한 침체는 중국의 GPU 공급 부족, 미국의 동남아 데이터센터 건설 규제 강화, 컴퓨팅 파워 임대에 대한 지역 제한 등에 따른 것이다. 결과적으로, 기업용 SSD 출하량 증가 모멘텀과 가격 추세가 제한되어 업계 매출 성장이 눈에 띄게 둔화될 것입니다.",
-        "상위 5개 기업용 SSD 브랜드의 3분기 매출 실적을 조사한 결과, 삼성은 북미 지역의 지속적인 주문 증가와 이 지역으로의 출하량 확대로 이익을 얻었습니다. 이로 인해 기업용 SSD 매출은 전분기 대비 거의 34% 증가한 192억 1천만 달러를 기록했으며, 거의 32%의 시장 점유율로 선두를 유지했습니다.",
-        "SK하이닉스 그룹(SK하이닉스, 솔리드다임 포함)은 솔리드다임의 비트 출하량과 ASP가 크게 증가했다. 북미 수요 증가로 인해 초고용량 QLC 기업용 SSD의 생산량이 지속적으로 증가했습니다. 그룹 전체 기업용 SSD 매출은 전분기 대비 56.1% 급증해 134억7천만 달러를 넘어섰고, 시장 점유율 22.4%로 2위를 차지했다."
       ]
     }
   ]
