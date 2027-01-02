@@ -75,6 +75,7 @@ PUBLISH_FILES = [
     "sector_trade_companies.json",
     "market_calendar.json",
     "dart_orders_history.json",
+    "customs_ten_day.json",
     "semicon_leading.json",
     "global_ai_demand.json",
     "us_market.json",
@@ -829,6 +830,8 @@ def run_update(mode, force=False, dry_run=False):
                         _run_cmd([py, "substrate_equip_companies.py", "--no-build"], timeout=90)
                         _log("  -> [업종별 수출입 사이클] customs_sector_trade.py 갱신")
                         _run_cmd([py, "customs_sector_trade.py", "--no-build"], timeout=150)
+                        _log("  -> [관세청 10일 잠정 수출입] customs_ten_day.py 갱신")
+                        _run_cmd([py, "customs_ten_day.py", "--no-build"], timeout=60)
                         _log("  -> [업종별 주요기업 시군구 수출입] sector_trade_companies.py 갱신")
                         _run_cmd([py, "sector_trade_companies.py", "--no-build"], timeout=150)
                     _run_cmd([py, "market_calendar.py", "--no-build"], timeout=30)
@@ -972,6 +975,8 @@ def run_update(mode, force=False, dry_run=False):
                 rstc = _run_cmd([py, "sector_trade_companies.py", "--no-build"], timeout=150)
                 if rstc.returncode != 0:
                     _log(f"  [경고] sector_trade_companies.py 오류(계속 진행): {rstc.stderr.strip()[-180:]}")
+                _log("  -> [관세청 10일 잠정 수출입 · 08:10] customs_ten_day.py 실행")
+                _run_cmd([py, "customs_ten_day.py", "--no-build"], timeout=60)
             _log("  -> [증시 캘린더 · 08:10] market_calendar.py 실행")
             _run_cmd([py, "market_calendar.py", "--no-build"], timeout=30)
             _log("  -> [OpenDART 장기 수주 추이 · 08:10] dart_orders_history.py 실행")

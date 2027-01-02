@@ -3372,6 +3372,23 @@ def _load_dart_orders_history(here):
     return {"updatedAt": "", "startYear": 2020, "endYear": 2026, "years": [], "order": [], "overview": [], "sectors": {}}
 
 
+def _load_customs_ten_day(here):
+    json_path = os.path.join(here, "customs_ten_day.json")
+    if os.path.isfile(json_path):
+        try:
+            with open(json_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if isinstance(data, dict):
+                data.setdefault("snapshotMonths", [])
+                data.setdefault("snapshots", {})
+                data.setdefault("expSeries", [])
+                data.setdefault("impSeries", [])
+                return data
+        except Exception:
+            pass
+    return {"updatedAt": "", "latestYm": "", "stageLabel": "", "snapshotMonths": [], "snapshots": {}, "expSeries": [], "impSeries": []}
+
+
 def _load_kr_private_trust(here):
     json_path = os.path.join(here, "kr_private_trust.json")
     if os.path.isfile(json_path):
@@ -3816,6 +3833,9 @@ def build_web_dashboard(here):
     dart_orders_data = _load_dart_orders_history(here)
     print(f"  - [DART수주이력] {len(dart_orders_data.get('sectors') or {})}업종 ({dart_orders_data.get('startYear') or 2020}~{dart_orders_data.get('endYear') or '-'}) 로드")
 
+    ten_day_data = _load_customs_ten_day(here)
+    print(f"  - [10일잠정수출입] 최신 {ten_day_data.get('latestYm') or '-'} ({ten_day_data.get('stageLabel') or '-'}) · {len(ten_day_data.get('expSeries') or [])}개월 로드")
+
     kr_priv_trust_data = _load_kr_private_trust(here)
     _pt_lt = kr_priv_trust_data.get("latest") or {}
     print(f"  - [사모→투신] 전일({_pt_lt.get('prevDate') or '-'}) 사모 TOP{_pt_lt.get('privatePoolCount') or 0} → 당일({_pt_lt.get('tradeDate') or '-'} {_pt_lt.get('capturedHm') or ''}) 투신 포착 {_pt_lt.get('matchedCount') or 0}종목")
@@ -3925,6 +3945,7 @@ def build_web_dashboard(here):
     sector_trade_co_payload = json.dumps(sector_trade_co_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     market_cal_payload = json.dumps(market_cal_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     dart_orders_payload = json.dumps(dart_orders_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    ten_day_payload = json.dumps(ten_day_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     kr_priv_trust_payload = json.dumps(kr_priv_trust_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     strategy_yearend_payload = json.dumps(strategy_yearend_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     us_payload = json.dumps(us_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
@@ -4181,6 +4202,7 @@ def build_web_dashboard(here):
         "sectorTradeCoHash": _md5_short(sector_trade_co_payload),
         "calendarHash": _md5_short(market_cal_payload),
         "dartOrdersHash": _md5_short(dart_orders_payload),
+        "tenDayHash": _md5_short(ten_day_payload),
         "privTrustHash": _md5_short(kr_priv_trust_payload),
         "strategyYearendHash": _md5_short(strategy_yearend_payload),
         "valHash": _md5_short(val_payload),
@@ -11048,6 +11070,7 @@ def build_web_dashboard(here):
     let SECTOR_TRADE_CO_DATA = {{}};
     let MARKET_CAL_DATA = {{}};
     let DART_ORDERS_DATA = {{}};
+    let CUSTOMS_TENDAY_DATA = {{}};
     let KR_PRIV_TRUST_DATA = {{}};
     let currentKrPrivTrustDate = '';
     let STRATEGY_YEAREND_DATA = {{}};
@@ -11105,6 +11128,7 @@ def build_web_dashboard(here):
       sectortradeco:{{ file: 'sector_trade_companies.json', hashField: 'sectorTradeCoHash', label: '업종별 주요기업 시군구 수출입·단가' }},
       calendar:  {{ file: 'market_calendar.json',      hashField: 'calendarHash',  label: '증시 캘린더 (1~3월)' }},
       dartorders:{{ file: 'dart_orders_history.json',  hashField: 'dartOrdersHash',label: 'OpenDART 2020~ 수주 추이' }},
+      tenday:    {{ file: 'customs_ten_day.json',      hashField: 'tenDayHash',    label: '관세청 10일 잠정 수출입' }},
       privtrust: {{ file: 'kr_private_trust.json',     hashField: 'privTrustHash', label: '사모→투신 10시 교차수급' }},
       strategyYearend: {{ file: 'strategy_yearend.json', hashField: 'strategyYearendHash', label: '전략 #1 연말 ±5% 1월 효과' }},
       usmacro:   {{ file: 'us_macro_indicators.json',  hashField: 'usMacroHash',   label: '미국 거시지표' }},
@@ -11185,6 +11209,8 @@ def build_web_dashboard(here):
         MARKET_CAL_DATA = data;
       }} else if (key === 'dartorders') {{
         DART_ORDERS_DATA = data;
+      }} else if (key === 'tenday') {{
+        CUSTOMS_TENDAY_DATA = data;
       }} else if (key === 'privtrust') {{
         KR_PRIV_TRUST_DATA = data;
       }} else if (key === 'strategyYearend') {{
@@ -11587,6 +11613,7 @@ def build_web_dashboard(here):
       addTask('sectortradeco', 'sectorTradeCoHash', 'sector_trade_companies.json', '업종별 주요기업 시군구 수출입');
       addTask('calendar', 'calendarHash', 'market_calendar.json', '증시 캘린더');
       addTask('dartorders', 'dartOrdersHash', 'dart_orders_history.json', 'OpenDART 장기 수주 추이');
+      addTask('tenday', 'tenDayHash', 'customs_ten_day.json', '관세청 10일 잠정 수출입');
       addTask('privtrust', 'privTrustHash', 'kr_private_trust.json', '사모→투신 교차수급');
       addTask('strategyYearend', 'strategyYearendHash', 'strategy_yearend.json', '전략 #1 연말 ±5%');
       addTask('val', 'valHash', 'kr_stock_valuations.json', '종목 밸류에이션');
@@ -11689,6 +11716,8 @@ def build_web_dashboard(here):
             MARKET_CAL_DATA = data;
           }} else if (t.key === 'dartorders') {{
             DART_ORDERS_DATA = data;
+          }} else if (t.key === 'tenday') {{
+            CUSTOMS_TENDAY_DATA = data;
           }} else if (t.key === 'privtrust') {{
             KR_PRIV_TRUST_DATA = data;
           }} else if (t.key === 'strategyYearend') {{
@@ -11747,7 +11776,7 @@ def build_web_dashboard(here):
             (vm === 'ENERGY' && updatedKeys.has('energy')) ||
             (vm === 'STRATEGY' && updatedKeys.has('strategyYearend')) ||
             (vm === 'CUSTOMS_MEM' && (updatedKeys.has('customsmem') || updatedKeys.has('semilead') || updatedKeys.has('globalai') || updatedKeys.has('customssub') || updatedKeys.has('customssubeq') || updatedKeys.has('subeqco') || updatedKeys.has('sectortrade'))) ||
-            (vm === 'SECTOR_TRADE' && (updatedKeys.has('sectortrade') || updatedKeys.has('sectortradeco') || updatedKeys.has('dartorders'))) ||
+            (vm === 'SECTOR_TRADE' && (updatedKeys.has('sectortrade') || updatedKeys.has('sectortradeco') || updatedKeys.has('dartorders') || updatedKeys.has('tenday'))) ||
             (vm === 'CALENDAR' && updatedKeys.has('calendar')) ||
             (vm === 'REPORTS' && updatedKeys.has('rep')) ||
             (vm === 'IND_REPORTS' && updatedKeys.has('ind')) ||
@@ -12098,7 +12127,7 @@ def build_web_dashboard(here):
         }} else if (st.view === 'CUSTOMS_MEM') {{
           selectCustomsMemView();
         }} else if (st.view === 'SECTOR_TRADE') {{
-          selectSectorTradeView(st.secTradeKey || 'ALL');
+          selectSectorTradeView(st.secTradeKey || 'TENDAY');
         }} else if (st.view === 'CALENDAR') {{
           selectCalendarView(st.calYm || '');
         }} else if (st.view === 'ERA') {{
@@ -13737,8 +13766,8 @@ def build_web_dashboard(here):
             }})()}}
           </button>
           <button class="nav-item ${{currentViewMode === 'SECTOR_TRADE' ? 'active' : ''}}" onclick="selectSectorTradeView()">
-            <span class="nav-item-left"><span>🚢</span><span>업종별 수출입 사이클</span></span>
-            <span class="nav-badge" style="background:#eff6ff; color:#1d4ed8; font-weight:800;">9섹터</span>
+            <span class="nav-item-left"><span>🚢</span><span>수출입 데이터</span></span>
+            <span class="nav-badge" style="background:#eff6ff; color:#1d4ed8; font-weight:800;">10일·9섹터</span>
           </button>
           <button class="nav-item ${{currentViewMode === 'ERA' ? 'active' : ''}}" onclick="selectSp500EraView()">
             <span class="nav-item-left"><span>📈</span><span>닷컴 vs AI (8년 비교)</span></span>
@@ -29308,7 +29337,156 @@ def build_web_dashboard(here):
 
     // ================= 반도체 전공정 장비·소재 수입 & 9대 업종별 수출입 사이클 =================
     let currentSemiCapexOverlay = 'hynix'; // 'hynix' | 'samsung' | 'hanmi' | 'hpsp' | 'OFF'
-    let currentSecTradeKey = 'ALL'; // 'ALL' | 'power' | 'cosmetics' | 'kfood' | 'battery' | 'bio' | 'aesthetic' | 'shipbuilding' | 'defense' | 'auto'
+    let currentSecTradeKey = 'TENDAY'; // 'TENDAY' | 'ALL' | 'power' | ... | 'auto'
+    let currentTenDayYm = ''; // '' = latest month
+    let currentTenDaySide = 'export'; // 'export' | 'import'
+    let currentTenDayItemKey = 'semicon'; // selected item key for trend chart
+    let currentTenDayRange = '3Y'; // '2Y' | '3Y' | 'ALL'
+
+    function setTenDayYm(ym) {{
+      currentTenDayYm = ym || '';
+      if (currentViewMode === 'SECTOR_TRADE') renderSectorTradeView();
+    }}
+
+    function selectTenDayTrend(side, key) {{
+      currentTenDaySide = (side === 'import') ? 'import' : 'export';
+      currentTenDayItemKey = key || 'semicon';
+      if (currentViewMode === 'SECTOR_TRADE') renderSectorTradeView();
+    }}
+
+    function setTenDayRange(rg) {{
+      currentTenDayRange = (rg === '2Y' || rg === 'ALL') ? rg : '3Y';
+      if (currentViewMode === 'SECTOR_TRADE') renderSectorTradeView();
+    }}
+
+    function _drawTenDayTrendChart(container, td, side, itemKey, rangeKey) {{
+      if (!container || !td) return;
+      const isImp = (side === 'import');
+      const allRows = isImp ? (td.impSeries || []) : (td.expSeries || []);
+      const metaList = isImp ? (td.impItemsMeta || []) : (td.expItemsMeta || []);
+      const meta = metaList.find(m => m.key === itemKey) || {{ key: itemKey, name: itemKey, color: isImp ? '#7c3aed' : '#2563eb' }};
+      const lim = rangeKey === '2Y' ? 24 : (rangeKey === '3Y' ? 36 : 0);
+      const rows = (lim > 0 && allRows.length > lim) ? allRows.slice(allRows.length - lim) : allRows;
+      if (!rows.length) {{
+        container.innerHTML = `<div style="padding:24px; text-align:center; color:#94a3b8; font-size:12px;">시계열 데이터가 없습니다.</div>`;
+        return;
+      }}
+
+      const n = rows.length;
+      const vals = rows.map(r => (r[itemKey] != null ? Number(r[itemKey]) : 0));
+      const yoys = rows.map(r => (r[itemKey + '_yoy'] != null ? Number(r[itemKey + '_yoy']) : null));
+      const validYoy = yoys.filter(v => v != null && !isNaN(v));
+
+      const maxAmtRaw = Math.max(0.5, ...vals);
+      const mag = Math.pow(10, Math.floor(Math.log10(maxAmtRaw)));
+      const rMax = Math.ceil((maxAmtRaw * 1.15) / (0.5 * mag)) * (0.5 * mag);
+
+      const capY = (v, limV) => Math.max(-limV, Math.min(limV, v));
+      const yMaxPos = Math.min(450, Math.max(40, Math.ceil((Math.max(0, ...(validYoy.length ? validYoy : [40])) * 1.1) / 20) * 20));
+      const yMaxNeg = Math.min(100, Math.max(20, Math.ceil((Math.abs(Math.min(0, ...(validYoy.length ? validYoy : [-20]))) * 1.15) / 20) * 20));
+      const negRatio = Math.min(0.42, Math.max(0.22, yMaxNeg / (yMaxPos + yMaxNeg)));
+      const lMax = yMaxPos;
+      const lMin = -yMaxPos * (negRatio / (1 - negRatio));
+
+      const W = 1040, H = 310;
+      const padL = 60, padR = 66, padT = 22, padB = 36;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const slotW = plotW / Math.max(1, n);
+      const barW = Math.max(4, Math.min(20, slotW * 0.62));
+      const xOf = (i) => padL + (i + 0.5) * slotW;
+      const yR = (v) => padT + (1 - Math.max(0, v) / Math.max(1e-6, rMax)) * plotH;
+      const yL = (v) => padT + (1 - (capY(v, lMax) - lMin) / Math.max(1e-6, lMax - lMin)) * plotH;
+      const yBase = padT + plotH;
+
+      let gridHtml = '';
+      for (let t = 0; t <= 4; t++) {{
+        const rt = t / 4;
+        const y = padT + plotH * (1 - rt);
+        const rv = rMax * rt;
+        const lv = Math.round(lMin + (lMax - lMin) * rt);
+        gridHtml += `<line x1="${{padL}}" y1="${{y.toFixed(1)}}" x2="${{W - padR}}" y2="${{y.toFixed(1)}}" stroke="${{t === 0 ? '#cbd5e1' : '#e2e8f0'}}" stroke-width="${{t === 0 ? 1.2 : 1}}"/>`;
+        gridHtml += `<text x="${{padL - 8}}" y="${{(y + 4).toFixed(1)}}" text-anchor="end" font-size="11" font-weight="700" fill="#dc2626">${{lv > 0 ? '+' : ''}}${{lv}}%</text>`;
+        gridHtml += `<text x="${{W - padR + 8}}" y="${{(y + 4).toFixed(1)}}" text-anchor="start" font-size="11" font-weight="700" fill="#475569">$${{rv >= 10 ? rv.toFixed(0) : rv.toFixed(1)}}B</text>`;
+      }}
+      const yZero = yL(0);
+      if (yZero > padT + 4 && yZero < yBase - 4) {{
+        gridHtml += `<line x1="${{padL}}" y1="${{yZero.toFixed(1)}}" x2="${{W - padR}}" y2="${{yZero.toFixed(1)}}" stroke="#94a3b8" stroke-width="1.1" stroke-dasharray="4,3"/>`;
+      }}
+
+      let barsHtml = '', yoyPath = '', yoyO = false, xLblHtml = '';
+      for (let i = 0; i < n; i++) {{
+        const r = rows[i];
+        const cx = xOf(i);
+        const v = vals[i];
+        if (v > 0) {{
+          const yt = yR(v);
+          barsHtml += `<rect x="${{(cx - barW / 2).toFixed(1)}}" y="${{yt.toFixed(1)}}" width="${{barW.toFixed(1)}}" height="${{Math.max(1, yBase - yt).toFixed(1)}}" rx="1.5" fill="${{meta.color || '#2563eb'}}" fill-opacity="${{r.stage === 'end' ? '0.28' : '0.16'}}" stroke="${{meta.color || '#2563eb'}}" stroke-opacity="0.55" stroke-width="0.9"/>`;
+        }}
+        if (yoys[i] != null) {{
+          yoyPath += `${{yoyO ? 'L' : 'M'}}${{cx.toFixed(1)}},${{yL(yoys[i]).toFixed(1)}}`;
+          yoyO = true;
+        }} else {{ yoyO = false; }}
+        const mo = Number(String(r.ym || '').slice(5, 7));
+        if (mo === 6 || mo === 12 || i === 0 || i === n - 1) {{
+          if (i !== n - 1 && (n - 1 - i) <= 2) continue;
+          xLblHtml += `<text x="${{cx.toFixed(1)}}" y="${{H - 12}}" text-anchor="middle" font-size="11" font-weight="600" fill="#64748b">${{r.ym}}</text>`;
+        }}
+      }}
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${{W}} ${{H}}" style="width:100%; height:auto; display:block; overflow:visible;">
+          <rect x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{plotH}}" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.8"/>
+          ${{gridHtml}}
+          ${{barsHtml}}
+          ${{yoyPath ? `<path d="${{yoyPath}}" fill="none" stroke="#dc2626" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>` : ''}}
+          ${{xLblHtml}}
+          <line id="tdCross" x1="0" y1="${{padT}}" x2="0" y2="${{yBase}}" stroke="#475569" stroke-width="1" stroke-dasharray="3,3" style="display:none; pointer-events:none;"/>
+          <rect id="tdHover" x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{plotH}}" fill="transparent" style="cursor:crosshair;"/>
+        </svg>
+        <div id="tdTip" style="display:none; position:absolute; z-index:30; pointer-events:none; background:rgba(15,23,42,0.95); color:#f8fafc; padding:10px 13px; border-radius:9px; font-size:12px; line-height:1.55; box-shadow:0 8px 22px rgba(15,23,42,0.28); min-width:240px; border:1px solid rgba(148,163,184,0.28);"></div>
+      `;
+
+      const area = container.querySelector('#tdHover');
+      const cross = container.querySelector('#tdCross');
+      const tip = container.querySelector('#tdTip');
+      const svg = container.querySelector('svg');
+      if (!area || !svg || !tip) return;
+      container.style.position = 'relative';
+
+      const onMove = (ev) => {{
+        const rect = svg.getBoundingClientRect();
+        const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+        const relX = ((clientX - rect.left) / Math.max(1, rect.width)) * W;
+        const idx = Math.max(0, Math.min(n - 1, Math.floor((relX - padL) / slotW)));
+        const r = rows[idx];
+        const cx = xOf(idx);
+        cross.setAttribute('x1', cx.toFixed(1));
+        cross.setAttribute('x2', cx.toFixed(1));
+        cross.style.display = '';
+        const yv = yoys[idx];
+        const yClr = yv == null ? '#cbd5e1' : (yv >= 0 ? '#fca5a5' : '#93c5fd');
+        const fmtB = (x) => (x != null ? `$${{Number(x).toFixed(1)}}B` : '-');
+        tip.innerHTML = `
+          <div style="font-weight:800; font-size:13px; color:#ffffff; border-bottom:1px solid rgba(148,163,184,0.3); padding-bottom:4px; margin-bottom:6px; display:flex; justify-content:space-between; gap:10px;">
+            <span>${{isImp ? '🟪 수입' : '🟦 수출'}} · ${{escapeHtml(meta.name)}} (${{r.ym}})</span>
+            <span style="color:#fde68a;">${{fmtB(r[itemKey])}}</span>
+          </div>
+          <div style="display:flex; justify-content:space-between; gap:12px;"><span>1~10일 누적</span><b>${{fmtB(r[itemKey + '_10'])}}</b></div>
+          <div style="display:flex; justify-content:space-between; gap:12px;"><span>1~20일 누적</span><b>${{fmtB(r[itemKey + '_20'])}}</b></div>
+          <div style="display:flex; justify-content:space-between; gap:12px;"><span>월말 누적</span><b>${{fmtB(r[itemKey + '_end'])}}</b></div>
+          <div style="margin-top:4px; padding-top:4px; border-top:1px dashed rgba(148,163,184,0.35); display:flex; justify-content:space-between;"><span>동기간 YoY</span><b style="color:${{yClr}};">${{_cmFmtPct(yv)}}</b></div>
+        `;
+        tip.style.display = 'block';
+        const pxX = (cx / W) * rect.width;
+        const tipW = tip.offsetWidth || 245;
+        tip.style.left = `${{(pxX + 16 + tipW > rect.width) ? Math.max(8, pxX - tipW - 16) : (pxX + 16)}}px`;
+        tip.style.top = '18px';
+      }};
+      area.addEventListener('mousemove', onMove);
+      area.addEventListener('touchstart', onMove, {{ passive: true }});
+      area.addEventListener('touchmove', onMove, {{ passive: true }});
+      area.addEventListener('mouseleave', () => {{ cross.style.display = 'none'; tip.style.display = 'none'; }});
+    }}
     let currentSecTradeRange = '5Y'; // '3Y' | '5Y' | 'ALL'
     let currentSecTradeSmooth = 'AUTO'; // 'AUTO' | 'M1' | 'M3'
     let currentSecTradeOverlay = ''; // '' = first stock of sector, or 'OFF'
@@ -30503,32 +30681,41 @@ def build_web_dashboard(here):
     function renderSectorTradeView() {{
       const wrap = document.getElementById('sectorTradeBodyWrap');
       if (!wrap) return;
-      if (!_LAZY_LOADED.has('sectortrade') || !_LAZY_LOADED.has('sectortradeco') || !_LAZY_LOADED.has('dartorders')) {{
-        ensureLazy(['sectortrade', 'sectortradeco', 'dartorders'], () => {{ if (currentViewMode === 'SECTOR_TRADE') renderSectorTradeView(); }}, {{ el: wrap, label: '업종별 수출입 사이클 · 2020~ DART 수주' }});
+      if (!_LAZY_LOADED.has('sectortrade') || !_LAZY_LOADED.has('sectortradeco') || !_LAZY_LOADED.has('dartorders') || !_LAZY_LOADED.has('tenday')) {{
+        ensureLazy(['sectortrade', 'sectortradeco', 'dartorders', 'tenday'], () => {{ if (currentViewMode === 'SECTOR_TRADE') renderSectorTradeView(); }}, {{ el: wrap, label: '수출입 데이터 (10일 잠정 · 9대 섹터 · DART 수주)' }});
         return;
       }}
       const st = SECTOR_TRADE_DATA || {{}};
+      const td = CUSTOMS_TENDAY_DATA || {{}};
       const order = Array.isArray(st.order) ? st.order : [];
       const sectors = st.sectors || {{}};
       const overview = Array.isArray(st.overview) ? st.overview : [];
       const latestYm = st.latestYm || '-';
+      const tdLatestYm = td.latestYm || '-';
+      const tdStage = td.stageLabel || '';
 
-      const activeSec = (currentSecTradeKey !== 'ALL' && sectors[currentSecTradeKey]) ? sectors[currentSecTradeKey] : null;
-      document.getElementById('pageTitle').textContent = activeSec
-        ? `업종별 수출입 사이클 · ${{activeSec.icon}} ${{activeSec.name}}`
-        : '업종별 수출입 사이클 · 9대 핵심 수출 섹터 통합 보드';
-      document.getElementById('pageSubtitle').textContent = activeSec
-        ? `${{activeSec.desc}} (HS: ${{activeSec.hsNote}})`
-        : '관세청 품목별 수출액·kg당 수출단가·물량(Q) 4사분면 사이클 — 전력기기 · 화장품 · K-푸드 · 2차전지 · 바이오 · 미용의료기기 · 조선 · 방산 · 자동차';
+      const isTenDayTab = (currentSecTradeKey === 'TENDAY');
+      const activeSec = (!isTenDayTab && currentSecTradeKey !== 'ALL' && sectors[currentSecTradeKey]) ? sectors[currentSecTradeKey] : null;
+      document.getElementById('pageTitle').textContent = isTenDayTab
+        ? `수출입 데이터 · ⚡ 10일 잠정 수출입 (${{tdLatestYm}})`
+        : (activeSec
+          ? `수출입 데이터 · ${{activeSec.icon}} ${{activeSec.name}}`
+          : '수출입 데이터 · 9대 핵심 수출 섹터 통합 보드');
+      document.getElementById('pageSubtitle').textContent = isTenDayTab
+        ? '관세청 10일·20일·말일 잠정치(수출 10대 · 수입 10대 품목) — 매월 11일·21일·익월 1일 속보 업데이트 · 품목 클릭 시 장기 추이 표시'
+        : (activeSec
+          ? `${{activeSec.desc}} (HS: ${{activeSec.hsNote}})`
+          : '관세청 품목별 수출액·kg당 수출단가·물량(Q) 4사분면 사이클 & 2020~ OpenDART 대형 수주 추이');
 
       document.getElementById('metaBadges').innerHTML = `
-        <span class="meta-pill">🏛️ 관세청 품목확정 (data.go.kr)</span>
-        <span class="meta-pill" style="background:#fef2f2; color:#dc2626; border-color:#fecaca; font-weight:800;">📅 최신 확정월: ${{escapeHtml(latestYm)}}</span>
-        <span class="meta-pill" style="background:#eff6ff; color:#1d4ed8; border-color:#bfdbfe; font-weight:800;">🧭 9대 주도 섹터 · 바이오/미용기기 분리</span>
-        <span class="meta-pill">🕒 업데이트: ${{escapeHtml(st.updatedAt || '-')}}</span>
+        <span class="meta-pill">🏛️ 관세청 수출입통계 (data.go.kr)</span>
+        <span class="meta-pill" style="background:#eff6ff; color:#1d4ed8; border-color:#bfdbfe; font-weight:800;">⚡ 10일 잠정: ${{escapeHtml(tdLatestYm)}} ${{escapeHtml(tdStage)}}</span>
+        <span class="meta-pill" style="background:#fef2f2; color:#dc2626; border-color:#fecaca; font-weight:800;">📅 월별 확정: ${{escapeHtml(latestYm)}}</span>
+        <span class="meta-pill">🕒 업데이트: ${{escapeHtml(isTenDayTab ? (td.updatedAt || '-') : (st.updatedAt || '-'))}}</span>
       `;
 
       const tabBtns = `
+        <button class="flow-mode-btn ${{isTenDayTab ? 'active' : ''}}" onclick="setSecTradeKey('TENDAY')">⚡ 10일 잠정 수출입</button>
         <button class="flow-mode-btn ${{currentSecTradeKey === 'ALL' ? 'active' : ''}}" onclick="setSecTradeKey('ALL')">🧭 전체 9섹터 요약</button>
         ${{order.map(k => {{
           const s = sectors[k];
@@ -30541,6 +30728,147 @@ def build_web_dashboard(here):
           <div class="flow-mode-group" style="flex-wrap:wrap;">${{tabBtns}}</div>
         </div>
       `;
+
+      if (isTenDayTab) {{
+        const snapMonths = Array.isArray(td.snapshotMonths) ? td.snapshotMonths : [];
+        const selYm = (currentTenDayYm && td.snapshots && td.snapshots[currentTenDayYm]) ? currentTenDayYm : (tdLatestYm || snapMonths[0] || '');
+        const snap = (td.snapshots && td.snapshots[selYm]) || null;
+        if (!snap) {{
+          wrap.innerHTML = `${{tabBarHtml}}<div class="semi-chart-card" style="padding:28px; text-align:center; color:#64748b;">10일 잠정 수출입 데이터가 없습니다. <code>python customs_ten_day.py</code>를 실행해 주세요.</div>`;
+          return;
+        }}
+        const expS = snap.export || {{ total: {{}}, items: [], workdays: {{}} }};
+        const impS = snap.import || {{ total: {{}}, items: [], workdays: {{}} }};
+        const et = expS.total || {{}};
+        const it = impS.total || {{}};
+        const wd = expS.workdays || {{}};
+        const semiExp = (expS.items || []).find(x => x.key === 'semicon') || {{}};
+        const semiShare = (et.latestB && semiExp.latestB) ? (semiExp.latestB / et.latestB * 100.0).toFixed(1) : null;
+        const fmtB = (v) => (v == null ? '-' : `$${{Number(v).toFixed(1)}}B`);
+        const fmtPctClr = (v) => (v == null ? '#94a3b8' : (Number(v) >= 0 ? '#16a34a' : '#dc2626'));
+        const fmtPctTxt = (v) => (v == null ? '-' : `${{Number(v) >= 0 ? '+' : ''}}${{Number(v).toFixed(1)}}%`);
+
+        const monthOpts = snapMonths.map(ym => `<option value="${{ym}}" ${{ym === selYm ? 'selected' : ''}}>${{ym}} (${{(td.snapshots[ym] || {{}}).stageLabel || ''}})</option>`).join('');
+
+        const kpiHtml = `
+          <div class="semi-kpi-grid">
+            <div class="semi-kpi-card" style="cursor:pointer;" onclick="selectTenDayTrend('export','total')">
+              <div class="semi-kpi-label"><span>🟦 총 수출액 (${{escapeHtml(selYm)}} · ${{escapeHtml(snap.stageLabel || '')}})</span><span style="font-size:11px; font-weight:900; color:${{fmtPctClr(et.yoyPct)}};">YoY ${{fmtPctTxt(et.yoyPct)}}</span></div>
+              <div class="semi-kpi-val" style="color:#1d4ed8;">${{fmtB(et.latestB)}}</div>
+              <div class="semi-kpi-sub">10일 ${{fmtB(et.d10B)}} (${{fmtPctTxt(et.d10DailyMoM)}}) · 20일 ${{fmtB(et.d20B)}} (${{fmtPctTxt(et.d20DailyMoM)}})</div>
+            </div>
+            <div class="semi-kpi-card" style="cursor:pointer;" onclick="selectTenDayTrend('import','total')">
+              <div class="semi-kpi-label"><span>🟪 총 수입액 (${{escapeHtml(selYm)}})</span><span style="font-size:11px; font-weight:900; color:${{fmtPctClr(it.yoyPct)}};">YoY ${{fmtPctTxt(it.yoyPct)}}</span></div>
+              <div class="semi-kpi-val" style="color:#7c3aed;">${{fmtB(it.latestB)}}</div>
+              <div class="semi-kpi-sub">10일 ${{fmtB(it.d10B)}} (${{fmtPctTxt(it.d10DailyMoM)}}) · 20일 ${{fmtB(it.d20B)}} (${{fmtPctTxt(it.d20DailyMoM)}})</div>
+            </div>
+            <div class="semi-kpi-card">
+              <div class="semi-kpi-label"><span>⚖️ 무역수지 (수출 − 수입)</span><span style="font-size:11px; font-weight:800; color:#475569;">조업 ${{wd.d10 || '-'}} / ${{wd.d20 || '-'}} / ${{wd.end || '-'}}일</span></div>
+              <div class="semi-kpi-val" style="color:${{(snap.tradeBalanceB || 0) >= 0 ? '#16a34a' : '#dc2626'}};">${{snap.tradeBalanceB != null ? `${{snap.tradeBalanceB >= 0 ? '+' : '-'}}$${{Math.abs(snap.tradeBalanceB).toFixed(1)}}B` : '-'}}</div>
+              <div class="semi-kpi-sub">10일·20일 전월비 및 YoY는 조업일수 기준 일평균 병기</div>
+            </div>
+            <div class="semi-kpi-card" style="cursor:pointer;" onclick="selectTenDayTrend('export','semicon')">
+              <div class="semi-kpi-label"><span>💎 반도체 수출 (1위 품목)</span><span style="font-size:11px; font-weight:900; color:${{fmtPctClr(semiExp.yoyPct)}};">YoY ${{fmtPctTxt(semiExp.yoyPct)}}</span></div>
+              <div class="semi-kpi-val" style="color:#0f172a;">${{fmtB(semiExp.latestB)}}</div>
+              <div class="semi-kpi-sub">전체 수출 비중 ${{semiShare ? semiShare + '%' : '-'}} · 10일 ${{fmtB(semiExp.d10B)}} · 20일 ${{fmtB(semiExp.d20B)}}</div>
+            </div>
+          </div>
+        `;
+
+        const buildSideTableHtml = (side, titleText, dotColor, list) => `
+          <div class="semi-chart-card" style="padding:13px 15px; margin-bottom:0;">
+            <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:6px; margin-bottom:8px;">
+              <div style="font-size:14px; font-weight:900; color:${{dotColor}}; display:flex; align-items:center; gap:6px;">
+                <span style="display:inline-block; width:10px; height:10px; border-radius:2px; background:${{dotColor}};"></span>
+                <span>${{titleText}}</span>
+                <span style="font-size:11.5px; font-weight:700; color:#64748b;">(${{escapeHtml(selYm)}} 旬 잠정 누적 · 클릭=추이)</span>
+              </div>
+            </div>
+            <div class="semi-tbl-wrap">
+              <table class="semi-tbl" style="font-size:12px;">
+                <thead>
+                  <tr>
+                    <th style="text-align:left;">품목</th>
+                    <th>10일<div style="font-size:10px; font-weight:600; color:#64748b;">전월비·일평균</div></th>
+                    <th>20일<div style="font-size:10px; font-weight:600; color:#64748b;">전월비·일평균</div></th>
+                    <th>말일</th>
+                    <th>YoY<div style="font-size:10px; font-weight:600; color:#64748b;">일평균</div></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  ${{(list || []).map(x => {{
+                    const isSel = (currentTenDaySide === side && currentTenDayItemKey === x.key);
+                    return `
+                      <tr onclick="selectTenDayTrend('${{side}}','${{x.key}}')" style="cursor:pointer; ${{isSel ? 'background:#eff6ff; outline:1.5px solid #93c5fd;' : ''}}">
+                        <td style="text-align:left; font-weight:800; color:${{isSel ? '#1d4ed8' : '#0f172a'}};">${{escapeHtml(x.name)}}</td>
+                        <td>
+                          <div style="font-weight:700; color:#334155;">${{fmtB(x.d10B)}}</div>
+                          <div style="font-size:10.5px; font-weight:800; color:${{fmtPctClr(x.d10DailyMoM)}};">${{fmtPctTxt(x.d10DailyMoM)}}</div>
+                        </td>
+                        <td>
+                          <div style="font-weight:700; color:#334155;">${{fmtB(x.d20B)}}</div>
+                          <div style="font-size:10.5px; font-weight:800; color:${{fmtPctClr(x.d20DailyMoM)}};">${{fmtPctTxt(x.d20DailyMoM)}}</div>
+                        </td>
+                        <td style="font-weight:900; color:#0f172a; font-size:12.5px;">${{fmtB(x.endB)}}</td>
+                        <td>
+                          <div style="font-weight:900; color:${{fmtPctClr(x.yoyPct)}};">${{fmtPctTxt(x.yoyPct)}}</div>
+                          <div style="font-size:10.5px; font-weight:700; color:${{fmtPctClr(x.dailyYoYPct)}};">${{fmtPctTxt(x.dailyYoYPct)}}</div>
+                        </td>
+                      </tr>
+                    `;
+                  }}).join('')}}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `;
+
+        const activeMetaList = currentTenDaySide === 'import' ? (td.impItemsMeta || []) : (td.expItemsMeta || []);
+        const activeMeta = activeMetaList.find(m => m.key === currentTenDayItemKey) || {{ name: currentTenDayItemKey, color: '#2563eb' }};
+
+        wrap.innerHTML = `
+          ${{tabBarHtml}}
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px; padding:8px 12px; background:#f8fafc; border:1px solid #e2e8f0; border-radius:10px;">
+            <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+              <span style="font-size:12.5px; font-weight:900; color:#0f172a;">📅 조회 기준월:</span>
+              <select class="select-box" style="min-width:170px; font-weight:800;" onchange="setTenDayYm(this.value)">${{monthOpts}}</select>
+              <span style="font-size:11.5px; color:#64748b; font-weight:700;">매월 11일(1~10일) · 21일(1~20일) · 익월 1일(1~말일) 관세청 잠정 속보 자동 반영</span>
+            </div>
+            <div style="font-size:11px; color:#475569; font-weight:700;">※ 세부 HS·시군구·단가 분석은 상단 <b>9섹터 탭</b>(월별 확정)에서 확인</div>
+          </div>
+          ${{kpiHtml}}
+          <div class="semi-split-grid" style="margin-bottom:12px;">
+            ${{buildSideTableHtml('export', '수출 10대 품목', '#2563eb', expS.items)}}
+            ${{buildSideTableHtml('import', '수입 10대 품목', '#7c3aed', impS.items)}}
+          </div>
+          <div class="semi-chart-card">
+            <div class="semi-chart-head" style="align-items:flex-start; flex-wrap:wrap; gap:10px;">
+              <div>
+                <div class="semi-chart-title" style="font-size:15px;">
+                  📈 ${{currentTenDaySide === 'import' ? '🟪 수입' : '🟦 수출'}} · ${{escapeHtml(activeMeta.name)}} 월별 잠정 추이 & YoY (2022~최신)
+                </div>
+                <div style="font-size:12px; color:#64748b; margin-top:2px;">위 표의 어느 품목이든 클릭하면 장기 추이로 전환됩니다 · 막대=월간 누적액($B, 우축) · 빨간실선=동기간 YoY(%, 좌축)</div>
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <div class="flow-mode-group">
+                  <button class="flow-mode-btn ${{currentTenDaySide === 'export' && currentTenDayItemKey === 'total' ? 'active' : ''}}" onclick="selectTenDayTrend('export','total')">총 수출</button>
+                  <button class="flow-mode-btn ${{currentTenDaySide === 'import' && currentTenDayItemKey === 'total' ? 'active' : ''}}" onclick="selectTenDayTrend('import','total')">총 수입</button>
+                  <button class="flow-mode-btn ${{currentTenDaySide === 'export' && currentTenDayItemKey === 'semicon' ? 'active' : ''}}" onclick="selectTenDayTrend('export','semicon')">반도체 수출</button>
+                  <button class="flow-mode-btn ${{currentTenDaySide === 'import' && currentTenDayItemKey === 'semieq' ? 'active' : ''}}" onclick="selectTenDayTrend('import','semieq')">반도체장비 수입</button>
+                </div>
+                <div class="flow-mode-group">
+                  <button class="flow-mode-btn ${{currentTenDayRange === '2Y' ? 'active' : ''}}" onclick="setTenDayRange('2Y')">2년</button>
+                  <button class="flow-mode-btn ${{currentTenDayRange === '3Y' ? 'active' : ''}}" onclick="setTenDayRange('3Y')">3년</button>
+                  <button class="flow-mode-btn ${{currentTenDayRange === 'ALL' ? 'active' : ''}}" onclick="setTenDayRange('ALL')">전체</button>
+                </div>
+              </div>
+            </div>
+            <div class="semi-svg-wrap" id="tenDayTrendChartBox" style="margin-top:6px;"></div>
+          </div>
+        `;
+        _drawTenDayTrendChart(document.getElementById('tenDayTrendChartBox'), td, currentTenDaySide, currentTenDayItemKey, currentTenDayRange);
+        return;
+      }}
 
       if (!activeSec) {{
         // 전체 9섹터 요약: 4사분면 매트릭스 + 비교 대시보드 표
@@ -30664,7 +30992,7 @@ def build_web_dashboard(here):
       const coSecKey = activeSubKey ? `${{activeSec.key}}_${{activeSubKey}}` : activeSec.key;
 
       if (activeSubKey) {{
-        document.getElementById('pageTitle').textContent = `업종별 수출입 사이클 · ${{viewSec.icon}} ${{viewSec.name}}`;
+        document.getElementById('pageTitle').textContent = `수출입 데이터 · ${{viewSec.icon}} ${{viewSec.name}}`;
         document.getElementById('pageSubtitle').textContent = `${{viewSec.desc}} (HS: ${{viewSec.hsNote}})`;
       }}
 
@@ -36773,6 +37101,7 @@ def auto_push_to_github(here, commit_msg=None):
             "sector_trade_companies.py",
             "market_calendar.py",
             "dart_orders_history.py",
+            "customs_ten_day.py",
             "semicon_leading.py",
             "global_ai_demand.py",
             "private_to_trust.py",
@@ -36822,6 +37151,7 @@ def auto_push_to_github(here, commit_msg=None):
             "sector_trade_companies.json",
             "market_calendar.json",
             "dart_orders_history.json",
+            "customs_ten_day.json",
             "semicon_leading.json",
             "global_ai_demand.json",
             "kr_private_trust.json",

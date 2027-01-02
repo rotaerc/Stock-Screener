@@ -238,6 +238,8 @@ jobs:
                   python customs_sector_trade.py --no-build || true
                   echo "▶ [업종별 주요기업 시군구 수출입(41개사) · 08:12 백업] sector_trade_companies.py 갱신"
                   python sector_trade_companies.py --no-build || true
+                  echo "▶ [관세청 10일 잠정 수출입 · 08:12 백업] customs_ten_day.py 갱신"
+                  python customs_ten_day.py --no-build || true
                 fi
                 python market_calendar.py --no-build || true
                 python dart_orders_history.py --no-build || true
@@ -370,7 +372,7 @@ jobs:
           fi
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add index.html version.json web_screener.json web_flow.json pc_sync_state.json telegram_notify_state.json hankyung_reports.json industry_reports.json op_estimate_history.json op_baseline.json quarterly_op_archive.json kr_stock_valuations.json kr_investor_history.json kr_adr.json kr_newhighs.json kr_sector_history.json kr_semco_ibiden.json kr_econ_news.json kr_private_trust.json strategy_yearend.json investor_flow.json semicon_cycle.json trendforce_weekly.json macro_realestate.json kb_realestate_regions.json us_macro_indicators.json energy_spread.json customs_memory_export.json customs_substrate_export.json customs_substrate_equip.json substrate_equip_companies.json customs_sector_trade.json sector_trade_companies.json market_calendar.json dart_orders_history.json semicon_leading.json global_ai_demand.json us_market.json us_market_map.json naver_us_codes.json global_newhighs.json kr_market.json kospi_top200_latest.xlsx kosdaq_top200_latest.xlsx
+          git add index.html version.json web_screener.json web_flow.json pc_sync_state.json telegram_notify_state.json hankyung_reports.json industry_reports.json op_estimate_history.json op_baseline.json quarterly_op_archive.json kr_stock_valuations.json kr_investor_history.json kr_adr.json kr_newhighs.json kr_sector_history.json kr_semco_ibiden.json kr_econ_news.json kr_private_trust.json strategy_yearend.json investor_flow.json semicon_cycle.json trendforce_weekly.json macro_realestate.json kb_realestate_regions.json us_macro_indicators.json energy_spread.json customs_memory_export.json customs_substrate_export.json customs_substrate_equip.json substrate_equip_companies.json customs_sector_trade.json sector_trade_companies.json market_calendar.json dart_orders_history.json customs_ten_day.json semicon_leading.json global_ai_demand.json us_market.json us_market_map.json naver_us_codes.json global_newhighs.json kr_market.json kospi_top200_latest.xlsx kosdaq_top200_latest.xlsx
           if ! git diff --staged --quiet; then
             SEND_TG=1
             # NXT 프리마켓 10분 단위 자동 실행 시에는 08:02(개장)/08:32(중반)/08:51(마감) 핵심 시점에만 텔레그램 알림 발송
