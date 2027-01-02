@@ -28546,8 +28546,8 @@ def build_web_dashboard(here):
     }}
 
     function _renderSubstrateEquipTab(wrap, tabBarHtml) {{
-      if (!_LAZY_LOADED.has('customssubeq') || !_LAZY_LOADED.has('subeqco')) {{
-        ensureLazy(['customssubeq', 'subeqco'], () => {{ if (currentViewMode === 'CUSTOMS_MEM') renderCustomsMemView(); }}, {{ el: wrap, label: '관세청 기판 장비 · 4개사 심층 추적 데이터' }});
+      if (!_LAZY_LOADED.has('customssubeq') || !_LAZY_LOADED.has('subeqco') || !_LAZY_LOADED.has('customsmem')) {{
+        ensureLazy(['customssubeq', 'subeqco', 'customsmem'], () => {{ if (currentViewMode === 'CUSTOMS_MEM') renderCustomsMemView(); }}, {{ el: wrap, label: '관세청 기판 장비 · 4개사 심층 추적 · DRAM 선행 데이터' }});
         return;
       }}
       const eq = CUSTOMS_SUB_EQ_DATA || {{}};
@@ -28749,6 +28749,39 @@ def build_web_dashboard(here):
         `;
       }}).join('');
 
+      const memAllRows = Array.isArray((CUSTOMS_MEM_DATA || {{}}).series) ? CUSTOMS_MEM_DATA.series : [];
+      const dramPqRows = (lim > 0 && memAllRows.length > lim) ? memAllRows.slice(memAllRows.length - lim) : memAllRows;
+      const latestDramRow = dramPqRows.length ? dramPqRows[dramPqRows.length - 1] : {{}};
+      const dramPqPh = _cmPQPhase(latestDramRow.dramWgtYoY, latestDramRow.dramAspYoY);
+      const dramPqCardHtml = dramPqRows.length ? `
+        <div class="semi-chart-card">
+          <div class="semi-chart-head" style="align-items:flex-start; flex-wrap:wrap; gap:10px;">
+            <div>
+              <div class="semi-chart-title" style="font-size:15px;">
+                ⚖️ [전방 수요 선행 · DRAM] DRAM 수출 물량(Q · kg YoY) vs 단가(P · $/kg YoY) 분해
+              </div>
+              <div style="font-size:12px; color:#64748b; margin-top:3px;">
+                막대=물량 Q YoY(좌축) · 빨간선=단가 P YoY(우축) · <span style="background:rgba(16,185,129,0.16); padding:0 4px; border-radius:3px; color:#047857; font-weight:700;">민트 배경=바닥 선행(Q↑·P↓)</span> · <span style="background:rgba(251,191,36,0.28); padding:0 4px; border-radius:3px; color:#b45309; font-weight:700;">노랑 배경=고점 경계(Q↓·P↑)</span>
+              </div>
+              <div class="semi-legend" style="margin-top:8px; gap:14px;">
+                <span><span class="semi-leg-dot" style="background:#14b8a6; border-radius:3px;"></span>물량(Q) YoY +</span>
+                <span><span class="semi-leg-dot" style="background:#64748b; border-radius:3px;"></span>물량(Q) YoY −</span>
+                <span><span class="semi-leg-dot" style="background:#ef4444; border-radius:3px;"></span>단가(P) YoY (우축)</span>
+              </div>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; max-width:100%;">
+              <span class="meta-pill" style="background:${{dramPqPh.bg}}; color:${{dramPqPh.fg}}; border-color:transparent; font-weight:800; white-space:normal;">
+                ${{dramPqPh.label}}
+              </span>
+              <span class="meta-pill" style="background:#f0fdfa; color:#0f766e; border-color:#99f6e4; font-weight:700; white-space:normal;">
+                물량 ${{latestDramRow.dramWgt ? (Number(latestDramRow.dramWgt) / 1000).toFixed(1) + '톤' : '-'}} (YoY ${{_cmFmtPct(latestDramRow.dramWgtYoY)}})
+              </span>
+            </div>
+          </div>
+          <div class="semi-svg-wrap" id="subEqDramPqChartBox" style="margin-top:6px;"></div>
+        </div>
+      ` : '';
+
       wrap.innerHTML = `
         ${{tabBarHtml}}
         ${{shiftBannerHtml}}
@@ -28764,8 +28797,6 @@ def build_web_dashboard(here):
         </div>
 
         ${{kpiHtml}}
-
-        ${{_buildSubEqCompaniesSectionHtml()}}
 
         <div class="semi-chart-card">
           <div class="semi-chart-head" style="align-items:flex-start; flex-wrap:wrap; gap:10px;">
@@ -28845,6 +28876,8 @@ def build_web_dashboard(here):
           ${{quadMatrixHtml}}
           <div class="semi-svg-wrap" id="subEqPqChartBox" style="margin-top:4px;"></div>
         </div>
+
+        ${{dramPqCardHtml}}
 
         <div class="semi-chart-card">
           <div class="semi-chart-head" style="align-items:flex-start; flex-wrap:wrap; gap:10px;">
@@ -28927,11 +28960,14 @@ def build_web_dashboard(here):
             </table>
           </div>
         </div>
+
+        ${{_buildSubEqCompaniesSectionHtml()}}
       `;
 
       _drawSubEqMainChart(document.getElementById('subEqMainChartBox'), rows, currentSubEqOverlay);
       _drawSubEqCapexImportChart(document.getElementById('subEqCapexChartBox'), rows);
       _drawSubEqPQChart(document.getElementById('subEqPqChartBox'), rows, currentSubEqPqItem);
+      if (dramPqRows.length) _drawCustomsPQChart(document.getElementById('subEqDramPqChartBox'), dramPqRows);
       _drawSubEqPeersChart(document.getElementById('subEqPeersChartBox'), peers, currentSubEqPeerDays);
       _drawLeadSupplyChart(document.getElementById('subEqSupplyChartBox'), activeSup.daily || [], supSm.name || '이오테크닉스');
       const _coMap = (SUB_EQ_CO_DATA && SUB_EQ_CO_DATA.companies) || {{}};
