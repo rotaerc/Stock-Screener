@@ -1,6 +1,6 @@
 {
   "latestDate": "2026-12-31",
-  "updatedAt": "2027-01-02 15:32",
+  "updatedAt": "2027-01-02 16:00",
   "retentionDays": 30,
   "scheduleInfo": "매일 2회 자동 업데이트 (09:15 · 16:03 KST)",
   "sources": {
@@ -41,7 +41,7 @@
         "report_idx": "nv_ind_47711",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/38/20261231_industry_425773000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47711",
-        "readCount": 2117,
+        "readCount": 2134,
         "pageCount": 60,
         "summary": [
           "일본: 느리지만 근본과 전통이 살아있는 나라",
@@ -69,7 +69,7 @@
         "importanceGrade": "CORE",
         "importanceReasons": [
           "심층 60p",
-          "조회 2,117",
+          "조회 2,134",
           "오늘 4건 집중"
         ],
         "isRoutine": false
@@ -84,7 +84,7 @@
         "report_idx": "nv_ind_47708",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/63/20261231_industry_899937000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47708",
-        "readCount": 2051,
+        "readCount": 2071,
         "pageCount": 5,
         "summary": [
           "\" 공정위 불허 배경 및 대응 방안 12/30 공정위는 기존 시장지배력 강화와 원화스테이블코인 시장 선점 우려로 네이버파이낸셜-두나무 기업결합 불허. 이에 따라 양사는 기존 주식교환계약에 대한 재협의 계획을 공시. 향후 ① 이의신청, ② 행정소송, ③ 거래구조 변경 후 재신고, ④ 계약 해제 후 사업 제휴 등 네 가지 대응 방안 검토 가능. 단순 교환비율 조정만으로는 공정위의 경쟁제한...",
@@ -109,7 +109,7 @@
         "importanceScore": 78,
         "importanceGrade": "CORE",
         "importanceReasons": [
-          "조회 2,051",
+          "조회 2,071",
           "오늘 4건 집중"
         ],
         "isRoutine": false
@@ -124,7 +124,7 @@
         "report_idx": "nv_ind_47705",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/18/20261231_industry_882592000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47705",
-        "readCount": 2736,
+        "readCount": 2750,
         "pageCount": 9,
         "summary": [
           "사이버 보안ㆍ개인정보보호 종합대책(26.12.16)",
@@ -159,7 +159,7 @@
         "importanceGrade": "CORE",
         "importanceReasons": [
           "🎯 탑픽 2",
-          "조회 2,736",
+          "조회 2,750",
           "오늘 4건 집중"
         ],
         "isRoutine": false
@@ -174,7 +174,7 @@
         "report_idx": "nv_ind_47710",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/38/20261231_industry_624398000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47710",
-        "readCount": 2216,
+        "readCount": 2239,
         "pageCount": 8,
         "summary": [
           "B2C AI AGENT는 AI 챗봇 이후 두번째로 B2C 플랫폼 생태계를 뒤흔들고 있다. 메타 뮤즈가 9월 출시된 이후 국내 서비스 출시에는 불과 3개월이 소요됐으며, 그사이 피클이 10/14 출시되며 출시 2개월만 와이즈앱 조사 기준 DAU 150만명(vs 뮤즈 50만명)을 기록하며 시장의 파란을 일으키고 있다. 우리는 B2C AI AGENT의 침투가 기존 플랫폼/광고 사업에 부정적인...",
@@ -202,7 +202,7 @@
         "importanceScore": 75,
         "importanceGrade": "CORE",
         "importanceReasons": [
-          "조회 2,216",
+          "조회 2,239",
           "오늘 4건 집중"
         ],
         "isRoutine": false
@@ -217,7 +217,7 @@
         "report_idx": "nv_ind_47703",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/63/20261231_industry_688789000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47703",
-        "readCount": 2417,
+        "readCount": 2426,
         "pageCount": 3,
         "summary": [
           "스페이스 X, 달 통신망 루나링크 추진",
@@ -233,7 +233,7 @@
         "importanceScore": 65,
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
-          "조회 2,417"
+          "조회 2,426"
         ],
         "isRoutine": false
       },
@@ -247,7 +247,7 @@
         "report_idx": "nv_ind_47706",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/57/20261231_industry_620927000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47706",
-        "readCount": 2316,
+        "readCount": 2325,
         "pageCount": 1,
         "summary": [
           "[음악] JYP 오브더블루·SM 익스틴스, 1/11 신인 남자 그룹 동시 데뷔 (JYP)",
@@ -276,7 +276,7 @@
         "importanceScore": 65,
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
-          "조회 2,316"
+          "조회 2,325"
         ],
         "isRoutine": false
       },
@@ -290,7 +290,7 @@
         "report_idx": "nv_ind_47707",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/-/20261231_industry_175564000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47707",
-        "readCount": 1892,
+        "readCount": 1902,
         "pageCount": 4,
         "summary": [
           "역효과를 낳는 보상·처벌 체계",
@@ -306,7 +306,7 @@
         "importanceScore": 59,
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
-          "조회 1,892"
+          "조회 1,902"
         ],
         "isRoutine": false
       },
@@ -353,12 +353,12 @@
         "bothSources": true,
         "naver_url": "https://stock.naver.com/research/industry/47704",
         "naverCategory": "게임",
-        "readCount": 2208,
+        "readCount": 2219,
         "importanceScore": 47,
         "importanceGrade": "NORMAL",
         "importanceReasons": [
           "한경+네이버",
-          "조회 2,208"
+          "조회 2,219"
         ],
         "isRoutine": true
       },
@@ -372,7 +372,7 @@
         "report_idx": "nv_ind_47709",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/16/20261231_industry_137788000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47709",
-        "readCount": 1877,
+        "readCount": 1897,
         "pageCount": 0,
         "summary": [
           "2. 주요 Issue | ① 美 법원, CFTC의 개별주식 무기한선물 거래 승인 효력 정지",
@@ -388,7 +388,7 @@
         "importanceScore": 45,
         "importanceGrade": "NORMAL",
         "importanceReasons": [
-          "조회 1,877"
+          "조회 1,897"
         ],
         "isRoutine": true
       }
@@ -404,7 +404,7 @@
         "report_idx": "nv_ind_47701",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/15/20261230_industry_829992000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47701",
-        "readCount": 3890,
+        "readCount": 3900,
         "pageCount": 87,
         "summary": [
           "게임(디지털콘텐츠) 산업에 대한 투자의견 중립으로 커버리지 개시",
@@ -447,7 +447,7 @@
         "importanceReasons": [
           "🎯 탑픽 1",
           "심층 87p",
-          "조회 3,890"
+          "조회 3,900"
         ],
         "isRoutine": false
       },
@@ -461,7 +461,7 @@
         "report_idx": "nv_ind_47696",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/61/20261230_industry_124322000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47696",
-        "readCount": 2982,
+        "readCount": 2995,
         "pageCount": 9,
         "summary": [
           "① TTI 기준 MLCC 리드타임은 11월 말에서 12월 초 사이 더 길어짐. 이번에는 대형과 고전압이 확장됨. 고용량 대형은 30주에 근접했고, 고용량 전체로 보면 연초보다 9주 길어짐[그림2]. 그동안 움직임이 없던 범용 대형과 고전압 소형도 한 번에 수 주씩 확장되는 모습[그림1, 3]. 납기 연장의 중심이 대형, 고용량, 고전압으로 옮겨가고 있음",
@@ -484,7 +484,7 @@
         "importanceReasons": [
           "업황모멘텀",
           "한경+네이버",
-          "조회 2,982"
+          "조회 2,995"
         ],
         "isRoutine": false
       },
@@ -498,7 +498,7 @@
         "report_idx": "nv_ind_47700",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/15/20261230_industry_319118000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47700",
-        "readCount": 2477,
+        "readCount": 2483,
         "pageCount": 8,
         "summary": [
           "드디어 해약환급금준비금(이하 해준금) 부담 완화",
@@ -539,7 +539,7 @@
         "importanceGrade": "CORE",
         "importanceReasons": [
           "🎯 탑픽 5",
-          "조회 2,477",
+          "조회 2,483",
           "오늘 4건 집중"
         ],
         "isRoutine": false
@@ -554,7 +554,7 @@
         "report_idx": "nv_ind_47695",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/63/20261230_industry_260608000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47695",
-        "readCount": 2530,
+        "readCount": 2537,
         "pageCount": 6,
         "summary": [
           "\" 12/28 미국은 쿠바 아바나항의 군사시설과 해군 조선소를 공습. 미국 정부는 걸프만 상선·항로에 대한 위협을 공습 명분 중 하나로 제시. 쿠바 정부는 단교를 선언하고 추가 공격 시 대응을 경고했으나 군사적 보복은 없었음. 12/29 기준 걸프만 주요 항만은 정상 운영 중이며, 플로리다·유카탄 해협의 상선 통항도 유지. 인근 해역의 국내 선사 관련 선박 10척도 정상 운항.",
@@ -591,7 +591,7 @@
         "importanceScore": 73,
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
-          "조회 2,530"
+          "조회 2,537"
         ],
         "isRoutine": false
       },
@@ -605,7 +605,7 @@
         "report_idx": "nv_ind_47697",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/16/20261230_industry_720140000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47697",
-        "readCount": 3546,
+        "readCount": 3558,
         "pageCount": 5,
         "summary": [
           "예금은행 11월 잔액 NIS 2.21% (+1bp MoM, -2bp YTD)",
@@ -619,7 +619,7 @@
         "importanceScore": 72,
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
-          "조회 3,546",
+          "조회 3,558",
           "오늘 4건 집중"
         ],
         "isRoutine": false
@@ -634,7 +634,7 @@
         "report_idx": "nv_ind_47698",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/16/20261230_industry_121389000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47698",
-        "readCount": 4245,
+        "readCount": 4256,
         "pageCount": 3,
         "summary": [
           "중국 공급 조절 기대에 태양광주 동반 강세",
@@ -669,7 +669,7 @@
         "importanceScore": 71,
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
-          "조회 4,245"
+          "조회 4,256"
         ],
         "isRoutine": false
       },
@@ -760,7 +760,7 @@
         "report_idx": "nv_ind_47699",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/16/20261230_industry_402163000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47699",
-        "readCount": 4077,
+        "readCount": 4092,
         "pageCount": 5,
         "summary": [
           "1. 2027 년까지만 주가로 평가받는 저PBR 최대주주 지분",
@@ -775,7 +775,7 @@
         "importanceScore": 62,
         "importanceGrade": "NOTABLE",
         "importanceReasons": [
-          "조회 4,077"
+          "조회 4,092"
         ],
         "isRoutine": false
       },
@@ -789,7 +789,7 @@
         "report_idx": "nv_ind_47694",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/40/20261230_industry_185492000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47694",
-        "readCount": 3338,
+        "readCount": 3345,
         "pageCount": 1,
         "summary": [
           "카카오게임즈가 개발 자회사 라이온하트 스튜디오, 최근 인수한 미투온, 자매회사 라인게임즈와의 협력을 확대하며 지식재산권(IP)을 활용한 사업 다각화에 속도를 낼 예정임",
@@ -827,7 +827,7 @@
         "importanceGrade": "NORMAL",
         "importanceReasons": [
           "한경+네이버",
-          "조회 3,338"
+          "조회 3,345"
         ],
         "isRoutine": true
       },
@@ -841,7 +841,7 @@
         "report_idx": "nv_ind_47702",
         "pdf_url": "https://stock.pstatic.net/stock-research/industry/63/20261230_industry_709001000.pdf",
         "naver_url": "https://stock.naver.com/research/industry/47702",
-        "readCount": 4653,
+        "readCount": 4674,
         "pageCount": 0,
         "summary": [
           "로봇 주요 뉴스(12/29)",
@@ -866,7 +866,7 @@
         "importanceScore": 42,
         "importanceGrade": "NORMAL",
         "importanceReasons": [
-          "조회 4,653"
+          "조회 4,674"
         ],
         "isRoutine": true
       }
