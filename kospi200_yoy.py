@@ -30131,10 +30131,13 @@ def build_web_dashboard(here):
 
       const fmtM = (v) => (v == null ? '-' : (v >= 1000 ? `$${{(v / 1000).toFixed(2)}}B` : `$${{Number(v).toFixed(1)}}M`));
 
+      const subNamesTxt = hasSubs
+        ? activeSec.subOrder.map(sk => (activeSec.subSectors[sk] && activeSec.subSectors[sk].short) || sk).join(' vs ')
+        : '';
       const subBarHtml = hasSubs ? `
         <div class="semi-chart-card" style="padding:12px 14px; margin-bottom:10px; border:1.5px solid #bae6fd; background:linear-gradient(180deg, #f0f9ff 0%, #ffffff 100%);">
           <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:9px;">
-            <div style="font-size:13.5px; font-weight:900; color:#0c4a6e;">🧩 2차전지 밸류체인 분리 비교 · 2차전지(배터리셀) vs 양극재 vs 음극재 (${{escapeHtml(latestYm)}} 확정)</div>
+            <div style="font-size:13.5px; font-weight:900; color:#0c4a6e;">🧩 ${{escapeHtml(activeSec.short)}} 세부 밸류체인 분리 비교 · ${{escapeHtml(subNamesTxt)}} (${{escapeHtml(latestYm)}} 확정)</div>
             <div style="font-size:11.5px; color:#475569; font-weight:700;">카드를 클릭하면 해당 밸류체인의 수출·단가·P×Q·개별 기업 시군구 차트로 전환됩니다</div>
           </div>
           <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(250px, 1fr)); gap:9px;">

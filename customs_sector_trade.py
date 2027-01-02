@@ -91,10 +91,11 @@ HS_ITEMS = {
     "def_arty":     {"prefix": "9301",   "codes": ["9301101000", "9301200000"], "label": "자주포(K9)·로켓발사기(천무)"},
     "def_ammo":     {"prefix": "930690", "codes": None, "label": "탄약·유도무기"},
     "def_aero":     {"prefix": "8807",   "codes": ["8807301000"], "label": "항공기 부분품"},
-    # 9. 자동차·타이어
-    "auto_hev":     {"prefix": "870340", "codes": None, "label": "하이브리드 승용차(HEV)"},
-    "auto_ev":      {"prefix": "870380", "codes": ["8703801000"], "label": "순수 전기차(BEV)"},
-    "auto_tire":    {"prefix": "401110", "codes": ["4011101000"], "label": "승용차 타이어"},
+    # 9. 자동차·타이어 (완성차 vs 타이어 분리)
+    "auto_hev":      {"prefix": "870340", "codes": None, "label": "하이브리드 승용차(HEV)"},
+    "auto_ev":       {"prefix": "870380", "codes": ["8703801000"], "label": "순수 전기차(BEV)"},
+    "auto_tire":     {"prefix": "401110", "codes": None, "label": "승용차 타이어(PCR)"},
+    "auto_tire_tbr": {"prefix": "401120", "codes": None, "label": "버스·화물차 타이어(TBR)"},
 }
 
 SECTORS = [
@@ -340,18 +341,58 @@ SECTORS = [
         "color": "#334155",
         "useSmooth3m": False,
         "hasDartOrders": False,
-        "desc": "하이브리드(870340) vs 전기차(870380) 믹스 전환과 kg당 수출단가(ASP) 상승 + 타이어(401110) 수출 동행 추적",
+        "desc": "완성차·부품(HEV 870340 vs EV 870380)과 타이어(승용 PCR 401110 · 상용 TBR 401120)를 분리 추적",
         "primaryKeys": ["auto_hev"],
         "primaryLabel": "하이브리드 승용차 (870340)",
         "secondaryKeys": ["auto_ev"],
         "secondaryLabel": "순수 전기차 BEV (870380)",
         "extraKeys": ["auto_tire"],
-        "hsNote": "870340(하이브리드) · 870380(전기차) · 401110(타이어)",
+        "hsNote": "870340(HEV) · 870380(EV) · 401110/20(타이어)",
         "stocks": [
             {"code": "005380", "key": "hyundai", "name": "현대차", "role": "HEV·EV 글로벌 완성차", "hs": "870340 · 870380", "color": "#1e3a8a"},
             {"code": "000270", "key": "kia", "name": "기아", "role": "고수익 RV·HEV 완성차", "hs": "870340 · 870380", "color": "#dc2626"},
             {"code": "012330", "key": "mobis", "name": "현대모비스", "role": "전동화·모듈 부품", "hs": "870340 · 8708", "color": "#2563eb"},
-            {"code": "161390", "key": "hankook", "name": "한국타이어", "role": "고인치·EV 타이어", "hs": "4011101000", "color": "#ea580c"},
+            {"code": "161390", "key": "hankook", "name": "한국타이어", "role": "고인치·EV 타이어", "hs": "401110 · 401120", "color": "#ea580c"},
+        ],
+        "subSectors": [
+            {
+                "key": "car",
+                "icon": "🚗",
+                "name": "자동차 (완성차·부품)",
+                "short": "자동차",
+                "color": "#1e3a8a",
+                "useSmooth3m": False,
+                "desc": "하이브리드(870340) vs 전기차(870380) 믹스 전환과 kg당 수출단가(ASP) 상승 추세 추적",
+                "primaryKeys": ["auto_hev"],
+                "primaryLabel": "하이브리드 승용차 HEV (870340)",
+                "secondaryKeys": ["auto_ev"],
+                "secondaryLabel": "순수 전기차 BEV (870380)",
+                "hsNote": "870340(하이브리드) · 870380(전기차)",
+                "stocks": [
+                    {"code": "005380", "key": "hyundai", "name": "현대차", "role": "HEV·EV 글로벌 완성차", "hs": "870340 · 870380", "color": "#1e3a8a"},
+                    {"code": "000270", "key": "kia", "name": "기아", "role": "고수익 RV·HEV 완성차", "hs": "870340 · 870380", "color": "#dc2626"},
+                    {"code": "012330", "key": "mobis", "name": "현대모비스", "role": "전동화·모듈 부품", "hs": "870899 · 870829", "color": "#2563eb"},
+                ],
+            },
+            {
+                "key": "tire",
+                "icon": "🛞",
+                "name": "타이어 (승용 PCR · 상용 TBR)",
+                "short": "타이어",
+                "color": "#ea580c",
+                "useSmooth3m": False,
+                "desc": "승용차 고인치·EV 타이어(401110) + 버스·트럭 상용 타이어(401120) 수출액·단가(ASP) 및 국내 타이어 3사 시군구 추적",
+                "primaryKeys": ["auto_tire"],
+                "primaryLabel": "승용차 타이어 PCR (401110)",
+                "secondaryKeys": ["auto_tire_tbr"],
+                "secondaryLabel": "버스·화물차 타이어 TBR (401120)",
+                "hsNote": "401110(승용차 타이어) · 401120(트럭·버스 타이어)",
+                "stocks": [
+                    {"code": "161390", "key": "hankook", "name": "한국타이어앤테크놀로지", "role": "글로벌 고인치·EV 타이어", "hs": "401110 · 401120", "color": "#ea580c"},
+                    {"code": "073240", "key": "kumho", "name": "금호타이어", "role": "북미·유럽 RE/OE 타이어", "hs": "401110 · 401120", "color": "#dc2626"},
+                    {"code": "002350", "key": "nexen", "name": "넥센타이어", "role": "유럽·북미 고인치 타이어", "hs": "401110 · 401120", "color": "#7c3aed"},
+                ],
+            },
         ],
     },
 ]
@@ -620,7 +661,7 @@ def collect_sector_trade(full_refresh=False):
         # 핵심 품목(pwr_xfmr, cos_skin, food_ramen, semi_eq, bat_anode_bat, bat_cell_part) 캐시 완성도 확인
         have_core = all(
             sum(1 for ym in (item_cache.get(ik) or {}) if ym.startswith(f"{y}-")) >= 10
-            for ik in ("pwr_xfmr", "cos_skin", "food_ramen", "semi_eq", "bat_cathode", "bat_cell_part", "bat_anode_bat", "bat_anode_etc", "auto_hev")
+            for ik in ("pwr_xfmr", "cos_skin", "food_ramen", "semi_eq", "bat_cathode", "bat_cell_part", "bat_anode_bat", "bat_anode_etc", "auto_hev", "auto_tire_tbr")
         )
         if full_refresh or y >= min_refresh_year or not have_core:
             years_to_fetch.append(y)
@@ -788,9 +829,10 @@ def collect_sector_trade(full_refresh=False):
                 "totExpM": round(tot_ed / 1e6, 2),
                 "totImpM": round(tot_id / 1e6, 2),
             }
-            if sk0 == "auto":
+            if sk0 in ("auto", "car"):
                 row["hevSharePct"] = round(p_ed / tot_ed * 100.0, 1) if tot_ed > 0 else None
-                row["tireExpM"] = round(e_ed / 1e6, 2)
+                if e_keys:
+                    row["tireExpM"] = round(e_ed / 1e6, 2)
             elif sk0 == "aesthetic":
                 d_ed, d_ew, _, _ = _agg_item_ym(item_cache, ["aes_dev"], ym)
                 t_ed, t_ew, _, _ = _agg_item_ym(item_cache, ["aes_toxin"], ym)
