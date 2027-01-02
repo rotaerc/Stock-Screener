@@ -83,8 +83,9 @@ HS_ITEMS = {
     "aes_dev":      {"prefix": "854370", "codes": ["8543702020"], "label": "미용기기(RF·HIFU·홈뷰티)"},
     "aes_toxin":    {"prefix": "300249", "codes": ["3002491000"], "label": "보툴리눔 톡신·독소"},
     "aes_implant":  {"prefix": "902129", "codes": None, "label": "치과용 임플란트"},
-    # 7. 조선·선박엔진
+    # 7. 조선·선박엔진 (조선 vs 선박엔진 분리)
     "ship_lng":     {"prefix": "890120", "codes": None, "label": "LNG·유조선"},
+    "ship_cargo":   {"prefix": "890190", "codes": None, "label": "컨테이너선·화물선"},
     "ship_eng":     {"prefix": "840810", "codes": None, "label": "선박용 추진엔진"},
     # 8. 방산
     "def_tank":     {"prefix": "871000", "codes": None, "label": "전차·장갑차(K2 등)"},
@@ -297,18 +298,62 @@ SECTORS = [
         "color": "#0369a1",
         "useSmooth3m": True,
         "hasDartOrders": True,
-        "desc": "선박 인도 변동성을 3M/12M 이동합으로 평활화 + 선박엔진(840810) 수출단가 + OpenDART 대형선 수주공시 결합",
+        "desc": "조선(LNG·유조선 890120 · 컨테이너/화물선 890190)과 선박엔진(840810)을 분리 추적 + OpenDART 실시간 수주공시 결합",
         "primaryKeys": ["ship_lng"],
         "primaryLabel": "LNG·유조선 (890120 · 3M)",
         "secondaryKeys": ["ship_eng"],
         "secondaryLabel": "선박용 추진엔진 (840810)",
-        "hsNote": "890120(LNG·유조선) · 840810(선박엔진)",
+        "hsNote": "890120/90(선박) · 840810(선박엔진)",
         "stocks": [
-            {"code": "009540", "corpCode": "00164830", "key": "hdksoe", "name": "HD한국조선해양", "role": "조선 중간지주", "hs": "890120", "color": "#0369a1"},
+            {"code": "009540", "corpCode": "00164830", "key": "hdksoe", "name": "HD한국조선해양", "role": "조선 중간지주", "hs": "890120 · 890190", "color": "#0369a1"},
             {"code": "329180", "corpCode": "01390344", "key": "hdhhi", "name": "HD현대중공업", "role": "LNG선·특수선·엔진", "hs": "890120 · 840810", "color": "#2563eb"},
-            {"code": "042660", "corpCode": "00111704", "key": "hanwhaocean", "name": "한화오션", "role": "LNG선·잠수함·함정", "hs": "890120", "color": "#ea580c"},
-            {"code": "010140", "corpCode": "00126478", "key": "shi", "name": "삼성중공업", "role": "FLNG·LNG선", "hs": "890120", "color": "#0d9488"},
+            {"code": "042660", "corpCode": "00111704", "key": "hanwhaocean", "name": "한화오션", "role": "LNG선·잠수함·함정", "hs": "890120 · 890190", "color": "#ea580c"},
+            {"code": "010140", "corpCode": "00126478", "key": "shi", "name": "삼성중공업", "role": "FLNG·LNG선", "hs": "890120 · 890190", "color": "#0d9488"},
+            {"code": "071970", "corpCode": "00406046", "key": "hdmarineeng", "name": "HD현대마린엔진", "role": "선박용 저속엔진·부품", "hs": "840810", "color": "#dc2626"},
             {"code": "082740", "corpCode": "00361008", "key": "hanwhaeng", "name": "한화엔진", "role": "선박용 저속엔진", "hs": "840810", "color": "#7c3aed"},
+        ],
+        "subSectors": [
+            {
+                "key": "yard",
+                "icon": "🚢",
+                "name": "조선 (LNG·유조선·컨테이너선)",
+                "short": "조선",
+                "color": "#0369a1",
+                "useSmooth3m": True,
+                "hasDartOrders": True,
+                "desc": "LNG·유조선(890120) + 컨테이너·화물선(890190) 3M/12M 이동합 인도액·단가 + 대형 조선 4사 OpenDART 수주공시 결합",
+                "primaryKeys": ["ship_lng"],
+                "primaryLabel": "LNG·유조선 (890120 · 3M)",
+                "secondaryKeys": ["ship_cargo"],
+                "secondaryLabel": "컨테이너·화물선 (890190)",
+                "hsNote": "890120(LNG·유조선) · 890190(컨테이너·화물선)",
+                "stocks": [
+                    {"code": "009540", "corpCode": "00164830", "key": "hdksoe", "name": "HD한국조선해양", "role": "조선 중간지주", "hs": "890120 · 890190", "color": "#0369a1"},
+                    {"code": "329180", "corpCode": "01390344", "key": "hdhhi", "name": "HD현대중공업", "role": "LNG선·특수선", "hs": "890120 · 890190", "color": "#2563eb"},
+                    {"code": "042660", "corpCode": "00111704", "key": "hanwhaocean", "name": "한화오션", "role": "LNG선·잠수함·함정", "hs": "890120 · 890190", "color": "#ea580c"},
+                    {"code": "010140", "corpCode": "00126478", "key": "shi", "name": "삼성중공업", "role": "FLNG·LNG선", "hs": "890120 · 890190", "color": "#0d9488"},
+                ],
+            },
+            {
+                "key": "engine",
+                "icon": "⚙️",
+                "name": "선박엔진 (저속 추진엔진)",
+                "short": "엔진",
+                "color": "#7c3aed",
+                "useSmooth3m": True,
+                "hasDartOrders": True,
+                "desc": "선박용 추진엔진(840810) 순수 수출액·kg당 단가(이중연료 DF 엔진 ASP 상승) + HD현대마린엔진·한화엔진 OpenDART 수주공시",
+                "primaryKeys": ["ship_eng"],
+                "primaryLabel": "선박용 추진엔진 (840810 · 3M)",
+                "secondaryKeys": [],
+                "secondaryLabel": "",
+                "hsNote": "840810(선박용 추진엔진)",
+                "stocks": [
+                    {"code": "071970", "corpCode": "00406046", "key": "hdmarineeng", "name": "HD현대마린엔진", "role": "선박용 저속엔진·부품", "hs": "840810", "color": "#dc2626"},
+                    {"code": "082740", "corpCode": "00361008", "key": "hanwhaeng", "name": "한화엔진", "role": "선박용 저속엔진", "hs": "840810", "color": "#7c3aed"},
+                    {"code": "329180", "corpCode": "01390344", "key": "hdhhi", "name": "HD현대중공업", "role": "엔진기계사업부 글로벌 1위", "hs": "840810", "color": "#2563eb"},
+                ],
+            },
         ],
     },
     {
@@ -661,7 +706,7 @@ def collect_sector_trade(full_refresh=False):
         # 핵심 품목(pwr_xfmr, cos_skin, food_ramen, semi_eq, bat_anode_bat, bat_cell_part) 캐시 완성도 확인
         have_core = all(
             sum(1 for ym in (item_cache.get(ik) or {}) if ym.startswith(f"{y}-")) >= 10
-            for ik in ("pwr_xfmr", "cos_skin", "food_ramen", "semi_eq", "bat_cathode", "bat_cell_part", "bat_anode_bat", "bat_anode_etc", "auto_hev", "auto_tire_tbr")
+            for ik in ("pwr_xfmr", "cos_skin", "food_ramen", "semi_eq", "bat_cathode", "bat_cell_part", "bat_anode_bat", "bat_anode_etc", "ship_cargo", "auto_hev", "auto_tire_tbr")
         )
         if full_refresh or y >= min_refresh_year or not have_core:
             years_to_fetch.append(y)
@@ -980,8 +1025,15 @@ def collect_sector_trade(full_refresh=False):
         prev_orders = ((prev_sectors.get(sk) or {}).get("dartOrders") or {}).get("orders") or []
         sec_obj = _build_one_sector(sec, prev_orders_list=prev_orders)
         if sec.get("subSectors"):
+            prev_subs = (prev_sectors.get(sk) or {}).get("subSectors") or {}
             sec_obj["subOrder"] = [sub["key"] for sub in sec["subSectors"]]
-            sec_obj["subSectors"] = {sub["key"]: _build_one_sector(sub) for sub in sec["subSectors"]}
+            sec_obj["subSectors"] = {
+                sub["key"]: _build_one_sector(
+                    sub,
+                    prev_orders_list=(((prev_subs.get(sub["key"]) or {}).get("dartOrders") or {}).get("orders") or prev_orders),
+                )
+                for sub in sec["subSectors"]
+            }
         sectors_out[sk] = sec_obj
         sm = sec_obj["summary"]
         last_ym = sm["latestYm"]
