@@ -70,9 +70,12 @@ HS_ITEMS = {
     # 3. K-푸드
     "food_ramen":   {"prefix": "190230", "codes": None, "label": "라면(면류)"},
     "food_sauce":   {"prefix": "210390", "codes": None, "label": "소스·혼합조미료"},
-    # 4. 2차전지
-    "bat_cathode":  {"prefix": "284190", "codes": None, "label": "양극재(NCM 산화금속염)"},
-    "bat_cell":     {"prefix": "850760", "codes": None, "label": "리튬이온 배터리 셀"},
+    # 4. 2차전지 (배터리셀 · 양극재 · 음극재 분리)
+    "bat_cathode":   {"prefix": "284190", "codes": None, "label": "양극재(NCM·NCA 산화금속염)"},
+    "bat_cell":      {"prefix": "850760", "codes": None, "label": "리튬이온 배터리 셀(EV·ESS)"},
+    "bat_cell_part": {"prefix": "850790", "codes": None, "label": "배터리 부분품·분리막"},
+    "bat_anode_bat": {"prefix": "380110", "codes": ["3801101000"], "label": "이차전지용 인조흑연 음극재"},
+    "bat_anode_etc": {"prefix": "380190", "codes": None, "label": "기타·천연흑연 음극재"},
     # 5. 바이오·CDMO
     "bio_mab":      {"prefix": "300215", "codes": None, "label": "항체의약품·면역물품(CDMO/시밀러)"},
     "bio_drug":     {"prefix": "300490", "codes": None, "label": "완제의약품(기타)"},
@@ -163,23 +166,83 @@ SECTORS = [
     {
         "key": "battery",
         "icon": "🔋",
-        "name": "2차전지·양극재",
+        "name": "2차전지 (셀·양극재·음극재)",
         "short": "2차전지",
         "color": "#0284c7",
         "useSmooth3m": False,
         "hasDartOrders": False,
-        "desc": "메모리와 동일한 P×Q 4사분면 사이클 — 양극재(284190) kg당 단가(=리튬 판가) × 수출중량(=EV·ESS 수요 바닥) 포착",
+        "desc": "배터리셀(850760) · 양극재(284190) · 음극재(380110·380190) 밸류체인별 수출액·단가·P×Q 분리 추적",
         "primaryKeys": ["bat_cathode"],
-        "primaryLabel": "양극재 NCM (284190)",
+        "primaryLabel": "양극재 NCM·NCA (284190)",
         "secondaryKeys": ["bat_cell"],
         "secondaryLabel": "리튬이온 배터리셀 (850760)",
-        "hsNote": "284190(양극재 NCM) · 850760(배터리셀)",
+        "hsNote": "850760(셀) · 284190(양극재) · 380110/90(음극재)",
         "stocks": [
-            {"code": "247540", "key": "ecoprobm", "name": "에코프로비엠", "role": "하이니켈 NCM 양극재", "hs": "284190", "color": "#0284c7"},
-            {"code": "003670", "key": "poscofm", "name": "포스코퓨처엠", "role": "양극재·음극재", "hs": "284190", "color": "#2563eb"},
-            {"code": "066970", "key": "lnf", "name": "엘앤에프", "role": "NCMA 양극재", "hs": "284190", "color": "#7c3aed"},
             {"code": "373220", "key": "lges", "name": "LG에너지솔루션", "role": "EV·ESS 배터리셀", "hs": "850760", "color": "#dc2626"},
             {"code": "006400", "key": "sdi", "name": "삼성SDI", "role": "각형·원통형 배터리", "hs": "850760", "color": "#0d9488"},
+            {"code": "247540", "key": "ecoprobm", "name": "에코프로비엠", "role": "하이니켈 NCM 양극재", "hs": "284190", "color": "#0284c7"},
+            {"code": "003670", "key": "poscofm", "name": "포스코퓨처엠", "role": "양극재·인조흑연 음극재", "hs": "284190 · 380110", "color": "#2563eb"},
+            {"code": "066970", "key": "lnf", "name": "엘앤에프", "role": "NCMA 양극재", "hs": "284190", "color": "#7c3aed"},
+        ],
+        "subSectors": [
+            {
+                "key": "cell",
+                "icon": "🔋",
+                "name": "2차전지 · 배터리셀",
+                "short": "2차전지(셀)",
+                "color": "#dc2626",
+                "useSmooth3m": False,
+                "desc": "완성 리튬이온 배터리셀(850760 · EV/ESS/소형) 및 부분품(850790) 수출액·단가·P×Q 추적",
+                "primaryKeys": ["bat_cell"],
+                "primaryLabel": "리튬이온 배터리셀 (850760)",
+                "secondaryKeys": ["bat_cell_part"],
+                "secondaryLabel": "배터리 부분품·분리막 (850790)",
+                "hsNote": "850760(배터리셀) · 850790(부분품)",
+                "stocks": [
+                    {"code": "373220", "key": "lges", "name": "LG에너지솔루션", "role": "EV·ESS 배터리셀 1위", "hs": "850760", "color": "#dc2626"},
+                    {"code": "006400", "key": "sdi", "name": "삼성SDI", "role": "각형·원통형·ESS 배터리", "hs": "850760", "color": "#0d9488"},
+                    {"code": "096770", "key": "skinno", "name": "SK이노베이션", "role": "SK온 EV 배터리셀", "hs": "850760", "color": "#ea580c"},
+                ],
+            },
+            {
+                "key": "cathode",
+                "icon": "⚗️",
+                "name": "양극재 (NCM · NCA)",
+                "short": "양극재",
+                "color": "#0284c7",
+                "useSmooth3m": False,
+                "desc": "양극재(284190 · NCM/NCA) 순수 분리 — kg당 수출단가(=리튬·메탈 판가) × 수출물량(Q) 바닥 선행 포착",
+                "primaryKeys": ["bat_cathode"],
+                "primaryLabel": "양극재 NCM·NCA (284190)",
+                "secondaryKeys": [],
+                "secondaryLabel": "",
+                "hsNote": "284190(양극재 NCM·NCA)",
+                "stocks": [
+                    {"code": "247540", "key": "ecoprobm", "name": "에코프로비엠", "role": "하이니켈 NCM·NCA 양극재", "hs": "284190", "color": "#0284c7"},
+                    {"code": "003670", "key": "poscofm", "name": "포스코퓨처엠", "role": "하이니켈 NCM 양극재", "hs": "284190", "color": "#2563eb"},
+                    {"code": "066970", "key": "lnf", "name": "엘앤에프", "role": "NCMA 양극재", "hs": "284190", "color": "#7c3aed"},
+                    {"code": "005070", "key": "cosmoam", "name": "코스모신소재", "role": "NCM 양극활물질", "hs": "284190", "color": "#0d9488"},
+                ],
+            },
+            {
+                "key": "anode",
+                "icon": "⬛",
+                "name": "음극재 (인조·천연흑연 · 실리콘)",
+                "short": "음극재",
+                "color": "#334155",
+                "useSmooth3m": False,
+                "desc": "이차전지 제조용 인조흑연 음극재(3801101000) + 기타·천연흑연(380190) 수출·단가·실리콘/CNT 소재주 추적",
+                "primaryKeys": ["bat_anode_bat"],
+                "primaryLabel": "이차전지용 인조흑연 음극재 (3801101000)",
+                "secondaryKeys": ["bat_anode_etc"],
+                "secondaryLabel": "기타·천연흑연 음극재 (380190)",
+                "hsNote": "3801101000(인조흑연 음극재) · 380190(기타 흑연)",
+                "stocks": [
+                    {"code": "003670", "key": "poscofm", "name": "포스코퓨처엠", "role": "인조·천연흑연 음극재", "hs": "380110 · 380190", "color": "#2563eb"},
+                    {"code": "078600", "key": "daejoo", "name": "대주전자재료", "role": "실리콘 음극재(SiOx)", "hs": "382499 · 281122", "color": "#7c3aed"},
+                    {"code": "121600", "key": "nano", "name": "나노신소재", "role": "음극·양극 CNT 도전재", "hs": "280300", "color": "#0d9488"},
+                ],
+            },
         ],
     },
     {
@@ -554,10 +617,10 @@ def collect_sector_trade(full_refresh=False):
     min_refresh_year = cur_year - 1 if now_kst.month <= 3 else cur_year
     years_to_fetch = []
     for y in range(START_YEAR, cur_year + 1):
-        # 핵심 품목(pwr_xfmr, cos_skin, food_ramen, semi_eq) 캐시 완성도 확인
+        # 핵심 품목(pwr_xfmr, cos_skin, food_ramen, semi_eq, bat_anode_bat, bat_cell_part) 캐시 완성도 확인
         have_core = all(
-            sum(1 for ym in (item_cache.get(ik) or {}) if ym.startswith(f"{y}-")) >= 11
-            for ik in ("pwr_xfmr", "cos_skin", "food_ramen", "semi_eq", "bat_cathode", "auto_hev")
+            sum(1 for ym in (item_cache.get(ik) or {}) if ym.startswith(f"{y}-")) >= 10
+            for ik in ("pwr_xfmr", "cos_skin", "food_ramen", "semi_eq", "bat_cathode", "bat_cell_part", "bat_anode_bat", "bat_anode_etc", "auto_hev")
         )
         if full_refresh or y >= min_refresh_year or not have_core:
             years_to_fetch.append(y)
@@ -603,6 +666,9 @@ def collect_sector_trade(full_refresh=False):
     for sec in SECTORS:
         for st in sec["stocks"]:
             all_stock_codes[st["code"]] = st["key"]
+        for sub in (sec.get("subSectors") or []):
+            for st in sub["stocks"]:
+                all_stock_codes[st["code"]] = st["key"]
 
     print(f"  - 대표주 {len(all_stock_codes)}종목 네이버 월봉 주가 병렬 수집 중...")
     price_maps = {}
@@ -687,25 +753,24 @@ def collect_sector_trade(full_refresh=False):
     }
 
     # ------------------------------------------------------------------
-    # 2) 9대 핵심 수출 주도 섹터 데이터 조립
+    # 2) 9대 핵심 수출 주도 섹터 데이터 조립 (하위 밸류체인 subSectors 지원)
     # ------------------------------------------------------------------
     prev_sectors = existing.get("sectors") or {}
     sectors_out = {}
     overview_rows = []
 
-    for sec in SECTORS:
-        sk = sec["key"]
-        p_keys = sec["primaryKeys"]
-        s_keys = sec["secondaryKeys"]
-        e_keys = sec.get("extraKeys") or []
-        all_keys = p_keys + s_keys + e_keys
+    def _build_one_sector(sec_def, prev_orders_list=None):
+        sk0 = sec_def["key"]
+        p_keys = sec_def["primaryKeys"]
+        s_keys = sec_def.get("secondaryKeys") or []
+        e_keys = sec_def.get("extraKeys") or []
 
         yms = sorted(set().union(*((item_cache.get(k) or {}).keys() for k in p_keys)))
         series = []
         by_ym = {}
         for ym in yms:
             p_ed, p_ew, p_id, p_iw = _agg_item_ym(item_cache, p_keys, ym)
-            s_ed, s_ew, s_id, s_iw = _agg_item_ym(item_cache, s_keys, ym)
+            s_ed, s_ew, s_id, s_iw = _agg_item_ym(item_cache, s_keys, ym) if s_keys else (0.0, 0.0, 0.0, 0.0)
             e_ed, e_ew, e_id, e_iw = _agg_item_ym(item_cache, e_keys, ym) if e_keys else (0.0, 0.0, 0.0, 0.0)
             tot_ed = p_ed + s_ed
             tot_id = p_id + s_id
@@ -723,27 +788,25 @@ def collect_sector_trade(full_refresh=False):
                 "totExpM": round(tot_ed / 1e6, 2),
                 "totImpM": round(tot_id / 1e6, 2),
             }
-            if sk == "auto":
+            if sk0 == "auto":
                 row["hevSharePct"] = round(p_ed / tot_ed * 100.0, 1) if tot_ed > 0 else None
                 row["tireExpM"] = round(e_ed / 1e6, 2)
-            elif sk == "aesthetic":
+            elif sk0 == "aesthetic":
                 d_ed, d_ew, _, _ = _agg_item_ym(item_cache, ["aes_dev"], ym)
                 t_ed, t_ew, _, _ = _agg_item_ym(item_cache, ["aes_toxin"], ym)
                 row["devExpM"] = round(d_ed / 1e6, 2)
                 row["toxinExpM"] = round(t_ed / 1e6, 2)
 
-            for st in sec["stocks"]:
+            for st in sec_def["stocks"]:
                 row[st["key"]] = price_maps.get(st["code"], {}).get(ym)
             series.append(row)
             by_ym[ym] = row
 
-        # 3M / 12M 이동합 & 3M 가중평균 단가/물량
         for i, r in enumerate(series):
             w3 = series[max(0, i - 2): i + 1]
             if len(w3) == 3:
                 p3_u = sum(x["pExpM"] * 1e6 for x in w3)
                 p3_w = sum(x["pWgt"] for x in w3)
-                s3_u = sum(x["sExpM"] * 1e6 for x in w3)
                 r["p3mM"] = round(sum(x["pExpM"] for x in w3), 2)
                 r["s3mM"] = round(sum(x["sExpM"] for x in w3), 2)
                 r["tot3mM"] = round(sum(x["totExpM"] for x in w3), 2)
@@ -760,7 +823,6 @@ def collect_sector_trade(full_refresh=False):
             else:
                 r["tot12mM"] = r["p12mM"] = None
 
-        # MoM / YoY 계산
         for i, r in enumerate(series):
             y, m = int(r["ym"][:4]), int(r["ym"][5:7])
             prev_r = series[i - 1] if i > 0 else None
@@ -781,13 +843,11 @@ def collect_sector_trade(full_refresh=False):
         lt = series[-1] if series else {}
         last_ym = lt.get("ym") or ""
 
-        # P×Q 국면 (월간 변동성 큰 조선/방산/바이오는 3M 이동가중 YoY, 일반 섹터는 3M 이동가중 YoY로 안정성 확보)
         use_q = lt.get("p3mWgtYoY") if lt.get("p3mWgtYoY") is not None else lt.get("pWgtYoY")
         use_p = lt.get("p3mAspYoY") if lt.get("p3mAspYoY") is not None else lt.get("pAspYoY")
         phase = _pq_phase(use_q, use_p)
 
-        # 관세청 미발표 최신월(예: 2026-12) 주가 선행 연장
-        extra_yms = sorted({ym for st in sec["stocks"] for ym in (price_maps.get(st["code"]) or {}) if last_ym and ym > last_ym})
+        extra_yms = sorted({ym for st in sec_def["stocks"] for ym in (price_maps.get(st["code"]) or {}) if last_ym and ym > last_ym})
         for eym in extra_yms:
             er = {
                 "ym": eym, "pendingCustoms": True,
@@ -798,13 +858,12 @@ def collect_sector_trade(full_refresh=False):
                 "pYoY": None, "totYoY": None, "p3mYoY": None, "tot3mYoY": None,
                 "pAspYoY": None, "pWgtYoY": None, "p3mAspYoY": None, "p3mWgtYoY": None,
             }
-            for st in sec["stocks"]:
+            for st in sec_def["stocks"]:
                 er[st["key"]] = price_maps.get(st["code"], {}).get(eym)
             series.append(er)
 
-        # 대표주 밸류에이션·OP리비전 카드 정보
         stocks_info = []
-        for st in sec["stocks"]:
+        for st in sec_def["stocks"]:
             cd = st["code"]
             ve = val_stocks.get(cd) or {}
             oe = op_stocks.get(cd) or {}
@@ -830,9 +889,7 @@ def collect_sector_trade(full_refresh=False):
                 "downCount": int(oe.get("downCount") or 0),
             })
 
-        # 조선·방산·전력기기 DART 수주공시 결합
-        prev_orders = ((prev_sectors.get(sk) or {}).get("dartOrders") or {}).get("orders") or []
-        dart_orders = _collect_sector_dart_orders(dart_key, sec, prev_orders, cur_year, full_refresh=full_refresh)
+        dart_orders = _collect_sector_dart_orders(dart_key, sec_def, prev_orders_list or [], cur_year, full_refresh=full_refresh)
 
         sm = {
             "latestYm": last_ym,
@@ -858,23 +915,37 @@ def collect_sector_trade(full_refresh=False):
             "phase": phase,
         }
 
-        sectors_out[sk] = {
-            "key": sk,
-            "icon": sec["icon"],
-            "name": sec["name"],
-            "short": sec["short"],
-            "color": sec["color"],
-            "useSmooth3m": sec["useSmooth3m"],
-            "desc": sec["desc"],
-            "primaryLabel": sec["primaryLabel"],
-            "secondaryLabel": sec["secondaryLabel"],
-            "hsNote": sec["hsNote"],
+        return {
+            "key": sk0,
+            "icon": sec_def["icon"],
+            "name": sec_def["name"],
+            "short": sec_def["short"],
+            "color": sec_def["color"],
+            "useSmooth3m": bool(sec_def.get("useSmooth3m")),
+            "desc": sec_def["desc"],
+            "primaryLabel": sec_def["primaryLabel"],
+            "secondaryLabel": sec_def.get("secondaryLabel") or "",
+            "hsNote": sec_def["hsNote"],
             "opQuarter": op_quarter,
             "summary": sm,
             "stocks": stocks_info,
             "dartOrders": dart_orders,
             "series": series,
         }
+
+    for sec in SECTORS:
+        sk = sec["key"]
+        prev_orders = ((prev_sectors.get(sk) or {}).get("dartOrders") or {}).get("orders") or []
+        sec_obj = _build_one_sector(sec, prev_orders_list=prev_orders)
+        if sec.get("subSectors"):
+            sec_obj["subOrder"] = [sub["key"] for sub in sec["subSectors"]]
+            sec_obj["subSectors"] = {sub["key"]: _build_one_sector(sub) for sub in sec["subSectors"]}
+        sectors_out[sk] = sec_obj
+        sm = sec_obj["summary"]
+        last_ym = sm["latestYm"]
+        phase = sm["phase"]
+        stocks_info = sec_obj["stocks"]
+        dart_orders = sec_obj["dartOrders"]
 
         overview_rows.append({
             "key": sk,
