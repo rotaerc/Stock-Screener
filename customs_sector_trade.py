@@ -114,6 +114,7 @@ SECTORS = [
             {"code": "298040", "corpCode": "01316245", "key": "hyosung", "name": "효성중공업", "role": "초고압 변압기·차단기", "hs": "850423", "color": "#dc2626"},
             {"code": "010120", "corpCode": "00105855", "key": "lselec", "name": "LS ELECTRIC", "role": "배전반·변압기", "hs": "850423", "color": "#2563eb"},
             {"code": "001440", "corpCode": "00113207", "key": "taihan", "name": "대한전선", "role": "초고압 전력케이블", "hs": "854460", "color": "#0d9488"},
+            {"code": "000500", "corpCode": "00104768", "key": "gaon", "name": "가온전선", "role": "배전·초고압 전력케이블", "hs": "854460 · 854449", "color": "#7c3aed"},
         ],
     },
     {
