@@ -3324,6 +3324,20 @@ def _load_customs_sector_trade(here):
     return {"updatedAt": "", "latestYm": "", "order": [], "overview": [], "sectors": {}, "semiconCapex": {}}
 
 
+def _load_sector_trade_companies(here):
+    json_path = os.path.join(here, "sector_trade_companies.json")
+    if os.path.isfile(json_path):
+        try:
+            with open(json_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if isinstance(data, dict):
+                data.setdefault("sectors", {})
+                return data
+        except Exception:
+            pass
+    return {"updatedAt": "", "latestYm": "", "companyCount": 0, "sectors": {}}
+
+
 def _load_kr_private_trust(here):
     json_path = os.path.join(here, "kr_private_trust.json")
     if os.path.isfile(json_path):
@@ -3759,6 +3773,9 @@ def build_web_dashboard(here):
     _st_sc = (sector_trade_data.get("semiconCapex") or {}).get("summary") or {}
     print(f"  - [업종별수출입] {len(sector_trade_data.get('sectors') or {})}개 섹터 로드 (최신월: {sector_trade_data.get('latestYm') or '-'}) · 반도체장비3M수입 ${_st_sc.get('eqImp3mB') or '-'}B")
 
+    sector_trade_co_data = _load_sector_trade_companies(here)
+    print(f"  - [업종별주요기업] {len(sector_trade_co_data.get('sectors') or {})}섹터 · {sector_trade_co_data.get('companyCount') or 0}개사 시군구 수출입·단가 로드 (최신월: {sector_trade_co_data.get('latestYm') or '-'})")
+
     kr_priv_trust_data = _load_kr_private_trust(here)
     _pt_lt = kr_priv_trust_data.get("latest") or {}
     print(f"  - [사모→투신] 전일({_pt_lt.get('prevDate') or '-'}) 사모 TOP{_pt_lt.get('privatePoolCount') or 0} → 당일({_pt_lt.get('tradeDate') or '-'} {_pt_lt.get('capturedHm') or ''}) 투신 포착 {_pt_lt.get('matchedCount') or 0}종목")
@@ -3865,6 +3882,7 @@ def build_web_dashboard(here):
     customs_sub_eq_payload = json.dumps(customs_sub_eq_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     sub_eq_co_payload = json.dumps(sub_eq_co_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     sector_trade_payload = json.dumps(sector_trade_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    sector_trade_co_payload = json.dumps(sector_trade_co_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     kr_priv_trust_payload = json.dumps(kr_priv_trust_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     strategy_yearend_payload = json.dumps(strategy_yearend_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     us_payload = json.dumps(us_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
@@ -4118,6 +4136,7 @@ def build_web_dashboard(here):
         "customsSubEqHash": _md5_short(customs_sub_eq_payload),
         "subEqCoHash": _md5_short(sub_eq_co_payload),
         "sectorTradeHash": _md5_short(sector_trade_payload),
+        "sectorTradeCoHash": _md5_short(sector_trade_co_payload),
         "privTrustHash": _md5_short(kr_priv_trust_payload),
         "strategyYearendHash": _md5_short(strategy_yearend_payload),
         "valHash": _md5_short(val_payload),
@@ -10914,6 +10933,7 @@ def build_web_dashboard(here):
     let CUSTOMS_SUB_EQ_DATA = {{}};
     let SUB_EQ_CO_DATA = {{}};
     let SECTOR_TRADE_DATA = {{}};
+    let SECTOR_TRADE_CO_DATA = {{}};
     let KR_PRIV_TRUST_DATA = {{}};
     let currentKrPrivTrustDate = '';
     let STRATEGY_YEAREND_DATA = {{}};
@@ -10968,6 +10988,7 @@ def build_web_dashboard(here):
       customssubeq:{{ file: 'customs_substrate_equip.json', hashField: 'customsSubEqHash', label: '관세청 기판 장비 사이클' }},
       subeqco:   {{ file: 'substrate_equip_companies.json', hashField: 'subEqCoHash', label: '기판 장비 4개사 시군구·DART 추적' }},
       sectortrade:{{ file: 'customs_sector_trade.json', hashField: 'sectorTradeHash', label: '업종별 수출입 사이클 (9섹터)' }},
+      sectortradeco:{{ file: 'sector_trade_companies.json', hashField: 'sectorTradeCoHash', label: '업종별 주요기업 시군구 수출입·단가' }},
       privtrust: {{ file: 'kr_private_trust.json',     hashField: 'privTrustHash', label: '사모→투신 10시 교차수급' }},
       strategyYearend: {{ file: 'strategy_yearend.json', hashField: 'strategyYearendHash', label: '전략 #1 연말 ±5% 1월 효과' }},
       usmacro:   {{ file: 'us_macro_indicators.json',  hashField: 'usMacroHash',   label: '미국 거시지표' }},
@@ -11042,6 +11063,8 @@ def build_web_dashboard(here):
         SUB_EQ_CO_DATA = data;
       }} else if (key === 'sectortrade') {{
         SECTOR_TRADE_DATA = data;
+      }} else if (key === 'sectortradeco') {{
+        SECTOR_TRADE_CO_DATA = data;
       }} else if (key === 'privtrust') {{
         KR_PRIV_TRUST_DATA = data;
       }} else if (key === 'strategyYearend') {{
@@ -11441,6 +11464,7 @@ def build_web_dashboard(here):
       addTask('customssubeq', 'customsSubEqHash', 'customs_substrate_equip.json', '관세청 기판 장비 사이클');
       addTask('subeqco', 'subEqCoHash', 'substrate_equip_companies.json', '기판 장비 4개사 추적');
       addTask('sectortrade', 'sectorTradeHash', 'customs_sector_trade.json', '업종별 수출입 사이클');
+      addTask('sectortradeco', 'sectorTradeCoHash', 'sector_trade_companies.json', '업종별 주요기업 시군구 수출입');
       addTask('privtrust', 'privTrustHash', 'kr_private_trust.json', '사모→투신 교차수급');
       addTask('strategyYearend', 'strategyYearendHash', 'strategy_yearend.json', '전략 #1 연말 ±5%');
       addTask('val', 'valHash', 'kr_stock_valuations.json', '종목 밸류에이션');
@@ -11537,6 +11561,8 @@ def build_web_dashboard(here):
             SUB_EQ_CO_DATA = data;
           }} else if (t.key === 'sectortrade') {{
             SECTOR_TRADE_DATA = data;
+          }} else if (t.key === 'sectortradeco') {{
+            SECTOR_TRADE_CO_DATA = data;
           }} else if (t.key === 'privtrust') {{
             KR_PRIV_TRUST_DATA = data;
           }} else if (t.key === 'strategyYearend') {{
@@ -11595,7 +11621,7 @@ def build_web_dashboard(here):
             (vm === 'ENERGY' && updatedKeys.has('energy')) ||
             (vm === 'STRATEGY' && updatedKeys.has('strategyYearend')) ||
             (vm === 'CUSTOMS_MEM' && (updatedKeys.has('customsmem') || updatedKeys.has('semilead') || updatedKeys.has('globalai') || updatedKeys.has('customssub') || updatedKeys.has('customssubeq') || updatedKeys.has('subeqco') || updatedKeys.has('sectortrade'))) ||
-            (vm === 'SECTOR_TRADE' && updatedKeys.has('sectortrade')) ||
+            (vm === 'SECTOR_TRADE' && (updatedKeys.has('sectortrade') || updatedKeys.has('sectortradeco'))) ||
             (vm === 'REPORTS' && updatedKeys.has('rep')) ||
             (vm === 'IND_REPORTS' && updatedKeys.has('ind')) ||
             (vm === 'RADAR' && (updatedKeys.has('screener') || updatedKeys.has('flow') || updatedKeys.has('rep') || updatedKeys.has('val') || updatedKeys.has('kr'))) ||
@@ -28178,8 +28204,9 @@ def build_web_dashboard(here):
 
       const activeKey = comps[currentSubEqCoKey] ? currentSubEqCoKey : avail[0];
       const co = comps[activeKey];
-      const curYr = String(new Date().getFullYear());
-      const prevYr = String(new Date().getFullYear() - 1);
+      const _yrList = (Array.isArray(co.regionalYearly) ? co.regionalYearly : []).map(y => String(y.year)).filter(Boolean);
+      const curYr = _yrList.length ? _yrList[_yrList.length - 1] : String(new Date().getFullYear());
+      const prevYr = _yrList.length >= 2 ? _yrList[_yrList.length - 2] : String(Number(curYr) - 1);
 
       const cardsHtml = avail.map(k => {{
         const c = comps[k];
@@ -29112,6 +29139,351 @@ def build_web_dashboard(here):
     let currentSecTradeRange = '5Y'; // '3Y' | '5Y' | 'ALL'
     let currentSecTradeSmooth = 'AUTO'; // 'AUTO' | 'M1' | 'M3'
     let currentSecTradeOverlay = ''; // '' = first stock of sector, or 'OFF'
+    let currentSecTradeCoKey = {{}}; // sectorKey -> selected company key
+
+    function setSecTradeCoKey(secKey, coKey) {{
+      if (secKey && coKey) currentSecTradeCoKey[secKey] = coKey;
+      if (currentViewMode === 'SECTOR_TRADE') renderSectorTradeView();
+    }}
+
+    function _fmtSecCoAmtM(m) {{
+      if (m == null || isNaN(Number(m))) return '-';
+      const v = Number(m);
+      if (v >= 1000) return `$${{(v / 1000).toFixed(2)}}B`;
+      if (v >= 100) return `$${{v.toFixed(0)}}M`;
+      if (v >= 10) return `$${{v.toFixed(1)}}M`;
+      return `$${{v.toFixed(2)}}M`;
+    }}
+
+    function _fmtSecCoAspK(k) {{
+      if (k == null || isNaN(Number(k))) return '-';
+      const v = Number(k);
+      if (v >= 10000) return `$${{(v / 1000).toFixed(1)}}M/건`;
+      if (v >= 1000) return `$${{(v / 1000).toFixed(2)}}M/건`;
+      if (v >= 100) return `$${{v.toFixed(0)}}k/건`;
+      return `$${{v.toFixed(1)}}k/건`;
+    }}
+
+    function _drawSecTradeCompanyRegionalChart(container, co) {{
+      if (!container || !co || !Array.isArray(co.regionalSeries) || !co.regionalSeries.length) {{
+        if (container) container.innerHTML = `<div style="padding:24px; text-align:center; color:#94a3b8; font-size:12px;">시군구 관세청 수출입 데이터가 없습니다.</div>`;
+        return;
+      }}
+      const rows = co.regionalSeries.slice(-48);
+      const n = rows.length;
+      const closeVals = rows.map(r => Number(r.close || 0)).filter(v => v > 0);
+      const hasClose = closeVals.length >= 2;
+
+      const W = 1040, H = 335;
+      const padL = 68, padR = hasClose ? 128 : 66, padT = 24, padB = 36;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+
+      // 좌축: 3M 건당 평균 수출단가 ($k/건)
+      const aspVals = rows.map(r => Number(r.exp3mAspK || r.expAspK || 0)).filter(v => v > 0);
+      const aspMaxRaw = aspVals.length ? Math.max(...aspVals) : 200;
+      const lStep = aspMaxRaw > 200000 ? 100000 : (aspMaxRaw > 50000 ? 25000 : (aspMaxRaw > 10000 ? 5000 : (aspMaxRaw > 2000 ? 1000 : (aspMaxRaw > 600 ? 250 : (aspMaxRaw > 200 ? 100 : (aspMaxRaw > 50 ? 25 : 10))))));
+      const lMax = Math.max(lStep * 2, Math.ceil((aspMaxRaw * 1.12) / lStep) * lStep);
+
+      // 우1축: 3M 이동합 수출/수입액 ($M)
+      const mMaxRaw = Math.max(5, ...rows.map(r => Math.max(Number(r.exp3mM || r.expM || 0), Number(r.imp3mM || r.impM || 0))));
+      const rStep = mMaxRaw > 3000 ? 1000 : (mMaxRaw > 1000 ? 500 : (mMaxRaw > 300 ? 100 : (mMaxRaw > 100 ? 50 : (mMaxRaw > 30 ? 10 : 5))));
+      const rMax = Math.max(rStep * 2, Math.ceil((mMaxRaw * 1.12) / rStep) * rStep);
+
+      // 우2축: 종목 월말 종가
+      const cMaxRaw = hasClose ? Math.max(...closeVals) : 50000;
+      const cStep = cMaxRaw > 1000000 ? 500000 : (cMaxRaw > 400000 ? 100000 : (cMaxRaw > 150000 ? 50000 : (cMaxRaw > 60000 ? 20000 : 10000)));
+      const cMax = Math.max(cStep, Math.ceil((cMaxRaw * 1.08) / cStep) * cStep);
+
+      const slotW = plotW / Math.max(1, n);
+      const barW = Math.max(3, Math.min(16, slotW * 0.56));
+      const xOf = (i) => padL + (i + 0.5) * slotW;
+      const yL = (v) => padT + (1 - Math.max(0, v) / Math.max(1e-6, lMax)) * plotH;
+      const yR = (v) => padT + (1 - Math.max(0, v) / Math.max(1e-6, rMax)) * plotH;
+      const yC = (v) => padT + (1 - Math.max(0, v) / Math.max(1e-6, cMax)) * plotH;
+      const yBase = padT + plotH;
+
+      const fmtMan = (won) => {{
+        const man = won / 10000;
+        if (man === 0) return '0원';
+        if (man >= 100) return `${{Math.round(man)}}만`;
+        return Number.isInteger(man) ? `${{man}}만` : `${{man.toFixed(1)}}만`;
+      }};
+      const fmtAxisAsp = (k) => (k >= 1000 ? `$${{(k / 1000).toFixed(k >= 10000 ? 0 : 1)}}M` : `$${{Math.round(k)}}k`);
+      const fmtAxisM = (m) => (m >= 1000 ? `$${{(m / 1000).toFixed(1)}}B` : `$${{Math.round(m)}}M`);
+
+      const gridCount = 5;
+      let gridHtml = '';
+      if (hasClose) {{
+        const axX = W - padR + 60;
+        gridHtml += `<line x1="${{axX}}" y1="${{padT}}" x2="${{axX}}" y2="${{yBase}}" stroke="#cbd5e1" stroke-width="1.2"/>`;
+        gridHtml += `<text x="${{axX + 6}}" y="${{padT - 7}}" text-anchor="start" font-size="10.5" font-weight="800" fill="${{co.color || '#0f172a'}}">${{escapeHtml(co.name)}}</text>`;
+      }}
+      for (let t = 0; t <= gridCount; t++) {{
+        const rt = t / gridCount;
+        const y = padT + plotH * (1 - rt);
+        const lv = lMax * rt;
+        const rv = rMax * rt;
+        gridHtml += `<line x1="${{padL}}" y1="${{y.toFixed(1)}}" x2="${{W - padR}}" y2="${{y.toFixed(1)}}" stroke="${{t === 0 ? '#cbd5e1' : '#e2e8f0'}}" stroke-width="${{t === 0 ? 1.2 : 1}}"/>`;
+        gridHtml += `<text x="${{padL - 8}}" y="${{(y + 4).toFixed(1)}}" text-anchor="end" font-size="11" font-weight="700" fill="#7c3aed">${{fmtAxisAsp(lv)}}</text>`;
+        gridHtml += `<text x="${{W - padR + 6}}" y="${{(y + 4).toFixed(1)}}" text-anchor="start" font-size="11" font-weight="600" fill="#64748b">${{fmtAxisM(rv)}}</text>`;
+        if (hasClose) {{
+          const cv = Math.round((cMax * rt) / 1000) * 1000;
+          gridHtml += `<text x="${{W - padR + 66}}" y="${{(y + 4).toFixed(1)}}" text-anchor="start" font-size="11" font-weight="700" fill="${{co.color || '#0f172a'}}">${{fmtMan(cv)}}</text>`;
+        }}
+      }}
+
+      let barsHtml = '', pendBandHtml = '', impPath = '', impOpen = false, aspPath = '', aspOpen = false, cPath = '', cOpen = false;
+      let lastClosePt = null;
+      for (let i = 0; i < n; i++) {{
+        const r = rows[i];
+        const cx = xOf(i);
+        if (r.pendingCustoms) {{
+          pendBandHtml += `<rect x="${{(padL + i * slotW).toFixed(1)}}" y="${{padT}}" width="${{slotW.toFixed(1)}}" height="${{plotH}}" fill="rgba(148,163,184,0.12)"/>`;
+        }}
+        const eM = r.pendingCustoms ? 0 : Math.max(0, Number(r.exp3mM != null ? r.exp3mM : (r.expM || 0)));
+        if (eM > 0) {{
+          const yTop = yR(eM);
+          barsHtml += `<rect x="${{(cx - barW / 2).toFixed(1)}}" y="${{yTop.toFixed(1)}}" width="${{barW.toFixed(1)}}" height="${{Math.max(0, yBase - yTop).toFixed(1)}}" rx="1.5" fill="#fecaca"/>`;
+        }}
+        const iM = r.pendingCustoms ? 0 : (r.imp3mM != null ? Number(r.imp3mM) : Number(r.impM || 0));
+        if (iM > 0) {{ impPath += `${{impOpen ? 'L' : 'M'}}${{cx.toFixed(1)}},${{yR(iM).toFixed(1)}}`; impOpen = true; }} else {{ impOpen = false; }}
+        const asp = r.pendingCustoms ? null : (r.exp3mAspK != null ? Number(r.exp3mAspK) : (r.expAspK != null ? Number(r.expAspK) : null));
+        if (asp != null && asp > 0) {{ aspPath += `${{aspOpen ? 'L' : 'M'}}${{cx.toFixed(1)}},${{yL(asp).toFixed(1)}}`; aspOpen = true; }} else {{ aspOpen = false; }}
+        if (hasClose && r.close) {{
+          const cy = yC(Number(r.close));
+          cPath += `${{cOpen ? 'L' : 'M'}}${{cx.toFixed(1)}},${{cy.toFixed(1)}}`;
+          cOpen = true;
+          lastClosePt = {{ x: cx, y: cy }};
+        }} else {{ cOpen = false; }}
+      }}
+      const lastCloseDotHtml = lastClosePt
+        ? `<circle cx="${{lastClosePt.x.toFixed(1)}}" cy="${{lastClosePt.y.toFixed(1)}}" r="4.2" fill="${{co.color || '#0f172a'}}" stroke="#ffffff" stroke-width="1.8"/>`
+        : '';
+
+      let xLblHtml = '';
+      for (let i = 0; i < n; i++) {{
+        const m = Number(String(rows[i].ym || '').slice(5, 7));
+        if (m === 6 || m === 12 || i === 0 || i === n - 1) {{
+          if (i !== n - 1 && (n - 1 - i) <= 2) continue;
+          xLblHtml += `<text x="${{xOf(i).toFixed(1)}}" y="${{H - 12}}" text-anchor="middle" font-size="11" font-weight="600" fill="#64748b">${{rows[i].ym}}</text>`;
+        }}
+      }}
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${{W}} ${{H}}" style="width:100%; height:auto; display:block; overflow:visible;">
+          <rect x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{plotH}}" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.8"/>
+          ${{pendBandHtml}}
+          ${{gridHtml}}
+          ${{barsHtml}}
+          ${{impPath ? `<path d="${{impPath}}" fill="none" stroke="#3b82f6" stroke-width="1.8" stroke-dasharray="3,3" stroke-linejoin="round"/>` : ''}}
+          ${{cPath ? `<path d="${{cPath}}" fill="none" stroke="${{co.color || '#0f172a'}}" stroke-width="2.3" stroke-dasharray="6,3" stroke-linejoin="round"/>` : ''}}
+          ${{aspPath ? `<path d="${{aspPath}}" fill="none" stroke="#7c3aed" stroke-width="2.4" stroke-linejoin="round"/>` : ''}}
+          ${{lastCloseDotHtml}}
+          ${{xLblHtml}}
+          <line id="secTrCoCross" x1="0" y1="${{padT}}" x2="0" y2="${{yBase}}" stroke="#475569" stroke-width="1" stroke-dasharray="3,3" style="display:none; pointer-events:none;"/>
+          <rect id="secTrCoHover" x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{plotH}}" fill="transparent" style="cursor:crosshair;"/>
+        </svg>
+        <div id="secTrCoTip" style="display:none; position:absolute; z-index:30; pointer-events:none; background:rgba(15,23,42,0.95); color:#f8fafc; padding:10px 13px; border-radius:9px; font-size:12px; line-height:1.55; box-shadow:0 8px 22px rgba(15,23,42,0.28); min-width:265px; border:1px solid rgba(148,163,184,0.28);"></div>
+      `;
+
+      const area = container.querySelector('#secTrCoHover');
+      const cross = container.querySelector('#secTrCoCross');
+      const tip = container.querySelector('#secTrCoTip');
+      const svg = container.querySelector('svg');
+      if (!area || !svg || !tip) return;
+      container.style.position = 'relative';
+
+      const onMove = (ev) => {{
+        const rect = svg.getBoundingClientRect();
+        const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+        const relX = ((clientX - rect.left) / Math.max(1, rect.width)) * W;
+        const idx = Math.max(0, Math.min(n - 1, Math.floor((relX - padL) / slotW)));
+        const r = rows[idx];
+        const cx = xOf(idx);
+        cross.setAttribute('x1', cx.toFixed(1));
+        cross.setAttribute('x2', cx.toFixed(1));
+        cross.style.display = '';
+        const pctClr = (v) => (v == null ? '#cbd5e1' : (Number(v) >= 0 ? '#fca5a5' : '#93c5fd'));
+        if (r.pendingCustoms) {{
+          tip.innerHTML = `
+            <div style="font-weight:800; font-size:13px; color:#ffffff; border-bottom:1px solid rgba(148,163,184,0.3); padding-bottom:4px; margin-bottom:6px; display:flex; justify-content:space-between; gap:10px;">
+              <span>📍 ${{r.ym}} ${{escapeHtml(co.name)}} (주가 선행)</span>
+              <span style="color:#fde68a; font-size:11px;">관세청 미발표</span>
+            </div>
+            ${{r.close ? `<div style="display:flex; justify-content:space-between; gap:12px;"><span>${{escapeHtml(co.name)}} ${{r.ym}} 종가</span><b style="color:#fde68a;">${{Number(r.close).toLocaleString('ko-KR')}}원</b></div>` : ''}}
+            <div style="margin-top:5px; font-size:11px; color:#cbd5e1;">관세청 ${{r.ym}} 수출입 확정치는 익월 15일경 공개 시 자동 반영됩니다.</div>
+          `;
+        }} else {{
+          const e3m = r.exp3mM != null ? r.exp3mM : r.expM;
+          const i3m = r.imp3mM != null ? r.imp3mM : r.impM;
+          const asp3 = r.exp3mAspK != null ? r.exp3mAspK : r.expAspK;
+          tip.innerHTML = `
+            <div style="font-weight:800; font-size:13px; color:#ffffff; border-bottom:1px solid rgba(148,163,184,0.3); padding-bottom:4px; margin-bottom:6px; display:flex; justify-content:space-between; gap:10px;">
+              <span>📍 ${{r.ym}} ${{escapeHtml(co.name)}} 소재지</span>
+              <span style="color:#fde68a;">3M ${{_fmtSecCoAmtM(e3m)}}</span>
+            </div>
+            <div style="display:flex; justify-content:space-between; gap:12px;">
+              <span><span style="color:#fca5a5;">■</span> 3M 수출액 (${{Number(r.exp3mCnt || r.expCnt || 0).toLocaleString('ko-KR')}}건)</span>
+              <b>${{_fmtSecCoAmtM(e3m)}} <span style="color:${{pctClr(r.exp3mYoY)}};">(YoY ${{_cmFmtPct(r.exp3mYoY)}})</span></b>
+            </div>
+            <div style="display:flex; justify-content:space-between; gap:12px;">
+              <span><span style="color:#a78bfa;">━</span> 3M 건당 수출단가</span>
+              <b>${{_fmtSecCoAspK(asp3)}} <span style="color:${{pctClr(r.exp3mAspYoY)}};">(${{_cmFmtPct(r.exp3mAspYoY)}})</span></b>
+            </div>
+            <div style="display:flex; justify-content:space-between; gap:12px;">
+              <span><span style="color:#60a5fa;">┅</span> 3M 수입액</span>
+              <b>${{_fmtSecCoAmtM(i3m)}} <span style="color:${{pctClr(r.imp3mYoY)}};">(YoY ${{_cmFmtPct(r.imp3mYoY)}})</span></b>
+            </div>
+            ${{r.close ? `<div style="margin-top:5px; padding-top:5px; border-top:1px dashed rgba(196,181,253,0.4); display:flex; justify-content:space-between;"><span>${{escapeHtml(co.name)}} 종가</span><b style="color:#fde68a;">${{Number(r.close).toLocaleString('ko-KR')}}원</b></div>` : ''}}
+            <div style="margin-top:4px; font-size:11px; color:#cbd5e1;">당월 단독 수출: ${{_fmtSecCoAmtM(r.expM)}} (${{Number(r.expCnt || 0).toLocaleString('ko-KR')}}건) · 수입 ${{_fmtSecCoAmtM(r.impM)}}</div>
+          `;
+        }}
+        tip.style.display = 'block';
+        const pxX = (cx / W) * rect.width;
+        const tipW = tip.offsetWidth || 270;
+        tip.style.left = `${{(pxX + 16 + tipW > rect.width) ? Math.max(8, pxX - tipW - 16) : (pxX + 16)}}px`;
+        tip.style.top = '18px';
+      }};
+      area.addEventListener('mousemove', onMove);
+      area.addEventListener('touchstart', onMove, {{ passive: true }});
+      area.addEventListener('touchmove', onMove, {{ passive: true }});
+      area.addEventListener('mouseleave', () => {{ cross.style.display = 'none'; tip.style.display = 'none'; }});
+    }}
+
+    function _buildSecTradeCompaniesSectionHtml(secKey, secObj) {{
+      const root = (SECTOR_TRADE_CO_DATA && SECTOR_TRADE_CO_DATA.sectors) || {{}};
+      const secData = root[secKey];
+      if (!secData || !secData.companies) return {{ html: '', activeCo: null }};
+      const comps = secData.companies;
+      const order = Array.isArray(secData.order) && secData.order.length ? secData.order : Object.keys(comps);
+      const avail = order.filter(k => comps[k]);
+      if (!avail.length) return {{ html: '', activeCo: null }};
+
+      const selKey = (currentSecTradeCoKey[secKey] && comps[currentSecTradeCoKey[secKey]]) ? currentSecTradeCoKey[secKey] : avail[0];
+      const co = comps[selKey];
+
+      const yrArr = (Array.isArray(co.regionalYears) && co.regionalYears.length)
+        ? co.regionalYears.map(String)
+        : (Array.isArray(co.regionalYearly) ? co.regionalYearly.map(y => String(y.year)) : []);
+      const curYr = yrArr.length ? yrArr[yrArr.length - 1] : '2026';
+      const prevYr = yrArr.length >= 2 ? yrArr[yrArr.length - 2] : String(Number(curYr) - 1);
+
+      const cardsHtml = avail.map(k => {{
+        const c = comps[k];
+        const isAct = (k === selKey);
+        const rl = c.regionalLatest || {{}};
+        const yc = rl.exp3mYoY != null ? (rl.exp3mYoY >= 0 ? 'pct-up' : 'pct-down') : '';
+        const ac = rl.exp3mAspYoY != null ? (rl.exp3mAspYoY >= 0 ? 'pct-up' : 'pct-down') : '';
+        const ic = rl.imp3mYoY != null ? (rl.imp3mYoY >= 0 ? 'pct-up' : 'pct-down') : '';
+        return `
+          <div onclick="setSecTradeCoKey('${{secKey}}','${{k}}')" style="cursor:pointer; padding:11px 12px; border-radius:10px; border:${{isAct ? `2px solid ${{c.color || '#2563eb'}}` : '1px solid #e2e8f0'}}; background:${{isAct ? '#f8fafc' : '#ffffff'}}; box-shadow:${{isAct ? '0 4px 12px rgba(15,23,42,0.08)' : 'none'}};">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:4px;">
+              <span style="font-size:13.5px; font-weight:900; color:${{c.color || '#0f172a'}};">${{escapeHtml(c.name)}}</span>
+              <span style="font-size:10px; padding:1px 6px; border-radius:999px; background:#f1f5f9; color:#475569; font-weight:800;">순도 ${{escapeHtml(c.purity || '-')}}</span>
+            </div>
+            <div style="font-size:10.5px; color:#64748b; margin-top:2px;">${{escapeHtml(c.hq || '')}}</div>
+            ${{c.hsSummary ? `<div style="margin-top:4px;"><span style="display:inline-block; padding:2px 7px; border-radius:6px; background:#eef2ff; border:1px solid #c7d2fe; color:#3730a3; font-size:10.5px; font-weight:800;">HS ${{escapeHtml(c.hsSummary)}}</span></div>` : ''}}
+            <div style="margin-top:7px; padding-top:6px; border-top:1px dashed #e2e8f0; font-size:11.5px; line-height:1.58;">
+              <div style="display:flex; justify-content:space-between; gap:6px;"><span>시군구 3M수출</span><b>${{_fmtSecCoAmtM(rl.exp3mM)}} <span class="${{yc}}">(${{_cmFmtPct(rl.exp3mYoY)}})</span></b></div>
+              <div style="display:flex; justify-content:space-between; gap:6px;"><span>3M 건당단가</span><b style="color:#6d28d9;">${{_fmtSecCoAspK(rl.exp3mAspK)}} <span class="${{ac}}">(${{_cmFmtPct(rl.exp3mAspYoY)}})</span></b></div>
+              <div style="display:flex; justify-content:space-between; gap:6px;"><span>시군구 3M수입</span><b style="color:#2563eb;">${{_fmtSecCoAmtM(rl.imp3mM)}} <span class="${{ic}}">(${{_cmFmtPct(rl.imp3mYoY)}})</span></b></div>
+            </div>
+          </div>
+        `;
+      }}).join('');
+
+      const hsPillsHtml = (Array.isArray(co.hsCodes) ? co.hsCodes : []).map(h =>
+        `<span style="display:inline-block; padding:2px 8px; border-radius:6px; background:#eef2ff; border:1px solid #c7d2fe; color:#3730a3; font-size:11px; font-weight:800;">HS ${{escapeHtml(h.hs6)}}${{h.hsk10 ? ` (${{escapeHtml(h.hsk10)}})` : ''}} · ${{escapeHtml(h.label || '')}}</span>`
+      ).join(' ');
+
+      const hsBreakRowsHtml = (Array.isArray(co.hsBreakdown) ? co.hsBreakdown : []).map(h => {{
+        const byY = h.byYear || {{}};
+        const yPrev = byY[prevYr] || {{}};
+        const yCur = byY[curYr] || {{}};
+        return `
+          <tr>
+            <td class="ctr" style="font-weight:900; color:#3730a3; white-space:nowrap;">${{escapeHtml(h.hs6)}}<div style="font-size:10px; color:#64748b; font-weight:600;">${{escapeHtml(h.hsk10 || '')}}</div></td>
+            <td style="text-align:left; font-weight:700; color:#0f172a;">${{escapeHtml(h.label || '-')}}<div style="font-size:10px; color:#64748b;">${{escapeHtml(h.sgg || '')}}</div></td>
+            <td>${{_fmtSecCoAmtM(yPrev.expM)}} <span style="font-size:10.5px; color:#64748b;">(${{Number(yPrev.expCnt || 0).toLocaleString('ko-KR')}}건 · ${{_fmtSecCoAspK(yPrev.expAspK)}})</span></td>
+            <td style="font-weight:800; color:#dc2626;">${{_fmtSecCoAmtM(yCur.expM)}} <span style="font-size:10.5px; color:#6d28d9;">(${{Number(yCur.expCnt || 0).toLocaleString('ko-KR')}}건 · ${{_fmtSecCoAspK(yCur.expAspK)}})</span></td>
+            <td style="color:#2563eb;">${{_fmtSecCoAmtM(yCur.impM)}}</td>
+          </tr>
+        `;
+      }}).join('');
+
+      const yrRegHtml = (Array.isArray(co.regionalYearly) ? co.regionalYearly : []).map(y => `
+        <tr>
+          <td class="ctr" style="font-weight:800;">${{y.year}}년 (${{y.months}}M)</td>
+          <td style="font-weight:800; color:#dc2626;">${{_fmtSecCoAmtM(y.expM)}}</td>
+          <td>${{Number(y.expCnt || 0).toLocaleString('ko-KR')}}건</td>
+          <td style="font-weight:800; color:#6d28d9;">${{_fmtSecCoAspK(y.expAspK)}}</td>
+          <td style="color:#2563eb;">${{_fmtSecCoAmtM(y.impM)}}</td>
+        </tr>
+      `).join('');
+
+      const html = `
+        <div class="semi-chart-card" style="border:1.5px solid #cbd5e1; background:linear-gradient(180deg, #ffffff 0%, #f8fafc 100%);">
+          <div class="semi-chart-head" style="align-items:flex-start; flex-wrap:wrap; gap:10px;">
+            <div>
+              <div class="semi-chart-title" style="font-size:15.5px;">🏢 [개별 기업 시군구 수출입 · 3M 단가 추적] ${{escapeHtml(secObj.short)}} 주요 ${{avail.length}}개사</div>
+              <div style="font-size:12px; color:#64748b; margin-top:3px;">
+                기업 카드를 클릭하면 해당 기업의 <b>주요 공장·본사 소재지 관세청 시군구 3M 수출액·수입액·건당 수출단가</b>와 <b>월봉 주가(관세청 미발표 최신월 선행 반영)</b>를 한눈에 비교할 수 있습니다
+              </div>
+            </div>
+            <span class="meta-pill" style="background:#eff6ff; color:#1d4ed8; border-color:#bfdbfe; font-weight:800;">🏛️ 관세청 시군구별 품목실적</span>
+          </div>
+
+          <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(215px, 1fr)); gap:9px; margin:10px 0 14px;">${{cardsHtml}}</div>
+
+          <div style="padding:12px 14px; border-radius:10px; background:#ffffff; border:1.5px solid ${{co.color || '#cbd5e1'}}55;">
+            <div style="display:flex; justify-content:space-between; align-items:flex-start; flex-wrap:wrap; gap:8px; margin-bottom:8px;">
+              <div>
+                <div style="font-size:15px; font-weight:900; color:${{co.color || '#0f172a'}};">
+                  📍 ${{escapeHtml(co.name)}} (${{co.code}}) · <span style="color:#334155; font-size:13px;">${{escapeHtml(co.role || '')}}</span>
+                </div>
+                <div style="font-size:11.5px; color:#64748b; margin-top:3px;">
+                  <b>관세청 추적 범위:</b> ${{escapeHtml(co.regionLabel || '')}} · <b>추정 순도:</b> ${{escapeHtml(co.purity || '')}} — ${{escapeHtml(co.purityNote || '')}}
+                </div>
+                ${{hsPillsHtml ? `<div style="display:flex; flex-wrap:wrap; gap:5px; margin-top:6px;">${{hsPillsHtml}}</div>` : ''}}
+              </div>
+              <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                <a href="https://finance.naver.com/item/main.naver?code=${{co.code}}" target="_blank" class="meta-pill" style="text-decoration:none; font-weight:800; color:#0f172a;">📈 네이버 금융 ↗</a>
+              </div>
+            </div>
+
+            <div class="semi-legend" style="margin-bottom:6px; gap:12px;">
+              <span><span class="semi-leg-dot" style="background:#fecaca; border:1px solid #fca5a5; border-radius:3px;"></span>시군구 3M 수출액 (우1축)</span>
+              <span><span class="semi-leg-dot" style="background:#7c3aed; border-radius:3px;"></span>3M 건당 수출단가 (좌축)</span>
+              <span><span class="semi-leg-dot" style="background:#3b82f6; border-radius:3px;"></span>3M 수입액 (점선)</span>
+              <span><span class="semi-leg-dot" style="background:${{co.color || '#0f172a'}}; border-radius:3px;"></span>${{escapeHtml(co.name)}} 주가 (우2축 점선)</span>
+            </div>
+            <div class="semi-svg-wrap" id="secTrCoRegChartBox"></div>
+
+            <div class="semi-split-grid" style="margin-top:12px;">
+              <div>
+                <div style="font-size:12.5px; font-weight:800; color:#3730a3; margin-bottom:6px;">🏷️ ${{escapeHtml(co.name)}} 공장·HS Code별 세부 수출입 (${{prevYr}} vs ${{curYr}})</div>
+                <div class="semi-tbl-wrap">
+                  <table class="semi-tbl">
+                    <thead><tr><th class="ctr">HS Code</th><th style="text-align:left;">품목 (소재지)</th><th>${{prevYr}}년 수출</th><th>${{curYr}}년 수출</th><th>${{curYr}}년 수입</th></tr></thead>
+                    <tbody>${{hsBreakRowsHtml || '<tr><td colspan="5" class="ctr">데이터 없음</td></tr>'}}</tbody>
+                  </table>
+                </div>
+              </div>
+              <div>
+                <div style="font-size:12.5px; font-weight:800; color:#334155; margin-bottom:6px;">🏛️ 연도별 시군구 관세청 합산 수출입·건당단가</div>
+                <div class="semi-tbl-wrap">
+                  <table class="semi-tbl">
+                    <thead><tr><th class="ctr">연도</th><th>수출액</th><th>수출건수</th><th>건당단가</th><th>수입액</th></tr></thead>
+                    <tbody>${{yrRegHtml || '<tr><td colspan="5" class="ctr">데이터 없음</td></tr>'}}</tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      `;
+      return {{ html, activeCo: co }};
+    }}
 
     function setSemiCapexOverlay(ov) {{
       currentSemiCapexOverlay = ov || 'hynix';
@@ -29627,8 +29999,8 @@ def build_web_dashboard(here):
     function renderSectorTradeView() {{
       const wrap = document.getElementById('sectorTradeBodyWrap');
       if (!wrap) return;
-      if (!_LAZY_LOADED.has('sectortrade')) {{
-        ensureLazy(['sectortrade'], () => {{ if (currentViewMode === 'SECTOR_TRADE') renderSectorTradeView(); }}, {{ el: wrap, label: '업종별 수출입 사이클 (9대 섹터)' }});
+      if (!_LAZY_LOADED.has('sectortrade') || !_LAZY_LOADED.has('sectortradeco')) {{
+        ensureLazy(['sectortrade', 'sectortradeco'], () => {{ if (currentViewMode === 'SECTOR_TRADE') renderSectorTradeView(); }}, {{ el: wrap, label: '업종별 수출입 사이클 (9대 섹터 · 주요기업)' }});
         return;
       }}
       const st = SECTOR_TRADE_DATA || {{}};
@@ -29848,6 +30220,8 @@ def build_web_dashboard(here):
         `;
       }}).join('');
 
+      const coSecBundle = _buildSecTradeCompaniesSectionHtml(activeSec.key, activeSec);
+
       wrap.innerHTML = `
         ${{tabBarHtml}}
         ${{kpiHtml}}
@@ -29893,6 +30267,8 @@ def build_web_dashboard(here):
           <div class="semi-svg-wrap" id="secTradePqChartBox" style="margin-top:6px;"></div>
         </div>
 
+        ${{coSecBundle.html}}
+
         ${{dartOrdCardHtml}}
 
         <div class="semi-chart-card">
@@ -29928,6 +30304,9 @@ def build_web_dashboard(here):
 
       _drawSectorTradeMainChart(document.getElementById('secTradeMainChartBox'), activeSec, rows, ovKey, use3m);
       _drawSectorTradePQChart(document.getElementById('secTradePqChartBox'), activeSec, rows);
+      if (coSecBundle.activeCo) {{
+        _drawSecTradeCompanyRegionalChart(document.getElementById('secTrCoRegChartBox'), coSecBundle.activeCo);
+      }}
       bindLiveQuotes();
       bindWatchlistStars();
     }}
@@ -35409,6 +35788,7 @@ def auto_push_to_github(here, commit_msg=None):
             "customs_substrate_equip.py",
             "substrate_equip_companies.py",
             "customs_sector_trade.py",
+            "sector_trade_companies.py",
             "semicon_leading.py",
             "global_ai_demand.py",
             "private_to_trust.py",
@@ -35455,6 +35835,7 @@ def auto_push_to_github(here, commit_msg=None):
             "customs_substrate_equip.json",
             "substrate_equip_companies.json",
             "customs_sector_trade.json",
+            "sector_trade_companies.json",
             "semicon_leading.json",
             "global_ai_demand.json",
             "kr_private_trust.json",

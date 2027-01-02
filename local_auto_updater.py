@@ -72,6 +72,7 @@ PUBLISH_FILES = [
     "customs_substrate_equip.json",
     "substrate_equip_companies.json",
     "customs_sector_trade.json",
+    "sector_trade_companies.json",
     "semicon_leading.json",
     "global_ai_demand.json",
     "us_market.json",
@@ -826,6 +827,8 @@ def run_update(mode, force=False, dry_run=False):
                         _run_cmd([py, "substrate_equip_companies.py", "--no-build"], timeout=90)
                         _log("  -> [업종별 수출입 사이클] customs_sector_trade.py 갱신")
                         _run_cmd([py, "customs_sector_trade.py", "--no-build"], timeout=150)
+                        _log("  -> [업종별 주요기업 시군구 수출입] sector_trade_companies.py 갱신")
+                        _run_cmd([py, "sector_trade_companies.py", "--no-build"], timeout=150)
                     if r_ih.returncode != 0:
                         _log(f"  [경고] kr_investor_history.py 오류(계속 진행): {r_ih.stderr.strip()[-160:]}")
                 except Exception as _ihe:
@@ -961,6 +964,10 @@ def run_update(mode, force=False, dry_run=False):
                 rcst = _run_cmd([py, "customs_sector_trade.py", "--no-build"], timeout=150)
                 if rcst.returncode != 0:
                     _log(f"  [경고] customs_sector_trade.py 오류(계속 진행): {rcst.stderr.strip()[-180:]}")
+                _log("  -> [업종별 주요기업 시군구 수출입(41개사) · 08:10] sector_trade_companies.py 실행")
+                rstc = _run_cmd([py, "sector_trade_companies.py", "--no-build"], timeout=150)
+                if rstc.returncode != 0:
+                    _log(f"  [경고] sector_trade_companies.py 오류(계속 진행): {rstc.stderr.strip()[-180:]}")
             _log("  -> [반도체 시차 0일 선행 보드 · 08:10] semicon_leading.py 실행")
             rsl = _run_cmd([py, "semicon_leading.py", "--no-build"], timeout=60)
             if rsl.returncode != 0:
@@ -1035,6 +1042,7 @@ def run_update(mode, force=False, dry_run=False):
                 _run_cmd([py, "customs_substrate_equip.py", "--no-build"], timeout=90)
                 _run_cmd([py, "substrate_equip_companies.py", "--no-build"], timeout=90)
                 _run_cmd([py, "customs_sector_trade.py", "--no-build"], timeout=150)
+                _run_cmd([py, "sector_trade_companies.py", "--no-build"], timeout=150)
             _run_cmd([py, "semicon_leading.py", "--no-build"], timeout=60)
             _run_cmd([py, "global_ai_demand.py", "--no-build"], timeout=90)
             if _has_kosis_key():
