@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2027-01-02 06:31",
+  "updatedAt": "2027-01-02 11:06",
   "modes": {
     "us": {
       "sig": "d1043501af4aace8d0ad4505",
@@ -56,9 +56,9 @@
       "head": "seed:all"
     },
     "econ_news": {
-      "sig": "724854510f20d2736d0ffdd5",
-      "sentAt": "2027-01-02 06:31",
-      "sentTs": 1798839062,
+      "sig": "dc3cd668895c7ae37e683588",
+      "sentAt": "2027-01-02 11:06",
+      "sentTs": 1798855589,
       "head": "📰 [아침 주요 경제 뉴스 · 2027-01-02 06:30]"
     },
     "econ_breaking": {
