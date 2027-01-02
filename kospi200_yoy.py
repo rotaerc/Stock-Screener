@@ -3338,6 +3338,23 @@ def _load_sector_trade_companies(here):
     return {"updatedAt": "", "latestYm": "", "companyCount": 0, "sectors": {}}
 
 
+def _load_market_calendar(here):
+    json_path = os.path.join(here, "market_calendar.json")
+    if os.path.isfile(json_path):
+        try:
+            with open(json_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if isinstance(data, dict):
+                data.setdefault("order", [])
+                data.setdefault("months", {})
+                data.setdefault("weeklyFixed", [])
+                data.setdefault("upcomingMajor", [])
+                return data
+        except Exception:
+            pass
+    return {"updatedAt": "", "today": "", "order": [], "months": {}, "weeklyFixed": [], "upcomingMajor": []}
+
+
 def _load_kr_private_trust(here):
     json_path = os.path.join(here, "kr_private_trust.json")
     if os.path.isfile(json_path):
@@ -3776,6 +3793,9 @@ def build_web_dashboard(here):
     sector_trade_co_data = _load_sector_trade_companies(here)
     print(f"  - [업종별주요기업] {len(sector_trade_co_data.get('sectors') or {})}섹터 · {sector_trade_co_data.get('companyCount') or 0}개사 시군구 수출입·단가 로드 (최신월: {sector_trade_co_data.get('latestYm') or '-'})")
 
+    market_cal_data = _load_market_calendar(here)
+    print(f"  - [증시캘린더] {len(market_cal_data.get('order') or [])}개월 로드 ({', '.join(market_cal_data.get('order') or []) or '-'})")
+
     kr_priv_trust_data = _load_kr_private_trust(here)
     _pt_lt = kr_priv_trust_data.get("latest") or {}
     print(f"  - [사모→투신] 전일({_pt_lt.get('prevDate') or '-'}) 사모 TOP{_pt_lt.get('privatePoolCount') or 0} → 당일({_pt_lt.get('tradeDate') or '-'} {_pt_lt.get('capturedHm') or ''}) 투신 포착 {_pt_lt.get('matchedCount') or 0}종목")
@@ -3883,6 +3903,7 @@ def build_web_dashboard(here):
     sub_eq_co_payload = json.dumps(sub_eq_co_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     sector_trade_payload = json.dumps(sector_trade_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     sector_trade_co_payload = json.dumps(sector_trade_co_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    market_cal_payload = json.dumps(market_cal_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     kr_priv_trust_payload = json.dumps(kr_priv_trust_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     strategy_yearend_payload = json.dumps(strategy_yearend_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     us_payload = json.dumps(us_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
@@ -4137,6 +4158,7 @@ def build_web_dashboard(here):
         "subEqCoHash": _md5_short(sub_eq_co_payload),
         "sectorTradeHash": _md5_short(sector_trade_payload),
         "sectorTradeCoHash": _md5_short(sector_trade_co_payload),
+        "calendarHash": _md5_short(market_cal_payload),
         "privTrustHash": _md5_short(kr_priv_trust_payload),
         "strategyYearendHash": _md5_short(strategy_yearend_payload),
         "valHash": _md5_short(val_payload),
@@ -10432,6 +10454,70 @@ def build_web_dashboard(here):
       #strategyBodyWrap .flow-mode-btn {{ white-space:normal; word-break:keep-all; }}
       .strat-card, .strat-vs-card {{ padding:11px 12px; max-width:100%; box-sizing:border-box; overflow:hidden; }}
     }}
+    /* ── 증시 캘린더 (Kiwoom Research Calendar 스타일) ── */
+    .mcal-hero {{ background:linear-gradient(135deg, #0f2557 0%, #1d4ed8 58%, #be185d 100%); color:#ffffff; border-radius:12px; padding:14px 18px; margin-bottom:10px; display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; box-shadow:0 4px 14px rgba(15,37,87,0.18); }}
+    .mcal-top-grid {{ display:grid; grid-template-columns:1.1fr 1.15fr 1.15fr; gap:10px; margin-bottom:12px; }}
+    .mcal-top-box {{ background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:11px 13px; }}
+    .mcal-top-title {{ font-size:12.5px; font-weight:900; color:#9d174d; border-bottom:2px solid #f472b6; padding-bottom:5px; margin-bottom:7px; display:flex; justify-content:space-between; align-items:center; }}
+    .mcal-top-list {{ list-style:none; margin:0; padding:0; display:flex; flex-direction:column; gap:4px; font-size:11.5px; line-height:1.42; color:#1e293b; }}
+    .mcal-top-row {{ display:flex; align-items:flex-start; gap:7px; padding:2px 4px; border-radius:5px; }}
+    .mcal-top-row.click {{ cursor:pointer; }}
+    .mcal-top-row.click:hover {{ background:#f1f5f9; }}
+    .mcal-dow-pill {{ display:inline-block; min-width:20px; text-align:center; font-size:10.5px; font-weight:900; color:#9d174d; background:#fdf2f8; border:1px solid #fbcfe8; border-radius:4px; padding:0 4px; flex-shrink:0; }}
+    .mcal-date-pill {{ display:inline-block; min-width:34px; text-align:center; font-size:10.5px; font-weight:900; color:#1d4ed8; background:#eff6ff; border:1px solid #bfdbfe; border-radius:4px; padding:0 4px; flex-shrink:0; }}
+    .mcal-grid-wrap {{ background:#ffffff; border:1px solid #cbd5e1; border-radius:12px; overflow:hidden; box-shadow:0 2px 8px rgba(15,23,42,0.04); }}
+    .mcal-dow-head {{ display:grid; grid-template-columns:1.08fr repeat(5, 1.12fr) 1.38fr; background:#f8fafc; border-bottom:2px solid #cbd5e1; }}
+    .mcal-dow-cell {{ padding:8px 10px; font-size:12px; font-weight:900; text-align:center; color:#1e293b; border-right:1px solid #e2e8f0; }}
+    .mcal-dow-cell:last-child {{ border-right:none; }}
+    .mcal-dow-cell.sun {{ background:#9d174d; color:#ffffff; }}
+    .mcal-dow-cell.wk {{ background:#1e3a8a; color:#ffffff; }}
+    .mcal-dow-cell.sat {{ background:#be185d; color:#ffffff; }}
+    .mcal-week-row {{ display:grid; grid-template-columns:1.08fr repeat(5, 1.12fr) 1.38fr; border-bottom:1px solid #cbd5e1; }}
+    .mcal-week-row:last-child {{ border-bottom:none; }}
+    .mcal-cell {{ min-height:142px; border-right:1px solid #e2e8f0; display:flex; flex-direction:column; background:#ffffff; transition:background 0.15s, box-shadow 0.15s; }}
+    .mcal-cell:last-child {{ border-right:none; }}
+    .mcal-cell.empty {{ background:#f8fafc; }}
+    .mcal-cell.dimmed {{ opacity:0.32; }}
+    .mcal-cell.today {{ box-shadow:inset 0 0 0 2.5px #f59e0b; background:#fffbeb55; }}
+    .mcal-cell.selected {{ box-shadow:inset 0 0 0 2.5px #2563eb; background:#eff6ff66; }}
+    .mcal-cell.sun-col {{ background:#fffbfc; }}
+    .mcal-cell.sat-col {{ background:#fdf8fb; }}
+    .mcal-day-hd {{ display:flex; align-items:center; gap:6px; padding:4px 7px; border-bottom:1px solid #e2e8f0; background:#f8fafc; min-height:26px; }}
+    .mcal-day-hd.imp {{ background:#eff6ff; border-bottom-color:#bfdbfe; }}
+    .mcal-day-hd.sun {{ background:#fdf2f8; border-bottom-color:#fbcfe8; }}
+    .mcal-day-hd.sat {{ background:#fce7f3; border-bottom-color:#f9a8d4; }}
+    .mcal-day-num {{ display:inline-flex; align-items:center; justify-content:center; min-width:21px; height:21px; border-radius:5px; font-size:11.5px; font-weight:900; color:#ffffff; background:#1e3a8a; flex-shrink:0; }}
+    .mcal-day-num.sun {{ background:#be185d; }}
+    .mcal-day-num.sat {{ background:#9d174d; }}
+    .mcal-day-num.today {{ background:#d97706; }}
+    .mcal-day-title {{ font-size:11.2px; font-weight:900; color:#0f172a; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }}
+    .mcal-day-hd.sun .mcal-day-title, .mcal-day-hd.sat .mcal-day-title {{ color:#9d174d; }}
+    .mcal-cell-body {{ padding:6px 7px; display:flex; flex-direction:column; gap:3.5px; flex:1; font-size:11px; line-height:1.38; color:#334155; }}
+    .mcal-ind-row {{ display:flex; align-items:flex-start; gap:4px; }}
+    .mcal-ind-row.imp {{ font-weight:800; color:#0f172a; }}
+    .mcal-ind-dot {{ width:5px; height:5px; border-radius:50%; background:#94a3b8; margin-top:5px; flex-shrink:0; }}
+    .mcal-ind-row.imp .mcal-ind-dot {{ background:#dc2626; }}
+    .mcal-tags-wrap {{ margin-top:auto; padding-top:5px; display:flex; flex-direction:column; gap:3px; }}
+    .mcal-tag-line {{ display:flex; align-items:flex-start; gap:4px; font-size:10.5px; line-height:1.32; }}
+    .mcal-badge {{ display:inline-block; padding:1px 5px; border-radius:4px; font-size:9.8px; font-weight:900; white-space:nowrap; flex-shrink:0; }}
+    .mcal-badge.k-회의 {{ background:#dbeafe; color:#1d4ed8; border:1px solid #93c5fd; }}
+    .mcal-badge.k-실적 {{ background:#ede9fe; color:#6d28d9; border:1px solid #c4b5fd; }}
+    .mcal-badge.k-행사 {{ background:#fce7f3; color:#be185d; border:1px solid #f9a8d4; }}
+    .mcal-badge.k-증시 {{ background:#ccfbf1; color:#0f766e; border:1px solid #5eead4; }}
+    .mcal-badge.k-휴장 {{ background:#ffedd5; color:#c2410c; border:1px solid #fdba74; }}
+    .mcal-badge.k-정치 {{ background:#fef3c7; color:#b45309; border:1px solid #fcd34d; }}
+    .mcal-badge.k-공개 {{ background:#e0e7ff; color:#3730a3; border:1px solid #a5b4fc; }}
+    .mcal-badge.k-내일정 {{ background:#d1fae5; color:#047857; border:1px solid #6ee7b7; }}
+    .mcal-live-box {{ margin-top:4px; padding:3px 5px; border-radius:5px; background:#f0f9ff; border:1px solid #bae6fd; font-size:10px; color:#0369a1; line-height:1.35; }}
+    .mcal-wk-bul {{ margin-bottom:4px; }}
+    .mcal-wk-bul-h {{ font-size:11px; font-weight:800; color:#1e3a8a; }}
+    .mcal-wk-bul-s {{ font-size:10.3px; color:#475569; padding-left:12px; }}
+    .mcal-sat-text {{ font-size:10.8px; line-height:1.52; color:#334155; word-break:keep-all; }}
+    @media (max-width: 1180px) {{
+      .mcal-top-grid {{ grid-template-columns:1fr; }}
+      .mcal-grid-wrap {{ overflow-x:auto; }}
+      .mcal-dow-head, .mcal-week-row {{ min-width:960px; }}
+    }}
   </style>
 </head>
 <body>
@@ -10782,6 +10868,10 @@ def build_web_dashboard(here):
       <div class="semi-body-wrap" id="sectorTradeBodyWrap"></div>
     </div>
 
+    <div class="semicon-view" id="calendarView">
+      <div class="semi-body-wrap" id="calendarBodyWrap"></div>
+    </div>
+
     <div class="semicon-view" id="strategyView">
       <div class="semi-body-wrap" id="strategyBodyWrap"></div>
     </div>
@@ -10934,6 +11024,7 @@ def build_web_dashboard(here):
     let SUB_EQ_CO_DATA = {{}};
     let SECTOR_TRADE_DATA = {{}};
     let SECTOR_TRADE_CO_DATA = {{}};
+    let MARKET_CAL_DATA = {{}};
     let KR_PRIV_TRUST_DATA = {{}};
     let currentKrPrivTrustDate = '';
     let STRATEGY_YEAREND_DATA = {{}};
@@ -10989,6 +11080,7 @@ def build_web_dashboard(here):
       subeqco:   {{ file: 'substrate_equip_companies.json', hashField: 'subEqCoHash', label: '기판 장비 4개사 시군구·DART 추적' }},
       sectortrade:{{ file: 'customs_sector_trade.json', hashField: 'sectorTradeHash', label: '업종별 수출입 사이클 (9섹터)' }},
       sectortradeco:{{ file: 'sector_trade_companies.json', hashField: 'sectorTradeCoHash', label: '업종별 주요기업 시군구 수출입·단가' }},
+      calendar:  {{ file: 'market_calendar.json',      hashField: 'calendarHash',  label: '증시 캘린더 (1~3월)' }},
       privtrust: {{ file: 'kr_private_trust.json',     hashField: 'privTrustHash', label: '사모→투신 10시 교차수급' }},
       strategyYearend: {{ file: 'strategy_yearend.json', hashField: 'strategyYearendHash', label: '전략 #1 연말 ±5% 1월 효과' }},
       usmacro:   {{ file: 'us_macro_indicators.json',  hashField: 'usMacroHash',   label: '미국 거시지표' }},
@@ -11065,6 +11157,8 @@ def build_web_dashboard(here):
         SECTOR_TRADE_DATA = data;
       }} else if (key === 'sectortradeco') {{
         SECTOR_TRADE_CO_DATA = data;
+      }} else if (key === 'calendar') {{
+        MARKET_CAL_DATA = data;
       }} else if (key === 'privtrust') {{
         KR_PRIV_TRUST_DATA = data;
       }} else if (key === 'strategyYearend') {{
@@ -11465,6 +11559,7 @@ def build_web_dashboard(here):
       addTask('subeqco', 'subEqCoHash', 'substrate_equip_companies.json', '기판 장비 4개사 추적');
       addTask('sectortrade', 'sectorTradeHash', 'customs_sector_trade.json', '업종별 수출입 사이클');
       addTask('sectortradeco', 'sectorTradeCoHash', 'sector_trade_companies.json', '업종별 주요기업 시군구 수출입');
+      addTask('calendar', 'calendarHash', 'market_calendar.json', '증시 캘린더');
       addTask('privtrust', 'privTrustHash', 'kr_private_trust.json', '사모→투신 교차수급');
       addTask('strategyYearend', 'strategyYearendHash', 'strategy_yearend.json', '전략 #1 연말 ±5%');
       addTask('val', 'valHash', 'kr_stock_valuations.json', '종목 밸류에이션');
@@ -11563,6 +11658,8 @@ def build_web_dashboard(here):
             SECTOR_TRADE_DATA = data;
           }} else if (t.key === 'sectortradeco') {{
             SECTOR_TRADE_CO_DATA = data;
+          }} else if (t.key === 'calendar') {{
+            MARKET_CAL_DATA = data;
           }} else if (t.key === 'privtrust') {{
             KR_PRIV_TRUST_DATA = data;
           }} else if (t.key === 'strategyYearend') {{
@@ -11622,6 +11719,7 @@ def build_web_dashboard(here):
             (vm === 'STRATEGY' && updatedKeys.has('strategyYearend')) ||
             (vm === 'CUSTOMS_MEM' && (updatedKeys.has('customsmem') || updatedKeys.has('semilead') || updatedKeys.has('globalai') || updatedKeys.has('customssub') || updatedKeys.has('customssubeq') || updatedKeys.has('subeqco') || updatedKeys.has('sectortrade'))) ||
             (vm === 'SECTOR_TRADE' && (updatedKeys.has('sectortrade') || updatedKeys.has('sectortradeco'))) ||
+            (vm === 'CALENDAR' && updatedKeys.has('calendar')) ||
             (vm === 'REPORTS' && updatedKeys.has('rep')) ||
             (vm === 'IND_REPORTS' && updatedKeys.has('ind')) ||
             (vm === 'RADAR' && (updatedKeys.has('screener') || updatedKeys.has('flow') || updatedKeys.has('rep') || updatedKeys.has('val') || updatedKeys.has('kr'))) ||
@@ -11645,6 +11743,7 @@ def build_web_dashboard(here):
             else if (vm === 'STRATEGY') renderStrategyView();
             else if (vm === 'CUSTOMS_MEM') renderCustomsMemView();
             else if (vm === 'SECTOR_TRADE') renderSectorTradeView();
+            else if (vm === 'CALENDAR') renderCalendarView();
             else if (vm === 'REPORTS') {{
               if (typeof updateReportsHeaderAndBadges === 'function') updateReportsHeaderAndBadges();
               renderReportsGrid();
@@ -11971,6 +12070,8 @@ def build_web_dashboard(here):
           selectCustomsMemView();
         }} else if (st.view === 'SECTOR_TRADE') {{
           selectSectorTradeView(st.secTradeKey || 'ALL');
+        }} else if (st.view === 'CALENDAR') {{
+          selectCalendarView(st.calYm || '');
         }} else if (st.view === 'ERA') {{
           selectSp500EraView();
         }} else if (st.view === 'TRENDFORCE') {{
@@ -13536,6 +13637,10 @@ def build_web_dashboard(here):
             <span class="nav-item-left"><span>🎯</span><span>교차 시그널 레이더</span></span>
             <span class="nav-badge" style="background:#fef3c7; color:#b45309;">통합</span>
           </button>
+          <button class="nav-item ${{currentViewMode === 'CALENDAR' ? 'active' : ''}}" onclick="selectCalendarView()">
+            <span class="nav-item-left"><span>🗓️</span><span>증시 캘린더</span></span>
+            <span class="nav-badge" style="background:#fce7f3; color:#be185d; font-weight:800;">1~3월</span>
+          </button>
         </div>
         <div class="nav-divider"></div>
         <div class="nav-section">
@@ -13719,6 +13824,7 @@ def build_web_dashboard(here):
       const showKb = (!showScreener && currentViewMode === 'KB_COMPARE');
       const showEn = (!showScreener && currentViewMode === 'ENERGY');
       const showSecTr = (!showScreener && currentViewMode === 'SECTOR_TRADE');
+      const showCal = (!showScreener && currentViewMode === 'CALENDAR');
       const showStrat = (!showScreener && currentViewMode === 'STRATEGY');
       const showRadar = (!showScreener && currentViewMode === 'RADAR');
       const showUs = (!showScreener && currentViewMode === 'US');
@@ -13754,6 +13860,8 @@ def build_web_dashboard(here):
       if (env) env.classList.toggle('active', showEn);
       const sctv = document.getElementById('sectorTradeView');
       if (sctv) sctv.classList.toggle('active', showSecTr);
+      const calv = document.getElementById('calendarView');
+      if (calv) calv.classList.toggle('active', showCal);
       const stv = document.getElementById('strategyView');
       if (stv) stv.classList.toggle('active', showStrat);
       const rdv = document.getElementById('radarView');
@@ -30373,6 +30481,383 @@ def build_web_dashboard(here):
       bindWatchlistStars();
     }}
 
+    // ================= 증시 캘린더 (2027년 1~3월 Kiwoom Research 스타일 + 사용자 일정 추가) =================
+    let currentCalYm = '';
+    let currentCalFilter = 'ALL'; // 'ALL' | 'IMP' | '회의' | '실적' | '행사' | '증시' | '휴장'
+    let currentCalSelectedDate = '';
+    let showCalAddForm = false;
+    const MCAL_LS_KEY = 'mcal_user_events_v1';
+
+    function _loadUserCalEvents() {{
+      try {{
+        const raw = localStorage.getItem(MCAL_LS_KEY);
+        const arr = raw ? JSON.parse(raw) : [];
+        return Array.isArray(arr) ? arr : [];
+      }} catch (e) {{ return []; }}
+    }}
+
+    function _saveUserCalEvents(arr) {{
+      try {{ localStorage.setItem(MCAL_LS_KEY, JSON.stringify(arr || [])); }} catch (e) {{}}
+    }}
+
+    function selectCalendarView(ym) {{
+      closeMobileNav();
+      currentViewMode = 'CALENDAR';
+      if (ym) currentCalYm = ym;
+      setScreenerVisibility(false);
+      renderDownloadButtons();
+      renderSidebar();
+      renderCalendarView();
+      pushNavHistory();
+    }}
+
+    function setCalMonth(ym) {{
+      currentCalYm = ym || '';
+      currentCalSelectedDate = '';
+      if (currentViewMode === 'CALENDAR') renderCalendarView();
+    }}
+
+    function setCalFilter(f) {{
+      currentCalFilter = f || 'ALL';
+      if (currentViewMode === 'CALENDAR') renderCalendarView();
+    }}
+
+    function toggleCalAddForm() {{
+      showCalAddForm = !showCalAddForm;
+      if (currentViewMode === 'CALENDAR') renderCalendarView();
+    }}
+
+    function jumpCalDate(ym, day) {{
+      currentCalYm = ym;
+      currentCalSelectedDate = `${{ym}}-${{String(day).padStart(2, '0')}}`;
+      if (currentViewMode === 'CALENDAR') {{
+        renderCalendarView();
+        setTimeout(() => {{
+          const el = document.getElementById(`mcal-cell-${{currentCalSelectedDate}}`);
+          if (el) el.scrollIntoView({{ behavior: 'smooth', block: 'center' }});
+        }}, 40);
+      }}
+    }}
+
+    function addUserCalEvent() {{
+      const dtEl = document.getElementById('mcalAddDate');
+      const kdEl = document.getElementById('mcalAddKind');
+      const txEl = document.getElementById('mcalAddText');
+      const dt = (dtEl && dtEl.value || '').trim();
+      const kind = (kdEl && kdEl.value || '내일정').trim();
+      const text = (txEl && txEl.value || '').trim();
+      if (!dt || !text) {{ alert('날짜와 일정 내용을 입력해 주세요.'); return; }}
+      const list = _loadUserCalEvents();
+      list.push({{ id: String(Date.now()), date: dt, kind, text }});
+      _saveUserCalEvents(list);
+      currentCalYm = dt.slice(0, 7);
+      currentCalSelectedDate = dt;
+      showCalAddForm = false;
+      renderCalendarView();
+    }}
+
+    function removeUserCalEvent(evId) {{
+      const list = _loadUserCalEvents().filter(x => String(x.id) !== String(evId));
+      _saveUserCalEvents(list);
+      renderCalendarView();
+    }}
+
+    function renderCalendarView() {{
+      const wrap = document.getElementById('calendarBodyWrap');
+      if (!wrap) return;
+      if (!_LAZY_LOADED.has('calendar')) {{
+        ensureLazy(['calendar'], () => {{ if (currentViewMode === 'CALENDAR') renderCalendarView(); }}, {{ el: wrap, label: '증시 캘린더 (2027년 1~3월)' }});
+        return;
+      }}
+      const cd = MARKET_CAL_DATA || {{}};
+      const order = Array.isArray(cd.order) && cd.order.length ? cd.order : ['2027-01', '2027-02', '2027-03'];
+      const months = cd.months || {{}};
+      const todayKst = (() => {{
+        const d = new Date(Date.now() + 9 * 3600 * 1000);
+        return `${{d.getUTCFullYear()}}-${{String(d.getUTCMonth() + 1).padStart(2, '0')}}-${{String(d.getUTCDate()).padStart(2, '0')}}`;
+      }})();
+      const defYm = order.includes(todayKst.slice(0, 7)) ? todayKst.slice(0, 7) : order[0];
+      const activeYm = (currentCalYm && months[currentCalYm]) ? currentCalYm : defYm;
+      currentCalYm = activeYm;
+      const mObj = months[activeYm];
+      if (!mObj) {{
+        wrap.innerHTML = `<div class="semi-chart-card" style="padding:28px; text-align:center; color:#64748b;">캘린더 데이터가 없습니다.</div>`;
+        return;
+      }}
+
+      const fw = cd.fedWatch || null;
+      const upcoming = Array.isArray(cd.upcomingMajor) ? cd.upcomingMajor : [];
+      const userEvents = _loadUserCalEvents();
+      const userByDate = {{}};
+      userEvents.forEach(ev => {{
+        if (!ev || !ev.date) return;
+        if (!userByDate[ev.date]) userByDate[ev.date] = [];
+        userByDate[ev.date].push(ev);
+      }});
+
+      document.getElementById('pageTitle').textContent = `🗓️ ${{mObj.title || (activeYm + ' 증시 캘린더')}}`;
+      document.getElementById('pageSubtitle').textContent = `${{mObj.sourceNote || ''}} · 미국 매크로 예상치·실제치·FedWatch 자동 연동`;
+
+      document.getElementById('metaBadges').innerHTML = `
+        <span class="meta-pill" style="background:#fdf2f8; color:#be185d; border-color:#f9a8d4; font-weight:800;">🗓️ 2027년 1~3월 확정 일정</span>
+        <span class="meta-pill" style="background:#fef3c7; color:#b45309; border-color:#fcd34d; font-weight:800;">📅 오늘: ${{todayKst}}</span>
+        ${{fw && fw.nextDate ? `<span class="meta-pill" style="background:#eff6ff; color:#1d4ed8; border-color:#bfdbfe; font-weight:800;">🏛️ FOMC(${{escapeHtml(fw.nextDate)}}) 인상 ${{fw.hikePct != null ? fw.hikePct + '%' : '-'}} · 동결 ${{fw.holdPct != null ? fw.holdPct + '%' : '-'}}</span>` : ''}}
+        <span class="meta-pill">🕒 업데이트: ${{escapeHtml(cd.updatedAt || '-')}}</span>
+      `;
+
+      const monthBtns = order.map(ym => {{
+        const mo = months[ym];
+        const lbl = mo ? `${{mo.year}}년 ${{mo.month}}월` : ym;
+        return `<button class="flow-mode-btn ${{ym === activeYm ? 'active' : ''}}" onclick="setCalMonth('${{ym}}')">📅 ${{escapeHtml(lbl)}}</button>`;
+      }}).join('');
+
+      const filterDefs = [
+        ['ALL', '전체'], ['IMP', '🔥 핵심만'], ['회의', '🏛️ 회의·공개'], ['실적', '💼 실적'],
+        ['행사', '🎪 행사'], ['증시', '📈 증시·만기'], ['휴장', '🎌 휴장'],
+      ];
+      const filterBtns = filterDefs.map(([fk, fl]) =>
+        `<button class="flow-mode-btn ${{currentCalFilter === fk ? 'active' : ''}}" onclick="setCalFilter('${{fk}}')">${{fl}}</button>`
+      ).join('');
+
+      const tickerHtml = upcoming.length ? `
+        <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap; margin-bottom:10px; padding:8px 12px; border-radius:10px; background:#fffbeb; border:1px solid #fde68a;">
+          <span style="font-size:11.5px; font-weight:900; color:#b45309; white-space:nowrap;">⏰ 임박 주요 일정:</span>
+          ${{upcoming.slice(0, 5).map(u => `
+            <button type="button" onclick="jumpCalDate('${{u.ym}}', ${{u.day}})" style="cursor:pointer; padding:3px 9px; border-radius:999px; font-size:11px; font-weight:800; border:1px solid ${{u.imp ? '#fca5a5' : '#cbd5e1'}}; background:#ffffff; color:${{u.imp ? '#b91c1c' : '#334155'}};">
+              <span style="color:#dc2626; font-weight:900;">${{u.dDay === 0 ? 'D-DAY' : `D-${{u.dDay}}`}}</span> ${{u.date.slice(5)}} ${{escapeHtml(u.text)}}
+            </button>
+          `).join('')}}
+        </div>
+      ` : '';
+
+      const addFormHtml = showCalAddForm ? `
+        <div class="semi-chart-card" style="padding:11px 14px; margin-bottom:10px; border:1.5px solid #6ee7b7; background:#ecfdf5;">
+          <div style="display:flex; align-items:center; flex-wrap:wrap; gap:8px;">
+            <span style="font-size:12.5px; font-weight:900; color:#047857;">➕ 내 증시 일정 추가 (브라우저 자동 저장):</span>
+            <input id="mcalAddDate" type="date" value="${{currentCalSelectedDate || (activeYm + '-15')}}" min="2027-01-01" max="2027-12-31" style="padding:5px 8px; border:1px solid #a7f3d0; border-radius:6px; font-size:12px; font-weight:700;"/>
+            <select id="mcalAddKind" style="padding:5px 8px; border:1px solid #a7f3d0; border-radius:6px; font-size:12px; font-weight:700;">
+              <option value="내일정">내일정</option>
+              <option value="실적">실적</option>
+              <option value="행사">행사</option>
+              <option value="증시">증시</option>
+              <option value="회의">회의</option>
+            </select>
+            <input id="mcalAddText" type="text" placeholder="예: 삼성전자 IR 데이 / 배당락 / 목표종목 실적발표" style="flex:1; min-width:220px; padding:5px 10px; border:1px solid #a7f3d0; border-radius:6px; font-size:12px;"/>
+            <button type="button" onclick="addUserCalEvent()" style="padding:5px 13px; border:none; border-radius:6px; background:#059669; color:#ffffff; font-size:12px; font-weight:800; cursor:pointer;">저장</button>
+            <button type="button" onclick="toggleCalAddForm()" style="padding:5px 10px; border:1px solid #cbd5e1; border-radius:6px; background:#ffffff; color:#475569; font-size:12px; font-weight:700; cursor:pointer;">취소</button>
+          </div>
+        </div>
+      ` : '';
+
+      // 상단 3열 Kiwoom 요약 박스: 주간 고정지표 / 해당월 주요일정 / 익월 주요일정
+      const fixedListHtml = (cd.weeklyFixed || []).map(w => `
+        <li class="mcal-top-row">
+          <span class="mcal-dow-pill">${{escapeHtml(w.dow)}}</span>
+          <span style="${{w.imp ? 'font-weight:800; color:#0f172a;' : 'color:#475569;'}}">${{escapeHtml(w.text)}}</span>
+        </li>
+      `).join('');
+
+      const majorListHtml = (mObj.majorEvents || []).map(me => `
+        <li class="mcal-top-row click" onclick="jumpCalDate('${{activeYm}}', ${{me.day}})">
+          <span class="mcal-date-pill">${{me.day}}일</span>
+          <span style="${{me.imp ? 'font-weight:800; color:#0f172a;' : 'color:#334155;'}}">${{escapeHtml(me.text)}}</span>
+        </li>
+      `).join('');
+
+      const nextIdx = order.indexOf(activeYm) + 1;
+      const nextYm = (nextIdx > 0 && nextIdx < order.length) ? order[nextIdx] : '';
+      const nextListHtml = (mObj.nextMonthPreview || []).map(np => `
+        <li class="mcal-top-row ${{nextYm ? 'click' : ''}}" ${{nextYm ? `onclick="setCalMonth('${{nextYm}}')"` : ''}}>
+          <span class="mcal-date-pill" style="background:#fdf2f8; color:#be185d; border-color:#fbcfe8;">${{escapeHtml(np.dateLabel)}}</span>
+          <span style="${{np.imp ? 'font-weight:800; color:#0f172a;' : 'color:#334155;'}}">${{escapeHtml(np.text)}}</span>
+        </li>
+      `).join('');
+
+      // 캘린더 본문 주별 렌더링
+      const weeks = Array.isArray(mObj.weeks) ? mObj.weeks : [];
+      const wkSums = Array.isArray(mObj.weeklySummaries) ? mObj.weeklySummaries : [];
+      const satComs = mObj.satComments || {{}};
+      const daysMap = mObj.days || {{}};
+
+      const matchesFilter = (dObj, uEvs) => {{
+        if (currentCalFilter === 'ALL') return true;
+        if (!dObj && !(uEvs && uEvs.length)) return false;
+        const tags = (dObj && dObj.tags ? dObj.tags : []).concat(uEvs || []);
+        if (currentCalFilter === 'IMP') {{
+          return Boolean((dObj && dObj.important) || (dObj && (dObj.items || []).some(x => x.imp)) || (uEvs && uEvs.length));
+        }}
+        if (currentCalFilter === '회의') {{
+          return tags.some(t => t.kind === '회의' || t.kind === '공개' || t.kind === '정치');
+        }}
+        return tags.some(t => t.kind === currentCalFilter);
+      }};
+
+      const weeksHtml = weeks.map((wk, wIdx) => {{
+        const ws = wkSums[wIdx] || null;
+        return `
+          <div class="mcal-week-row">
+            ${{wk.map((dNum, colIdx) => {{
+              const dateStr = dNum ? `${{activeYm}}-${{String(dNum).padStart(2, '0')}}` : '';
+              const isToday = Boolean(dateStr && dateStr === todayKst);
+              const isSel = Boolean(dateStr && dateStr === currentCalSelectedDate);
+
+              // 일요일 열 (colIdx === 0): 주차별 핵심 요약 카드
+              if (colIdx === 0) {{
+                const sunTitle = ws ? `${{ws.week}} ${{ws.title}}` : '';
+                const bulHtml = ws ? (ws.bullets || []).map(b => `
+                  <div class="mcal-wk-bul">
+                    <div class="mcal-wk-bul-h">${{escapeHtml(b.head)}}</div>
+                    <div class="mcal-wk-bul-s">${{escapeHtml(b.sub)}}</div>
+                  </div>
+                `).join('') : '';
+                const isLastWk = (wIdx === weeks.length - 1);
+                const extraSun = (isLastWk && mObj.extraLastSun) ? mObj.extraLastSun : null;
+                return `
+                  <div class="mcal-cell sun-col ${{isToday ? 'today' : ''}}" id="${{dateStr ? 'mcal-cell-' + dateStr : ''}}">
+                    <div class="mcal-day-hd sun">
+                      ${{dNum ? `<span class="mcal-day-num sun ${{isToday ? 'today' : ''}}">${{dNum}}</span>` : `<span class="mcal-day-num sun">${{ws ? ws.week : ''}}</span>`}}
+                      <span class="mcal-day-title">${{escapeHtml(sunTitle)}}</span>
+                    </div>
+                    <div class="mcal-cell-body">
+                      ${{bulHtml}}
+                      ${{extraSun ? `<div style="margin-top:auto; padding-top:4px; border-top:1px dashed #fbcfe8; display:flex; align-items:center; gap:6px;"><span class="mcal-day-num sun">${{extraSun}}</span><span style="font-size:10.5px; color:#9d174d; font-weight:700;">${{mObj.month}}월 말일(일)</span></div>` : ''}}
+                    </div>
+                  </div>
+                `;
+              }}
+
+              // 토요일 열 (colIdx === 6): 주간 심층 코멘트 카드
+              if (colIdx === 6) {{
+                const sc = dNum ? satComs[String(dNum)] : null;
+                return `
+                  <div class="mcal-cell sat-col ${{!dNum ? 'empty' : ''}} ${{isToday ? 'today' : ''}}" id="${{dateStr ? 'mcal-cell-' + dateStr : ''}}">
+                    ${{dNum ? `
+                      <div class="mcal-day-hd sat">
+                        <span class="mcal-day-num sat ${{isToday ? 'today' : ''}}">${{dNum}}</span>
+                        <span class="mcal-day-title">${{escapeHtml(sc ? sc.title : '')}}</span>
+                        ${{isToday ? `<span style="margin-left:auto; font-size:9.5px; font-weight:900; padding:1px 5px; border-radius:4px; background:#fef3c7; color:#b45309;">TODAY</span>` : ''}}
+                      </div>
+                      <div class="mcal-cell-body">
+                        ${{sc ? `<div class="mcal-sat-text">${{escapeHtml(sc.body)}}</div>` : ''}}
+                      </div>
+                    ` : ''}}
+                  </div>
+                `;
+              }}
+
+              // 월~금 열 (colIdx 1~5)
+              if (!dNum) {{
+                return `<div class="mcal-cell empty"></div>`;
+              }}
+              const dObj = daysMap[String(dNum)] || null;
+              const uEvs = userByDate[dateStr] || [];
+              const matched = matchesFilter(dObj, uEvs);
+              const items = (dObj && Array.isArray(dObj.items)) ? dObj.items : [];
+              const tags = (dObj && Array.isArray(dObj.tags)) ? dObj.tags : [];
+              const liveM = (dObj && Array.isArray(dObj.liveMacro)) ? dObj.liveMacro : [];
+
+              const indHtml = items.map(it => `
+                <div class="mcal-ind-row ${{it.imp ? 'imp' : ''}}">
+                  <span class="mcal-ind-dot"></span>
+                  <span>${{escapeHtml(it.text)}}</span>
+                </div>
+              `).join('');
+
+              const liveHtml = liveM.length ? `
+                <div class="mcal-live-box">
+                  ${{liveM.slice(0, 3).map(lm => {{
+                    const vTxt = lm.isActual
+                      ? `<b>실제 ${{escapeHtml(lm.actual)}}</b>`
+                      : (lm.forecast ? `예상 <b>${{escapeHtml(lm.forecast)}}</b>` : '');
+                    const pTxt = lm.previous ? `이전 ${{escapeHtml(lm.previous)}}` : '';
+                    const sub = [vTxt, pTxt].filter(Boolean).join(' · ');
+                    return `<div>📡 ${{escapeHtml(lm.label)}}${{sub ? `: ${{sub}}` : ''}}</div>`;
+                  }}).join('')}}
+                </div>
+              ` : '';
+
+              const tagsHtml = tags.map(tg => `
+                <div class="mcal-tag-line">
+                  <span class="mcal-badge k-${{escapeHtml(tg.kind)}}">${{escapeHtml(tg.kind)}}</span>
+                  <span style="font-weight:700; color:#1e293b;">${{escapeHtml(tg.text)}}</span>
+                </div>
+              `).join('') + uEvs.map(ue => `
+                <div class="mcal-tag-line">
+                  <span class="mcal-badge k-${{escapeHtml(ue.kind || '내일정')}}">${{escapeHtml(ue.kind || '내일정')}}</span>
+                  <span style="font-weight:800; color:#047857; flex:1;">${{escapeHtml(ue.text)}}</span>
+                  <button type="button" onclick="removeUserCalEvent('${{ue.id}}')" title="삭제" style="border:none; background:none; color:#94a3b8; cursor:pointer; font-size:11px; padding:0 2px;">×</button>
+                </div>
+              `).join('');
+
+              return `
+                <div class="mcal-cell ${{!matched ? 'dimmed' : ''}} ${{isToday ? 'today' : ''}} ${{isSel ? 'selected' : ''}}" id="mcal-cell-${{dateStr}}">
+                  <div class="mcal-day-hd ${{dObj && dObj.important ? 'imp' : ''}}">
+                    <span class="mcal-day-num ${{isToday ? 'today' : ''}}">${{dNum}}</span>
+                    <span class="mcal-day-title" title="${{escapeHtml((dObj && dObj.title) || '')}}">${{escapeHtml((dObj && dObj.title) || '')}}</span>
+                    ${{isToday ? `<span style="margin-left:auto; font-size:9.5px; font-weight:900; padding:1px 5px; border-radius:4px; background:#fef3c7; color:#b45309;">TODAY</span>` : ''}}
+                  </div>
+                  <div class="mcal-cell-body">
+                    ${{indHtml}}
+                    ${{liveHtml}}
+                    ${{tagsHtml ? `<div class="mcal-tags-wrap">${{tagsHtml}}</div>` : ''}}
+                  </div>
+                </div>
+              `;
+            }}).join('')}}
+          </div>
+        `;
+      }}).join('');
+
+      wrap.innerHTML = `
+        <div class="mcal-hero">
+          <div>
+            <div style="font-size:18px; font-weight:900; letter-spacing:-0.3px;">🗓️ ${{escapeHtml(mObj.title || activeYm)}}</div>
+            <div style="font-size:12px; opacity:0.9; margin-top:2px;">월간 주요 경제지표 · 중앙은행 금리결정(FOMC·금통위·BOJ·ECB) · 빅테크/반도체 실적 · 옵션만기·MSCI·글로벌 행사 통합 캘린더</div>
+          </div>
+          <div style="display:flex; align-items:center; gap:7px; flex-wrap:wrap;">
+            <div class="flow-mode-group" style="background:rgba(255,255,255,0.16); padding:3px; border-radius:9px;">${{monthBtns}}</div>
+            <button type="button" onclick="toggleCalAddForm()" style="padding:6px 12px; border-radius:8px; border:1px solid rgba(255,255,255,0.45); background:rgba(255,255,255,0.18); color:#ffffff; font-size:12px; font-weight:800; cursor:pointer;">➕ 내 일정 추가</button>
+          </div>
+        </div>
+
+        ${{tickerHtml}}
+        ${{addFormHtml}}
+
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px; background:#ffffff; border:1px solid #e2e8f0; border-radius:10px; padding:7px 12px;">
+          <div class="flow-mode-group" style="flex-wrap:wrap;">${{filterBtns}}</div>
+          <div style="font-size:11px; color:#64748b; font-weight:700;">🔴 빨간 점 = 핵심 경제지표 · 📡 파란 박스 = 실시간 미국 매크로 예상/발표치 자동연동</div>
+        </div>
+
+        <div class="mcal-top-grid">
+          <div class="mcal-top-box">
+            <div class="mcal-top-title"><span>📌 매주 고정 경제지표</span><span style="font-size:10.5px; color:#64748b; font-weight:700;">화 ~ 금</span></div>
+            <ul class="mcal-top-list">${{fixedListHtml}}</ul>
+          </div>
+          <div class="mcal-top-box">
+            <div class="mcal-top-title"><span>⭐ ${{mObj.month}}월 주요 일정</span><span style="font-size:10.5px; color:#64748b; font-weight:700;">클릭 → 날짜 이동</span></div>
+            <ul class="mcal-top-list">${{majorListHtml}}</ul>
+          </div>
+          <div class="mcal-top-box">
+            <div class="mcal-top-title"><span>🔭 ${{escapeHtml(mObj.nextMonthLabel || '익월 주요 일정')}}</span>${{nextYm ? `<span onclick="setCalMonth('${{nextYm}}')" style="cursor:pointer; font-size:10.5px; color:#1d4ed8; font-weight:800;">${{Number(nextYm.slice(5))}}월로 이동 →</span>` : ''}}</div>
+            <ul class="mcal-top-list">${{nextListHtml}}</ul>
+          </div>
+        </div>
+
+        <div class="mcal-grid-wrap">
+          <div class="mcal-dow-head">
+            <div class="mcal-dow-cell sun">일요일 (주간 핵심)</div>
+            <div class="mcal-dow-cell wk">월요일</div>
+            <div class="mcal-dow-cell wk">화요일</div>
+            <div class="mcal-dow-cell wk">수요일</div>
+            <div class="mcal-dow-cell wk">목요일</div>
+            <div class="mcal-dow-cell wk">금요일</div>
+            <div class="mcal-dow-cell sat">토요일 (주간 해설)</div>
+          </div>
+          ${{weeksHtml}}
+        </div>
+      `;
+    }}
+
     function selectSemiconView() {{
       closeMobileNav();
       currentViewMode = 'SEMICON';
@@ -35851,6 +36336,7 @@ def auto_push_to_github(here, commit_msg=None):
             "substrate_equip_companies.py",
             "customs_sector_trade.py",
             "sector_trade_companies.py",
+            "market_calendar.py",
             "semicon_leading.py",
             "global_ai_demand.py",
             "private_to_trust.py",
@@ -35898,6 +36384,7 @@ def auto_push_to_github(here, commit_msg=None):
             "substrate_equip_companies.json",
             "customs_sector_trade.json",
             "sector_trade_companies.json",
+            "market_calendar.json",
             "semicon_leading.json",
             "global_ai_demand.json",
             "kr_private_trust.json",
