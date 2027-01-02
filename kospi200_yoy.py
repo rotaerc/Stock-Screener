@@ -3355,6 +3355,23 @@ def _load_market_calendar(here):
     return {"updatedAt": "", "today": "", "order": [], "months": {}, "weeklyFixed": [], "upcomingMajor": []}
 
 
+def _load_dart_orders_history(here):
+    json_path = os.path.join(here, "dart_orders_history.json")
+    if os.path.isfile(json_path):
+        try:
+            with open(json_path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+            if isinstance(data, dict):
+                data.setdefault("order", [])
+                data.setdefault("years", [])
+                data.setdefault("overview", [])
+                data.setdefault("sectors", {})
+                return data
+        except Exception:
+            pass
+    return {"updatedAt": "", "startYear": 2020, "endYear": 2026, "years": [], "order": [], "overview": [], "sectors": {}}
+
+
 def _load_kr_private_trust(here):
     json_path = os.path.join(here, "kr_private_trust.json")
     if os.path.isfile(json_path):
@@ -3796,6 +3813,9 @@ def build_web_dashboard(here):
     market_cal_data = _load_market_calendar(here)
     print(f"  - [증시캘린더] {len(market_cal_data.get('order') or [])}개월 로드 ({', '.join(market_cal_data.get('order') or []) or '-'})")
 
+    dart_orders_data = _load_dart_orders_history(here)
+    print(f"  - [DART수주이력] {len(dart_orders_data.get('sectors') or {})}업종 ({dart_orders_data.get('startYear') or 2020}~{dart_orders_data.get('endYear') or '-'}) 로드")
+
     kr_priv_trust_data = _load_kr_private_trust(here)
     _pt_lt = kr_priv_trust_data.get("latest") or {}
     print(f"  - [사모→투신] 전일({_pt_lt.get('prevDate') or '-'}) 사모 TOP{_pt_lt.get('privatePoolCount') or 0} → 당일({_pt_lt.get('tradeDate') or '-'} {_pt_lt.get('capturedHm') or ''}) 투신 포착 {_pt_lt.get('matchedCount') or 0}종목")
@@ -3904,6 +3924,7 @@ def build_web_dashboard(here):
     sector_trade_payload = json.dumps(sector_trade_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     sector_trade_co_payload = json.dumps(sector_trade_co_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     market_cal_payload = json.dumps(market_cal_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
+    dart_orders_payload = json.dumps(dart_orders_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     kr_priv_trust_payload = json.dumps(kr_priv_trust_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     strategy_yearend_payload = json.dumps(strategy_yearend_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
     us_payload = json.dumps(us_data, ensure_ascii=False, separators=(",", ":")).replace("</", "<\\/")
@@ -4159,6 +4180,7 @@ def build_web_dashboard(here):
         "sectorTradeHash": _md5_short(sector_trade_payload),
         "sectorTradeCoHash": _md5_short(sector_trade_co_payload),
         "calendarHash": _md5_short(market_cal_payload),
+        "dartOrdersHash": _md5_short(dart_orders_payload),
         "privTrustHash": _md5_short(kr_priv_trust_payload),
         "strategyYearendHash": _md5_short(strategy_yearend_payload),
         "valHash": _md5_short(val_payload),
@@ -11025,6 +11047,7 @@ def build_web_dashboard(here):
     let SECTOR_TRADE_DATA = {{}};
     let SECTOR_TRADE_CO_DATA = {{}};
     let MARKET_CAL_DATA = {{}};
+    let DART_ORDERS_DATA = {{}};
     let KR_PRIV_TRUST_DATA = {{}};
     let currentKrPrivTrustDate = '';
     let STRATEGY_YEAREND_DATA = {{}};
@@ -11081,6 +11104,7 @@ def build_web_dashboard(here):
       sectortrade:{{ file: 'customs_sector_trade.json', hashField: 'sectorTradeHash', label: '업종별 수출입 사이클 (9섹터)' }},
       sectortradeco:{{ file: 'sector_trade_companies.json', hashField: 'sectorTradeCoHash', label: '업종별 주요기업 시군구 수출입·단가' }},
       calendar:  {{ file: 'market_calendar.json',      hashField: 'calendarHash',  label: '증시 캘린더 (1~3월)' }},
+      dartorders:{{ file: 'dart_orders_history.json',  hashField: 'dartOrdersHash',label: 'OpenDART 2020~ 수주 추이' }},
       privtrust: {{ file: 'kr_private_trust.json',     hashField: 'privTrustHash', label: '사모→투신 10시 교차수급' }},
       strategyYearend: {{ file: 'strategy_yearend.json', hashField: 'strategyYearendHash', label: '전략 #1 연말 ±5% 1월 효과' }},
       usmacro:   {{ file: 'us_macro_indicators.json',  hashField: 'usMacroHash',   label: '미국 거시지표' }},
@@ -11159,6 +11183,8 @@ def build_web_dashboard(here):
         SECTOR_TRADE_CO_DATA = data;
       }} else if (key === 'calendar') {{
         MARKET_CAL_DATA = data;
+      }} else if (key === 'dartorders') {{
+        DART_ORDERS_DATA = data;
       }} else if (key === 'privtrust') {{
         KR_PRIV_TRUST_DATA = data;
       }} else if (key === 'strategyYearend') {{
@@ -11560,6 +11586,7 @@ def build_web_dashboard(here):
       addTask('sectortrade', 'sectorTradeHash', 'customs_sector_trade.json', '업종별 수출입 사이클');
       addTask('sectortradeco', 'sectorTradeCoHash', 'sector_trade_companies.json', '업종별 주요기업 시군구 수출입');
       addTask('calendar', 'calendarHash', 'market_calendar.json', '증시 캘린더');
+      addTask('dartorders', 'dartOrdersHash', 'dart_orders_history.json', 'OpenDART 장기 수주 추이');
       addTask('privtrust', 'privTrustHash', 'kr_private_trust.json', '사모→투신 교차수급');
       addTask('strategyYearend', 'strategyYearendHash', 'strategy_yearend.json', '전략 #1 연말 ±5%');
       addTask('val', 'valHash', 'kr_stock_valuations.json', '종목 밸류에이션');
@@ -11660,6 +11687,8 @@ def build_web_dashboard(here):
             SECTOR_TRADE_CO_DATA = data;
           }} else if (t.key === 'calendar') {{
             MARKET_CAL_DATA = data;
+          }} else if (t.key === 'dartorders') {{
+            DART_ORDERS_DATA = data;
           }} else if (t.key === 'privtrust') {{
             KR_PRIV_TRUST_DATA = data;
           }} else if (t.key === 'strategyYearend') {{
@@ -11718,7 +11747,7 @@ def build_web_dashboard(here):
             (vm === 'ENERGY' && updatedKeys.has('energy')) ||
             (vm === 'STRATEGY' && updatedKeys.has('strategyYearend')) ||
             (vm === 'CUSTOMS_MEM' && (updatedKeys.has('customsmem') || updatedKeys.has('semilead') || updatedKeys.has('globalai') || updatedKeys.has('customssub') || updatedKeys.has('customssubeq') || updatedKeys.has('subeqco') || updatedKeys.has('sectortrade'))) ||
-            (vm === 'SECTOR_TRADE' && (updatedKeys.has('sectortrade') || updatedKeys.has('sectortradeco'))) ||
+            (vm === 'SECTOR_TRADE' && (updatedKeys.has('sectortrade') || updatedKeys.has('sectortradeco') || updatedKeys.has('dartorders'))) ||
             (vm === 'CALENDAR' && updatedKeys.has('calendar')) ||
             (vm === 'REPORTS' && updatedKeys.has('rep')) ||
             (vm === 'IND_REPORTS' && updatedKeys.has('ind')) ||
@@ -29249,6 +29278,328 @@ def build_web_dashboard(here):
     let currentSecTradeOverlay = ''; // '' = first stock of sector, or 'OFF'
     let currentSecTradeCoKey = {{}}; // sectorKey -> selected company key
     let currentSecTradeSubKey = {{}}; // sectorKey -> selected subSector key (e.g. battery -> 'cell'|'cathode'|'anode')
+    let currentDartOrdMode = 'QUARTER'; // 'QUARTER' | 'YEAR'
+    let currentDartOrdStock = {{}}; // dartSecKey -> 'ALL' | stockKey
+    let currentDartOvKey = 'ALL'; // 'ALL' | dartSecKey on overview chart
+
+    function setDartOrdMode(m) {{
+      currentDartOrdMode = (m === 'YEAR') ? 'YEAR' : 'QUARTER';
+      if (currentViewMode === 'SECTOR_TRADE') renderSectorTradeView();
+    }}
+
+    function setDartOrdStock(dKey, stKey) {{
+      if (dKey) currentDartOrdStock[dKey] = stKey || 'ALL';
+      if (currentViewMode === 'SECTOR_TRADE') renderSectorTradeView();
+    }}
+
+    function setDartOvKey(k) {{
+      currentDartOvKey = k || 'ALL';
+      if (currentViewMode === 'SECTOR_TRADE') renderSectorTradeView();
+    }}
+
+    function jumpToSectorSub(secKey, subKey) {{
+      currentSecTradeKey = secKey || 'ALL';
+      currentSecTradeOverlay = '';
+      currentSecTradeSmooth = 'AUTO';
+      if (secKey && subKey) currentSecTradeSubKey[secKey] = subKey;
+      if (currentViewMode === 'SECTOR_TRADE') renderSectorTradeView();
+    }}
+
+    function _fmtEokJo(eok) {{
+      if (eok == null || isNaN(Number(eok))) return '-';
+      const v = Number(eok);
+      if (v >= 10000) return `${{(v / 10000).toFixed(2)}}조`;
+      if (v >= 1000) return `${{Math.round(v).toLocaleString('ko-KR')}}억`;
+      return `${{v.toFixed(1)}}억`;
+    }}
+
+    function _drawDartOrdersChart(container, dSec, mode, selStock) {{
+      if (!container || !dSec) return;
+      const isYr = (mode === 'YEAR');
+      const rows = isYr ? (dSec.yearly || []) : (dSec.quarterly || []);
+      if (!rows.length) {{
+        container.innerHTML = `<div style="padding:24px; text-align:center; color:#94a3b8; font-size:12px;">수주 시계열 데이터가 없습니다.</div>`;
+        return;
+      }}
+      const stocks = Array.isArray(dSec.stocks) ? dSec.stocks : [];
+      const stackStocks = (selStock && selStock !== 'ALL')
+        ? stocks.filter(s => s.key === selStock)
+        : stocks.filter(s => !s.excludeFromTotal);
+      const isSingle = Boolean(selStock && selStock !== 'ALL');
+
+      const n = rows.length;
+      const barTotals = rows.map(r => isSingle
+        ? Number((r.byStock && r.byStock[selStock]) || 0)
+        : Number(r.totalEok || 0)
+      );
+      const ttmVals = !isYr ? rows.map(r => {{
+        if (isSingle) return (r.ttmByStock && r.ttmByStock[selStock] != null) ? Number(r.ttmByStock[selStock]) : null;
+        return r.ttmEok != null ? Number(r.ttmEok) : null;
+      }}) : [];
+      const hasTtm = !isYr && ttmVals.some(v => v != null && v > 0);
+
+      const maxBarRaw = Math.max(100, ...barTotals);
+      const niceMax = (raw) => {{
+        const mag = Math.pow(10, Math.floor(Math.log10(Math.max(1, raw))));
+        const norm = raw / mag;
+        const step = norm <= 1.5 ? 0.3 : (norm <= 3 ? 0.6 : (norm <= 6 ? 1.5 : 2.5));
+        return Math.ceil((raw * 1.12) / (step * mag)) * (step * mag);
+      }};
+      const lMax = niceMax(maxBarRaw);
+      const rMax = hasTtm ? niceMax(Math.max(100, ...ttmVals.filter(v => v != null))) : lMax;
+
+      const W = 1040, H = 325;
+      const padL = 66, padR = hasTtm ? 68 : 26, padT = 26, padB = 38;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const slotW = plotW / Math.max(1, n);
+      const barW = isYr ? Math.min(62, slotW * 0.56) : Math.max(6, Math.min(24, slotW * 0.66));
+      const xOf = (i) => padL + (i + 0.5) * slotW;
+      const yL = (v) => padT + (1 - Math.max(0, v) / Math.max(1e-6, lMax)) * plotH;
+      const yR = (v) => padT + (1 - Math.max(0, v) / Math.max(1e-6, rMax)) * plotH;
+      const yBase = padT + plotH;
+
+      const fmtAxis = (v) => (v >= 10000 ? `${{(v / 10000).toFixed(v >= 100000 ? 0 : 1)}}조` : `${{Math.round(v).toLocaleString('ko-KR')}}억`);
+
+      let gridHtml = '';
+      for (let t = 0; t <= 4; t++) {{
+        const rt = t / 4;
+        const y = padT + plotH * (1 - rt);
+        gridHtml += `<line x1="${{padL}}" y1="${{y.toFixed(1)}}" x2="${{W - padR}}" y2="${{y.toFixed(1)}}" stroke="${{t === 0 ? '#cbd5e1' : '#e2e8f0'}}" stroke-width="${{t === 0 ? 1.2 : 1}}"/>`;
+        gridHtml += `<text x="${{padL - 8}}" y="${{(y + 4).toFixed(1)}}" text-anchor="end" font-size="11" font-weight="700" fill="#475569">${{fmtAxis(lMax * rt)}}</text>`;
+        if (hasTtm) {{
+          gridHtml += `<text x="${{W - padR + 8}}" y="${{(y + 4).toFixed(1)}}" text-anchor="start" font-size="11" font-weight="700" fill="#b91c1c">${{fmtAxis(rMax * rt)}}</text>`;
+        }}
+      }}
+      if (hasTtm) {{
+        gridHtml += `<text x="${{W - padR + 8}}" y="${{padT - 9}}" text-anchor="start" font-size="10" font-weight="800" fill="#b91c1c">4Q누적(TTM)</text>`;
+      }}
+
+      let barsHtml = '', lblTopHtml = '', ttmPath = '', ttmO = false;
+      for (let i = 0; i < n; i++) {{
+        const r = rows[i];
+        const cx = xOf(i);
+        const x = cx - barW / 2;
+        let acc = 0;
+        stackStocks.forEach(s => {{
+          const v = Math.max(0, Number((r.byStock && r.byStock[s.key]) || 0));
+          if (v <= 0) return;
+          const yBot = yL(acc);
+          acc += v;
+          const yTop = yL(acc);
+          const h = Math.max(1.2, yBot - yTop);
+          barsHtml += `<rect x="${{x.toFixed(1)}}" y="${{yTop.toFixed(1)}}" width="${{barW.toFixed(1)}}" height="${{h.toFixed(1)}}" fill="${{s.color || '#2563eb'}}" fill-opacity="0.86"/>`;
+        }});
+        if (isYr && acc > 0) {{
+          lblTopHtml += `<text x="${{cx.toFixed(1)}}" y="${{(yL(acc) - 6).toFixed(1)}}" text-anchor="middle" font-size="11.5" font-weight="900" fill="#0f172a">${{_fmtEokJo(acc)}}</text>`;
+        }}
+        if (hasTtm && ttmVals[i] != null) {{
+          ttmPath += `${{ttmO ? 'L' : 'M'}}${{cx.toFixed(1)}},${{yR(ttmVals[i]).toFixed(1)}}`;
+          ttmO = true;
+        }} else {{ ttmO = false; }}
+      }}
+
+      let xLblHtml = '';
+      for (let i = 0; i < n; i++) {{
+        const lbl = isYr ? `${{rows[i].year}}년` : rows[i].q;
+        const show = isYr ? true : (String(lbl).endsWith('Q1') || i === n - 1);
+        if (!show) continue;
+        if (!isYr && i !== n - 1 && (n - 1 - i) <= 1) continue;
+        xLblHtml += `<text x="${{xOf(i).toFixed(1)}}" y="${{H - 12}}" text-anchor="middle" font-size="11" font-weight="700" fill="#64748b">${{lbl}}</text>`;
+      }}
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${{W}} ${{H}}" style="width:100%; height:auto; display:block; overflow:visible;">
+          <rect x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{plotH}}" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.8"/>
+          ${{gridHtml}}
+          ${{barsHtml}}
+          ${{lblTopHtml}}
+          ${{ttmPath ? `<path d="${{ttmPath}}" fill="none" stroke="#b91c1c" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>` : ''}}
+          ${{xLblHtml}}
+          <line id="dartOrdCross" x1="0" y1="${{padT}}" x2="0" y2="${{yBase}}" stroke="#475569" stroke-width="1" stroke-dasharray="3,3" style="display:none; pointer-events:none;"/>
+          <rect id="dartOrdHover" x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{plotH}}" fill="transparent" style="cursor:crosshair;"/>
+        </svg>
+        <div id="dartOrdTip" style="display:none; position:absolute; z-index:30; pointer-events:none; background:rgba(15,23,42,0.95); color:#f8fafc; padding:10px 13px; border-radius:9px; font-size:12px; line-height:1.55; box-shadow:0 8px 22px rgba(15,23,42,0.28); min-width:265px; border:1px solid rgba(148,163,184,0.28);"></div>
+      `;
+
+      const area = container.querySelector('#dartOrdHover');
+      const cross = container.querySelector('#dartOrdCross');
+      const tip = container.querySelector('#dartOrdTip');
+      const svg = container.querySelector('svg');
+      if (!area || !svg || !tip) return;
+      container.style.position = 'relative';
+
+      const onMove = (ev) => {{
+        const rect = svg.getBoundingClientRect();
+        const clientX = ev.touches ? ev.touches[0].clientX : ev.clientX;
+        const relX = ((clientX - rect.left) / Math.max(1, rect.width)) * W;
+        const idx = Math.max(0, Math.min(n - 1, Math.floor((relX - padL) / slotW)));
+        const r = rows[idx];
+        const cx = xOf(idx);
+        cross.setAttribute('x1', cx.toFixed(1));
+        cross.setAttribute('x2', cx.toFixed(1));
+        cross.style.display = '';
+        const tot = barTotals[idx];
+        const cnt = isSingle ? Number((r.cntByStock && r.cntByStock[selStock]) || 0) : Number(r.count || 0);
+        const lbl = isYr ? `${{r.year}}년` : r.q;
+        const breakdownHtml = stackStocks
+          .map(s => ({{ s, v: Number((r.byStock && r.byStock[s.key]) || 0), c: Number((r.cntByStock && r.cntByStock[s.key]) || 0) }}))
+          .filter(x => x.v > 0)
+          .sort((a, b) => b.v - a.v)
+          .map(x => `<div style="display:flex; justify-content:space-between; gap:12px;"><span><span style="color:${{x.s.color}};">■</span> ${{escapeHtml(x.s.name)}} (${{x.c}}건)</span><b>${{_fmtEokJo(x.v)}}</b></div>`)
+          .join('');
+        const ttmLine = (hasTtm && ttmVals[idx] != null)
+          ? `<div style="margin-top:4px; padding-top:4px; border-top:1px dashed rgba(148,163,184,0.35); display:flex; justify-content:space-between;"><span><span style="color:#f87171;">━</span> 최근 4분기 누적(TTM)</span><b style="color:#fde68a;">${{_fmtEokJo(ttmVals[idx])}}</b></div>`
+          : '';
+        const topLine = (!isSingle && r.topOrder)
+          ? `<div style="margin-top:4px; font-size:11px; color:#cbd5e1;">🏆 최대: ${{escapeHtml(r.topOrder.stockName)}} ${{_fmtEokJo(r.topOrder.amountEok)}} (${{escapeHtml(r.topOrder.contractName)}})</div>`
+          : '';
+        tip.innerHTML = `
+          <div style="font-weight:800; font-size:13px; color:#ffffff; border-bottom:1px solid rgba(148,163,184,0.3); padding-bottom:4px; margin-bottom:6px; display:flex; justify-content:space-between; gap:10px;">
+            <span>🔔 ${{escapeHtml(lbl)}} 수주공시 (${{cnt}}건)</span>
+            <span style="color:#fde68a;">${{_fmtEokJo(tot)}}</span>
+          </div>
+          ${{breakdownHtml || '<div style="color:#94a3b8;">해당 기간 대형 수주공시 없음</div>'}}
+          ${{ttmLine}}
+          ${{topLine}}
+        `;
+        tip.style.display = 'block';
+        const pxX = (cx / W) * rect.width;
+        const tipW = tip.offsetWidth || 270;
+        tip.style.left = `${{(pxX + 16 + tipW > rect.width) ? Math.max(8, pxX - tipW - 16) : (pxX + 16)}}px`;
+        tip.style.top = '18px';
+      }};
+      area.addEventListener('mousemove', onMove);
+      area.addEventListener('touchstart', onMove, {{ passive: true }});
+      area.addEventListener('touchmove', onMove, {{ passive: true }});
+      area.addEventListener('mouseleave', () => {{ cross.style.display = 'none'; tip.style.display = 'none'; }});
+    }}
+
+    function _drawDartOverviewChart(container, dartData, activeKey) {{
+      if (!container || !dartData || !Array.isArray(dartData.overview) || !dartData.overview.length) return;
+      const years = dartData.years || [];
+      const ov = dartData.overview;
+      const showList = (activeKey && activeKey !== 'ALL') ? ov.filter(r => r.key === activeKey) : ov;
+      if (!years.length || !showList.length) return;
+
+      const W = 1040, H = 280;
+      const padL = 66, padR = 24, padT = 22, padB = 36;
+      const plotW = W - padL - padR, plotH = H - padT - padB;
+      const n = years.length;
+      const totals = years.map(y => showList.reduce((s, r) => s + Number((r.byYear && r.byYear[y]) || 0), 0));
+      const maxRaw = Math.max(1000, ...totals);
+      const mag = Math.pow(10, Math.floor(Math.log10(maxRaw)));
+      const yMax = Math.ceil((maxRaw * 1.15) / (0.5 * mag)) * (0.5 * mag);
+      const slotW = plotW / Math.max(1, n);
+      const barW = Math.min(66, slotW * 0.56);
+      const xOf = (i) => padL + (i + 0.5) * slotW;
+      const yOf = (v) => padT + (1 - Math.max(0, v) / Math.max(1e-6, yMax)) * plotH;
+      const yBase = padT + plotH;
+      const fmtAxis = (v) => (v >= 10000 ? `${{(v / 10000).toFixed(v >= 100000 ? 0 : 1)}}조` : `${{Math.round(v)}}억`);
+
+      let gridHtml = '';
+      for (let t = 0; t <= 4; t++) {{
+        const rt = t / 4;
+        const y = padT + plotH * (1 - rt);
+        gridHtml += `<line x1="${{padL}}" y1="${{y.toFixed(1)}}" x2="${{W - padR}}" y2="${{y.toFixed(1)}}" stroke="${{t === 0 ? '#cbd5e1' : '#e2e8f0'}}" stroke-width="${{t === 0 ? 1.2 : 1}}"/>`;
+        gridHtml += `<text x="${{padL - 8}}" y="${{(y + 4).toFixed(1)}}" text-anchor="end" font-size="11" font-weight="700" fill="#475569">${{fmtAxis(yMax * rt)}}</text>`;
+      }}
+      let barsHtml = '', xLblHtml = '';
+      years.forEach((yr, i) => {{
+        const cx = xOf(i), x = cx - barW / 2;
+        let acc = 0;
+        showList.forEach(r => {{
+          const v = Math.max(0, Number((r.byYear && r.byYear[yr]) || 0));
+          if (v <= 0) return;
+          const yb = yOf(acc); acc += v; const yt = yOf(acc);
+          barsHtml += `<rect x="${{x.toFixed(1)}}" y="${{yt.toFixed(1)}}" width="${{barW.toFixed(1)}}" height="${{Math.max(1.2, yb - yt).toFixed(1)}}" fill="${{r.color || '#2563eb'}}" fill-opacity="0.86"/>`;
+        }});
+        if (acc > 0) {{
+          barsHtml += `<text x="${{cx.toFixed(1)}}" y="${{(yOf(acc) - 6).toFixed(1)}}" text-anchor="middle" font-size="11.5" font-weight="900" fill="#0f172a">${{_fmtEokJo(acc)}}</text>`;
+        }}
+        xLblHtml += `<text x="${{cx.toFixed(1)}}" y="${{H - 12}}" text-anchor="middle" font-size="11.5" font-weight="800" fill="#475569">${{yr}}년</text>`;
+      }});
+
+      container.innerHTML = `
+        <svg viewBox="0 0 ${{W}} ${{H}}" style="width:100%; height:auto; display:block; overflow:visible;">
+          <rect x="${{padL}}" y="${{padT}}" width="${{plotW}}" height="${{plotH}}" fill="#ffffff" stroke="#e2e8f0" stroke-width="0.8"/>
+          ${{gridHtml}}
+          ${{barsHtml}}
+          ${{xLblHtml}}
+        </svg>
+      `;
+    }}
+
+    function _buildDartOrdersSectionHtml(coSecKey, parentSecKey) {{
+      const dd = DART_ORDERS_DATA || {{}};
+      const secs = dd.sectors || {{}};
+      const dSec = secs[coSecKey] || secs[parentSecKey] || null;
+      if (!dSec) return {{ html: '', dSec: null, selStock: 'ALL' }};
+
+      const dKey = dSec.key;
+      const selStock = currentDartOrdStock[dKey] || 'ALL';
+      const sm = dSec.summary || {{}};
+      const stocks = Array.isArray(dSec.stocks) ? dSec.stocks : [];
+      const recOrds = Array.isArray(dSec.recentOrders) ? dSec.recentOrders : [];
+      const filteredOrds = (selStock !== 'ALL') ? recOrds.filter(o => o.stockKey === selStock) : recOrds;
+
+      const stBtns = `<button class="flow-mode-btn ${{selStock === 'ALL' ? 'active' : ''}}" onclick="setDartOrdStock('${{dKey}}','ALL')">업종 합산</button>` +
+        stocks.map(s => `<button class="flow-mode-btn ${{selStock === s.key ? 'active' : ''}}" onclick="setDartOrdStock('${{dKey}}','${{s.key}}')">${{escapeHtml(s.name)}}</button>`).join('');
+
+      const legendHtml = stocks
+        .filter(s => selStock === 'ALL' ? !s.excludeFromTotal : s.key === selStock)
+        .map(s => `<span><span class="semi-leg-dot" style="background:${{s.color}}; border-radius:3px;"></span>${{escapeHtml(s.name)}}</span>`)
+        .join('') + (currentDartOrdMode === 'QUARTER' ? `<span><span class="semi-leg-dot" style="background:#b91c1c; border-radius:3px;"></span>최근 4분기 누적(TTM · 우축)</span>` : '');
+
+      const yc = sm.latestYearYoY != null ? (sm.latestYearYoY >= 0 ? 'pct-up' : 'pct-down') : '';
+      const html = `
+        <div class="semi-chart-card" style="border:1.5px solid #fecaca; background:linear-gradient(180deg, #fffbfb 0%, #ffffff 100%);">
+          <div class="semi-chart-head" style="align-items:flex-start; flex-wrap:wrap; gap:10px;">
+            <div>
+              <div class="semi-chart-title" style="font-size:15.5px;">🔔 OpenDART 대형 수주공시 추이 (${{dd.startYear || 2020}} ~ ${{dd.endYear || 2026}} · ${{escapeHtml(dSec.name)}})</div>
+              <div style="font-size:11.5px; color:#64748b; margin-top:2px;">${{escapeHtml(dSec.note || '단일판매·공급계약체결 원공시 전수 집계')}}</div>
+              <div style="display:flex; flex-wrap:wrap; gap:6px; margin-top:7px;">
+                <span class="meta-pill" style="background:#fef2f2; color:#b91c1c; border-color:#fecaca; font-weight:800;">${{escapeHtml(sm.latestYear || '')}}년: ${{_fmtEokJo(sm.latestYearEok)}} (${{sm.latestYearCount || 0}}건 · <span class="${{yc}}">YoY ${{_cmFmtPct(sm.latestYearYoY)}}</span>)</span>
+                <span class="meta-pill" style="background:#fffbeb; color:#b45309; border-color:#fde68a; font-weight:800;">역대 최대: ${{escapeHtml(sm.peakYear || '')}}년 ${{_fmtEokJo(sm.peakYearEok)}}</span>
+                <span class="meta-pill" style="background:#eff6ff; color:#1d4ed8; border-color:#bfdbfe; font-weight:800;">2020~ 누적: ${{_fmtEokJo(sm.cumEok)}} (${{Number(sm.cumCount || 0).toLocaleString('ko-KR')}}건)</span>
+              </div>
+              <div class="semi-legend" style="margin-top:8px; gap:11px;">${{legendHtml}}</div>
+            </div>
+            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+              <div class="flow-mode-group">${{stBtns}}</div>
+              <div class="flow-mode-group">
+                <button class="flow-mode-btn ${{currentDartOrdMode === 'QUARTER' ? 'active' : ''}}" onclick="setDartOrdMode('QUARTER')">분기별</button>
+                <button class="flow-mode-btn ${{currentDartOrdMode === 'YEAR' ? 'active' : ''}}" onclick="setDartOrdMode('YEAR')">연도별</button>
+              </div>
+            </div>
+          </div>
+
+          <div class="semi-svg-wrap" id="dartOrdHistChartBox" style="margin-top:6px;"></div>
+
+          <div style="margin-top:12px;">
+            <div style="font-size:12.5px; font-weight:800; color:#334155; margin-bottom:6px;">📋 최근 대형 수주공시 상세 (${{selStock === 'ALL' ? '업종 전체' : escapeHtml((stocks.find(s => s.key === selStock) || {{}}).name || '')}} · 최신 ${{Math.min(filteredOrds.length, 16)}}건)</div>
+            <div class="semi-tbl-wrap">
+              <table class="semi-tbl">
+                <thead><tr><th class="ctr">공시일</th><th>기업</th><th style="text-align:left;">계약 내용 (클릭→DART)</th><th>계약금액</th><th>매출대비</th><th style="text-align:left;">상대방</th><th class="ctr">납기</th></tr></thead>
+                <tbody>
+                  ${{filteredOrds.slice(0, 16).map(o => `
+                    <tr>
+                      <td class="ctr" style="font-weight:800; white-space:nowrap;">${{escapeHtml(o.date || '')}}</td>
+                      <td style="font-weight:800; white-space:nowrap;">${{escapeHtml(o.stockName || '')}}</td>
+                      <td style="text-align:left; font-weight:700;"><a href="${{escapeHtml(o.url || '#')}}" target="_blank" style="color:#0f172a; text-decoration:none;">${{o.isAmend ? '<span style="color:#b45309; font-size:10px;">[정정]</span> ' : ''}}${{escapeHtml(o.contractName || o.title || '-')}}</a></td>
+                      <td style="font-weight:900; color:#dc2626; white-space:nowrap;">${{o.amountEok != null ? Number(o.amountEok).toLocaleString('ko-KR') + '억' : '-'}}</td>
+                      <td style="font-weight:700; color:#2563eb;">${{o.salesRatioPct != null ? o.salesRatioPct.toFixed(1) + '%' : '-'}}</td>
+                      <td style="text-align:left; color:#334155;">${{escapeHtml(o.counterparty || '-')}}</td>
+                      <td class="ctr" style="font-size:11px; color:#64748b; white-space:nowrap;">${{o.endDate ? `~${{o.endDate}}` : '-'}}</td>
+                    </tr>
+                  `).join('') || '<tr><td colspan="7" class="ctr" style="color:#94a3b8;">공시 내역 없음</td></tr>'}}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      `;
+      return {{ html, dSec, selStock }};
+    }}
 
     function setSecTradeCoKey(secKey, coKey) {{
       if (secKey && coKey) currentSecTradeCoKey[secKey] = coKey;
@@ -30116,8 +30467,8 @@ def build_web_dashboard(here):
     function renderSectorTradeView() {{
       const wrap = document.getElementById('sectorTradeBodyWrap');
       if (!wrap) return;
-      if (!_LAZY_LOADED.has('sectortrade') || !_LAZY_LOADED.has('sectortradeco')) {{
-        ensureLazy(['sectortrade', 'sectortradeco'], () => {{ if (currentViewMode === 'SECTOR_TRADE') renderSectorTradeView(); }}, {{ el: wrap, label: '업종별 수출입 사이클 (9대 섹터 · 주요기업)' }});
+      if (!_LAZY_LOADED.has('sectortrade') || !_LAZY_LOADED.has('sectortradeco') || !_LAZY_LOADED.has('dartorders')) {{
+        ensureLazy(['sectortrade', 'sectortradeco', 'dartorders'], () => {{ if (currentViewMode === 'SECTOR_TRADE') renderSectorTradeView(); }}, {{ el: wrap, label: '업종별 수출입 사이클 · 2020~ DART 수주' }});
         return;
       }}
       const st = SECTOR_TRADE_DATA || {{}};
@@ -30203,6 +30554,46 @@ def build_web_dashboard(here):
           `;
         }}).join('');
 
+        const dd = DART_ORDERS_DATA || {{}};
+        const ddOv = Array.isArray(dd.overview) ? dd.overview : [];
+        const ddYears = Array.isArray(dd.years) ? dd.years : [];
+        const dartOvHtml = ddOv.length ? `
+          <div class="semi-chart-card" style="border:1.5px solid #fecaca;">
+            <div class="semi-chart-head" style="align-items:flex-start; flex-wrap:wrap; gap:8px;">
+              <div>
+                <div class="semi-chart-title" style="font-size:15.5px;">🔔 6대 수주 업종 연도별 OpenDART 대형 수주 추이 (${{dd.startYear || 2020}} ~ ${{dd.endYear || 2026}})</div>
+                <div style="font-size:12px; color:#64748b; margin-top:2px;">단일판매·공급계약체결 원공시 전수 집계 — 행을 클릭하면 해당 업종의 분기별·기업별 상세 수주 그래프로 이동합니다</div>
+                <div class="semi-legend" style="margin-top:7px; gap:11px;">
+                  ${{ddOv.map(r => `<span><span class="semi-leg-dot" style="background:${{r.color}}; border-radius:3px;"></span>${{r.icon}} ${{escapeHtml(r.short)}}</span>`).join('')}}
+                </div>
+              </div>
+              <div class="flow-mode-group" style="flex-wrap:wrap;">
+                <button class="flow-mode-btn ${{currentDartOvKey === 'ALL' ? 'active' : ''}}" onclick="setDartOvKey('ALL')">전체 합산</button>
+                ${{ddOv.map(r => `<button class="flow-mode-btn ${{currentDartOvKey === r.key ? 'active' : ''}}" onclick="setDartOvKey('${{r.key}}')">${{r.icon}} ${{escapeHtml(r.short)}}</button>`).join('')}}
+              </div>
+            </div>
+            <div class="semi-svg-wrap" id="dartOrdOvChartBox" style="margin-top:6px;"></div>
+            <div class="semi-tbl-wrap" style="margin-top:10px;">
+              <table class="semi-tbl">
+                <thead><tr><th style="text-align:left;">수주 업종</th>${{ddYears.map(y => `<th>${{y}}년</th>`).join('')}}<th>${{dd.endYear || 2026}} YoY</th><th>2020~ 누적</th></tr></thead>
+                <tbody>
+                  ${{ddOv.map(r => {{
+                    const yc = r.latestYearYoY != null ? (r.latestYearYoY >= 0 ? 'pct-up' : 'pct-down') : '';
+                    return `
+                      <tr onclick="jumpToSectorSub('${{r.sectorKey}}','${{r.subKey || ''}}')" style="cursor:pointer;">
+                        <td style="text-align:left; font-weight:900; color:${{r.color || '#0f172a'}};">${{r.icon}} ${{escapeHtml(r.name)}}</td>
+                        ${{ddYears.map(y => `<td style="font-weight:${{y === String(dd.endYear) ? '900' : '600'}};">${{_fmtEokJo((r.byYear || {{}})[y])}}</td>`).join('')}}
+                        <td class="${{yc}}" style="font-weight:900;">${{_cmFmtPct(r.latestYearYoY)}}</td>
+                        <td style="font-weight:900; color:#1d4ed8;">${{_fmtEokJo(r.cumEok)}} <span style="font-size:10.5px; color:#64748b;">(${{r.cumCount}}건)</span></td>
+                      </tr>
+                    `;
+                  }}).join('')}}
+                </tbody>
+              </table>
+            </div>
+          </div>
+        ` : '';
+
         wrap.innerHTML = `
           ${{tabBarHtml}}
           <div class="semi-chart-card">
@@ -30220,7 +30611,11 @@ def build_web_dashboard(here):
               </table>
             </div>
           </div>
+          ${{dartOvHtml}}
         `;
+        if (ddOv.length) {{
+          _drawDartOverviewChart(document.getElementById('dartOrdOvChartBox'), dd, currentDartOvKey);
+        }}
         return;
       }}
 
@@ -30336,10 +30731,11 @@ def build_web_dashboard(here):
         `;
       }}).join('');
 
+      const dartHistBundle = _buildDartOrdersSectionHtml(coSecKey, activeSec.key);
       const dOrd = (viewSec.dartOrders && (viewSec.dartOrders.orders || []).length) ? viewSec.dartOrders : (activeSec.dartOrders || {{}});
       const orders = Array.isArray(dOrd.orders) ? dOrd.orders : [];
       const ordByY = dOrd.byYear || {{}};
-      const dartOrdCardHtml = orders.length ? `
+      const dartOrdCardHtml = dartHistBundle.html || (orders.length ? `
         <div class="semi-chart-card">
           <div class="semi-chart-head" style="align-items:flex-start; flex-wrap:wrap; gap:8px;">
             <div>
@@ -30369,7 +30765,7 @@ def build_web_dashboard(here):
             </table>
           </div>
         </div>
-      ` : '';
+      ` : '');
 
       const actStObj = (viewSec.stocks || []).find(s => s.key === ovKey) || (viewSec.stocks || [])[0] || {{}};
       const hasSecCol = Boolean(viewSec.secondaryLabel);
@@ -30476,6 +30872,9 @@ def build_web_dashboard(here):
       _drawSectorTradePQChart(document.getElementById('secTradePqChartBox'), viewSec, rows);
       if (coSecBundle.activeCo) {{
         _drawSecTradeCompanyRegionalChart(document.getElementById('secTrCoRegChartBox'), coSecBundle.activeCo);
+      }}
+      if (dartHistBundle.dSec) {{
+        _drawDartOrdersChart(document.getElementById('dartOrdHistChartBox'), dartHistBundle.dSec, currentDartOrdMode, dartHistBundle.selStock);
       }}
       bindLiveQuotes();
       bindWatchlistStars();
@@ -36337,6 +36736,7 @@ def auto_push_to_github(here, commit_msg=None):
             "customs_sector_trade.py",
             "sector_trade_companies.py",
             "market_calendar.py",
+            "dart_orders_history.py",
             "semicon_leading.py",
             "global_ai_demand.py",
             "private_to_trust.py",
@@ -36385,6 +36785,7 @@ def auto_push_to_github(here, commit_msg=None):
             "customs_sector_trade.json",
             "sector_trade_companies.json",
             "market_calendar.json",
+            "dart_orders_history.json",
             "semicon_leading.json",
             "global_ai_demand.json",
             "kr_private_trust.json",

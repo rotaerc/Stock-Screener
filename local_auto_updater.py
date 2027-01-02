@@ -74,6 +74,7 @@ PUBLISH_FILES = [
     "customs_sector_trade.json",
     "sector_trade_companies.json",
     "market_calendar.json",
+    "dart_orders_history.json",
     "semicon_leading.json",
     "global_ai_demand.json",
     "us_market.json",
@@ -831,6 +832,7 @@ def run_update(mode, force=False, dry_run=False):
                         _log("  -> [업종별 주요기업 시군구 수출입] sector_trade_companies.py 갱신")
                         _run_cmd([py, "sector_trade_companies.py", "--no-build"], timeout=150)
                     _run_cmd([py, "market_calendar.py", "--no-build"], timeout=30)
+                    _run_cmd([py, "dart_orders_history.py", "--no-build"], timeout=120)
                     if r_ih.returncode != 0:
                         _log(f"  [경고] kr_investor_history.py 오류(계속 진행): {r_ih.stderr.strip()[-160:]}")
                 except Exception as _ihe:
@@ -972,6 +974,8 @@ def run_update(mode, force=False, dry_run=False):
                     _log(f"  [경고] sector_trade_companies.py 오류(계속 진행): {rstc.stderr.strip()[-180:]}")
             _log("  -> [증시 캘린더 · 08:10] market_calendar.py 실행")
             _run_cmd([py, "market_calendar.py", "--no-build"], timeout=30)
+            _log("  -> [OpenDART 장기 수주 추이 · 08:10] dart_orders_history.py 실행")
+            _run_cmd([py, "dart_orders_history.py", "--no-build"], timeout=120)
             _log("  -> [반도체 시차 0일 선행 보드 · 08:10] semicon_leading.py 실행")
             rsl = _run_cmd([py, "semicon_leading.py", "--no-build"], timeout=60)
             if rsl.returncode != 0:
